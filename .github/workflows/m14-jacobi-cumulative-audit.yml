@@ -33,8 +33,8 @@ jobs:
           test "$actual" = "d79ad192353b229c246a2d1d40b31a95f2346e61"
           git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianStieltjesPade.lean
           actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean)"
-          echo "lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean: $actual (expected 26b99443a9ec7a109cabbdfd768a4db91f78e66c3)"
-          test "$actual" = "26b99443a9ec7a109cabbdfd768a4db91f78e66c3"
+          echo "lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean: $actual (expected 26b99443a9ec7a85cabbdfd768a4db91f78e66c3)"
+          test "$actual" = "26b99443a9ec7a85cabbdfd768a4db91f78e66c3"
           git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean
           actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianPadeChebyshevPoles.lean)"
           echo "lean/SpecialImaginaryPoint/EulerianPadeChebyshevPoles.lean: $actual (expected 18e056a75410678d7e0f40eb1f99f8e9eab966fb)"
