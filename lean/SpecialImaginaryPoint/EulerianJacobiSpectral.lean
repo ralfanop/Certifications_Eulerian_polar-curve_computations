@@ -133,8 +133,9 @@ theorem finiteJacobi_sine_apply (N : ℕ) (k i : Fin N) :
       have he : ∀ j : Fin N, j.val+1 ≠ i.val := fun j => by omega
       simp [he,hz]
   rw [hR,hL]
-  change (1/2)*Real.sin (((i.val:ℝ)+2)*t)+(1/2)*Real.sin ((i.val:ℝ)*t) =
-    (1/2)*Real.sin ((i.val:ℝ)*t)+(1/2)*Real.sin (((i.val:ℝ)+2)*t)
+  dsimp [t]
+  rw [show ((i.val:ℝ)+2)*jacobiAngle N k =
+      (i.val:ℝ)*jacobiAngle N k+2*jacobiAngle N k by ring]
   ring
 
 theorem finiteJacobi_eigenvector (N : ℕ) (k : Fin N) :
