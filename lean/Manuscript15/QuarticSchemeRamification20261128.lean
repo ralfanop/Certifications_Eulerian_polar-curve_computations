@@ -304,6 +304,70 @@ theorem genus_one_from_riemann_hurwitz (g : ℤ)
   rw [hs] at hRH
   omega
 
+
+open Filter
+open scoped Topology
+
+def quartic (p q t : ℂ) : ℂ := t^4+p*t^2+q
+
+theorem quartic_strict_derivative (p q t : ℂ) :
+    HasStrictDerivAt (quartic p q) (4*t^3+2*p*t) t := by
+  unfold quartic
+  have h := ((hasStrictDerivAt_pow 4 t).add
+    ((hasStrictDerivAt_pow 2 t).const_mul p)).add (hasStrictDerivAt_const t q)
+  convert h using 1 <;> norm_num <;> ring
+
+/-- Local analytic input to the branch-index-two computation.
+The inverse of the quartic is differentiable with nonzero derivative
+at zero. In the local curve chart the equation is exactly
+quartic(t)=w², not just a formal polynomial jet. -/
+theorem simple_branch_local_parameter (p q r : ℂ)
+    (hq : q ≠ 0) (hdisc : 4*q-p^2 ≠ 0) (hr : quartic p q r=0) :
+    ∃ τ : ℂ → ℂ,
+      τ 0=r ∧ HasStrictDerivAt τ (4*r^3+2*p*r)⁻¹ 0 ∧
+      (4*r^3+2*p*r)⁻¹ ≠ 0 ∧
+      (∀ᶠ w in 𝓝 (0:ℂ), quartic p q (τ (w^2))=w^2) ∧
+      (∀ᶠ t in 𝓝 r, τ (quartic p q t)=t) := by
+  have hder := quartic_strict_derivative p q r
+  have hne : 4*r^3+2*p*r ≠ 0 :=
+    branch_polynomial_simple p q r hq hdisc hr
+  let τ := hder.localInverse (quartic p q) (4*r^3+2*p*r) r hne
+  have hL : ∀ᶠ t in 𝓝 r, τ (quartic p q t)=t :=
+    hder.eventually_left_inverse hne
+  have hR : ∀ᶠ w in 𝓝 (quartic p q r), quartic p q (τ w)=w :=
+    hder.eventually_right_inverse hne
+  have hD : HasStrictDerivAt τ (4*r^3+2*p*r)⁻¹ (quartic p q r) :=
+    hder.to_localInverse hne
+  have h0 : τ 0=r := by simpa only [hr] using hL.self_of_nhds
+  rw [hr] at hR hD
+  have ht : Tendsto (fun w : ℂ => w^2) (𝓝 (0:ℂ)) (𝓝 (0:ℂ)) := by
+    simpa only [zero_pow (by decide : (2:ℕ) ≠ 0)] using
+      ((continuous_id.pow 2).continuousAt : ContinuousAt (fun w : ℂ => w^2) 0)
+  exact ⟨τ,h0,hD,inv_ne_zero hne,ht.eventually hR,hL⟩
+
+/-- Nonzero second coordinate gives a local inverse for the squaring
+map. Thus the projection is locally unbranched in either affine chart,
+including the two points at infinity after the reciprocal change. -/
+theorem unbranched_local_square (p q t w : ℂ)
+    (hw : w^2=quartic p q t) (hw0 : w ≠ 0) :
+    ∃ σ : ℂ → ℂ,
+      σ (quartic p q t)=w ∧
+      HasStrictDerivAt σ (2*w)⁻¹ (quartic p q t) ∧
+      (∀ᶠ s in 𝓝 t, (σ (quartic p q s))^2=quartic p q s) ∧
+      (∀ᶠ v in 𝓝 w, σ (v^2)=v) := by
+  have hder : HasStrictDerivAt (fun v : ℂ => v^2) (2*w) w := by
+    simpa using hasStrictDerivAt_pow 2 w
+  have hne : 2*w ≠ 0 := mul_ne_zero (by norm_num) hw0
+  let σ := hder.localInverse (fun v : ℂ => v^2) (2*w) w hne
+  have hL : ∀ᶠ v in 𝓝 w, σ (v^2)=v := hder.eventually_left_inverse hne
+  have hR : ∀ᶠ v in 𝓝 (w^2), (σ v)^2=v := hder.eventually_right_inverse hne
+  have hD : HasStrictDerivAt σ (2*w)⁻¹ (w^2) := hder.to_localInverse hne
+  have h0 : σ (quartic p q t)=w := by simpa only [hw] using hL.self_of_nhds
+  rw [hw] at hR hD
+  have ht : Tendsto (quartic p q) (𝓝 t) (𝓝 (quartic p q t)) :=
+    (quartic_strict_derivative p q t).continuousAt
+  exact ⟨σ,h0,hD,ht.eventually hR,hL⟩
+
 end Manuscript15.QuarticSchemeRamification20261128
 
 #print axioms Manuscript15.QuarticSchemeRamification20261128.homogeneous_map_equations_ring
@@ -330,3 +394,6 @@ end Manuscript15.QuarticSchemeRamification20261128
 #print axioms Manuscript15.QuarticSchemeRamification20261128.infinity_chart_derivative_nonzero
 #print axioms Manuscript15.QuarticSchemeRamification20261128.infinity_reciprocal_chart
 #print axioms Manuscript15.QuarticSchemeRamification20261128.genus_one_from_riemann_hurwitz
+#print axioms Manuscript15.QuarticSchemeRamification20261128.quartic_strict_derivative
+#print axioms Manuscript15.QuarticSchemeRamification20261128.simple_branch_local_parameter
+#print axioms Manuscript15.QuarticSchemeRamification20261128.unbranched_local_square
