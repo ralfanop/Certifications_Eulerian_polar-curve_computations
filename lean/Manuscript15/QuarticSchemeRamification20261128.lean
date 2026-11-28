@@ -95,10 +95,8 @@ theorem cone_eval_relations : coneEval coneR1=0 ∧ coneEval (coneR2 3 2)=0 := b
     rw [← map_pow,hsC,map_ofNat]
   have hmap := homogeneous_map_equations_ring _ _ _ _ _ hs h.1 hd
   constructor
-  · simp [coneEval,coneR1,coneImage,sub_eq_zero]
-    exact hmap.1
-  · simp [coneEval,coneR2,coneImage,sub_eq_zero]
-    exact hmap.2
+  · simp [coneEval,coneR1,coneImage,sub_eq_zero] <;> exact hmap.1
+  · simp [coneEval,coneR2,coneImage,sub_eq_zero] <;> exact hmap.2
 
 def conePullback : ConeRing 3 2 →+* ConeRing 0 1 :=
   Ideal.Quotient.lift (coneIdeal 3 2) coneEval (by
@@ -179,8 +177,7 @@ theorem chart_relation : chartW^2=1+3*chartZ^2+2*chartZ^4 := by
 def chartEval : TP →+* SourceChart := MvPolynomial.eval₂Hom sc ![chartZ,chartW]
 
 theorem chart_eval_relation : chartEval tr1=0 := by
-  simp [chartEval,tr1,sub_eq_zero]
-  exact chart_relation
+  simp [chartEval,tr1,sub_eq_zero] <;> exact chart_relation
 
 def chartPullback : TargetChart →+* SourceChart :=
   Ideal.Quotient.lift ti chartEval (by
@@ -216,6 +213,97 @@ theorem manuscript_coordinates_match (t y : ℂ) (h : y^2=t^4+1)
     linear_combination -he
   constructor <;> field_simp [ht,hne] <;> ring
 
+
+/-- Exact first-order factor at a branch zero; its value at the zero
+is the derivative. This is the algebraic input to a local parameter proof. -/
+def branchFactor (p r t : ℂ) : ℂ :=
+  t^3+t^2*r+t*r^2+r^3+p*(t+r)
+
+theorem branch_factorization (p q r t : ℂ) (hr : r^4+p*r^2+q=0) :
+    t^4+p*t^2+q=(t-r)*branchFactor p r t := by
+  unfold branchFactor
+  linear_combination hr
+
+theorem branch_factor_at_root_nonzero (p q r : ℂ)
+    (hq : q ≠ 0) (hdisc : 4*q-p^2 ≠ 0) (hr : r^4+p*r^2+q=0) :
+    branchFactor p r r ≠ 0 := by
+  have he : branchFactor p r r=4*r^3+2*p*r := by unfold branchFactor; ring
+  rw [he]
+  exact branch_polynomial_simple p q r hq hdisc hr
+
+theorem local_branch_equation (p q r t w : ℂ)
+    (hr : r^4+p*r^2+q=0) (hw : w^2=t^4+p*t^2+q)
+    (hf : branchFactor p r t ≠ 0) :
+    t-r=w^2/branchFactor p r t := by
+  apply (eq_div_iff hf).2
+  rw [← branch_factorization p q r t hr,hw]
+
+theorem reciprocal_branch_equation (p q t : ℂ) (ht : t ≠ 0) :
+    (t⁻¹)^4+p*(t⁻¹)^2+q=0 ↔ 1+p*t^2+q*t^4=0 := by
+  constructor <;> intro h
+  · have he : ((t⁻¹)^4+p*(t⁻¹)^2+q)*t^4=1+p*t^2+q*t^4 := by
+      field_simp [ht] <;> ring
+    rw [h,zero_mul] at he
+    exact he.symm
+  · have he : ((t⁻¹)^4+p*(t⁻¹)^2+q)*t^4=1+p*t^2+q*t^4 := by
+      field_simp [ht] <;> ring
+    rw [h] at he
+    exact (mul_eq_zero.mp he).resolve_right (pow_ne_zero _ ht)
+
+theorem target_manuscript_roots_exact_four :
+    ∃ f : Fin 4 → ℂ, Function.Injective f ∧ ∀ z : ℂ,
+      1+3*z^2+2*z^4=0 ↔ ∃ j, f j=z := by
+  obtain ⟨f,hfi,hf⟩ := target_exact_four_branch_roots
+  have hfn : ∀ j, f j ≠ 0 := by
+    intro j hj
+    have hroot := (hf (f j)).2 ⟨j,rfl⟩
+    rw [hj] at hroot
+    norm_num at hroot
+  refine ⟨fun j => (f j)⁻¹,?_,?_⟩
+  · intro i j hij
+    apply hfi
+    simpa only [inv_inv] using congrArg (fun x : ℂ => x⁻¹) hij
+  · intro z
+    constructor
+    · intro hz
+      have hz0 : z ≠ 0 := by
+        intro h
+        rw [h] at hz
+        norm_num at hz
+      have hr := (reciprocal_branch_equation 3 2 z hz0).2 hz
+      obtain ⟨j,hj⟩ := (hf (z⁻¹)).1 hr
+      exact ⟨j,by rw [hj,inv_inv]⟩
+    · rintro ⟨j,rfl⟩
+      have hr := (hf (f j)).2 ⟨j,rfl⟩
+      apply (reciprocal_branch_equation 3 2 ((f j)⁻¹) (inv_ne_zero (hfn j))).1
+      simpa only [inv_inv] using hr
+
+/-- At the two points above infinity, the reciprocal chart has
+coordinates (0, ±1); the derivative in the second variable is nonzero. -/
+theorem infinity_chart_derivative_nonzero (w : ℂ) (hw : w^2=1) : 2*w ≠ 0 := by
+  have hw0 : w ≠ 0 := by
+    intro h
+    rw [h] at hw
+    norm_num at hw
+  exact mul_ne_zero (by norm_num) hw0
+
+theorem infinity_reciprocal_chart (p q t w : ℂ)
+    (ht : t ≠ 0) (hw : w^2=t^4+p*t^2+q) :
+    (w/t^2)^2=1+p*(t⁻¹)^2+q*(t⁻¹)^4 := by
+  rw [div_pow,hw]
+  field_simp [ht] <;> ring
+
+/-- Exact arithmetic consequence of Riemann-Hurwitz for a degree-two
+cover of a genus-zero base with the four simple ramification points
+and no additional contributions. The geometric equality is explicit
+as a hypothesis, not an additional trusted declaration. -/
+theorem genus_one_from_riemann_hurwitz (g : ℤ)
+    (e : Fin 4 → ℤ) (he : ∀ i, e i=2)
+    (hRH : 2*g-2=2*(-2)+(∑ i, (e i-1))) : g=1 := by
+  have hs : (∑ i, (e i-1))=4 := by simp [he,Fin.sum_univ_succ]
+  rw [hs] at hRH
+  omega
+
 end Manuscript15.QuarticSchemeRamification20261128
 
 #print axioms Manuscript15.QuarticSchemeRamification20261128.homogeneous_map_equations_ring
@@ -234,3 +322,11 @@ end Manuscript15.QuarticSchemeRamification20261128
 #print axioms Manuscript15.QuarticSchemeRamification20261128.chartPullback_z
 #print axioms Manuscript15.QuarticSchemeRamification20261128.chartPullback_w
 #print axioms Manuscript15.QuarticSchemeRamification20261128.manuscript_coordinates_match
+#print axioms Manuscript15.QuarticSchemeRamification20261128.branch_factorization
+#print axioms Manuscript15.QuarticSchemeRamification20261128.branch_factor_at_root_nonzero
+#print axioms Manuscript15.QuarticSchemeRamification20261128.local_branch_equation
+#print axioms Manuscript15.QuarticSchemeRamification20261128.reciprocal_branch_equation
+#print axioms Manuscript15.QuarticSchemeRamification20261128.target_manuscript_roots_exact_four
+#print axioms Manuscript15.QuarticSchemeRamification20261128.infinity_chart_derivative_nonzero
+#print axioms Manuscript15.QuarticSchemeRamification20261128.infinity_reciprocal_chart
+#print axioms Manuscript15.QuarticSchemeRamification20261128.genus_one_from_riemann_hurwitz
