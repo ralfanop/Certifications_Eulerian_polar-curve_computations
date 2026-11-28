@@ -94,6 +94,7 @@ theorem normalizedSphereVolume_invariant (e : E ≃ₗᵢ[ℝ] E) :
   rw [Measure.map_smul _ (sphereLift_continuous e).measurable.aemeasurable,
     sphereVolume_invariant]
 
+#print axioms normalizedSphereVolume_invariant
 end Sphere
 
 section Quaternion
@@ -190,7 +191,6 @@ end Quaternion
 #print axioms sphereCone_preimage
 #print axioms sphereVolume_invariant
 #print axioms normalizedSphereVolume_univ
-#print axioms normalizedSphereVolume_invariant
 #print axioms quaternionLeft_value
 #print axioms quaternionRight_value
 #print axioms quaternionHaar_mass
