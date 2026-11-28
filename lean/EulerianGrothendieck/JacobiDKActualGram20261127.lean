@@ -202,8 +202,7 @@ theorem gram_symmetrization (u : Bonds) (N : ℕ) (k kp m mp : sites N)
   calc
     _ = (1/2:ℝ)*((∑ r, ∑ q, F r q)+(∑ r, ∑ q, F q r)) := by rw [← hsym]; ring
     _ = ∑ r : sites N, ∑ q : sites N, (1/2:ℝ)*(F r q+F q r) := by
-      simp_rw [Finset.sum_add_distrib,← Finset.mul_sum]
-      ring
+      simp only [mul_add, Finset.mul_sum, Finset.sum_add_distrib]
     _ = _ := by
       apply Finset.sum_congr rfl
       intro r _
@@ -269,7 +268,8 @@ theorem actual_bilateral_psd (g : 𝓢(ℝ,ℂ)) (u : Bonds) (f fp : ℝ → ℝ
   rw [actual_gram g u N ⟨k,(hN k hk).1⟩ ⟨k-1,(hN k hk).2⟩
     ⟨m,(hN m hm).1⟩ ⟨m-1,(hN m hm).2⟩ rfl rfl f fp hf hder]
   unfold gram c v
-  simp only [dif_pos hk,dif_pos hm,Finset.sum_product]
+  simp only [dif_pos hk, dif_pos hm]
+  rw [Fintype.sum_prod_type]
 
 theorem actual_bilateral_symmetric (g : 𝓢(ℝ,ℂ)) (u : Bonds) (f fp : ℝ → ℝ)
     (hf : ∀ x, g x = (f x:ℂ)) (hder : ∀ x, deriv (fun y : ℝ => g y) x = (fp x:ℂ))
