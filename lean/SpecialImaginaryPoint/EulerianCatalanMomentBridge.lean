@@ -162,6 +162,7 @@ theorem angularMoment_eq (n : ℕ) : angularMoment n = catMoment n := by
     rw [← intervalIntegral.integral_sub h1 h2]
     apply intervalIntegral.integral_congr
     intro t _
+    change Real.sin t^(2*n)*Real.cos t^2 = Real.sin t^(2*n)-Real.sin t^(2*(n+1))
     rw [show 2*(n+1)=2*n+2 by omega,pow_add]
     have he := Real.sin_sq_add_cos_sq t
     linear_combination Real.sin t^(2*n)*he
