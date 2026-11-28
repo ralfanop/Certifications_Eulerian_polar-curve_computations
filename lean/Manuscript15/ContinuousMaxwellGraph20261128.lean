@@ -11,7 +11,7 @@ separate analytic obligations. -/
 
 noncomputable section
 open MeasureTheory
-open scoped InnerProductSpace
+open scoped InnerProductSpace ContDiff
 namespace Manuscript15.ContinuousMaxwellGraph20261128
 open Manuscript15.MaxwellRadiativeKernel20261127
 
@@ -41,9 +41,9 @@ def graphCurl (Ω : Set Point) : GraphAmbient Ω →L[ℂ] FieldL2 Ω :=
 
 structure CurlTest (Ω : Set Point) where
   f : Point → Vec
-  smooth : ContDiff ℝ ⊤ f
+  smooth : ContDiff ℝ ∞ f
   compact : HasCompactSupport f
-  support_inside : Function.support f ⊆ Ω
+  support_inside : tsupport f ⊆ Ω
   field_mem : MemLp f 2 ((volume : Measure Point).restrict Ω)
   curl_mem : MemLp (curl f) 2 ((volume : Measure Point).restrict Ω)
 
@@ -105,7 +105,7 @@ theorem testPair_mem_pec (Ω : Set Point) (φ : CurlTest Ω) :
   apply (pecSmoothSpan Ω).le_topologicalClosure
   exact Submodule.subset_span ⟨φ,rfl⟩
 
-/-- Continuous variational operators on arbitrary closed graph
+/- Continuous variational operators on arbitrary closed graph
 subspaces. The injections and trace maps are genuine continuous
 linear maps, not matrix truncations. -/
 section Riesz
@@ -131,7 +131,7 @@ def hermitianPart (K : H →L[ℂ] E) (M : H →L[ℂ] F)
 theorem hermitianPart_adjoint (K : H →L[ℂ] E) (M : H →L[ℂ] F)
     (T : H →L[ℂ] G) (ω : ℝ) :
     (hermitianPart K M T ω).adjoint=hermitianPart K M T ω := by
-  simp [hermitianPart,gram_adjoint]
+  simp [hermitianPart,gram_adjoint,map_smulₛₗ]
 
 theorem hermitianPart_form (K : H →L[ℂ] E) (M : H →L[ℂ] F)
     (T : H →L[ℂ] G) (ω : ℝ) (u v : H) :
