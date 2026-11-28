@@ -38,8 +38,10 @@ theorem weightedResolvent_nonneg (s : ℝ) (hs : 0 ≤ s) (n : ℕ) :
 
 theorem weightedResolvent_recurrence (s : ℝ) (hs : 0 ≤ s) (n : ℕ) :
     weightedResolvent s n + s*weightedResolvent s (n+1) = catMoment n := by
-  have hi := (weightedIntegrand_cont s hs n).intervalIntegrable 0 Real.pi
-  have hj := ((weightedIntegrand_cont s hs (n+1)).const_mul s).intervalIntegrable 0 Real.pi
+  have hi : IntervalIntegrable (weightedIntegrand s n) volume 0 Real.pi :=
+    (weightedIntegrand_cont s hs n).intervalIntegrable 0 Real.pi
+  have hj : IntervalIntegrable (fun t => s*weightedIntegrand s (n+1) t) volume 0 Real.pi :=
+    ((weightedIntegrand_cont s hs (n+1)).const_mul s).intervalIntegrable 0 Real.pi
   have h : (∫ t in (0:ℝ)..Real.pi, weightedIntegrand s n t + s*weightedIntegrand s (n+1) t) =
       ∫ t in (0:ℝ)..Real.pi, Real.sin t^(2*n)*Real.cos t^2 := by
     apply intervalIntegral.integral_congr
@@ -69,7 +71,8 @@ theorem weightedResolvent_split (s : ℝ) (hs : 0 ≤ s) (N : ℕ) :
     have h := weightedResolvent_recurrence s hs (N+1)
     have he : weightedResolvent s (N+1) =
         catMoment (N+1) - s*weightedResolvent s (N+2) := by linarith
-    rw [ih,he,Finset.sum_range_succ,pow_succ (-s) (N+1)]
+    have hsum := Finset.sum_range_succ (fun k : ℕ => (-s)^k*catMoment k) (N+1)
+    rw [ih,he,hsum,pow_succ (-s) (N+1)]
     ring
 
 /-- Tangent and chord inequalities needed for two-sided Jensen bounds. -/
@@ -128,8 +131,7 @@ theorem poisson_derivative (r : ℝ) (hr : 0 < r) (hr1 : r < 1) (t : ℝ) :
   have hh := (hasDerivAt_id t).add
     ((Real.hasDerivAt_arctan (poissonU r t/poissonV r t)).comp t (hu.div hv hv0))
   convert hh using 1 <;> try rfl
-  · simp only [id]
-    have hs : 1+(poissonU r t/poissonV r t)^2 ≠ 0 := by positivity
+  · have hs : 1+(poissonU r t/poissonV r t)^2 ≠ 0 := by positivity
     have hsum := poisson_square r t
     have hnum : poissonD r t +
         (2*r*(Real.cos t^2-Real.sin t^2)*poissonV r t -
@@ -265,8 +267,10 @@ theorem pade_even_upper (r : ℝ) (hr : 0 < r) (hr1 : r < 1) (k : ℕ) :
   have hpos : 0 < (1-r^2)*(-r)^(2*k)*r/(1-(-r)^(2*k+2)) := by
     have ha : 0 < 1-r^2 := by nlinarith
     have hb := padeDen_pos r hr hr1 (2*k)
-    rw [pow_mul]
-    positivity
+    have hp : 0 < (-r)^(2*k) := by
+      rw [pow_mul]
+      exact pow_pos (sq_pos_of_ne_zero (neg_ne_zero.mpr hr.ne')) _
+    exact div_pos (mul_pos (mul_pos ha hp) hr) hb
   linarith
 
 theorem pade_odd_lower (r : ℝ) (hr : 0 < r) (hr1 : r < 1) (k : ℕ) :
@@ -275,8 +279,10 @@ theorem pade_odd_lower (r : ℝ) (hr : 0 < r) (hr1 : r < 1) (k : ℕ) :
   have hneg : (1-r^2)*(-r)^(2*k+1)*r/(1-(-r)^(2*k+1+2)) < 0 := by
     have ha : 0 < 1-r^2 := by nlinarith
     have hb := padeDen_pos r hr hr1 (2*k+1)
-    rw [pow_succ,pow_mul]
-    have hp : 0 < ((-r)^2)^k := by positivity
+    have hp : 0 < ((-r)^2)^k := pow_pos (sq_pos_of_ne_zero (neg_ne_zero.mpr hr.ne')) _
+    have hpow : (-r)^(2*k+1) = ((-r)^2)^k*(-r) := by
+      rw [pow_succ (-r) (2*k), pow_mul (-r) 2 k]
+    rw [hpow]
     exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos
       (mul_neg_of_pos_of_neg ha (mul_neg_of_pos_of_neg hp (neg_neg_of_pos hr))) hr) hb
   linarith
