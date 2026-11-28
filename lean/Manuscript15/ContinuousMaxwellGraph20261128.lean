@@ -105,6 +105,118 @@ theorem testPair_mem_pec (Ω : Set Point) (φ : CurlTest Ω) :
   apply (pecSmoothSpan Ω).le_topologicalClosure
   exact Submodule.subset_span ⟨φ,rfl⟩
 
+
+theorem curl_continuous (f : Point → Vec) (hf : ContDiff ℝ ∞ f) :
+    Continuous (curl f) := by
+  have hD := hf.continuous_fderiv (by simp)
+  unfold curl
+  apply (PiLp.continuous_toLp 2 _).comp
+  apply continuous_pi
+  intro i
+  fin_cases i <;> simp <;> fun_prop
+
+theorem curl_support_subset (f : Point → Vec) :
+    tsupport (curl f) ⊆ tsupport f := by
+  apply closure_minimal _ isClosed_closure
+  intro x hx
+  by_contra h
+  have hD : fderiv ℝ f x=0 := by
+    by_contra hn
+    exact h ((support_fderiv_subset ℝ) hn)
+  exact hx (by simp [curl,hD])
+
+def mkCurlTest (Ω : Set Point) (f : Point → Vec)
+    (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f)
+    (hs : tsupport f ⊆ Ω) : CurlTest Ω := by
+  have hcurl : HasCompactSupport (curl f) :=
+    HasCompactSupport.of_support_subset_isCompact hc
+      (subset_tsupport.trans (curl_support_subset f))
+  exact ⟨f,hf,hc,hs,hf.continuous.memLp_of_hasCompactSupport hc,
+    (curl_continuous f hf).memLp_of_hasCompactSupport hcurl⟩
+
+theorem testPair_projections (Ω : Set Point) (φ : CurlTest Ω) :
+    graphField Ω (testPair φ)=testField φ ∧
+    graphCurl Ω (testPair φ)=testCurl φ := by
+  simp [graphField,graphCurl,testPair]
+
+/-- This reduces the integration-by-parts obligation for the PEC
+closure to the actual smooth compactly supported test pairs. -/
+theorem pec_le_weak_of_green (Ω : Set Point)
+    (hGreen : ∀ φ ψ : CurlTest Ω,
+      inner ℂ (testCurl ψ) (testField φ)=
+      inner ℂ (testField ψ) (testCurl φ)) :
+    pecGraph Ω ≤ weakCurlGraph Ω := by
+  apply Submodule.topologicalClosure_minimal _ _ (weakCurlGraph_closed Ω)
+  apply Submodule.span_le.mpr
+  rintro u ⟨φ,rfl⟩
+  apply (mem_weakCurlGraph_iff Ω _).2
+  intro ψ
+  rw [(testPair_projections Ω φ).1,(testPair_projections Ω φ).2]
+  exact hGreen φ ψ
+
+theorem weak_graph_curl_unique (Ω : Set Point)
+    (hTotal : ∀ v : FieldL2 Ω, (∀ φ : CurlTest Ω,
+      inner ℂ (testField φ) v=0) → v=0)
+    (u v : weakCurlGraph Ω)
+    (h : graphField Ω u=graphField Ω v) :
+    graphCurl Ω u=graphCurl Ω v := by
+  apply sub_eq_zero.mp
+  apply hTotal
+  intro φ
+  rw [inner_sub_right]
+  have hu := (mem_weakCurlGraph_iff Ω u).1 u.property φ
+  have hv := (mem_weakCurlGraph_iff Ω v).1 v.property φ
+  rw [← hu,← hv,h,sub_self]
+
+/-- Weak solenoidality as the common kernel of scalar-gradient
+test functionals after a bounded material weight. -/
+def weakGradient (f : Point → ℂ) (x : Point) : Vec :=
+  WithLp.toLp 2 (fun i : Fin 3 =>
+    fderiv ℝ f x (PiLp.single 2 i (1:ℝ)))
+
+structure ScalarTest (Ω : Set Point) where
+  f : Point → ℂ
+  smooth : ContDiff ℝ ∞ f
+  compact : HasCompactSupport f
+  support_inside : tsupport f ⊆ Ω
+  grad_mem : MemLp (weakGradient f) 2 ((volume : Measure Point).restrict Ω)
+
+def gradientL2 {Ω : Set Point} (φ : ScalarTest Ω) : FieldL2 Ω :=
+  φ.grad_mem.toLp (weakGradient φ.f)
+
+def divResidual (Ω : Set Point) (W : FieldL2 Ω →L[ℂ] FieldL2 Ω)
+    (φ : ScalarTest Ω) : GraphAmbient Ω →L[ℂ] ℂ :=
+  (innerSL ℂ (gradientL2 φ)).comp (W.comp (graphField Ω))
+
+def solenoidalGraph (Ω : Set Point) (W : FieldL2 Ω →L[ℂ] FieldL2 Ω) :
+    Submodule ℂ (GraphAmbient Ω) :=
+  pecGraph Ω ⊓ ⨅ φ : ScalarTest Ω, (divResidual Ω W φ).ker
+
+theorem solenoidalGraph_closed (Ω : Set Point)
+    (W : FieldL2 Ω →L[ℂ] FieldL2 Ω) :
+    IsClosed (solenoidalGraph Ω W : Set (GraphAmbient Ω)) := by
+  have he : (solenoidalGraph Ω W : Set (GraphAmbient Ω)) =
+      (pecGraph Ω : Set (GraphAmbient Ω)) ∩
+      ⋂ φ : ScalarTest Ω, {u | divResidual Ω W φ u=0} := by
+    ext u
+    simp [solenoidalGraph]
+  rw [he]
+  exact (pecGraph_closed Ω).inter
+    (isClosed_iInter fun φ => isClosed_eq (divResidual Ω W φ).continuous continuous_const)
+
+instance solenoidalGraph_complete (Ω : Set Point)
+    (W : FieldL2 Ω →L[ℂ] FieldL2 Ω) :
+    CompleteSpace (solenoidalGraph Ω W) :=
+  (solenoidalGraph_closed Ω W).completeSpace_coe
+
+def fieldOnSolenoidal (Ω : Set Point) (W : FieldL2 Ω →L[ℂ] FieldL2 Ω) :
+    solenoidalGraph Ω W →L[ℂ] FieldL2 Ω :=
+  (graphField Ω).comp (solenoidalGraph Ω W).subtypeL
+
+def curlOnSolenoidal (Ω : Set Point) (W : FieldL2 Ω →L[ℂ] FieldL2 Ω) :
+    solenoidalGraph Ω W →L[ℂ] FieldL2 Ω :=
+  (graphCurl Ω).comp (solenoidalGraph Ω W).subtypeL
+
 /- Continuous variational operators on arbitrary closed graph
 subspaces. The injections and trace maps are genuine continuous
 linear maps, not matrix truncations. -/
@@ -185,3 +297,14 @@ end Manuscript15.ContinuousMaxwellGraph20261128
 #print axioms Manuscript15.ContinuousMaxwellGraph20261128.continuousRadiative_kernel
 #print axioms Manuscript15.ContinuousMaxwellGraph20261128.continuousRadiative_form
 #print axioms Manuscript15.ContinuousMaxwellGraph20261128.continuousRadiative_exclusion
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.curl_continuous
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.curl_support_subset
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.mkCurlTest
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.testPair_projections
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.pec_le_weak_of_green
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.weak_graph_curl_unique
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.solenoidalGraph
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.solenoidalGraph_closed
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.solenoidalGraph_complete
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.fieldOnSolenoidal
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.curlOnSolenoidal
