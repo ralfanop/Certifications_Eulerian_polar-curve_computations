@@ -330,7 +330,78 @@ theorem continuousRadiative_exclusion (K : H →L[ℂ] E) (M : H →L[ℂ] F)
     (u : H) (hu : continuousRadiative K M T C ω u=0) : u=0 := by
   exact radiative_coercive_exclusion _ C (hermitianPart_adjoint K M T ω) δ hδ hbound u hu
 
+
+/-- A Hermitian evanescent term need not be nonnegative. Keep its
+self-adjoint weight separate from the propagating Gram term. -/
+def weightedHermitianPart (K : H →L[ℂ] E) (M : H →L[ℂ] F)
+    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (ω : ℝ) : H →L[ℂ] H :=
+  gram K - (↑(ω^2):ℂ) • gram M + T.adjoint.comp (J.comp T)
+
+theorem weightedHermitianPart_adjoint (K : H →L[ℂ] E) (M : H →L[ℂ] F)
+    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (hJ : J.adjoint=J) (ω : ℝ) :
+    (weightedHermitianPart K M T J ω).adjoint=weightedHermitianPart K M T J ω := by
+  have hT : (T.adjoint.comp (J.comp T)).adjoint=T.adjoint.comp (J.comp T) := by
+    simp only [ContinuousLinearMap.adjoint_comp,ContinuousLinearMap.adjoint_adjoint,hJ]
+    ext v
+    rfl
+  simp [weightedHermitianPart,gram_adjoint,map_smulₛₗ,hT]
+
+theorem weightedHermitianPart_form (K : H →L[ℂ] E) (M : H →L[ℂ] F)
+    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (ω : ℝ) (u v : H) :
+    inner ℂ u (weightedHermitianPart K M T J ω v) =
+      inner ℂ (K u) (K v)-(↑(ω^2):ℂ)*inner ℂ (M u) (M v)+
+        inner ℂ (T u) (J (T v)) := by
+  simp [weightedHermitianPart,inner_add_right,inner_sub_right,inner_smul_right,
+    gram_form,ContinuousLinearMap.adjoint_inner_right]
+
+def weightedRadiative (K : H →L[ℂ] E) (M : H →L[ℂ] F)
+    (T : H →L[ℂ] G) (J : G →L[ℂ] G)
+    (C : H →L[ℂ] P) (ω : ℝ) : H →L[ℂ] H :=
+  weightedHermitianPart K M T J ω - Complex.I • gram C
+
+theorem weightedRadiative_kernel (K : H →L[ℂ] E) (M : H →L[ℂ] F)
+    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (hJ : J.adjoint=J)
+    (C : H →L[ℂ] P) (ω : ℝ) :
+    (weightedRadiative K M T J C ω).ker =
+      (weightedHermitianPart K M T J ω).ker ⊓ C.ker :=
+  radiative_kernel_intersection _ C (weightedHermitianPart_adjoint K M T J hJ ω)
+
+theorem weightedRadiative_exclusion (K : H →L[ℂ] E) (M : H →L[ℂ] F)
+    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (hJ : J.adjoint=J)
+    (C : H →L[ℂ] P) (ω δ : ℝ) (hδ : 0 < δ)
+    (hbound : ∀ u : H, δ*‖u‖^2 ≤ ‖weightedHermitianPart K M T J ω u‖^2+‖C u‖^2)
+    (u : H) (hu : weightedRadiative K M T J C ω u=0) : u=0 :=
+  radiative_coercive_exclusion _ C (weightedHermitianPart_adjoint K M T J hJ ω)
+    δ hδ hbound u hu
+
 end Riesz
+
+
+section PhysicalGraph
+variable {G P : Type*}
+  [NormedAddCommGroup G] [InnerProductSpace ℂ G] [CompleteSpace G]
+  [NormedAddCommGroup P] [InnerProductSpace ℂ P] [CompleteSpace P]
+
+/-- Bounded Riesz realization on the concrete solenoidal PEC graph.
+K0 and M0 are bounded square-root material weights; T and C are
+supplied bounded trace maps. Their physical identification is an
+explicit remaining obligation. -/
+def graphRadiative (Ω : Set Point) (W K0 M0 : FieldL2 Ω →L[ℂ] FieldL2 Ω)
+    (T : solenoidalGraph Ω W →L[ℂ] G) (J : G →L[ℂ] G)
+    (C : solenoidalGraph Ω W →L[ℂ] P) (ω : ℝ) :
+    solenoidalGraph Ω W →L[ℂ] solenoidalGraph Ω W :=
+  weightedRadiative (K0.comp (curlOnSolenoidal Ω W))
+    (M0.comp (fieldOnSolenoidal Ω W)) T J C ω
+
+theorem graphRadiative_kernel (Ω : Set Point) (W K0 M0 : FieldL2 Ω →L[ℂ] FieldL2 Ω)
+    (T : solenoidalGraph Ω W →L[ℂ] G) (J : G →L[ℂ] G) (hJ : J.adjoint=J)
+    (C : solenoidalGraph Ω W →L[ℂ] P) (ω : ℝ) :
+    (graphRadiative Ω W K0 M0 T J C ω).ker =
+      (weightedHermitianPart (K0.comp (curlOnSolenoidal Ω W))
+        (M0.comp (fieldOnSolenoidal Ω W)) T J ω).ker ⊓ C.ker :=
+  weightedRadiative_kernel _ _ T J hJ C ω
+
+end PhysicalGraph
 
 end Manuscript15.ContinuousMaxwellGraph20261128
 
@@ -363,3 +434,9 @@ end Manuscript15.ContinuousMaxwellGraph20261128
 #print axioms Manuscript15.ContinuousMaxwellGraph20261128.curlOnSolenoidal
 #print axioms Manuscript15.ContinuousMaxwellGraph20261128.testFields_total
 #print axioms Manuscript15.ContinuousMaxwellGraph20261128.weak_graph_curl_unique_on_open
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.weightedHermitianPart_adjoint
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.weightedHermitianPart_form
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.weightedRadiative_kernel
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.weightedRadiative_exclusion
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.graphRadiative
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.graphRadiative_kernel
