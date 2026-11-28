@@ -343,8 +343,9 @@ theorem simple_branch_local_parameter (p q r : ℂ)
   have h0 : τ 0=r := by simpa only [hr] using hL.self_of_nhds
   rw [hr] at hR hD
   have ht : Tendsto (fun w : ℂ => w^2) (𝓝 (0:ℂ)) (𝓝 (0:ℂ)) := by
-    simpa only [zero_pow (by decide : (2:ℕ) ≠ 0)] using
-      ((continuous_id.pow 2).continuousAt : ContinuousAt (fun w : ℂ => w^2) 0)
+    have hc : Continuous (fun w : ℂ => w^2) := by fun_prop
+    have hca : Tendsto (fun w : ℂ => w^2) (𝓝 (0:ℂ)) (𝓝 ((0:ℂ)^2)) := hc.continuousAt
+    simpa only [zero_pow (by decide : (2:ℕ) ≠ 0)] using hca
   exact ⟨τ,h0,hD,inv_ne_zero hne,ht.eventually hR,hL⟩
 
 /-- Nonzero second coordinate gives a local inverse for the squaring
@@ -366,8 +367,9 @@ theorem unbranched_local_square (p q t w : ℂ)
   have hD : HasStrictDerivAt σ (2*w)⁻¹ (w^2) := hder.to_localInverse hne
   have h0 : σ (quartic p q t)=w := by simpa only [hw] using hL.self_of_nhds
   rw [hw] at hR hD
-  have ht : Tendsto (quartic p q) (𝓝 t) (𝓝 (quartic p q t)) :=
-    (quartic_strict_derivative p q t).continuousAt
+  have ht : Tendsto (quartic p q) (𝓝 t) (𝓝 (quartic p q t)) := by
+    have hc : Continuous (quartic p q) := by unfold quartic; fun_prop
+    exact hc.continuousAt
   exact ⟨σ,h0,hD,ht.eventually hR,hL⟩
 
 end Manuscript15.QuarticSchemeRamification20261128
