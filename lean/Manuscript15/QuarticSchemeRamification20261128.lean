@@ -71,7 +71,7 @@ theorem cone_ring_relations (p q : ℂ) :
   have h2 : coneR2 p q ∈ coneIdeal p q := Ideal.subset_span (by simp)
   have hz1 := (Ideal.Quotient.eq_zero_iff_mem (I := coneIdeal p q)).2 h1
   have hz2 := (Ideal.Quotient.eq_zero_iff_mem (I := coneIdeal p q)).2 h2
-  simp only [coneR1,coneR2,map_sub,map_pow,map_mul,map_add,← cx,← cc,sub_eq_zero] at hz1 hz2
+  simp only [coneR1,coneR2,map_sub,map_pow,map_mul,map_add,sub_eq_zero] at hz1 hz2
   exact ⟨hz1,hz2⟩
 
 def coneImage : Fin 4 → ConeRing 0 1 :=
@@ -165,7 +165,7 @@ theorem source_chart_relations : sx 1^2=1+sx 0^4 ∧ (1-sx 0^2)*sx 2=1 := by
   have h2 : sr2 ∈ si := Ideal.subset_span (by simp)
   have hz1 := (Ideal.Quotient.eq_zero_iff_mem (I := si)).2 h1
   have hz2 := (Ideal.Quotient.eq_zero_iff_mem (I := si)).2 h2
-  simp only [sr1,sr2,map_sub,map_add,map_mul,map_pow,map_one,← sx,sub_eq_zero] at hz1 hz2
+  simp only [sr1,sr2,map_sub,map_add,map_mul,map_pow,map_one,sub_eq_zero] at hz1 hz2
   exact ⟨hz1,hz2⟩
 
 theorem chart_relation : chartW^2=1+3*chartZ^2+2*chartZ^4 := by
@@ -203,7 +203,7 @@ theorem chartPullback_w :
 
 theorem manuscript_coordinates_match (t y : ℂ) (h : y^2=t^4+1)
     (ht : 1-t^2 ≠ 0) :
-    let x := mapCone (affinePoint 0 1 t y (by simpa using h))
+    let x := mapCone (affinePoint 0 1 t y (by simpa using h));
     -x.b/x.a = (↑(Real.sqrt (2:ℝ)) : ℂ)*t/(1-t^2) ∧
     x.d/x.a = (1+t^2)*y/(1-t^2)^2 := by
   dsimp [mapCone,affinePoint]
@@ -272,7 +272,9 @@ theorem target_manuscript_roots_exact_four :
         norm_num at hz
       have hr := (reciprocal_branch_equation 3 2 z hz0).2 hz
       obtain ⟨j,hj⟩ := (hf (z⁻¹)).1 hr
-      exact ⟨j,by rw [hj,inv_inv]⟩
+      refine ⟨j,?_⟩
+      change (f j)⁻¹=z
+      rw [hj,inv_inv]
     · rintro ⟨j,rfl⟩
       have hr := (hf (f j)).2 ⟨j,rfl⟩
       apply (reciprocal_branch_equation 3 2 ((f j)⁻¹) (inv_ne_zero (hfn j))).1
