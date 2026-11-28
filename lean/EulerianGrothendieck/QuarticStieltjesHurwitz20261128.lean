@@ -46,8 +46,10 @@ theorem difference_derivative :
     HasDerivAt hurwitzDifference (-(regularizedFirst quarter - regularizedFirst threeQuarter)) 1 := by
   have h := (regularized_differentiable quarter).hasDerivAt.sub
     (regularized_differentiable threeQuarter).hasDerivAt
-  have he : (fun s => regularized quarter s - regularized threeQuarter s) =
-      hurwitzDifference := funext regularized_difference
+  have he : regularized quarter - regularized threeQuarter =
+      hurwitzDifference := by
+    funext s
+    exact regularized_difference s
   rw [he] at h
   convert h using 1
   unfold regularizedFirst
