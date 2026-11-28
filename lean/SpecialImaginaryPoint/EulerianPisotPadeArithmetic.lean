@@ -216,13 +216,16 @@ theorem pisot_golden : pisotUnit 9 = ((1+Real.sqrt 5)/2)^6 := by
   unfold pisotUnit spinDisc
   norm_num
   rw [hh]
+  have h3 : (Real.sqrt 5)^3=5*Real.sqrt 5 := by
+    linear_combination Real.sqrt 5*h5
+  have h4 : (Real.sqrt 5)^4=25 := by
+    linear_combination ((Real.sqrt 5)^2+5)*h5
+  have h5p : (Real.sqrt 5)^5=25*Real.sqrt 5 := by
+    linear_combination (Real.sqrt 5*((Real.sqrt 5)^2+5))*h5
+  have h6 : (Real.sqrt 5)^6=125 := by
+    linear_combination ((Real.sqrt 5)^4+5*(Real.sqrt 5)^2+25)*h5
   ring_nf
-  nlinarith [show (Real.sqrt 5)^3=5*Real.sqrt 5 by linear_combination Real.sqrt 5*h5,
-    show (Real.sqrt 5)^4=25 by linear_combination ((Real.sqrt 5)^2+5)*h5,
-    show (Real.sqrt 5)^5=25*Real.sqrt 5 by linear_combination
-      (Real.sqrt 5*((Real.sqrt 5)^2+5))*h5,
-    show (Real.sqrt 5)^6=125 by linear_combination
-      ((Real.sqrt 5)^4+5*(Real.sqrt 5)^2+25)*h5]
+  nlinarith [h3,h4,h5p,h6]
 
 #print axioms spinDisc_sq
 #print axioms spinDisc_pos
