@@ -1,0 +1,67 @@
+name: M14 integrated Catalan Stieltjes Pade Pisot cumulative audit
+on:
+  push:
+    branches: [main, m14-stieltjes-pade-remainder-20261128, m14-fisher-distance-quartic-geometry-20261128]
+    paths:
+      - 'lean/SpecialImaginaryPoint/Eulerian*'
+      - '.github/workflows/m14-stieltjes-cumulative-audit.yml'
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/EulerianStieltjesCumulativeAudit.lean'
+      - '.github/workflows/m14-stieltjes-cumulative-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cumulative:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source blob identities
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianCatalanMomentBridge.lean)" = "27e2aa695579a14431756ba8f103768055fd086b"
+          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianStieltjesPade.lean)" = "d79ad192353b229c246a2d1d40b31a95f2346e61"
+          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean)" = "26b99443a9ec7a85cabbdfd768a4db91f78e66c3"
+          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianPadeChebyshevPoles.lean)" = "18e056a75410678d7e0f40eb1f99f8e9eab966fb"
+          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianStieltjesJensenBounds.lean)" = "25c0a756be490b8a10a4a98a7a410bb450e2b9be"
+      - name: Install Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+        working-directory: lean
+      - name: Compile from integrated source and audit 85 distinct names
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
+          for module in EulerianLegendreDuality EulerianLegendreOrigin EulerianLegendreSupport EulerianLangevinRange EulerianSpinLaw EulerianSpinThreshold EulerianSpinCompletion EulerianSpinSharpAsymptotics EulerianSpinCatalanRemainder EulerianCatalanMomentBridge EulerianStieltjesPade EulerianPisotPadeArithmetic EulerianPadeChebyshevPoles EulerianStieltjesJensenBounds; do
+            lake env lean -o ".lake/build/lib/lean/SpecialImaginaryPoint/$module.olean" "SpecialImaginaryPoint/$module.lean" 2>&1 | tee "/tmp/$module.log"
+          done
+          lake env lean SpecialImaginaryPoint/EulerianStieltjesCumulativeAudit.lean 2>&1 | tee /tmp/m14-stieltjes-cumulative-audit.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          src=Path('SpecialImaginaryPoint/EulerianStieltjesCumulativeAudit.lean').read_text()
+          expected=re.findall(r'^#print axioms (\S+)$',src,re.M)
+          assert len(expected)==len(set(expected))==85
+          s=Path('/tmp/m14-stieltjes-cumulative-audit.log').read_text()
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
+          a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
+          assert len(a)==85 and {n for n,_ in a}==set(expected),a
+          for n,ax in a:
+              assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print('85/85 distinct declarations audited on integrated source tree')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-stieltjes-cumulative-audit
+          path: /tmp/m14-stieltjes-cumulative-audit.log
