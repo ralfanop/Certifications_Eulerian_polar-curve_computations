@@ -290,56 +290,56 @@ theorem gram_form (A : H →L[ℂ] E) (u v : H) :
   exact ContinuousLinearMap.adjoint_inner_right A u (A v)
 
 def hermitianPart (K : H →L[ℂ] E) (M : H →L[ℂ] F)
-    (T : H →L[ℂ] G) (ω : ℝ) : H →L[ℂ] H :=
-  gram K - (↑(ω^2):ℂ) • gram M + gram T
+    (T : H →L[ℂ] G) (freq : ℝ) : H →L[ℂ] H :=
+  gram K - (↑(freq^2):ℂ) • gram M + gram T
 
 theorem hermitianPart_adjoint (K : H →L[ℂ] E) (M : H →L[ℂ] F)
-    (T : H →L[ℂ] G) (ω : ℝ) :
-    (hermitianPart K M T ω).adjoint=hermitianPart K M T ω := by
+    (T : H →L[ℂ] G) (freq : ℝ) :
+    (hermitianPart K M T freq).adjoint=hermitianPart K M T freq := by
   simp [hermitianPart,gram_adjoint,map_smulₛₗ]
 
 theorem hermitianPart_form (K : H →L[ℂ] E) (M : H →L[ℂ] F)
-    (T : H →L[ℂ] G) (ω : ℝ) (u v : H) :
-    inner ℂ u (hermitianPart K M T ω v) =
-      inner ℂ (K u) (K v)-(↑(ω^2):ℂ)*inner ℂ (M u) (M v)+
+    (T : H →L[ℂ] G) (freq : ℝ) (u v : H) :
+    inner ℂ u (hermitianPart K M T freq v) =
+      inner ℂ (K u) (K v)-(↑(freq^2):ℂ)*inner ℂ (M u) (M v)+
         inner ℂ (T u) (T v) := by
   simp [hermitianPart,inner_add_right,inner_sub_right,inner_smul_right,gram_form]
 
 variable {P : Type*} [NormedAddCommGroup P] [InnerProductSpace ℂ P] [CompleteSpace P]
 
 def continuousRadiative (K : H →L[ℂ] E) (M : H →L[ℂ] F)
-    (T : H →L[ℂ] G) (C : H →L[ℂ] P) (ω : ℝ) : H →L[ℂ] H :=
-  hermitianPart K M T ω - Complex.I • gram C
+    (T : H →L[ℂ] G) (C : H →L[ℂ] P) (freq : ℝ) : H →L[ℂ] H :=
+  hermitianPart K M T freq - Complex.I • gram C
 
 theorem continuousRadiative_kernel (K : H →L[ℂ] E) (M : H →L[ℂ] F)
-    (T : H →L[ℂ] G) (C : H →L[ℂ] P) (ω : ℝ) :
-    (continuousRadiative K M T C ω).ker =
-      (hermitianPart K M T ω).ker ⊓ C.ker := by
-  exact radiative_kernel_intersection _ C (hermitianPart_adjoint K M T ω)
+    (T : H →L[ℂ] G) (C : H →L[ℂ] P) (freq : ℝ) :
+    (continuousRadiative K M T C freq).ker =
+      (hermitianPart K M T freq).ker ⊓ C.ker := by
+  exact radiative_kernel_intersection _ C (hermitianPart_adjoint K M T freq)
 
 theorem continuousRadiative_form (K : H →L[ℂ] E) (M : H →L[ℂ] F)
-    (T : H →L[ℂ] G) (C : H →L[ℂ] P) (ω : ℝ) (u v : H) :
-    inner ℂ u (continuousRadiative K M T C ω v) =
-      inner ℂ (K u) (K v)-(↑(ω^2):ℂ)*inner ℂ (M u) (M v)+
+    (T : H →L[ℂ] G) (C : H →L[ℂ] P) (freq : ℝ) (u v : H) :
+    inner ℂ u (continuousRadiative K M T C freq v) =
+      inner ℂ (K u) (K v)-(↑(freq^2):ℂ)*inner ℂ (M u) (M v)+
       inner ℂ (T u) (T v)-Complex.I*inner ℂ (C u) (C v) := by
   simp [continuousRadiative,hermitianPart_form,inner_sub_right,inner_smul_right,gram_form]
 
 theorem continuousRadiative_exclusion (K : H →L[ℂ] E) (M : H →L[ℂ] F)
-    (T : H →L[ℂ] G) (C : H →L[ℂ] P) (ω δ : ℝ) (hδ : 0 < δ)
-    (hbound : ∀ u : H, δ*‖u‖^2 ≤ ‖hermitianPart K M T ω u‖^2+‖C u‖^2)
-    (u : H) (hu : continuousRadiative K M T C ω u=0) : u=0 := by
-  exact radiative_coercive_exclusion _ C (hermitianPart_adjoint K M T ω) δ hδ hbound u hu
+    (T : H →L[ℂ] G) (C : H →L[ℂ] P) (freq δ : ℝ) (hδ : 0 < δ)
+    (hbound : ∀ u : H, δ*‖u‖^2 ≤ ‖hermitianPart K M T freq u‖^2+‖C u‖^2)
+    (u : H) (hu : continuousRadiative K M T C freq u=0) : u=0 := by
+  exact radiative_coercive_exclusion _ C (hermitianPart_adjoint K M T freq) δ hδ hbound u hu
 
 
 /-- A Hermitian evanescent term need not be nonnegative. Keep its
 self-adjoint weight separate from the propagating Gram term. -/
 def weightedHermitianPart (K : H →L[ℂ] E) (M : H →L[ℂ] F)
-    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (ω : ℝ) : H →L[ℂ] H :=
-  gram K - (↑(ω^2):ℂ) • gram M + T.adjoint.comp (J.comp T)
+    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (freq : ℝ) : H →L[ℂ] H :=
+  gram K - (↑(freq^2):ℂ) • gram M + T.adjoint.comp (J.comp T)
 
 theorem weightedHermitianPart_adjoint (K : H →L[ℂ] E) (M : H →L[ℂ] F)
-    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (hJ : J.adjoint=J) (ω : ℝ) :
-    (weightedHermitianPart K M T J ω).adjoint=weightedHermitianPart K M T J ω := by
+    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (hJ : J.adjoint=J) (freq : ℝ) :
+    (weightedHermitianPart K M T J freq).adjoint=weightedHermitianPart K M T J freq := by
   have hT : (T.adjoint.comp (J.comp T)).adjoint=T.adjoint.comp (J.comp T) := by
     simp only [ContinuousLinearMap.adjoint_comp,ContinuousLinearMap.adjoint_adjoint,hJ]
     ext v
@@ -347,31 +347,31 @@ theorem weightedHermitianPart_adjoint (K : H →L[ℂ] E) (M : H →L[ℂ] F)
   simp [weightedHermitianPart,gram_adjoint,map_smulₛₗ,hT]
 
 theorem weightedHermitianPart_form (K : H →L[ℂ] E) (M : H →L[ℂ] F)
-    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (ω : ℝ) (u v : H) :
-    inner ℂ u (weightedHermitianPart K M T J ω v) =
-      inner ℂ (K u) (K v)-(↑(ω^2):ℂ)*inner ℂ (M u) (M v)+
+    (T : H →L[ℂ] G) (J : G →L[ℂ] G) (freq : ℝ) (u v : H) :
+    inner ℂ u (weightedHermitianPart K M T J freq v) =
+      inner ℂ (K u) (K v)-(↑(freq^2):ℂ)*inner ℂ (M u) (M v)+
         inner ℂ (T u) (J (T v)) := by
   simp [weightedHermitianPart,inner_add_right,inner_sub_right,inner_smul_right,
     gram_form,ContinuousLinearMap.adjoint_inner_right]
 
 def weightedRadiative (K : H →L[ℂ] E) (M : H →L[ℂ] F)
     (T : H →L[ℂ] G) (J : G →L[ℂ] G)
-    (C : H →L[ℂ] P) (ω : ℝ) : H →L[ℂ] H :=
-  weightedHermitianPart K M T J ω - Complex.I • gram C
+    (C : H →L[ℂ] P) (freq : ℝ) : H →L[ℂ] H :=
+  weightedHermitianPart K M T J freq - Complex.I • gram C
 
 theorem weightedRadiative_kernel (K : H →L[ℂ] E) (M : H →L[ℂ] F)
     (T : H →L[ℂ] G) (J : G →L[ℂ] G) (hJ : J.adjoint=J)
-    (C : H →L[ℂ] P) (ω : ℝ) :
-    (weightedRadiative K M T J C ω).ker =
-      (weightedHermitianPart K M T J ω).ker ⊓ C.ker :=
-  radiative_kernel_intersection _ C (weightedHermitianPart_adjoint K M T J hJ ω)
+    (C : H →L[ℂ] P) (freq : ℝ) :
+    (weightedRadiative K M T J C freq).ker =
+      (weightedHermitianPart K M T J freq).ker ⊓ C.ker :=
+  radiative_kernel_intersection _ C (weightedHermitianPart_adjoint K M T J hJ freq)
 
 theorem weightedRadiative_exclusion (K : H →L[ℂ] E) (M : H →L[ℂ] F)
     (T : H →L[ℂ] G) (J : G →L[ℂ] G) (hJ : J.adjoint=J)
-    (C : H →L[ℂ] P) (ω δ : ℝ) (hδ : 0 < δ)
-    (hbound : ∀ u : H, δ*‖u‖^2 ≤ ‖weightedHermitianPart K M T J ω u‖^2+‖C u‖^2)
-    (u : H) (hu : weightedRadiative K M T J C ω u=0) : u=0 :=
-  radiative_coercive_exclusion _ C (weightedHermitianPart_adjoint K M T J hJ ω)
+    (C : H →L[ℂ] P) (freq δ : ℝ) (hδ : 0 < δ)
+    (hbound : ∀ u : H, δ*‖u‖^2 ≤ ‖weightedHermitianPart K M T J freq u‖^2+‖C u‖^2)
+    (u : H) (hu : weightedRadiative K M T J C freq u=0) : u=0 :=
+  radiative_coercive_exclusion _ C (weightedHermitianPart_adjoint K M T J hJ freq)
     δ hδ hbound u hu
 
 end Riesz
@@ -388,18 +388,18 @@ supplied bounded trace maps. Their physical identification is an
 explicit remaining obligation. -/
 def graphRadiative (Ω : Set Point) (W K0 M0 : FieldL2 Ω →L[ℂ] FieldL2 Ω)
     (T : solenoidalGraph Ω W →L[ℂ] G) (J : G →L[ℂ] G)
-    (C : solenoidalGraph Ω W →L[ℂ] P) (ω : ℝ) :
+    (C : solenoidalGraph Ω W →L[ℂ] P) (freq : ℝ) :
     solenoidalGraph Ω W →L[ℂ] solenoidalGraph Ω W :=
   weightedRadiative (K0.comp (curlOnSolenoidal Ω W))
-    (M0.comp (fieldOnSolenoidal Ω W)) T J C ω
+    (M0.comp (fieldOnSolenoidal Ω W)) T J C freq
 
 theorem graphRadiative_kernel (Ω : Set Point) (W K0 M0 : FieldL2 Ω →L[ℂ] FieldL2 Ω)
     (T : solenoidalGraph Ω W →L[ℂ] G) (J : G →L[ℂ] G) (hJ : J.adjoint=J)
-    (C : solenoidalGraph Ω W →L[ℂ] P) (ω : ℝ) :
-    (graphRadiative Ω W K0 M0 T J C ω).ker =
+    (C : solenoidalGraph Ω W →L[ℂ] P) (freq : ℝ) :
+    (graphRadiative Ω W K0 M0 T J C freq).ker =
       (weightedHermitianPart (K0.comp (curlOnSolenoidal Ω W))
-        (M0.comp (fieldOnSolenoidal Ω W)) T J ω).ker ⊓ C.ker :=
-  weightedRadiative_kernel _ _ T J hJ C ω
+        (M0.comp (fieldOnSolenoidal Ω W)) T J freq).ker ⊓ C.ker :=
+  weightedRadiative_kernel _ _ T J hJ C freq
 
 end PhysicalGraph
 
