@@ -37,12 +37,12 @@ theorem sphereCone_preimage (e : E ≃ₗᵢ[ℝ] E) (S : Set (UnitSphere E)) :
   ext x
   constructor
   · rintro ⟨a,ha,q,⟨u,hu,rfl⟩,rfl⟩
-    change e (a • u.val) ∈ _
+    change e (a • u.val) ∈ (Ioo (0:ℝ) 1 • (Subtype.val '' S) : Set E)
     refine ⟨a,ha,(sphereLift e u).val,⟨sphereLift e u,hu,rfl⟩,?_⟩
     change a • e u.val = e (a • u.val)
     exact (e.map_smul a u.val).symm
   · intro hx
-    change e x ∈ _ at hx
+    change e x ∈ (Ioo (0:ℝ) 1 • (Subtype.val '' S) : Set E) at hx
     rcases hx with ⟨a,ha,q,⟨u,hu,rfl⟩,he⟩
     let v := sphereLift e.symm u
     have hv : sphereLift e v = u := by
@@ -72,6 +72,7 @@ theorem sphereVolume_invariant (e : E ≃ₗᵢ[ℝ] E) :
       (volume : Measure E) (Ioo (0:ℝ) 1 • (Subtype.val '' S)) at hm
   rw [← LinearIsometryEquiv.coe_toMeasurableEquiv e,
     e.toMeasurableEquiv.map_apply] at hm
+  change (volume : Measure E) (e ⁻¹' (Ioo (0:ℝ) 1 • (Subtype.val '' S))) = _ at hm
   rw [hm]
 
 def normalizedSphereVolume : Measure (UnitSphere E) :=
@@ -110,22 +111,22 @@ def quaternionLeftIso (q : ℍ) (hq : ‖q‖=1) : ℍ ≃ₗᵢ[ℝ] ℍ := by
   refine { toLinearEquiv := {
     toFun := fun x => q*x
     invFun := fun x => q⁻¹*x
-    left_inv := fun x => by rw [← mul_assoc,inv_mul_cancel₀ hn,one_mul]
-    right_inv := fun x => by rw [← mul_assoc,mul_inv_cancel₀ hn,one_mul]
+    left_inv := fun x => by dsimp; rw [← mul_assoc,inv_mul_cancel₀ hn,one_mul]
+    right_inv := fun x => by dsimp; rw [← mul_assoc,mul_inv_cancel₀ hn,one_mul]
     map_add' := fun x y => mul_add q x y
-    map_smul' := fun c x => by simp [mul_smul_comm] }
-    norm_map' := fun x => by rw [norm_mul,hq,one_mul] }
+    map_smul' := fun c x => by simp [mul_smul_comm] },
+    norm_map' := fun x => by dsimp; rw [norm_mul,hq,one_mul] }
 
 def quaternionRightIso (q : ℍ) (hq : ‖q‖=1) : ℍ ≃ₗᵢ[ℝ] ℍ := by
   have hn : q ≠ 0 := by intro h; simp [h] at hq
   refine { toLinearEquiv := {
     toFun := fun x => x*q
     invFun := fun x => x*q⁻¹
-    left_inv := fun x => by rw [mul_assoc,mul_inv_cancel₀ hn,mul_one]
-    right_inv := fun x => by rw [mul_assoc,inv_mul_cancel₀ hn,mul_one]
+    left_inv := fun x => by dsimp; rw [mul_assoc,mul_inv_cancel₀ hn,mul_one]
+    right_inv := fun x => by dsimp; rw [mul_assoc,inv_mul_cancel₀ hn,mul_one]
     map_add' := fun x y => add_mul x y q
-    map_smul' := fun c x => by simp [smul_mul_assoc] }
-    norm_map' := fun x => by rw [norm_mul,hq,mul_one] }
+    map_smul' := fun c x => by simp [smul_mul_assoc] },
+    norm_map' := fun x => by dsimp; rw [norm_mul,hq,mul_one] }
 
 def quaternionHaar : Measure (UnitSphere ℍ) := normalizedSphereVolume
 
@@ -170,13 +171,17 @@ def quaternionSquareLaw : Measure ℝ :=
 
 theorem quaternionSquareLaw_mass : quaternionSquareLaw univ=1 := by
   unfold quaternionSquareLaw
-  rw [Measure.map_apply ((Quaternion.continuous_re.comp continuous_subtype_val).pow 2).measurable
+  have hm : Measurable (fun q : UnitSphere ℍ => q.val.re^2) :=
+    ((Quaternion.continuous_re.comp continuous_subtype_val).pow 2).measurable
+  rw [Measure.map_apply hm
     MeasurableSet.univ,preimage_univ,quaternionHaar_mass]
 
 theorem quaternionSquareLaw_supported :
     quaternionSquareLaw (Icc (0:ℝ) 1)=1 := by
   unfold quaternionSquareLaw
-  rw [Measure.map_apply ((Quaternion.continuous_re.comp continuous_subtype_val).pow 2).measurable
+  have hm : Measurable (fun q : UnitSphere ℍ => q.val.re^2) :=
+    ((Quaternion.continuous_re.comp continuous_subtype_val).pow 2).measurable
+  rw [Measure.map_apply hm
     measurableSet_Icc]
   have he : (fun q : UnitSphere ℍ => q.val.re^2) ⁻¹' Icc (0:ℝ) 1 = univ := by
     ext q
