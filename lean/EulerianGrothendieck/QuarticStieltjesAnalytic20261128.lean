@@ -60,7 +60,7 @@ theorem actual_mellin_derivative :
   have hloc : LocallyIntegrableOn eulerianSech (Ioi 0) volume :=
     sech_continuous.continuousOn.locallyIntegrableOn measurableSet_Ioi
   have htop : eulerianSech =O[atTop] (fun t : ℝ => t ^ (-(2:ℝ))) :=
-    sech_exp_decay.trans (Real.isLittleO_exp_neg_mul_rpow_atTop (by norm_num : (0:ℝ) < 1) 2).isBigO
+    sech_exp_decay.trans (isLittleO_exp_neg_mul_rpow_atTop (by norm_num : (0:ℝ) < 1) (-2)).isBigO
   have h := mellin_hasDerivAt_of_isBigO_rpow hloc htop
     (by norm_num : (1:ℂ).re < (2:ℝ)) sech_bounded_zero
     (by norm_num : (0:ℝ) < (1:ℂ).re)
