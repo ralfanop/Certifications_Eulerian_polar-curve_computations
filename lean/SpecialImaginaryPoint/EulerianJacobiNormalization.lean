@@ -61,7 +61,7 @@ theorem jacobiSine_norm_sq (N : ℕ) (k : Fin N) :
   have he : (∑ j : Fin N, Real.sin (((j.val:ℝ)+1)*t)*Real.sin (((j.val:ℝ)+1)*t)) =
       ∑ j ∈ Finset.range N, Real.sin (((j:ℝ)+1)*t)^2 := by
     simp only [← pow_two]
-    rw [Fin.sum_univ_eq_sum_range]
+    exact Fin.sum_univ_eq_sum_range (fun j : ℕ => Real.sin (((j:ℝ)+1)*t)^2) N
   change (∑ j : Fin N, Real.sin (((j.val:ℝ)+1)*t)*Real.sin (((j.val:ℝ)+1)*t)) = _
   rw [he]
   have hh : ∀ j : ℕ, Real.sin (((j:ℝ)+1)*t)^2 =
