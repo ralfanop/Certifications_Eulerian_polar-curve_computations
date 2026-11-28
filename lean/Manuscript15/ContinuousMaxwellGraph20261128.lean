@@ -1,6 +1,7 @@
 import Manuscript15.MaxwellRadiativeKernel20261127
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
 /-! M15 Proposition 10.13: infinite-dimensional weak-curl and PEC
 graph spaces over an actual restricted Lebesgue measure. The
@@ -217,6 +218,58 @@ def curlOnSolenoidal (Ω : Set Point) (W : FieldL2 Ω →L[ℂ] FieldL2 Ω) :
     solenoidalGraph Ω W →L[ℂ] FieldL2 Ω :=
   (graphCurl Ω).comp (solenoidalGraph Ω W).subtypeL
 
+
+/-- Distributional totality of the smooth vector test fields on an
+open domain: no assumed density of a finite modal system. -/
+theorem testFields_total (Ω : Set Point) (hΩ : IsOpen Ω) (u : FieldL2 Ω)
+    (h : ∀ φ : CurlTest Ω, inner ℂ (testField φ) u=0) : u=0 := by
+  let μ : Measure Point := (volume : Measure Point).restrict Ω
+  have hlu : LocallyIntegrable (fun x : Point => u x) μ :=
+    (Lp.memLp u).locallyIntegrable (by norm_num)
+  have hzero : ∀ᵐ x ∂μ, x ∈ Ω → u x=0 := by
+    apply hΩ.ae_eq_zero_of_integral_contDiff_smul_eq_zero
+      (hlu.locallyIntegrableOn Ω)
+    intro g hg hc hs
+    have hgi : Integrable (fun x : Point => g x • u x) μ :=
+      hlu.integrable_smul_left_of_hasCompactSupport hg.continuous hc
+    apply integral_eq_zero_of_forall_integral_inner_eq_zero ℂ _ hgi
+    intro v
+    let ff : Point → Vec := fun x => g x • v
+    have hff : ContDiff ℝ ∞ ff := hg.smul contDiff_const
+    have hfs : Function.support ff ⊆ Function.support g := by
+      intro x hx
+      by_contra hnot
+      have hg0 : g x=0 := by simpa [Function.support] using hnot
+      exact hx (by simp [ff,hg0])
+    have hfc : HasCompactSupport ff :=
+      HasCompactSupport.of_support_subset_isCompact hc (hfs.trans subset_tsupport)
+    have hft : tsupport ff ⊆ Ω := (closure_mono hfs).trans hs
+    let φ := mkCurlTest Ω ff hff hfc hft
+    have hh := h φ
+    rw [MeasureTheory.L2.inner_def] at hh
+    calc
+      (∫ x, inner ℂ v (g x • u x) ∂μ) =
+          ∫ x, inner ℂ (testField φ x) (u x) ∂μ := by
+        apply integral_congr_ae
+        filter_upwards [φ.field_mem.coeFn_toLp] with x hx
+        change testField φ x = ff x at hx
+        rw [hx]
+        dsimp [ff]
+        change inner ℂ v ((↑(g x):ℂ) • u x) =
+          inner ℂ ((↑(g x):ℂ) • v) (u x)
+        rw [inner_smul_right,inner_smul_real_left]
+        simp [Algebra.smul_def]
+      _ = 0 := hh
+  apply Lp.ext
+  filter_upwards [hzero, ae_restrict_mem (μ := (volume : Measure Point)) hΩ.measurableSet,
+    Lp.coeFn_zero Vec 2 μ] with x hx hxΩ hz
+  exact (hx hxΩ).trans hz.symm
+
+theorem weak_graph_curl_unique_on_open (Ω : Set Point) (hΩ : IsOpen Ω)
+    (u v : weakCurlGraph Ω) (h : graphField Ω u=graphField Ω v) :
+    graphCurl Ω u=graphCurl Ω v :=
+  weak_graph_curl_unique Ω (testFields_total Ω hΩ) u v h
+
 /- Continuous variational operators on arbitrary closed graph
 subspaces. The injections and trace maps are genuine continuous
 linear maps, not matrix truncations. -/
@@ -308,3 +361,5 @@ end Manuscript15.ContinuousMaxwellGraph20261128
 #print axioms Manuscript15.ContinuousMaxwellGraph20261128.solenoidalGraph_complete
 #print axioms Manuscript15.ContinuousMaxwellGraph20261128.fieldOnSolenoidal
 #print axioms Manuscript15.ContinuousMaxwellGraph20261128.curlOnSolenoidal
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.testFields_total
+#print axioms Manuscript15.ContinuousMaxwellGraph20261128.weak_graph_curl_unique_on_open
