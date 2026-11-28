@@ -24,13 +24,34 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD
-          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianCatalanMomentBridge.lean)" = "27e2aa695579a14431756ba8f103768055fd086b"
-          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianStieltjesPade.lean)" = "d79ad192353b229c246a2d1d40b31a95f2346e61"
-          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean)" = "26b99443a9ec7a109cabbdfd768a4db91f78e66c3"
-          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianPadeChebyshevPoles.lean)" = "18e056a75410678d7e0f40eb1f99f8e9eab966fb"
-          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianStieltjesJensenBounds.lean)" = "25c0a756be490b8a10a4a98a7a410bb450e2b9be"
-          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianJacobiSpectral.lean)" = "d06cc159f2616803200cbd7ac2fb421bc14dc974"
-          test "$(git hash-object lean/SpecialImaginaryPoint/EulerianJacobiNormalization.lean)" = "aaff3bc32708aedc2720f600e48b1fb3a493a375"
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianCatalanMomentBridge.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianCatalanMomentBridge.lean: $actual (expected 27e2aa695579a14431756ba8f103768055fd086b)"
+          test "$actual" = "27e2aa695579a14431756ba8f103768055fd086b"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianCatalanMomentBridge.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianStieltjesPade.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianStieltjesPade.lean: $actual (expected d79ad192353b229c246a2d1d40b31a95f2346e61)"
+          test "$actual" = "d79ad192353b229c246a2d1d40b31a95f2346e61"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianStieltjesPade.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean: $actual (expected 26b99443a9ec7a109cabbdfd768a4db91f78e66c3)"
+          test "$actual" = "26b99443a9ec7a109cabbdfd768a4db91f78e66c3"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianPadeChebyshevPoles.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianPadeChebyshevPoles.lean: $actual (expected 18e056a75410678d7e0f40eb1f99f8e9eab966fb)"
+          test "$actual" = "18e056a75410678d7e0f40eb1f99f8e9eab966fb"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianPadeChebyshevPoles.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianStieltjesJensenBounds.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianStieltjesJensenBounds.lean: $actual (expected 25c0a756be490b8a10a4a98a7a410bb450e2b9be)"
+          test "$actual" = "25c0a756be490b8a10a4a98a7a410bb450e2b9be"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianStieltjesJensenBounds.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianJacobiSpectral.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianJacobiSpectral.lean: $actual (expected d06cc159f2616803200cbd7ac2fb421bc14dc974)"
+          test "$actual" = "d06cc159f2616803200cbd7ac2fb421bc14dc974"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianJacobiSpectral.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianJacobiNormalization.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianJacobiNormalization.lean: $actual (expected aaff3bc32708aedc2720f600e48b1fb3a493a375)"
+          test "$actual" = "aaff3bc32708aedc2720f600e48b1fb3a493a375"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianJacobiNormalization.lean
       - name: Install Lean
         run: |
           set -euo pipefail
