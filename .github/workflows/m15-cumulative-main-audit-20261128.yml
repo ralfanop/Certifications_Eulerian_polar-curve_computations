@@ -1,0 +1,96 @@
+name: M15 sections 9-12 cumulative main kernel audit
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/m15-cumulative-main-audit-20261128.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'lean/Manuscript15/**'
+      - 'lean/lean-toolchain'
+      - 'lean/lakefile.toml'
+      - '.github/workflows/m15-cumulative-main-audit-20261128.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  main-cumulative:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && '5550ad945aa975dfee5250c49ac3b55c4b406a6f' || github.sha }}
+      - name: Compile the fifteen modules on exact main snapshot and audit combined environment
+        working-directory: lean
+        env:
+          SNAPSHOT: ${{ github.event_name == 'pull_request' && '5550ad945aa975dfee5250c49ac3b55c4b406a6f' || github.sha }}
+          FROZEN: ${{ github.event_name == 'pull_request' && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m15-cumulative .lake/build/lib/lean/Manuscript15
+          test "$(git rev-parse HEAD)" = "$SNAPSHOT"
+          git rev-parse HEAD | tee /tmp/m15-cumulative/head.txt
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          python3 - <<'PY'
+          import re, os, subprocess, json
+          from pathlib import Path
+          files = [["CrossQuarticCurve20261125",20,"b62e7c186b615468ad92061a46b0c626103ccca6"],["CrossQuarticFibreClassification20261125",3,"a2e4bd109e22e8b518076215669913ee276d981a"],["CrossQuarticPeriodDifferential20261125",4,"173107d509a1344f53440103d989ef0d5c3b43b9"],["CrossQuarticFinitePeriod20261125",6,"4f4de00fd86c91b07ac2dd99bb8e66abaadda38b"],["CrossQuarticImproperPeriod20261125",7,"2c707a226c1e4b14dc39b141331d51e15299fc3b"],["Sections9To12Geometry20261125",26,"b7947501ed1683c31c37017dd4edd39876f5381f"],["GeometryAnalysis20261126",23,"d0fb9fa339968bc1c9c04e923463a94f2fa7fca8"],["HydraulicIntegrals20261126",16,"3e1fabaa1f0bdd69dddbf9940dd6f13413b195a1"],["DeltoidArclength20261127",4,"1971276cdad09a9fca94e61b157d14b5c0cf03ce"],["QuarticUniformTransfer20261127",2,"0d4b2a6f5d51fcddf5e85e5cc5cdb999af4cba8a"],["ProjectiveQuarticCharts20261127",4,"bed1c7cc767823a69cd24d4a731b3db00e3d8c1a"],["CreaseAnalyticKernel20261127",4,"6e9ad03e9e01687e771c7e4d5b768ae33552f3a1"],["MaxwellRadiativeKernel20261127",4,"9e60fe062173ca894bc59b494ffd39af7e7b1cc0"],["ConcreteCreaseRemainder20261127",18,"bf0a90d79038814436ccf9b16ce81737a4c44771"],["ProjectiveQuarticDescent20261128",23,"af2381c1c39556e32b873f0aa971a4cd373e1f88"]]
+          seen = set()
+          all_names = []
+          ledger = []
+          for mod, count, blob in files:
+              src = Path(f'Manuscript15/{mod}.lean')
+              actual = subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
+              if os.environ['FROZEN']=='1':
+                  assert actual == blob, (mod, actual, blob)
+              names = re.findall(r'^#print axioms\s+(\S+)\s*$',src.read_text(),re.M)
+              assert len(names)==count and len(set(names))==count,(mod,names)
+              assert not seen.intersection(names),(mod,seen.intersection(names))
+              seen.update(names)
+              all_names.extend(names)
+              ledger.append({'module':mod,'blob':actual,'declarations':names})
+          assert len(all_names)==164, len(all_names)
+          Path('/tmp/m15-cumulative/modules.txt').write_text('\n'.join(x[0] for x in files)+'\n')
+          Path('/tmp/m15-cumulative/ledger.json').write_text(json.dumps(ledger,indent=2))
+          Path('/tmp/m15-cumulative/AllM15.lean').write_text(
+              '\n'.join('import Manuscript15.'+x[0] for x in files)+'\n\n'+
+              '\n'.join('#print axioms '+n for n in all_names)+'\n')
+          PY
+          while IFS= read -r mod; do
+            lake env lean -M16768 -o ".lake/build/lib/lean/Manuscript15/$mod.olean" "Manuscript15/$mod.lean" 2>&1 | tee "/tmp/m15-cumulative/$mod.log"
+          done < /tmp/m15-cumulative/modules.txt
+          lake env lean -M16768 /tmp/m15-cumulative/AllM15.lean 2>&1 | tee /tmp/m15-cumulative/combined.log
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          root=Path('/tmp/m15-cumulative')
+          ledger=json.loads((root/'ledger.json').read_text())
+          for f in root.glob('*.log'):
+              log=f.read_text()
+              assert not re.search(r'sorryAx|Lean.ofReduceBool|error:|declaration uses .sorry.',log),(f,'admitted proof or error')
+          log=(root/'combined.log').read_text()
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for entry in ledger:
+              for name in entry['declarations']:
+                  m=re.search(re.escape("'"+name+"'")+r' depends on axioms: \[([^\]]*)\]',log,re.S)
+                  if m:
+                      assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= allowed,(name,m.group(1))
+                  else:
+                      assert "'"+name+"' does not depend on any axioms" in log,name
+          print('M15 CUMULATIVE MAIN EXACT SNAPSHOT 15 MODULES 164 DISTINCT AXIOM REPORTS SUCCESS')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15-cumulative-main-kernel-audit
+          path: /tmp/m15-cumulative/
