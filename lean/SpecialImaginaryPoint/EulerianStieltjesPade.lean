@@ -127,8 +127,7 @@ theorem poisson_derivative (r : ℝ) (hr : 0 < r) (hr1 : r < 1) (t : ℝ) :
   have hd0 := (poissonD_pos r hr hr1 t).ne'
   have hh := (hasDerivAt_id t).add
     ((Real.hasDerivAt_arctan (poissonU r t/poissonV r t)).comp t (hu.div hv hv0))
-  convert hh using 1
-  · rfl
+  convert hh using 1 <;> try rfl
   · simp only [id]
     have hs : 1+(poissonU r t/poissonV r t)^2 ≠ 0 := by positivity
     have hsum := poisson_square r t
@@ -207,8 +206,7 @@ theorem angular_resolvent_exact (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :
         rw [intervalIntegral.integral_sub
           ((h1.const_mul _).intervalIntegrable _ _) (continuous_const.intervalIntegrable _ _),
           intervalIntegral.integral_const_mul,poisson_inv_integral r hr hr1]
-        simp
-        ring
+        simp <;> ring
   unfold weightedResolvent
   rw [he]
   have hn2 : 1-r^2 ≠ 0 := by nlinarith
