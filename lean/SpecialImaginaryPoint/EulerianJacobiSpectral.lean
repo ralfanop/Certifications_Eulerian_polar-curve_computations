@@ -49,7 +49,7 @@ theorem jacobiSine_boundary (N : ℕ) (k : Fin N) :
 theorem jacobiSine_nonzero (N : ℕ) (k : Fin N) :
     jacobiSine N k ≠ 0 := by
   intro h
-  have hN : 0 < N := by omega
+  have hN : 0 < N := Nat.zero_lt_of_lt k.isLt
   let i : Fin N := ⟨0,hN⟩
   have hz := congrFun h i
   change Real.sin (((i.val:ℝ)+1)*jacobiAngle N k) = 0 at hz
@@ -81,7 +81,7 @@ theorem finiteJacobi_left_sum (N : ℕ) (i : Fin N) (v : Fin N → ℝ)
   let j0 : Fin N := ⟨i.val-1,by omega⟩
   rw [Finset.sum_eq_single j0]
   · have he : j0.val+1=i.val := by dsimp [j0]; omega
-    simp [he]
+    simp [he,j0]
   · intro j _ hj
     have hne : j.val+1 ≠ i.val := by
       intro he
@@ -122,19 +122,19 @@ theorem finiteJacobi_sine_apply (N : ℕ) (k i : Fin N) :
       rw [harg,jacobiSine_boundary,mul_zero]
   have hL : (∑ j : Fin N, (if j.val+1=i.val then (1:ℝ)/2 else 0)*jacobiSine N k j) =
       (1/2)*Real.sin ((i.val:ℝ)*t) := by
-    by_cases h : 0<i.val
+    by_cases h : 0 < i.val
     · rw [finiteJacobi_left_sum N i _ h]
       unfold jacobiSine
       change (1/2)*Real.sin ((((i.val-1:ℕ):ℝ)+1)*t) = _
       rw [Nat.cast_sub (by omega : 1 ≤ i.val)]
       push_cast
-      congr 2
-      ring
+      congr 2 <;> ring
     · have hz : i.val=0 := by omega
       have he : ∀ j : Fin N, j.val+1 ≠ i.val := fun j => by omega
       simp [he,hz]
   rw [hR,hL]
-  change 1/2*Real.sin (((i.val:ℝ)+2)*t)+1/2*Real.sin ((i.val:ℝ)*t) = _
+  change (1/2)*Real.sin (((i.val:ℝ)+2)*t)+(1/2)*Real.sin ((i.val:ℝ)*t) =
+    (1/2)*Real.sin ((i.val:ℝ)*t)+(1/2)*Real.sin (((i.val:ℝ)+2)*t)
   ring
 
 theorem finiteJacobi_eigenvector (N : ℕ) (k : Fin N) :
