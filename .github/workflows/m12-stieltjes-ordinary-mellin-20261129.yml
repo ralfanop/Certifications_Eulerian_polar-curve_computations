@@ -85,10 +85,10 @@ jobs:
           s=open('/tmp/m12-stieltjes-lean.log').read()
           assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
           a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
-          assert len(a)==len({n for n,_ in a})==59,a
+          assert len(a)==len({n for n,_ in a})==65,a
           for n,ax in a:
               assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
-          print('59/59 reports; locally uniform convergence of Euler-regularized sums remains open')
+          print('65/65 reports including quantitative second-order Lerch increment bound; convergence assembly remains open')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
