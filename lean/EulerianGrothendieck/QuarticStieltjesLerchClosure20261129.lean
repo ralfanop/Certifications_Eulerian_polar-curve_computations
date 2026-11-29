@@ -65,33 +65,45 @@ theorem lerch_local_limit :
   rw [← lerch_telescope n w]
   simpa [dist_eq_norm, add_sub_add_left_eq_sub] using hh
 
+/-- On the domain of absolute convergence, the Euler-regularized sums
+converge to the genuine Hurwitz difference. The correction vanishes
+independently of any assertion about the Hurwitz derivative at zero. -/
 theorem lerch_right_limit (s : ℂ) (hs : 1 < s.re) :
     Tendsto (fun n => lerchApprox n s) atTop (𝓝 (hurwitzDifference s)) := by
-  have h1 := hasSum_hurwitzZeta_of_one_lt_re (a := (1/4:ℝ)) (by norm_num) hs
-  have h3 := hasSum_hurwitzZeta_of_one_lt_re (a := (3/4:ℝ)) (by norm_num) hs
-  have hh := (h1.sub h3).tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)
+  let f : ℕ → ℂ := fun k => 1 / ((k:ℂ) + ((1/4:ℝ):ℂ)) ^ s -
+    1 / ((k:ℂ) + ((3/4:ℝ):ℂ)) ^ s
+  have hsum : HasSum f (hurwitzDifference s) := difference_series hs
+  have hh : Tendsto (fun n : ℕ => ∑ k ∈ Finset.range (n+1), f k)
+      atTop (𝓝 (hurwitzDifference s)) :=
+    hsum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)
   have ht : Tendsto (fun n : ℕ => Complex.exp (-s*(Real.log (n:ℝ):ℂ))) atTop (𝓝 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
-    have ht' := (Real.tendsto_rpow_neg_atTop (show 0 < s.re by linarith)).comp
-      tendsto_natCast_atTop_atTop
+    have ht' : Tendsto (fun n : ℕ => (n:ℝ)^(-s.re)) atTop (𝓝 0) :=
+      (tendsto_rpow_neg_atTop (show 0 < s.re by linarith)).comp
+        tendsto_natCast_atTop_atTop
     apply ht'.congr'
     filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
     have hpos : 0 < (n:ℝ) := by exact_mod_cast hn
+    change (n:ℝ)^(-s.re) = ‖Complex.exp (-s*(Real.log (n:ℝ):ℂ))‖
     rw [exp_log_eq_cpow s _ hpos, Complex.norm_cpow_eq_rpow_re_of_pos hpos]
     simp
-  have hsum := hh.add (ht.const_mul (1/2:ℂ))
-  rw [mul_zero, add_zero] at hsum
-  unfold hurwitzDifference
-  apply hsum.congr'
+  have htotal := hh.add (ht.const_mul (1/2:ℂ))
+  rw [mul_zero, add_zero] at htotal
+  apply htotal.congr'
   filter_upwards [] with n
+  change (∑ k ∈ Finset.range (n+1), f k) +
+    (1/2:ℂ)*Complex.exp (-s*(Real.log (n:ℝ):ℂ)) = lerchApprox n s
   unfold lerchApprox
   congr 1
   apply Finset.sum_congr rfl
   intro k hk
-  rw [exp_log_eq_cpow s _ (by positivity), exp_log_eq_cpow s _ (by positivity)]
+  unfold f
+  rw [exp_log_eq_cpow s ((k:ℝ)+1/4) (by positivity),
+    exp_log_eq_cpow s ((k:ℝ)+3/4) (by positivity)]
+  rw [Complex.cpow_neg, Complex.cpow_neg]
   push_cast
-  rw [Complex.cpow_neg, Complex.cpow_neg, one_div, one_div]
-  ring
+  simp only [one_div]
+
 
 theorem lerch_limit_eq : EqOn lerchLimit hurwitzDifference lerchDomain := by
   have hU : IsOpen lerchDomain := isOpen_lt continuous_const Complex.continuous_re
