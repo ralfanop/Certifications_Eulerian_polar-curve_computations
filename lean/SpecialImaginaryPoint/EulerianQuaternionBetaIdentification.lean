@@ -56,7 +56,8 @@ theorem catalanBeta_measureIntegral (f : ℝ → ℝ) :
   · rw [indicator_of_notMem hx]
     have hz : catalanBetaDensity x = 0 := by
       unfold catalanBetaDensity
-      rw [if_neg hx]
+      have hn : ¬ (0 < x ∧ x < 1) := fun hh => hx ⟨hh.1,hh.2⟩
+      rw [if_neg hn]
     rw [hz,zero_mul]
 
 theorem catalanBeta_supported :
@@ -118,13 +119,13 @@ theorem compactLaw_finite (μ : Measure ℝ) [IsFiniteMeasure μ] :
     IsFiniteMeasure (compactLaw μ) := by
   constructor
   unfold compactLaw
-  rw [Measure.comap_subtype_coe_apply measurableSet_Icc]
+  rw [comap_subtype_coe_apply measurableSet_Icc]
   exact (measure_lt_top μ _)
 
 theorem compactLaw_map (μ : Measure ℝ) (h : μ (CatalanInterval)ᶜ = 0) :
     (compactLaw μ).map (Subtype.val : CatalanInterval → ℝ) = μ := by
   unfold compactLaw
-  rw [Measure.map_comap_subtype_coe measurableSet_Icc]
+  rw [map_comap_subtype_coe measurableSet_Icc]
   apply Measure.restrict_eq_self_of_ae_mem
   rw [ae_iff]
   exact h
@@ -176,7 +177,7 @@ theorem compact_power_determinacy (μ ν : Measure CatalanInterval)
       rw [he,map_add,map_add,hp,hq]
     | monomial n a =>
       simp only [compactIntegral_apply,Polynomial.toContinuousMapOn_apply,
-        Polynomial.eval_monomial]
+        Polynomial.toContinuousMap_apply, Polynomial.eval_monomial]
       rw [integral_const_mul,integral_const_mul,h n]
   have hclosed : IsClosed {f : C(CatalanInterval,ℝ) |
       compactIntegral μ f = compactIntegral ν f} :=
@@ -305,8 +306,11 @@ theorem pade_tendsto_Haar_nonneg (s : ℝ) (hs : 0 ≤ s) :
   · subst s
     have he : haarPadeParameter 0 = 0 := by norm_num [haarPadeParameter]
     rw [he,haarTransform_zero]
-    simpa only [padeIter_zero_parameter] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℕ => (1:ℝ)) atTop (𝓝 1))
+    have hf : padeIter 0 = (fun _ : ℕ => (1:ℝ)) := by
+      funext n
+      exact padeIter_zero_parameter n
+    rw [hf]
+    exact tendsto_const_nhds
   · have hr := haarPadeParameter_pos_lt_one s h
     have he := pade_tendsto_Haar (haarPadeParameter s) hr.1 hr.2
     rwa [haarPadeParameter_inverse s hs] at he
