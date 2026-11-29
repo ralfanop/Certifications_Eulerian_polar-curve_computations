@@ -31,7 +31,6 @@ theorem FE_hasSum_square (t : ℂ) :
   have ht : (t^2)^(n+1)=t^(2*n+1)*t := by
     rw [← pow_mul,← pow_succ]
     congr 1
-    omega
   rw [div_pow,h2,ht]
   field_simp [hf,hp] <;> ring
 
@@ -199,7 +198,7 @@ theorem dtail_bound (n : ℕ) (w : ℂ) (hw : ‖w‖ ≤ 4) : ‖dtail n w‖ �
   unfold dtail
   rw [norm_mul,norm_mul,norm_ctail,norm_pow]
   have hn : ‖(n+2:ℂ)‖=(n:ℝ)+2 := by
-    first | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+2)) | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+1))
+    first | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+2)) | simpa only [Nat.cast_add,Nat.cast_one] using (Complex.norm_natCast (n+1))
   rw [hn]
   calc
     _ ≤ (1/((4:ℝ)^(n+1)*((2*n+3).factorial:ℝ)))*((n:ℝ)+2)*4^(n+1) := by
@@ -212,9 +211,9 @@ theorem ddtail_bound (n : ℕ) (w : ℂ) (hw : ‖w‖ ≤ 4) : ‖ddtail n w‖
   unfold ddtail
   rw [norm_mul,norm_mul,norm_mul,norm_ctail,norm_pow]
   have hn : ‖(n+2:ℂ)‖=(n:ℝ)+2 := by
-    first | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+2)) | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+1))
+    first | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+2)) | simpa only [Nat.cast_add,Nat.cast_one] using (Complex.norm_natCast (n+1))
   have hn' : ‖(n+1:ℂ)‖=(n:ℝ)+1 := by
-    first | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+2)) | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+1))
+    first | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+2)) | simpa only [Nat.cast_add,Nat.cast_one] using (Complex.norm_natCast (n+1))
   rw [hn,hn']
   calc
     _ ≤ (1/((4:ℝ)^(n+1)*((2*n+3).factorial:ℝ)))*((n:ℝ)+2)*((n:ℝ)+1)*4^n := by
