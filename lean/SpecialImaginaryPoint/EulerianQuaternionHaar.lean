@@ -119,7 +119,7 @@ def quaternionLeftIso (q : ℍ) (hq : ‖q‖=1) : ℍ ≃ₗᵢ[ℝ] ℍ := by
     right_inv := fun x => by dsimp; rw [← mul_assoc,mul_inv_cancel₀ hn,one_mul]
     map_add' := fun x y => mul_add q x y
     map_smul' := fun c x => by simp [mul_smul_comm]
-    }
+    },
     norm_map' := fun x => by dsimp; rw [norm_mul,hq,one_mul] }
 
 def quaternionRightIso (q : ℍ) (hq : ‖q‖=1) : ℍ ≃ₗᵢ[ℝ] ℍ := by
@@ -131,7 +131,7 @@ def quaternionRightIso (q : ℍ) (hq : ‖q‖=1) : ℍ ≃ₗᵢ[ℝ] ℍ := by
     right_inv := fun x => by dsimp; rw [mul_assoc,inv_mul_cancel₀ hn,mul_one]
     map_add' := fun x y => add_mul x y q
     map_smul' := fun c x => by simp [smul_mul_assoc]
-    }
+    },
     norm_map' := fun x => by dsimp; rw [norm_mul,hq,mul_one] }
 
 def quaternionHaar : Measure (UnitSphere ℍ) := normalizedSphereVolume
