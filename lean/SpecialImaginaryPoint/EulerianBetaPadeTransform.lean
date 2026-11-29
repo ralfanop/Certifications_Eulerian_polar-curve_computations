@@ -56,9 +56,11 @@ theorem sinSquare_image :
   · intro hx
     have hs : 0 < Real.sqrt x := Real.sqrt_pos.2 hx.1
     have hs1 : Real.sqrt x < 1 := by
+      have hx1 : x < 1 := hx.2
       nlinarith [Real.sq_sqrt hx.1.le,Real.sqrt_nonneg x]
     refine ⟨Real.arcsin (Real.sqrt x),⟨Real.arcsin_pos.2 hs,
       Real.arcsin_lt_pi_div_two.2 hs1⟩,?_⟩
+    change Real.sin (Real.arcsin (Real.sqrt x))^2 = x
     rw [Real.sin_arcsin (by linarith) hs1.le,Real.sq_sqrt hx.1.le]
 
 theorem sinSquare_injOn :
@@ -98,6 +100,7 @@ theorem catalanBeta_setIntegral (f : ℝ → ℝ) :
   rw [h]
   apply setIntegral_congr_fun measurableSet_Ioo
   intro t ht
+  change |2*Real.sin t*Real.cos t| • (catalanBetaDensity (Real.sin t^2)*f (Real.sin t^2)) = _
   rw [smul_eq_mul,← mul_assoc,catalanBeta_sine_density t ht]
 
 theorem beta_transform_half (s : ℝ) :
@@ -120,8 +123,9 @@ theorem weightedResolvent_half (s : ℝ) (hs : 0 ≤ s) :
       ∫ t in (Real.pi/2)..Real.pi, f t := by
     simp_rw [hsymmetric] at h
     convert h using 1 <;> ring
-  have ha := intervalIntegral.integral_add_adjacent_intervals
-    (hc.intervalIntegrable 0 (Real.pi/2)) (hc.intervalIntegrable (Real.pi/2) Real.pi)
+  have hleft : IntervalIntegrable f volume 0 (Real.pi/2) := hc.intervalIntegrable _ _
+  have hright : IntervalIntegrable f volume (Real.pi/2) Real.pi := hc.intervalIntegrable _ _
+  have ha := intervalIntegral.integral_add_adjacent_intervals hleft hright
   rw [← hh] at ha
   unfold weightedResolvent
   change (2/Real.pi)*(∫ t in (0:ℝ)..Real.pi, f t) = _
@@ -131,6 +135,7 @@ theorem weightedResolvent_half (s : ℝ) (hs : 0 ≤ s) :
   apply setIntegral_congr_fun measurableSet_Ioo
   intro t ht
   dsimp [f,weightedIntegrand,stieltjesDen]
+  simp only [Nat.mul_zero,pow_zero,one_mul]
   ring
 
 theorem beta_density_transform_exact (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :
