@@ -104,7 +104,7 @@ theorem rotationTest_derivative (j : Fin 3) (k : ℕ) (t : ℝ) (q : UnitSphere 
       ((Real.hasDerivAt_cos t).mul_const (qi j q))) using 1 <;> ring
   unfold rotationTest rotationDerivative
   convert (ha.pow (k+1)).mul hb using 1 <;>
-    simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, pow_succ] <;> ring
+    simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, pow_succ, Pi.mul_apply, Pi.pow_apply] <;> ring
 
 theorem rotationDerivative_bound (j : Fin 3) (k : ℕ) (t : ℝ) (q : UnitSphere ℍ) :
     ‖rotationDerivative j k t q‖ ≤ (k:ℝ)+2 := by
@@ -114,7 +114,8 @@ theorem rotationDerivative_bound (j : Fin 3) (k : ℕ) (t : ℝ) (q : UnitSphere
     pow_le_one₀ (abs_nonneg _) (rotB_abs_le j t q)
   have hc : ((k:ℝ)+1)*|rotA j t q|^k*|rotB j t q|^2 ≤ (k:ℝ)+1 := by
     calc
-      _ ≤ ((k:ℝ)+1)*1*1 := by gcongr <;> positivity
+      _ ≤ ((k:ℝ)+1)*1*1 := by
+        gcongr
       _ = _ := by ring
   rw [Real.norm_eq_abs]
   unfold rotationDerivative
@@ -206,15 +207,16 @@ theorem quaternionRealMoment_recurrence (k : ℕ) :
         filter_upwards [] with q
         exact hpoint q
       _ = _ := by
-        rw [integral_add ((hr.add (hi 0)).add (hi 1)) (hi 2),
-          integral_add (hr.add (hi 0)) (hi 1),integral_add hr (hi 0)]
+        have h01 : Integrable (fun q => qr q^(k+2)+qr q^k*qi 0 q^2) quaternionHaar := hr.add (hi 0)
+        have h012 : Integrable (fun q => qr q^(k+2)+qr q^k*qi 0 q^2+qr q^k*qi 1 q^2) quaternionHaar := h01.add (hi 1)
+        rw [integral_add h012 (hi 2), integral_add h01 (hi 1), integral_add hr (hi 0)]
   linear_combination (quaternionMixedMoment_identity 0 k) +
     (quaternionMixedMoment_identity 1 k) + (quaternionMixedMoment_identity 2 k) -
     ((k:ℝ)+1)*he
 
 theorem quaternionSquareLaw_moments (n : ℕ) :
     (∫ t, t^n ∂quaternionSquareLaw) = catMoment n := by
-  rw [quaternionSquareLaw_integral _ (continuous_id.pow n).measurable]
+  rw [quaternionSquareLaw_integral (fun t : ℝ => t^n) (by fun_prop)]
   simp only [← pow_mul]
   change quaternionRealMoment (2*n) = catMoment n
   induction n with
