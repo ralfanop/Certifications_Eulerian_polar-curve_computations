@@ -62,6 +62,41 @@ theorem evanescent_pairing_real (w : ℝ) (a : ℂ) :
   rw [mul_assoc,ha]
   simp [Complex.mul_im]
 
+
+/-- Absolute convergence on the spectral trace space, with independent
+incoming and testing amplitudes and arbitrary complex admittance. -/
+theorem modal_pairing_majorant (d a b : ℂ) (m : ℝ)
+    (hm : 0 ≤ m) (hd : ‖d‖ ≤ m) :
+    ‖d*a*star b‖ ≤ m*‖a‖^2 + m*‖b‖^2 := by
+  have h : ‖a‖*‖b‖ ≤ ‖a‖^2+‖b‖^2 := by
+    nlinarith [sq_nonneg (‖a‖-‖b‖),sq_nonneg ‖a‖,sq_nonneg ‖b‖]
+  calc
+    ‖d*a*star b‖ = ‖d‖*(‖a‖*‖b‖) := by
+      rw [norm_mul,norm_mul,norm_star,mul_assoc]
+    _ ≤ m*(‖a‖*‖b‖) :=
+      mul_le_mul_of_nonneg_right hd (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+    _ ≤ _ := by
+      simpa only [mul_add] using mul_le_mul_of_nonneg_left h hm
+
+theorem modal_pairing_absolute_summable {ι : Type*}
+    (d a b : ι → ℂ) (m : ι → ℝ)
+    (hm : ∀ i, 0 ≤ m i) (hd : ∀ i, ‖d i‖ ≤ m i)
+    (ha : Summable (fun i => m i*‖a i‖^2))
+    (hb : Summable (fun i => m i*‖b i‖^2)) :
+    Summable (fun i => ‖d i*a i*star (b i)‖) := by
+  apply Summable.of_norm_bounded (ha.add hb)
+  intro i
+  rw [Real.norm_of_nonneg (norm_nonneg _)]
+  exact modal_pairing_majorant _ _ _ _ (hm i) (hd i)
+
+theorem modal_pairing_summable {ι : Type*}
+    (d a b : ι → ℂ) (m : ι → ℝ)
+    (hm : ∀ i, 0 ≤ m i) (hd : ∀ i, ‖d i‖ ≤ m i)
+    (ha : Summable (fun i => m i*‖a i‖^2))
+    (hb : Summable (fun i => m i*‖b i‖^2)) :
+    Summable (fun i => d i*a i*star (b i)) :=
+  (modal_pairing_absolute_summable d a b m hm hd ha hb).of_norm
+
 end Manuscript15.ExactModalAdmittance20261129
 
 #print axioms Manuscript15.ExactModalAdmittance20261129.tm_from_divergence
@@ -72,3 +107,6 @@ end Manuscript15.ExactModalAdmittance20261129
 #print axioms Manuscript15.ExactModalAdmittance20261129.propagating_weights_positive
 #print axioms Manuscript15.ExactModalAdmittance20261129.propagating_radiative_pairing
 #print axioms Manuscript15.ExactModalAdmittance20261129.evanescent_pairing_real
+#print axioms Manuscript15.ExactModalAdmittance20261129.modal_pairing_majorant
+#print axioms Manuscript15.ExactModalAdmittance20261129.modal_pairing_absolute_summable
+#print axioms Manuscript15.ExactModalAdmittance20261129.modal_pairing_summable
