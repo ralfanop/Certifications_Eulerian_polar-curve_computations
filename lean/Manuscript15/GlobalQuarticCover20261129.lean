@@ -8,6 +8,8 @@ noncomputable section
 namespace Manuscript15.GlobalQuarticCover20261129
 open Manuscript15.QuarticSchemeRamification20261128
 
+set_option maxHeartbeats 2000000 in
+set_option synthInstance.maxHeartbeats 200000 in
 theorem prime_chart_cover (P : Ideal (ConeRing 0 1)) [P.IsPrime]
     (hA : coneImage 0 ∈ P) (hC : coneImage 2 ∈ P) :
     ∀ i : Fin 4, cx 0 1 i ∈ P := by
@@ -20,23 +22,34 @@ theorem prime_chart_cover (P : Ideal (ConeRing 0 1)) [P.IsPrime]
     let j : ℂ →+* (ConeRing 0 1 ⧸ P) :=
       Q.comp ((Ideal.Quotient.mk (coneIdeal 0 1)).comp MvPolynomial.C)
     intro he
-    have h := j.injective (show j 2=j 0 by simpa using he)
+    have hj : j (2:ℂ)=j 0 := by
+      rw [map_ofNat,map_zero]
+      exact he
+    have h := j.injective hj
     norm_num at h
   have hrel := cone_ring_relations 0 1
   have hbc : b^2=a*c := by
-    simpa [a,b,c,Q] using congrArg Q hrel.1
+    have he := congrArg (fun x : ConeRing 0 1 => Q x) hrel.1
+    simp only [map_pow,map_mul] at he
+    exact he
   have hd : d^2=a^2+c^2 := by
     have h0 : cc 0 1 0=0 := by simp [cc]
     have h1 : cc 0 1 1=1 := by simp [cc]
     have he : cx 0 1 3^2=cx 0 1 0^2+cx 0 1 2^2 := by
       simpa [h0,h1] using hrel.2
-    simpa [a,c,d,Q] using congrArg Q he
+    have he' := congrArg (fun x : ConeRing 0 1 => Q x) he
+    simp only [map_pow,map_add] at he'
+    exact he'
   have ha : (a-c)^2=0 := by
     have he := (Ideal.Quotient.eq_zero_iff_mem (I := P)).2 hA
-    simpa [coneImage,a,c,Q] using he
+    change Q ((cx 0 1 0-cx 0 1 2)^2)=0 at he
+    rw [map_pow,map_sub] at he
+    exact he
   have hc : 2*b^2=0 := by
     have he := (Ideal.Quotient.eq_zero_iff_mem (I := P)).2 hC
-    simpa [coneImage,b,Q] using he
+    change Q (2*cx 0 1 1^2)=0 at he
+    rw [map_mul,map_ofNat,map_pow] at he
+    exact he
   obtain ⟨ha,hb,hc,hd⟩ := no_basepoint_over_domain a b c d h2 hbc hd ha hc
   intro i
   apply (Ideal.Quotient.eq_zero_iff_mem (I := P)).1
