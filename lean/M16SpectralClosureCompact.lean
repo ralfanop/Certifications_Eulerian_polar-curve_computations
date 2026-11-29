@@ -228,7 +228,7 @@ theorem hodge_level_injective (i j : HodgeIndex) :
   · intro h
     simp [hodgeEigen,h]
 
-theorem hodge_level_card_equiv (n : ℕ) :
+def hodge_level_card_equiv (n : ℕ) :
     {j : HodgeIndex // j.1 = n} ≃ Fin (2*((n+2)^2-1)) where
   toFun j := j.property ▸ j.val.2
   invFun k := ⟨⟨n,k⟩,rfl⟩
@@ -238,7 +238,7 @@ theorem hodge_level_card_equiv (n : ℕ) :
     rfl
   right_inv k := rfl
 
-theorem dirac_level_card_equiv (n : ℕ) (s : Bool) :
+def dirac_level_card_equiv (n : ℕ) (s : Bool) :
     {j : DiracIndex // j.1 = n ∧ j.2.1 = s} ≃ Fin ((n+1)*(n+2)) where
   toFun j := j.property.1 ▸ j.val.2.2
   invFun k := ⟨⟨n,s,k⟩,rfl,rfl⟩
