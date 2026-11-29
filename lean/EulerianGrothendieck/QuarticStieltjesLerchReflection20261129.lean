@@ -193,6 +193,97 @@ theorem differentiated_completed (d : ℂ)
   field_simp [hp] at hh ⊢
   linear_combination -hh + (Real.pi:ℂ)*hlog4
 
+/-- Euler-regularized finite sums, with N=n+1 to include precisely the
+factors of GammaSeq n. The use of n instead of n+1 in the tail is legitimate
+for n>0 and yields the exact Euler-product derivative. -/
+def lerchApprox (n : ℕ) (s : ℂ) : ℂ :=
+  (∑ k ∈ Finset.range (n+1),
+    (Complex.exp (-s * (Real.log ((k:ℝ)+1/4):ℂ)) -
+     Complex.exp (-s * (Real.log ((k:ℝ)+3/4):ℂ)))) +
+    (1/2:ℂ)*Complex.exp (-s*(Real.log (n:ℝ):ℂ))
+
+theorem lerchApprox_zero (n : ℕ) : lerchApprox n 0 = 1/2 := by
+  simp [lerchApprox]
+
+theorem lerchApprox_entire (n : ℕ) : Differentiable ℂ (lerchApprox n) := by
+  unfold lerchApprox
+  fun_prop
+
+theorem lerchApprox_derivative (n : ℕ) :
+    HasDerivAt (lerchApprox n)
+      (∑ k ∈ Finset.range (n+1),
+         ((Real.log ((k:ℝ)+3/4):ℂ) - (Real.log ((k:ℝ)+1/4):ℂ)) -
+        (Real.log (n:ℝ):ℂ)/2) 0 := by
+  have hExp (x : ℝ) :
+      HasDerivAt (fun s : ℂ => Complex.exp (-s*(Real.log x:ℂ)))
+        (-(Real.log x:ℂ)) 0 := by
+    simpa using ((hasDerivAt_id (0:ℂ)).neg.mul_const (Real.log x:ℂ)).cexp
+  have hSum : HasDerivAt (fun s : ℂ =>
+      ∑ k ∈ Finset.range (n+1),
+        (Complex.exp (-s*(Real.log ((k:ℝ)+1/4):ℂ)) -
+         Complex.exp (-s*(Real.log ((k:ℝ)+3/4):ℂ))))
+      (∑ k ∈ Finset.range (n+1),
+         ((Real.log ((k:ℝ)+3/4):ℂ) - (Real.log ((k:ℝ)+1/4):ℂ))) 0 := by
+    apply HasDerivAt.fun_sum
+    intro k _
+    convert (hExp ((k:ℝ)+1/4)).sub (hExp ((k:ℝ)+3/4)) using 1
+    ring
+  convert hSum.add ((hExp (n:ℝ)).const_mul (1/2:ℂ)) using 1
+  ring
+
+theorem euler_product_log (n : ℕ) (hn : 0 < n) :
+    Real.log (Real.GammaSeq (1/4) n / Real.GammaSeq (3/4) n) =
+      (∑ k ∈ Finset.range (n+1),
+        (Real.log ((k:ℝ)+3/4) - Real.log ((k:ℝ)+1/4))) -
+      Real.log (n:ℝ)/2 := by
+  have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
+  have hf : (n.factorial:ℝ) ≠ 0 := by positivity
+  have h1 : (∏ k ∈ Finset.range (n+1), ((k:ℝ)+1/4)) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr (fun k _ => by positivity)
+  have h3 : (∏ k ∈ Finset.range (n+1), ((k:ℝ)+3/4)) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr (fun k _ => by positivity)
+  unfold Real.GammaSeq
+  simp only [add_comm (1/4:ℝ), add_comm (3/4:ℝ)]
+  rw [Real.log_div (div_ne_zero (mul_ne_zero (by positivity) hf) h1)
+      (div_ne_zero (mul_ne_zero (by positivity) hf) h3),
+    Real.log_div (mul_ne_zero (by positivity) hf) h1,
+    Real.log_div (mul_ne_zero (by positivity) hf) h3,
+    Real.log_mul (by positivity) hf, Real.log_mul (by positivity) hf,
+    Real.log_rpow hn', Real.log_rpow hn',
+    Real.log_prod (fun k _ => by positivity), Real.log_prod (fun k _ => by positivity),
+    Finset.sum_sub_distrib]
+  ring
+
+theorem lerchApprox_derivatives_limit :
+    Tendsto (fun n => deriv (lerchApprox n) 0) atTop
+      (𝓝 ((Real.log (Real.Gamma (1/4)) - Real.log (Real.Gamma (3/4)):ℝ):ℂ)) := by
+  have h := Complex.continuous_ofReal.continuousAt.tendsto.comp gamma_ratio_log_limit
+  apply h.congr'
+  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+  rw [(lerchApprox_derivative n).deriv, euler_product_log n hn]
+  push_cast
+  ring
+
+/-- The remaining analytic obligation is explicit: locally uniform convergence
+of the actual Euler-regularized sums to the Hurwitz difference. -/
+theorem lerch_from_locally_uniform
+    (h : TendstoLocallyUniformlyOn lerchApprox hurwitzDifference atTop
+      {s : ℂ | -1 < s.re}) :
+    HasDerivAt hurwitzDifference
+      ((Real.log (Real.Gamma (1/4)) - Real.log (Real.Gamma (3/4)):ℝ):ℂ) 0 := by
+  have hU : IsOpen {s : ℂ | -1 < s.re} :=
+    isOpen_lt continuous_const Complex.continuous_re
+  have hd := h.deriv (Eventually.of_forall (fun n => (lerchApprox_entire n).differentiableOn)) hU
+  have hv := hd.tendsto_at (show (0:ℂ) ∈ {s : ℂ | -1 < s.re} by norm_num)
+  have he := tendsto_nhds_unique hv lerchApprox_derivatives_limit
+  exact he ▸ (difference_entire 0).hasDerivAt
+
+#print axioms lerchApprox_zero
+#print axioms lerchApprox_entire
+#print axioms lerchApprox_derivative
+#print axioms euler_product_log
+#print axioms lerchApprox_derivatives_limit
+#print axioms lerch_from_locally_uniform
 #print axioms betaD_entire
 #print axioms scale_four
 #print axioms exp_scale
