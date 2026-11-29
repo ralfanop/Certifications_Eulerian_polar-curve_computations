@@ -147,8 +147,8 @@ theorem Lfive_right (s : ℂ) (hs : 1 < s.re) :
     rw [show 5*(n:ℝ)+k = 5*((n:ℝ)+(k:ℝ)/5) by ring,
       Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (by norm_num : (0:ℝ) ≤ 5) (by positivity)]
     push_cast
-    rw [Complex.cpow_neg, one_div]
-    rfl
+    simp only [Complex.cpow_neg, one_div]
+    congr 1 <;> ring
   have hsum := (((h 1 (by omega) (by omega)).sub (h 2 (by omega) (by omega))).sub
     (h 3 (by omega) (by omega))).add (h 4 (by omega) (by omega))
   convert hsum using 1
@@ -326,7 +326,8 @@ theorem integral_tail_bound (N : ℕ) :
 theorem kernel_tail_zero :
     Tendsto (fun N : ℕ => ∫ x in (0:ℝ)..1, kernel x*x^(5*N)) atTop (𝓝 0) := by
   have hN : Tendsto (fun N : ℕ => (5:ℝ)*N+1) atTop atTop :=
-    ((tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num : (0:ℝ) < 5)).atTop_add_const_right 1)
+    tendsto_atTop_add_const_right _ _
+      (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num : (0:ℝ) < 5))
   have h := tendsto_inv_atTop_zero.comp hN
   apply squeeze_zero (fun n => (integral_tail_bound n).1) (fun n => (integral_tail_bound n).2)
   simpa [one_div] using h
