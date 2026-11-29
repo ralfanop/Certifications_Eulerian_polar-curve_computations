@@ -200,4 +200,58 @@ theorem dirac_compact_inverse (b : HilbertBasis DiracIndex ℂ E) :
 #print axioms hodge_inverse_finite
 #print axioms hodge_compact_inverse
 #print axioms dirac_compact_inverse
+
+/-- An eigengraph vector has no coefficients outside its spectral level. -/
+theorem eigengraph_support (b : HilbertBasis ι ℂ E) (lam : ι → ℝ)
+    (x : E) (μ : ℝ) (h : (x,(μ : ℂ) • x) ∈ spectralGraph b lam)
+    (j : ι) (hj : lam j ≠ μ) : b.repr x j = 0 := by
+  have hh := (mem_spectralGraph b lam _ _).mp h j
+  have he : (μ : ℂ) * b.repr x j = (lam j : ℂ) * b.repr x j := by
+    simpa using hh
+  have hz : ((μ : ℂ) - (lam j : ℂ)) * b.repr x j = 0 := by
+    rw [sub_mul,he,sub_self]
+  refine (mul_eq_zero.mp hz).resolve_left ?_
+  intro h0
+  have h1 : (μ : ℂ) = (lam j : ℂ) := sub_eq_zero.mp h0
+  exact hj (by exact_mod_cast h1.symm)
+
+theorem hodge_level_injective (i j : HodgeIndex) :
+    hodgeEigen i = hodgeEigen j ↔ i.1 = j.1 := by
+  constructor
+  · intro h
+    unfold hodgeEigen at h
+    have hi : 0 ≤ (i.1 : ℝ) + 2 := by positivity
+    have hj : 0 ≤ (j.1 : ℝ) + 2 := by positivity
+    have he := (sq_eq_sq₀ hi hj).mp h
+    have hh : (i.1 : ℝ) = (j.1 : ℝ) := by linarith
+    exact_mod_cast hh
+  · intro h
+    simp [hodgeEigen,h]
+
+theorem hodge_level_card_equiv (n : ℕ) :
+    {j : HodgeIndex // j.1 = n} ≃ Fin (2*((n+2)^2-1)) where
+  toFun j := j.property ▸ j.val.2
+  invFun k := ⟨⟨n,k⟩,rfl⟩
+  left_inv j := by
+    rcases j with ⟨⟨m,k⟩,h⟩
+    subst m
+    rfl
+  right_inv k := rfl
+
+theorem dirac_level_card_equiv (n : ℕ) (s : Bool) :
+    {j : DiracIndex // j.1 = n ∧ j.2.1 = s} ≃ Fin ((n+1)*(n+2)) where
+  toFun j := j.property.1 ▸ j.val.2.2
+  invFun k := ⟨⟨n,s,k⟩,rfl,rfl⟩
+  left_inv j := by
+    rcases j with ⟨⟨m,t,k⟩,hm,ht⟩
+    subst m
+    subst t
+    rfl
+  right_inv k := rfl
+
+#print axioms eigengraph_support
+#print axioms hodge_level_injective
+#print axioms hodge_level_card_equiv
+#print axioms dirac_level_card_equiv
+
 end M16SpectralClosureCompact
