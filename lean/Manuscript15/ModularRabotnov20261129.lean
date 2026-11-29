@@ -77,7 +77,7 @@ def u (n : ℕ) : ℝ := ((n:ℝ)+2)^2/((2*n+3).factorial:ℝ)
 
 theorem u_nonneg (n : ℕ) : 0 ≤ u n := by unfold u; positivity
 
-theorem u_zero : u 0=2/3 := by norm_num [u,Nat.factorial]
+theorem u_zero : u 0=2/3 := by norm_num [u]
 
 theorem u_ratio (n : ℕ) : u (n+1) ≤ (9/80:ℝ)*u n := by
   unfold u
@@ -133,6 +133,139 @@ theorem criterion_from_bound (d e : ℂ) (h : ‖d-1‖+‖e‖ ≤ 160/213) :
   rw [Complex.add_re,Complex.one_re]
   linarith [(abs_le.mp hre).1]
 
+
+def ctail (n : ℕ) : ℂ := 1/((4:ℂ)^(n+1)*((2*n+3).factorial:ℂ))
+def tail (n : ℕ) (w : ℂ) : ℂ := ctail n*w^(n+2)
+def dtail (n : ℕ) (w : ℂ) : ℂ := ctail n*(n+2)*w^(n+1)
+def ddtail (n : ℕ) (w : ℂ) : ℂ := ctail n*(n+2)*(n+1)*w^n
+
+theorem tail_eq (n : ℕ) (w : ℂ) : tail n w=term (n+1) w := by
+  unfold tail ctail term
+  rw [show 2*(n+1)+1=2*n+3 by omega]
+  ring
+
+theorem FE_eq_tail (w : ℂ) : FE w=w+∑' n, tail n w := by
+  unfold FE
+  rw [(FE_summable w).tsum_eq_zero_add]
+  simp only [tail_eq,term,pow_zero,pow_one,one_mul,Nat.zero_add,Nat.mul_zero,Nat.factorial_one,Nat.cast_one,div_one]
+
+theorem tail_deriv (n : ℕ) (w : ℂ) : HasDerivAt (tail n) (dtail n w) w := by
+  convert (hasDerivAt_pow (n+2) w).const_mul (ctail n) using 1
+  · rfl
+  · simp [dtail,Nat.cast_add,Nat.cast_ofNat,mul_assoc]
+
+theorem dtail_deriv (n : ℕ) (w : ℂ) : HasDerivAt (dtail n) (ddtail n w) w := by
+  convert (hasDerivAt_pow (n+1) w).const_mul (ctail n*(n+2)) using 1
+  · rfl
+  · simp [ddtail,Nat.cast_add,mul_assoc]
+
+theorem norm_ctail (n : ℕ) : ‖ctail n‖=1/((4:ℝ)^(n+1)*((2*n+3).factorial:ℝ)) := by
+  simp [ctail,norm_div,norm_mul,norm_pow,Complex.norm_natCast]
+
+def m1 (n : ℕ) : ℝ := ((n:ℝ)+2)/((2*n+3).factorial:ℝ)
+def m2 (n : ℕ) : ℝ := ((n:ℝ)+2)*((n:ℝ)+1)/((2*n+3).factorial:ℝ)
+
+theorem majorant_split (n : ℕ) : m1 n+m2 n=u n := by
+  unfold m1 m2 u
+  ring
+
+theorem majorant1_summable : Summable m1 := by
+  apply Summable.of_norm_bounded u_summable
+  intro n
+  rw [Real.norm_eq_abs,abs_of_nonneg (by unfold m1; positivity),← majorant_split]
+  have h : 0 ≤ m2 n := by unfold m2; positivity
+  linarith
+
+theorem majorant2_summable : Summable m2 := by
+  apply Summable.of_norm_bounded u_summable
+  intro n
+  rw [Real.norm_eq_abs,abs_of_nonneg (by unfold m2; positivity),← majorant_split]
+  have h : 0 ≤ m1 n := by unfold m1; positivity
+  linarith
+
+theorem dtail_bound (n : ℕ) (w : ℂ) (hw : ‖w‖ ≤ 4) : ‖dtail n w‖ ≤ m1 n := by
+  unfold dtail
+  rw [norm_mul,norm_mul,norm_ctail,norm_pow]
+  have hn : ‖(n+2:ℂ)‖=(n:ℝ)+2 := by
+    rw [← Nat.cast_add,Complex.norm_natCast,Nat.cast_add]
+    norm_num
+  rw [hn]
+  calc
+    _ ≤ (1/((4:ℝ)^(n+1)*((2*n+3).factorial:ℝ)))*((n:ℝ)+2)*4^(n+1) := by
+      gcongr
+    _ = m1 n := by
+      unfold m1
+      field_simp <;> ring
+
+theorem ddtail_bound (n : ℕ) (w : ℂ) (hw : ‖w‖ ≤ 4) : ‖ddtail n w‖ ≤ m2 n/4 := by
+  unfold ddtail
+  rw [norm_mul,norm_mul,norm_mul,norm_ctail,norm_pow]
+  have hn : ‖(n+2:ℂ)‖=(n:ℝ)+2 := by
+    rw [← Nat.cast_add,Complex.norm_natCast,Nat.cast_add]
+    norm_num
+  have hn' : ‖(n+1:ℂ)‖=(n:ℝ)+1 := by
+    rw [← Nat.cast_add,Complex.norm_natCast,Nat.cast_add]
+    norm_num
+  rw [hn,hn']
+  calc
+    _ ≤ (1/((4:ℝ)^(n+1)*((2*n+3).factorial:ℝ)))*((n:ℝ)+2)*((n:ℝ)+1)*4^n := by
+      gcongr
+    _ = m2 n/4 := by
+      unfold m2
+      rw [pow_succ]
+      field_simp <;> ring
+
+theorem FE_deriv (w : ℂ) (hw : ‖w‖ < 4) :
+    HasDerivAt FE (1+∑' n, dtail n w) w := by
+  have h := hasDerivAt_tsum_of_isPreconnected (g := tail) (g' := dtail)
+    (t := Metric.ball (0:ℂ) 4) (y₀ := (0:ℂ)) majorant1_summable
+    Metric.isOpen_ball (convex_ball (0:ℂ) 4).isPreconnected
+    (fun n y _ => tail_deriv n y)
+    (fun n y hy => dtail_bound n y (by have hh : ‖y‖ < 4 := by simpa [Metric.mem_ball,dist_zero_right] using hy; exact hh.le))
+    (by simp) (by simp [tail]) (by simpa [Metric.mem_ball,dist_zero_right] using hw)
+  have hd := (hasDerivAt_id w).add h
+  convert hd using 1
+  funext z
+  exact FE_eq_tail z
+
+theorem FE_second (w : ℂ) (hw : ‖w‖ < 4) :
+    HasDerivAt (deriv FE) (∑' n, ddtail n w) w := by
+  have h := hasDerivAt_tsum_of_isPreconnected (g := dtail) (g' := ddtail)
+    (t := Metric.ball (0:ℂ) 4) (y₀ := (0:ℂ)) (majorant2_summable.div_const 4)
+    Metric.isOpen_ball (convex_ball (0:ℂ) 4).isPreconnected
+    (fun n y _ => dtail_deriv n y)
+    (fun n y hy => ddtail_bound n y (by have hh : ‖y‖ < 4 := by simpa [Metric.mem_ball,dist_zero_right] using hy; exact hh.le))
+    (by simp) (by simp [dtail]) (by simpa [Metric.mem_ball,dist_zero_right] using hw)
+  have hc := h.const_add 1
+  apply hc.congr_of_eventuallyEq
+  filter_upwards [Metric.ball_mem_nhds w (by linarith : 0 < 4-‖w‖)] with z hz
+  have hz' : ‖z‖ < 4 := by
+    have hnorm : ‖z-w‖ < 4-‖w‖ := by simpa [Metric.mem_ball,dist_eq_norm] using hz
+    have htri := norm_add_le (z-w) w
+    rw [sub_add_cancel] at htri
+    linarith
+  exact (FE_deriv z hz').deriv
+
+theorem actual_derivative_bound (w : ℂ) (hw : ‖w‖ < 4) :
+    ‖deriv FE w-1‖+‖w*deriv (deriv FE) w‖ ≤ 160/213 := by
+  rw [(FE_deriv w hw).deriv,(FE_second w hw).deriv,add_sub_cancel_left,norm_mul]
+  have h1 := tsum_of_norm_bounded majorant1_summable.hasSum
+    (fun n => dtail_bound n w hw.le)
+  have h2 := tsum_of_norm_bounded (majorant2_summable.div_const 4).hasSum
+    (fun n => ddtail_bound n w hw.le)
+  rw [tsum_div_const] at h2
+  have h3 : ‖w‖*‖∑' n, ddtail n w‖ ≤ ∑' n, m2 n := by
+    calc
+      _ ≤ 4*‖∑' n, ddtail n w‖ := mul_le_mul_of_nonneg_right hw.le (norm_nonneg _)
+      _ ≤ _ := by linarith
+  have hs := majorant1_summable.tsum_add majorant2_summable
+  simp only [majorant_split] at hs
+  linarith [u_sum_bound]
+
+theorem actual_convexity_criterion (w : ℂ) (hw : ‖w‖ < 4) :
+    deriv FE w ≠ 0 ∧ 0 < (1+w*deriv (deriv FE) w/deriv FE w).re :=
+  criterion_from_bound _ _ (actual_derivative_bound w hw)
+
 end Manuscript15.ModularRabotnov20261129
 
 #print axioms Manuscript15.ModularRabotnov20261129.FE_hasSum_square
@@ -150,3 +283,17 @@ end Manuscript15.ModularRabotnov20261129
 #print axioms Manuscript15.ModularRabotnov20261129.u_summable
 #print axioms Manuscript15.ModularRabotnov20261129.u_sum_bound
 #print axioms Manuscript15.ModularRabotnov20261129.criterion_from_bound
+#print axioms Manuscript15.ModularRabotnov20261129.tail_eq
+#print axioms Manuscript15.ModularRabotnov20261129.FE_eq_tail
+#print axioms Manuscript15.ModularRabotnov20261129.tail_deriv
+#print axioms Manuscript15.ModularRabotnov20261129.dtail_deriv
+#print axioms Manuscript15.ModularRabotnov20261129.norm_ctail
+#print axioms Manuscript15.ModularRabotnov20261129.majorant_split
+#print axioms Manuscript15.ModularRabotnov20261129.majorant1_summable
+#print axioms Manuscript15.ModularRabotnov20261129.majorant2_summable
+#print axioms Manuscript15.ModularRabotnov20261129.dtail_bound
+#print axioms Manuscript15.ModularRabotnov20261129.ddtail_bound
+#print axioms Manuscript15.ModularRabotnov20261129.FE_deriv
+#print axioms Manuscript15.ModularRabotnov20261129.FE_second
+#print axioms Manuscript15.ModularRabotnov20261129.actual_derivative_bound
+#print axioms Manuscript15.ModularRabotnov20261129.actual_convexity_criterion
