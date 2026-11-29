@@ -52,7 +52,12 @@ theorem sine_beta_right {s : ℂ} (hs : 1 < s.re) :
   have h1 := (hasSum_hurwitzZeta_of_one_lt_re (a := (1/4:ℝ)) (by norm_num) hs).mul_left c
   have h3 := (hasSum_hurwitzZeta_of_one_lt_re (a := (3/4:ℝ)) (by norm_num) hs).mul_left (-c)
   have he : HasSum (fun n => f (2*n)) 0 := by
-    simp only [f, ← Nat.cast_ofNat, quarter_sine_even, Complex.ofReal_zero, zero_div]
+    have hz : (fun n : ℕ => f (2*n)) = fun _ => (0:ℂ) := by
+      funext n
+      unfold f
+      rw [quarter_sine_even]
+      simp
+    rw [hz]
     exact hasSum_zero
   have h01 : HasSum (fun n => f (2*(2*n)+1)) (c*hurwitzZeta quarter s) := by
     convert h1 using 1
@@ -173,7 +178,7 @@ theorem differentiated_completed (d : ℂ)
   have h1 : hurwitzDifference 1 = (Real.pi:ℂ) := by
     field_simp [hp] at hval
     linear_combination hval
-  have hh := hleft.unique (hright.congr_of_eventuallyEq he)
+  have hh := hleft.unique (hright.congr_of_eventuallyEq he.symm)
   simp [gammaR_two, h1, hB0, Complex.Gammaℝ_one] at hh
   have hlog : Complex.log (4*(Real.pi:ℂ)) = Complex.log 4 + Complex.log (Real.pi:ℂ) := by
     rw [← Complex.ofReal_ofNat, ← Complex.ofReal_mul, ← Complex.ofReal_log (by positivity),
