@@ -233,6 +233,42 @@ theorem weighted_traceNorm_fredholm (a κ : ℝ) (ha : 0 < a) (hk : 0 < κ)
   exact ⟨traceNorm_section_tendsto _ d,
     (fredholmSection_limit _ (weighted_spectral_data a κ ha hk) d).comp tendsto_finset_range⟩
 
+/-- Finite complex products admit a dimension-free perturbation
+bound. This is a scalar step toward arbitrary finite-rank determinants;
+it neither assumes positivity nor commutativity of the original operator. -/
+theorem finite_complex_product_bound (s : Finset ℕ) (z : ℕ → ℂ) :
+    ‖(∏ i ∈ s, (1 + z i)) - 1‖ ≤
+      Real.exp (∑ i ∈ s, ‖z i‖) - 1 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    rw [Finset.prod_insert hi,Finset.sum_insert hi,Real.exp_add]
+    let p : ℂ := ∏ j ∈ s, (1 + z j)
+    let a : ℝ := Real.exp (∑ j ∈ s, ‖z j‖)
+    change ‖(1 + z i) * p - 1‖ ≤ Real.exp ‖z i‖ * a - 1
+    have hp : ‖p‖ ≤ a := by
+      calc
+        ‖p‖ = ‖(p-1)+1‖ := by congr 1 <;> ring
+        _ ≤ ‖p-1‖ + ‖(1:ℂ)‖ := norm_add_le _ _
+        _ ≤ a := by
+          rw [norm_one]
+          change ‖p-1‖ ≤ a-1 at ih
+          linarith
+    have hq : ‖p-1‖ ≤ a-1 := ih
+    calc
+      _ = ‖(p-1) + z i * p‖ := by congr 1 <;> ring
+      _ ≤ ‖p-1‖ + ‖z i * p‖ := norm_add_le _ _
+      _ ≤ a-1 + ‖z i‖ * a := by
+        rw [norm_mul]
+        exact add_le_add hq (mul_le_mul_of_nonneg_left hp (norm_nonneg _))
+      _ = (1+‖z i‖)*a-1 := by ring
+      _ ≤ _ := by
+        have h := Real.add_one_le_exp ‖z i‖
+        have ha : 0 ≤ a := (Real.exp_pos _).le
+        have h' := mul_le_mul_of_nonneg_right h ha
+        linarith
+
 end
 end Manuscript13.EllisTraceNorm20261129
 #print axioms Manuscript13.EllisTraceNorm20261129.Op
@@ -256,3 +292,4 @@ end Manuscript13.EllisTraceNorm20261129
 #print axioms Manuscript13.EllisTraceNorm20261129.traceNorm_section_tendsto
 #print axioms Manuscript13.EllisTraceNorm20261129.weighted_traceNorm_exact
 #print axioms Manuscript13.EllisTraceNorm20261129.weighted_traceNorm_fredholm
+#print axioms Manuscript13.EllisTraceNorm20261129.finite_complex_product_bound
