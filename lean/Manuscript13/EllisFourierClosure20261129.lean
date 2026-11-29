@@ -22,7 +22,7 @@ theorem multiplier_cauchy (a x : ℝ) :
 
 theorem multiplier_integrable (a : ℝ) (ha : 0 < a) :
     Integrable (multiplier a) := by
-  have h := (cauchy_integrable a ha).ofReal
+  have h : Integrable (fun u : ℝ => (cauchy a u : ℂ)) := (cauchy_integrable a ha).ofReal
   have hc : (2*Real.pi : ℝ) ≠ 0 := by positivity
   have hi : Integrable (fun x : ℝ => (cauchy a (2*Real.pi*x) : ℂ)) := by
     first
@@ -38,7 +38,7 @@ theorem cauchy_fourier_unconditional (a q : ℝ) (ha : 0 < a) :
   have hInt : Integrable (𝓕 (green a)) := by rw [he]; exact multiplier_integrable a ha
   have hinv := (green_integrable a ha).fourierInv_fourier_eq
     hInt (hc.continuousAt (x := q))
-  rw [he, fourierInv_eq_fourier_neg, Real.fourier_real_eq_integral_exp_smul] at hinv
+  rw [he, Real.fourierInv_eq_fourier_neg, Real.fourier_real_eq_integral_exp_smul] at hinv
   have hfun : (fun x : ℝ => Complex.exp ((↑(-2*Real.pi*x*(-q)) : ℂ)*Complex.I) • multiplier a x) =
       fun x : ℝ => Complex.exp (((2*Real.pi*x)*q : ℝ)*Complex.I) * (cauchy a (2*Real.pi*x) : ℂ) := by
     funext x
@@ -89,13 +89,14 @@ theorem potential_fourier_unconditional (a q : ℝ) (ha : 0 < a) :
 theorem potential_integrable (a : ℝ) (ha : 0 < a) : Integrable (potential a) := by
   apply (cauchy_integrable a ha).mono'
   · unfold potential
+    have hd (u : ℝ) : (u^2+a^2)^2 ≠ 0 := by positivity
     exact (continuous_const.div ((continuous_id.pow 2 |>.add continuous_const).pow 2)
-      (fun u => by positivity)).aestronglyMeasurable
+      hd).aestronglyMeasurable
   · filter_upwards [] with u
     unfold potential cauchy
     rw [Real.norm_of_nonneg (by positivity)]
     have hd : 0 < u^2+a^2 := by positivity
-    rw [le_inv_iff₀ hd]
+    apply (le_div_iff₀ hd).2
     calc
       a^2 / (u^2+a^2)^2 * (u^2+a^2) = a^2/(u^2+a^2) := by field_simp [hd.ne']; ring
       _ ≤ 1 := (div_le_one hd).2 (by nlinarith [sq_nonneg u])
@@ -104,7 +105,7 @@ theorem sinc_abs_le (x : ℝ) : |sinc x| ≤ 1 := by
   by_cases hx : x = 0
   · simp [hx,sinc]
   · rw [sinc,if_neg hx,abs_div]
-    exact (div_le_one (abs_pos.mpr hx)).2 (Real.abs_sin_le_abs _)
+    exact (div_le_one (abs_pos.mpr hx)).2 Real.abs_sin_le_abs
 
 theorem cosine_product_integrable (a q : ℝ) (ha : 0 < a) :
     Integrable (fun z : ℝ × ℝ => potential a z.1 * Real.cos (z.2*q*z.1))
@@ -149,7 +150,7 @@ theorem complex_cosine_gram_re {ι : Type*} (s : Finset ι)
     (∑ i ∈ s, ∑ j ∈ s, star (c i) * c j * (Real.cos (v*(p i-p j)) : ℂ)).re =
       (∑ i ∈ s, ∑ j ∈ s, (c i).re*(c j).re*Real.cos (v*(p i-p j))) +
       (∑ i ∈ s, ∑ j ∈ s, (c i).im*(c j).im*Real.cos (v*(p i-p j))) := by
-  simp only [map_sum,Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
+  simp only [← Complex.reCLM_apply, map_sum, Complex.reCLM_apply, Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
     Complex.star_def,Complex.conj_re,Complex.conj_im,mul_zero,sub_zero]
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
@@ -199,6 +200,7 @@ theorem averagedKernel_real_positive {ι : Type*} (s : Finset ι)
     apply Finset.sum_congr rfl
     intro j h_j
     ring
+  change 0 ≤ ∑ i ∈ s, ∑ j ∈ s, c i*c j*(potential a z.1 * Real.cos (z.2*z.1*(p i-p j)))
   rw [he]
   exact mul_nonneg (by unfold potential; positivity) h
 
@@ -237,7 +239,7 @@ theorem complex_averaged_gram_re {ι : Type*} (s : Finset ι) (c : ι → ℂ)
   have he : (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*(averagedKernel a (p i-p j) : ℂ)).re =
       (∑ i ∈ s, ∑ j ∈ s, (c i).re*(c j).re*averagedKernel a (p i-p j)) +
       (∑ i ∈ s, ∑ j ∈ s, (c i).im*(c j).im*averagedKernel a (p i-p j)) := by
-    simp only [map_sum,Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
+    simp only [← Complex.reCLM_apply, map_sum, Complex.reCLM_apply, Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
       Complex.star_def,Complex.conj_re,Complex.conj_im,mul_zero,sub_zero]
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
@@ -256,7 +258,8 @@ theorem complex_averaged_gram_real {ι : Type*} (s : Finset ι) (c : ι → ℂ)
   let F : ι → ι → ℂ := fun i j => star (c i)*c j*(averagedKernel a (p i-p j) : ℂ)
   have h (i j : ι) : star (F i j) = F j i := by
     unfold F
-    simp only [star_mul,star_star,Complex.star_def,Complex.conj_ofReal]
+    simp only [star_mul,star_star]
+    rw [show star (↑(averagedKernel a (p i-p j)) : ℂ) = (↑(averagedKernel a (p i-p j)) : ℂ) from Complex.conj_ofReal _]
     rw [show p i-p j = -(p j-p i) by ring,averagedKernel_even]
     ring
   have hs : star (∑ i ∈ s, ∑ j ∈ s, F i j) = ∑ i ∈ s, ∑ j ∈ s, F i j := by
@@ -272,7 +275,8 @@ theorem actual_sinc_complex_positive {ι : Type*} (s : Finset ι) (c : ι → �
     let z := ∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*
       ((∫ u : ℝ, potential a u * sinc (u*(p i-p j))) : ℂ)
     z.im = 0 ∧ 0 ≤ z.re := by
-  dsimp
+  change (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*((∫ u : ℝ, potential a u * sinc (u*(p i-p j))) : ℂ)).im = 0 ∧
+    0 ≤ (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*((∫ u : ℝ, potential a u * sinc (u*(p i-p j))) : ℂ)).re
   simp_rw [← averagedKernel_eq_sinc a _ ha]
   exact ⟨complex_averaged_gram_real s c p a,complex_averaged_gram_re s c p a ha⟩
 
