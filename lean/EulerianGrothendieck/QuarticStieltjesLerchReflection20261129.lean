@@ -195,7 +195,7 @@ theorem differentiated_completed (d : ℂ)
   have h1 : hurwitzDifference 1 = (Real.pi:ℂ) := by
     field_simp [hp] at hval
     linear_combination hval
-  have hh := hleft.unique (hright.congr_of_eventuallyEq (by filter_upwards [he] with z hz; exact hz.trans (by ring)))
+  have hh := hleft.unique (hright.congr_of_eventuallyEq (by filter_upwards [he] with z hz; change (2 - z).Gammaℝ * hurwitzDifference (1 - z) = 2 * ((z + 1).Gammaℝ * betaD z); rw [hz]; ring))
   simp [Function.comp_def, id, gammaR_two, h1, hB0, Complex.Gammaℝ_one] at hh
   have hlog : Complex.log (4*(Real.pi:ℂ)) = Complex.log 4 + Complex.log (Real.pi:ℂ) := by
     rw [← Complex.ofReal_ofNat, ← Complex.ofReal_mul, ← Complex.ofReal_log (by positivity),
