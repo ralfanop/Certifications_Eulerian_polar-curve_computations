@@ -47,8 +47,12 @@ theorem modular_dilation : z1 = 2*z0 := by
     rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
     norm_num
   unfold z1 z0
-  field_simp [sqrt_two_ne_zero]
-  rw [h] <;> ring
+  rw [mul_div_assoc]
+  apply (eq_div_iff sqrt_two_ne_zero).2
+  calc
+    Complex.I * (Real.sqrt 2:ℂ) * (Real.sqrt 2:ℂ) =
+        Complex.I * (Real.sqrt 2:ℂ)^2 := by ring
+    _ = 2 * Complex.I := by rw [h]; ring
 
 theorem modular_pair_square : z0^2+z1^2 = -(5/2:ℂ) := by
   rw [z0_sq,z1_sq]
