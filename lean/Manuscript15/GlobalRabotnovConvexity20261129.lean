@@ -196,7 +196,7 @@ theorem strict_support (z w : ℂ) (hz : ‖z‖ < 4) (hw : ‖w‖ < ‖z‖) :
     rw [map_mul,show conj z*conj d*(d*q)= (conj d*d)*(conj z*q) by ring,
       Complex.conj_mul']
     rw [← Complex.ofReal_pow]
-    simp [Complex.mul_re]
+    rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
   have herr : (conj (z*d)*e).re ≤ ‖z‖*‖d‖*(M/2*‖q‖^2) := by
     calc
       _ ≤ ‖conj (z*d)*e‖ := Complex.re_le_norm _
