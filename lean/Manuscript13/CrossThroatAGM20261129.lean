@@ -16,12 +16,13 @@ def landen (a b t : ℝ) : ℝ := (t-a*b/t)/2
 
 theorem landen_deriv (a b t : ℝ) (ht : t ∈ Ioi (0:ℝ)) :
     HasDerivWithinAt (landen a b) ((1+a*b/t^2)/2) (Ioi 0) t := by
+  have ht' : 0 < t := ht
   have h := ((hasDerivAt_id t).sub
     ((hasDerivAt_const t (a*b)).div (hasDerivAt_id t) (ne_of_gt ht))).div_const 2
   convert h.hasDerivWithinAt using 1
   · rfl
   · simp [id_eq]
-    field_simp [ne_of_gt ht]
+    field_simp [ne_of_gt ht']
     <;> ring
 
 theorem landen_inj (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
@@ -65,7 +66,7 @@ theorem landen_jacobian_weight (a b t : ℝ) (ha : 0 < a) (hb : 0 < b) (ht : 0 <
   have h1 : 0 < landen a b t ^ 2 + ((a+b)/2)^2 := by positivity
   have h2 : 0 < landen a b t ^ 2 + a*b := by positivity
   have hs : Real.sqrt (landen a b t ^ 2+a*b) = (t+a*b/t)/2 := by
-    apply (Real.sqrt_eq_iff_eq_sq (by positivity : 0 ≤ (t+a*b/t)/2)).2
+    apply (Real.sqrt_eq_iff_eq_sq h2.le (by positivity : 0 ≤ (t+a*b/t)/2)).2
     unfold landen
     field_simp [ne_of_gt ht]
     <;> ring
@@ -92,9 +93,11 @@ theorem period_integrable (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
   have h := (integrable_inv_one_add_mul_sq (b := m⁻¹) (inv_ne_zero hm.ne')).const_mul (m^2)⁻¹
   apply h.mono'
   · unfold periodIntegrand
+    have hden (t : ℝ) : Real.sqrt ((t^2+a^2)*(t^2+b^2)) ≠ 0 :=
+      (Real.sqrt_pos.2 (by positivity)).ne'
     exact (continuous_const.div (Real.continuous_sqrt.comp
       ((continuous_id.pow 2 |>.add continuous_const).mul
-        (continuous_id.pow 2 |>.add continuous_const))) (fun t => by positivity)).aestronglyMeasurable
+        (continuous_id.pow 2 |>.add continuous_const))) hden).aestronglyMeasurable
   · filter_upwards [] with t
     have hma : m ≤ a := min_le_left _ _
     have hmb : m ≤ b := min_le_right _ _
@@ -121,11 +124,21 @@ theorem period_whole (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
   have he : (∫ t in Iic (0:ℝ), periodIntegrand a b t) = period a b := by
     rw [integral_Iic_eq_integral_Iio]
     unfold period
-    first
-    | rw [← integral_comp_neg_Ioi]
-      simp [period_even]
-    | exact?
+    have hd : ∀ t ∈ Ioi (0:ℝ), HasDerivWithinAt (fun x : ℝ => -x) (-1) (Ioi 0) t :=
+      fun t _ => (hasDerivAt_id t).neg.hasDerivWithinAt
+    have hj : InjOn (fun x : ℝ => -x) (Ioi 0) := fun x _ y _ h => neg_inj.mp h
+    have him : (fun x : ℝ => -x) '' Ioi (0:ℝ) = Iio 0 := by
+      ext x
+      constructor
+      · rintro ⟨y,hy,rfl⟩
+        exact neg_lt_zero.mpr hy
+      · intro hx
+        exact ⟨-x,neg_pos.mpr hx,neg_neg x⟩
+    have hsub := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hd hj (periodIntegrand a b)
+    rw [him] at hsub
+    simpa only [abs_neg,abs_one,one_smul,period_even] using hsub
   rw [he] at h
+  change period a b + period a b = _ at h
   linarith [h]
 
 theorem landen_period_invariant (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
@@ -141,7 +154,7 @@ theorem landen_period_invariant (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     rw [← integral_mul_const]
     apply setIntegral_congr_fun measurableSet_Ioi
     intro t ht
-    rw [smul_eq_mul]
+    change |(1+a*b/t^2)/2| * periodIntegrand ((a+b)/2) (Real.sqrt (a*b)) (landen a b t) = periodIntegrand a b t * 2
     exact landen_jacobian_weight a b t ha hb ht
   rw [he] at h
   linarith
