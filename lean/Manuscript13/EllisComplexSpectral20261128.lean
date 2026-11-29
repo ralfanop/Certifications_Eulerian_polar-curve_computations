@@ -246,7 +246,7 @@ theorem overlap_nonneg (x y : HC) : 0 ≤ overlapReal x y := by
 
 theorem overlap_symm (x y : HC) : overlapReal x y = overlapReal y x := by
   have hr : (inner ℂ x y).re = (inner ℂ y x).re := by exact inner_re_symm (𝕜 := ℂ) x y
-  have hi : (inner ℂ x y).im = -(inner ℂ y x).im := inner_im_symm x y
+  have hi : (inner ℂ x y).im = -(inner ℂ y x).im := by exact inner_im_symm (𝕜 := ℂ) x y
   unfold overlapReal
   rw [hr,hi]
   ring
@@ -258,7 +258,7 @@ theorem overlap_parseval (e : HilbertBasis ℕ ℂ HC) (x : HC) :
   · funext i
     change overlapReal (e i) x = (inner ℂ x (e i) * inner ℂ (e i) x).re
     have hr : (inner ℂ x (e i)).re = (inner ℂ (e i) x).re := by exact inner_re_symm (𝕜 := ℂ) x (e i)
-    have hi : (inner ℂ x (e i)).im = -(inner ℂ (e i) x).im := inner_im_symm x (e i)
+    have hi : (inner ℂ x (e i)).im = -(inner ℂ (e i) x).im := by exact inner_im_symm (𝕜 := ℂ) x (e i)
     unfold overlapReal
     rw [Complex.mul_re,hr,hi]
     ring
