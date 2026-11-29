@@ -198,6 +198,19 @@ theorem quaternionSquareLaw_supported :
     exact quaternion_re_square_range q
   rw [he,quaternionHaar_mass]
 
+
+/-! Integration against the actual quaternion square law is transported
+back to the normalized sphere measure without assuming a beta density. -/
+theorem quaternionSquareLaw_integral (f : ℝ → ℝ) (hf : Measurable f) :
+    ∫ t, f t ∂quaternionSquareLaw =
+      ∫ q : UnitSphere ℍ, f (q.val.re^2) ∂quaternionHaar := by
+  unfold quaternionSquareLaw
+  have hm : Measurable (fun q : UnitSphere ℍ => q.val.re^2) :=
+    ((Quaternion.continuous_re.comp continuous_subtype_val).pow 2).measurable
+  exact integral_map hm.aemeasurable hf.aestronglyMeasurable
+
+#print axioms quaternionSquareLaw_integral
+
 end Quaternion
 
 #print axioms sphereLift_continuous
