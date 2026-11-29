@@ -1,4 +1,5 @@
 import Mathlib
+import EulerianGrothendieck.ModularImaginaryLength20261129
 
 /-! M15 §7.11, equations (336)–(345).
 The entire-function series is indexed from zero, with exponent n+1.
@@ -266,6 +267,77 @@ theorem actual_convexity_criterion (w : ℂ) (hw : ‖w‖ < 4) :
     deriv FE w ≠ 0 ∧ 0 < (1+w*deriv (deriv FE) w/deriv FE w).re :=
   criterion_from_bound _ _ (actual_derivative_bound w hw)
 
+
+open M12.ModularImaginaryLength
+
+theorem FE_half :
+    FE (1/2)=rE z0/2 := by
+  have hs : ((Real.sqrt 2:ℂ)⁻¹)^2=1/2 := by
+    rw [inv_pow,← Complex.ofReal_pow,Real.sq_sqrt (by norm_num : (0:ℝ)≤2)]
+    norm_num
+  have h := FE_profile ((Real.sqrt 2:ℂ)⁻¹)
+  rw [hs,show Complex.I*(Real.sqrt 2:ℂ)⁻¹=z0 by simp [z0,div_eq_mul_inv]] at h
+  calc
+    FE (1/2)= (1/2)*rE z0 := h
+    _ = _ := by ring
+
+theorem FE_two : FE 2=2*rE z1 := by
+  have hs : (Real.sqrt 2:ℂ)^2=2 := by
+    rw [← Complex.ofReal_pow,Real.sq_sqrt (by norm_num : (0:ℝ)≤2)]
+    norm_num
+  have h := FE_profile (Real.sqrt 2:ℂ)
+  rw [hs] at h
+  exact h
+
+theorem sqrt8_eq : Real.sqrt 8=2*Real.sqrt 2 := by
+  rw [show (8:ℝ)=4*2 by norm_num,Real.sqrt_mul (by norm_num : (0:ℝ)≤4)]
+  norm_num
+
+theorem FE_half_pos : 0 < (FE (1/2)).re := by
+  have h : (0:ℝ)<(Real.sqrt 2)⁻¹ := inv_pos.mpr (Real.sqrt_pos.2 (by norm_num))
+  have hs : ((Real.sqrt 2:ℂ)⁻¹)^2=1/2 := by
+    rw [inv_pow,← Complex.ofReal_pow,Real.sq_sqrt (by norm_num : (0:ℝ)≤2)]
+    norm_num
+  rw [← hs,FE_square]
+  have he : 2*(Real.sqrt 2:ℂ)⁻¹*Complex.sinh ((Real.sqrt 2:ℂ)⁻¹/2)=
+      ((2*(Real.sqrt 2)⁻¹*Real.sinh ((Real.sqrt 2)⁻¹/2):ℝ):ℂ) := by
+    push_cast
+    simp
+  rw [he,Complex.ofReal_re]
+  exact mul_pos (by positivity) (Real.sinh_pos_iff.mpr (by positivity))
+
+theorem FE_half_ne : FE (1/2)≠0 := by
+  intro h
+  have hp := FE_half_pos
+  rw [h,Complex.zero_re] at hp
+  exact (lt_irrefl 0) hp
+
+theorem modular_rabotnov_ratio :
+    FE 2/(4*FE (1/2))=Complex.cosh (1/(Real.sqrt 8:ℂ)) ∧
+    rE z1/rE z0=Complex.cosh (1/(Real.sqrt 8:ℂ)) := by
+  have hs : ((Real.sqrt 2:ℂ)⁻¹)^2=1/2 := by
+    rw [inv_pow,← Complex.ofReal_pow,Real.sq_sqrt (by norm_num : (0:ℝ)≤2)]
+    norm_num
+  have hc : CH (1/2)=Complex.cosh (1/(Real.sqrt 8:ℂ)) := by
+    rw [← hs,CH_square,sqrt8_eq,Complex.ofReal_mul,Complex.ofReal_ofNat]
+    congr 1
+    rw [div_eq_mul_inv]
+    ring
+  have hd := FE_dilation (1/2)
+  rw [show (4:ℂ)*(1/2)=2 by norm_num,hc] at hd
+  have hr : FE 2/(4*FE (1/2))=Complex.cosh (1/(Real.sqrt 8:ℂ)) := by
+    rw [hd]
+    field_simp [FE_half_ne] <;> ring
+  refine ⟨hr,?_⟩
+  rw [FE_half,FE_two] at hr
+  have hn : rE z0≠0 := by
+    intro hz
+    apply FE_half_ne
+    rw [FE_half,hz,zero_div]
+  calc
+    rE z1/rE z0 = (2*rE z1)/(4*(rE z0/2)) := by field_simp [hn] <;> ring
+    _ = _ := hr
+
 end Manuscript15.ModularRabotnov20261129
 
 #print axioms Manuscript15.ModularRabotnov20261129.FE_hasSum_square
@@ -297,3 +369,9 @@ end Manuscript15.ModularRabotnov20261129
 #print axioms Manuscript15.ModularRabotnov20261129.FE_second
 #print axioms Manuscript15.ModularRabotnov20261129.actual_derivative_bound
 #print axioms Manuscript15.ModularRabotnov20261129.actual_convexity_criterion
+#print axioms Manuscript15.ModularRabotnov20261129.FE_half
+#print axioms Manuscript15.ModularRabotnov20261129.FE_two
+#print axioms Manuscript15.ModularRabotnov20261129.sqrt8_eq
+#print axioms Manuscript15.ModularRabotnov20261129.FE_half_pos
+#print axioms Manuscript15.ModularRabotnov20261129.FE_half_ne
+#print axioms Manuscript15.ModularRabotnov20261129.modular_rabotnov_ratio
