@@ -140,8 +140,7 @@ theorem gammaR_derivative_two :
   · funext z
     exact Complex.Gammaℝ_def z
   · norm_num [Function.comp_def, id, Complex.Gamma_one, Complex.cpow_neg_one]
-    field_simp [hp]
-    ring
+    field_simp [hp] <;> ring
 
 theorem completed_product_identity (s : ℂ)
     (h1 : 0 < (s+1).re) (h2 : 0 < (2-s).re) :
@@ -196,7 +195,7 @@ theorem differentiated_completed (d : ℂ)
   have h1 : hurwitzDifference 1 = (Real.pi:ℂ) := by
     field_simp [hp] at hval
     linear_combination hval
-  have hh := hleft.unique (hright.congr_of_eventuallyEq he.symm)
+  have hh := hleft.unique (hright.congr_of_eventuallyEq (by simpa [Function.comp_def, Pi.mul_apply, mul_assoc] using he))
   simp [Function.comp_def, id, gammaR_two, h1, hB0, Complex.Gammaℝ_one] at hh
   have hlog : Complex.log (4*(Real.pi:ℂ)) = Complex.log 4 + Complex.log (Real.pi:ℂ) := by
     rw [← Complex.ofReal_ofNat, ← Complex.ofReal_mul, ← Complex.ofReal_log (by positivity),
