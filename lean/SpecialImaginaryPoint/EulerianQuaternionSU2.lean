@@ -39,7 +39,7 @@ theorem quaternionMatrix_det (q : ℍ) :
   rw [Matrix.det_fin_two]
   apply Complex.ext <;>
     simp [quaternionMatrix,Quaternion.normSq_def',Complex.mul_re,Complex.mul_im,
-      Complex.sub_re,Complex.sub_im] <;> ring
+      Complex.sub_re,Complex.sub_im,pow_two] <;> ring
 
 theorem quaternionMatrix_unitary (q : UnitSphere ℍ) :
     quaternionMatrix q.val ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
@@ -175,7 +175,7 @@ def su2Haar : Measure SU2 := quaternionHaar.map quaternionToSU2
 
 theorem su2Haar_mass : su2Haar univ = 1 := by
   unfold su2Haar
-  rw [Measure.map_apply quaternionToSU2_continuous.measurable measurableSet_univ,
+  rw [Measure.map_apply quaternionToSU2_continuous.measurable (MeasurableSet.univ),
       preimage_univ,quaternionHaar_mass]
 
 theorem su2Haar_left (U : SU2) :
