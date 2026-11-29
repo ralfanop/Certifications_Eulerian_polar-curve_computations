@@ -67,8 +67,10 @@ theorem displacement_L_angle :
     exact_mod_cast (Real.sqrt_pos.2 (by norm_num : (0:ℝ)<5)).ne'
   rw [alpha3_cos,Lfive_one]
   push_cast
-  field_simp [hl,hn]
-  nlinarith
+  have he : (2*(Real.log golden:ℂ)/(Real.sqrt 5:ℂ))/(Real.log golden:ℂ)=2/(Real.sqrt 5:ℂ) := by
+    field_simp [hl,hn]
+  rw [he,div_pow,h5]
+  norm_num
 
 theorem paired_increment_sharp (f g h : ℝ → ℂ) (a C : ℝ)
     (hC : 0 ≤ C)
@@ -84,7 +86,7 @@ theorem paired_increment_sharp (f g h : ℝ → ℂ) (a C : ℝ)
       a+t ∈ Icc a (a+2) ∧ a+5/4+t/2 ∈ Icc a (a+2) := by
     rcases ht with ⟨hl,hu⟩
     exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
-  have hF : ∀ t ∈ Icc (0:ℝ) 1, HasDerivWithinAt F (G t) (Icc 0 1) t := by
+  have hF : ∀ t ∈ Icc (0:ℝ) 1, HasDerivAt F (G t) t := by
     intro t ht
     have hA : HasDerivAt (fun u : ℝ => a+5/4+u/2) (1/2) t := by
       simpa using ((hasDerivAt_id t).div_const 2).const_add (a+5/4)
@@ -99,7 +101,7 @@ theorem paired_increment_sharp (f g h : ℝ → ℂ) (a C : ℝ)
       · funext u
         simp only [F, Function.comp_def, Pi.sub_apply, Pi.smul_apply]
       · simp [G, smul_sub]
-    exact he.hasDerivWithinAt
+    exact he
   have hG : ∀ t ∈ Icc (0:ℝ) 1, ‖G t‖ ≤ (5/8-t/4)*C := by
     intro t ht
     have hm := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
@@ -118,16 +120,12 @@ theorem paired_increment_sharp (f g h : ℝ → ℂ) (a C : ℝ)
       exact ((hc.comp (by fun_prop) (fun t ht => (hmem t ht).2)).sub
         (hc.comp (by fun_prop) (fun t ht => (hmem t ht).1))).const_smul _
     · intro t ht; rfl
-  have hGi := hGc.intervalIntegrable_of_Icc (by norm_num : (0:ℝ) ≤ 1)
-  have hFcont : ContinuousOn F (uIcc (0:ℝ) 1) := by
-    rw [uIcc_of_le (by norm_num : (0:ℝ) ≤ 1)]
-    exact fun t ht => (hF t ht).continuousWithinAt
+  have hGi : IntervalIntegrable G volume 0 1 := ContinuousOn.intervalIntegrable_of_Icc (by norm_num) hGc
   have hint : (∫ t in (0:ℝ)..1, G t) = F 1-F 0 := by
-    apply intervalIntegral.integral_eq_sub_of_hasDerivWithinAt hFcont
-    · intro t ht
-      rw [uIcc_of_le (by norm_num : (0:ℝ) ≤ 1)] at ht
-      exact hF t ht
-    · exact hGi
+    apply intervalIntegral.integral_eq_sub_of_hasDerivAt _ hGi
+    intro t ht
+    rw [uIcc_of_le (by norm_num : (0:ℝ) ≤ 1)] at ht
+    exact hF t ht
   have h0 : F 0 = 0 := by simp [F]
   rw [h0,sub_zero] at hint
   have hmajor : IntervalIntegrable (fun t : ℝ => (5/8-t/4)*C) volume 0 1 :=
