@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Compile three modules and check 26 declarations
+      - name: Compile three modules and check 29 declarations
         working-directory: lean
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -43,7 +43,7 @@ jobs:
           python3 - <<'PY'
           import re
           from pathlib import Path
-          mods=[["GlobalQuarticCover20261129",5],["UnboundedCurlCurlResolvent20261129",13],["ExactModalAdmittance20261129",8]]
+          mods=[["GlobalQuarticCover20261129",5],["UnboundedCurlCurlResolvent20261129",13],["ExactModalAdmittance20261129",11]]
           names_all=set()
           for mod,n in mods:
               src=Path(f'Manuscript15/{mod}.lean').read_text()
@@ -60,8 +60,8 @@ jobs:
                       assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},(name,m.group(1))
                   else:
                       assert "'"+name+"' does not depend on any axioms" in log,name
-          assert len(names_all)==26
-          print('M15 26 EXACT HEAD DECLARATIONS SUCCESS')
+          assert len(names_all)==29
+          print('M15 29 EXACT HEAD DECLARATIONS SUCCESS')
           PY
           exit "$rc"
       - uses: actions/upload-artifact@v4
