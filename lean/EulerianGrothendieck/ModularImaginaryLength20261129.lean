@@ -48,7 +48,7 @@ theorem modular_dilation : z1 = 2*z0 := by
     norm_num
   unfold z1 z0
   field_simp [sqrt_two_ne_zero]
-  linear_combination Complex.I*h
+  rw [h] <;> ring
 
 theorem modular_pair_square : z0^2+z1^2 = -(5/2:ℂ) := by
   rw [z0_sq,z1_sq]
@@ -76,9 +76,10 @@ theorem ell_six : ell = Complex.I*(Real.pi:ℂ)*(Real.sqrt (5/2):ℂ) := by
   norm_num
 
 theorem ell_square : ell^2 = (Real.pi:ℂ)^2*(z0^2+z1^2) := by
-  rw [ell_six, modular_pair_square, mul_pow,mul_pow,Complex.I_sq,
-    ← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 5/2)]
-  push_cast
+  have h : (Real.sqrt (5/2):ℂ)^2 = (5/2:ℂ) := by
+    rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 5/2)]
+    norm_num
+  rw [ell_six, modular_pair_square, mul_pow,mul_pow,Complex.I_sq,h]
   ring
 
 theorem ell_normalized_square : -(ell/(2*(Real.pi:ℂ)))^2 = (5/8:ℂ) := by
@@ -103,8 +104,10 @@ theorem modular_length_radical :
     -(ell/(2*(Real.pi:ℂ)))^2 =
       -(z0^2+z1^2)/4 ∧
       -(z0^2+z1^2)/4 = ((((1/2:ℝ)*Real.sqrt (5/2))^2):ℂ) := by
-  rw [ell_normalized_square,modular_coefficient,radical_coefficient]
-  norm_num
+  have h : (↑(((1/2:ℝ)*Real.sqrt (5/2))^2):ℂ) = (5/8:ℂ) := by
+    exact_mod_cast radical_coefficient
+  rw [ell_normalized_square,modular_coefficient,h]
+  exact ⟨rfl,rfl⟩
 
 theorem ell_coefficient_real :
     (-(ell/(2*(Real.pi:ℂ)))^2).re = 5/8 := by
