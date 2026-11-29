@@ -20,15 +20,21 @@ theorem golden_bounds : 1 < golden ∧ golden < 2 := by
   unfold golden
   constructor <;> nlinarith
 
-def chi5 (j : ZMod 5) : ℂ :=
+def chi5Int (j : ZMod 5) : ℤ :=
   if j = 0 then 0 else if j = 1 ∨ j = 4 then 1 else -1
 
+def chi5 (j : ZMod 5) : ℂ := (chi5Int j : ℂ)
+
 theorem chi5_mul (j k : ZMod 5) : chi5 (j*k) = chi5 j * chi5 k := by
-  fin_cases j <;> fin_cases k <;> norm_num [chi5]
+  have h : chi5Int (j*k) = chi5Int j * chi5Int k := by
+    fin_cases j <;> fin_cases k <;> decide
+  unfold chi5
+  exact_mod_cast h
 
 theorem chi5_sum : ∑ j : ZMod 5, chi5 j = 0 := by
-  change (∑ j : Fin 5, chi5 j) = 0
-  norm_num [Fin.sum_univ_succ,chi5]
+  have h : (∑ j : ZMod 5, chi5Int j) = 0 := by decide
+  unfold chi5
+  exact_mod_cast h
 
 /-- The actual analytic L-function of the quadratic character modulo five. -/
 def Lfive (s : ℂ) : ℂ := ZMod.LFunction chi5 s
@@ -119,19 +125,20 @@ theorem block_majorant_summable :
 theorem block_majorant (n : ℕ) (s : ℂ) (hs : s ∈ V) :
     ‖block n s‖ ≤ 4 / ((n:ℝ)+1)^(3/2:ℝ) := by
   change 1/2 < s.re ∧ ‖s‖ < 2 at hs
-  have ha : 1 ≤ 5*(n:ℝ)+1 := by positivity
+  have ha : 1 ≤ 5*(n:ℝ)+1 := by linarith [Nat.cast_nonneg (α := ℝ) n]
   have hb : (0:ℝ) < (n:ℝ)+1 := by positivity
   have h := block_bound n s (by linarith [hs.1])
   rw [div_eq_mul_inv, ← Real.rpow_neg hb.le]
   refine h.trans ?_
   calc
     _ ≤ 4*(5*(n:ℝ)+1)^(-(3/2:ℝ)) := by
-      gcongr
-      · linarith [hs.2]
-      · exact Real.rpow_le_rpow_of_exponent_le ha (by linarith [hs.1])
+      exact mul_le_mul (by linarith [hs.2])
+        (Real.rpow_le_rpow_of_exponent_le ha (by linarith [hs.1]))
+        (Real.rpow_nonneg (by positivity) _) (by norm_num)
     _ ≤ _ := mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow_of_nonpos hb (by linarith) (by norm_num)) (by norm_num)
 
+set_option maxHeartbeats 2000000 in
 theorem Lfive_right (s : ℂ) (hs : 1 < s.re) :
     HasSum (fun n => block n s) (Lfive s) := by
   let c : ℂ := (5:ℂ)^(-s)
@@ -147,17 +154,30 @@ theorem Lfive_right (s : ℂ) (hs : 1 < s.re) :
     rw [show 5*(n:ℝ)+k = 5*((n:ℝ)+(k:ℝ)/5) by ring,
       Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (by norm_num : (0:ℝ) ≤ 5) (by positivity)]
     push_cast
-    simp only [Complex.cpow_neg, one_div]
+    simp only [c, Complex.cpow_neg, one_div]
     congr 1 <;> ring
   have hsum := (((h 1 (by omega) (by omega)).sub (h 2 (by omega) (by omega))).sub
     (h 3 (by omega) (by omega))).add (h 4 (by omega) (by omega))
   convert hsum using 1
-  · rfl
+  · funext n
+    norm_num [block]
   · unfold Lfive ZMod.LFunction c
-    change (5:ℂ)^(-s) * (∑ j : Fin 5, chi5 j * hurwitzZeta (ZMod.toAddCircle j) s) = _
-    rw [Fin.sum_univ_succ,Fin.sum_univ_succ,Fin.sum_univ_succ,Fin.sum_univ_succ,Fin.sum_univ_succ]
-    norm_num [chi5, ZMod.toAddCircle_apply]
-    ring
+    have hsum5 (F : ZMod 5 → ℂ) : (∑ j : ZMod 5, F j) = F 0 + F 1 + F 2 + F 3 + F 4 := by
+      change (∑ j : Fin 5, F j) = _
+      simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Finset.sum_empty, add_zero]
+      change F 0 + (F 1 + (F 2 + (F 3 + F 4))) = _
+      ring
+    rw [hsum5]
+    have h0 : chi5Int 0 = 0 := by decide
+    have h1 : chi5Int 1 = 1 := by decide
+    have h2 : chi5Int 2 = -1 := by decide
+    have h3 : chi5Int 3 = -1 := by decide
+    have h4 : chi5Int 4 = 1 := by decide
+    have v1 : (1 : ZMod 5).val = 1 := by decide
+    have v2 : (2 : ZMod 5).val = 2 := by decide
+    have v3 : (3 : ZMod 5).val = 3 := by decide
+    have v4 : (4 : ZMod 5).val = 4 := by decide
+    norm_num [chi5,h0,h1,h2,h3,h4,ZMod.toAddCircle_apply,v1,v2,v3,v4] <;> ring
 
 theorem Lfive_one_series :
     Lfive 1 = ∑' n : ℕ, block n 1 := by
@@ -221,10 +241,10 @@ theorem kernel_primitive (x : ℝ) (hx : x ∈ Icc (0:ℝ) 1) :
     HasDerivAt (fun t => (Real.log (A t)-Real.log (Q t))/Real.sqrt 5) (kernel x) x := by
   have hA : HasDerivAt A (2*x+golden) x := by
     unfold A
-    convert (((hasDerivAt_id x).pow 2).add ((hasDerivAt_id x).const_mul golden)).add_const 1 using 1 <;> ring
+    convert (((hasDerivAt_id x).pow 2).add ((hasDerivAt_id x).const_mul golden)).add_const 1 using 1 <;> simp [id, Pi.add_apply, Pi.pow_apply] <;> ring
   have hQ : HasDerivAt Q (2*x+1-golden) x := by
     unfold Q
-    convert (((hasDerivAt_id x).pow 2).add ((hasDerivAt_id x).const_mul (1-golden))).add_const 1 using 1 <;> ring
+    convert (((hasDerivAt_id x).pow 2).add ((hasDerivAt_id x).const_mul (1-golden))).add_const 1 using 1 <;> simp [id, Pi.add_apply, Pi.pow_apply] <;> ring
   have h := (((Real.hasDerivAt_log (A_pos x hx).ne').comp x hA).sub
     ((Real.hasDerivAt_log (Q_pos x hx).ne').comp x hQ)).div_const (Real.sqrt 5)
   convert h using 1
@@ -250,8 +270,7 @@ theorem kernel_integral :
     nlinarith [golden_sq, congrArg (fun y : ℝ => y*golden) golden_sq]
   rw [hA,hQ, ← Real.log_div (by linarith [golden_bounds.1]) (by linarith [golden_bounds.2]),
     hratio,Real.log_pow]
-  norm_num [A,Q]
-  ring
+  norm_num [A,Q] <;> ring
 
 def polyTerm (n : ℕ) (x : ℝ) : ℝ :=
   x^(5*n)-x^(5*n+1)-x^(5*n+2)+x^(5*n+3)
@@ -305,6 +324,7 @@ theorem partial_integral (N : ℕ) :
   apply intervalIntegral.integral_congr
   intro x hx
   have hh := kernel_geometric_finite N x (by simpa [uIcc_of_le (by norm_num : (0:ℝ) ≤ 1)] using hx)
+  change (∑ n ∈ Finset.range N, polyTerm n x) = kernel x - kernel x*x^(5*N)
   rw [hh]
   ring
 
@@ -320,6 +340,7 @@ theorem integral_tail_bound (N : ℕ) :
   · have h := intervalIntegral.integral_mono_on (by norm_num : (0:ℝ) ≤ 1)
       h' ((continuous_id.pow (5*N)).intervalIntegrable 0 1)
       (fun x hx => mul_le_of_le_one_left (pow_nonneg hx.1 _) (kernel_bounds x hx).2)
+    change (∫ u in (0:ℝ)..1, kernel u*u^(5*N)) ≤ ∫ u in (0:ℝ)..1, u^(5*N) at h
     rw [integral_pow] at h
     simpa [Nat.cast_add,Nat.cast_mul] using h
 
@@ -330,7 +351,7 @@ theorem kernel_tail_zero :
       (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num : (0:ℝ) < 5))
   have h := tendsto_inv_atTop_zero.comp hN
   apply squeeze_zero (fun n => (integral_tail_bound n).1) (fun n => (integral_tail_bound n).2)
-  simpa [one_div] using h
+  simpa [one_div, Function.comp_def] using h
 
 theorem Lfive_one :
     Lfive 1 = ((2*Real.log golden/Real.sqrt 5:ℝ):ℂ) := by
@@ -345,12 +366,14 @@ theorem Lfive_one :
     exact h.congr' (Eventually.of_forall (fun n => (partial_integral n).symm))
   have hc := Complex.continuous_ofReal.continuousAt.tendsto.comp hr
   have he : (fun N : ℕ => ∑ n ∈ Finset.range N, block n 1) =
-      fun N => ((∑ n ∈ Finset.range N, ∫ x in (0:ℝ)..1, polyTerm n x):ℝ) := by
+      fun N => (↑((∑ n ∈ Finset.range N, ∫ x in (0:ℝ)..1, polyTerm n x):ℝ):ℂ) := by
     funext N
     push_cast
     exact Finset.sum_congr rfl (fun n _ => block_one_real n)
   rw [he] at hsum
-  have hu := tendsto_nhds_unique hsum hc
+  have hu := tendsto_nhds_unique hsum (show Tendsto (fun N : ℕ =>
+      (↑((∑ n ∈ Finset.range N, ∫ x in (0:ℝ)..1, polyTerm n x):ℝ):ℂ)) atTop
+      (𝓝 (↑(∫ x in (0:ℝ)..1, kernel x):ℂ)) by simpa [Function.comp_def] using hc)
   rw [Lfive_one_series,hu,kernel_integral]
 
 theorem eq403 :
