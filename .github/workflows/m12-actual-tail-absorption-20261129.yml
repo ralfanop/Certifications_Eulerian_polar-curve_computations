@@ -1,4 +1,4 @@
-name: M12 Lemma 5.13: actual B-spline two tails at arbitrary inverse-power order
+name: "M12 Lemma 5.13: actual B-spline two tails at arbitrary inverse-power order"
 on:
   pull_request:
     paths:
