@@ -56,6 +56,26 @@ theorem endpoint_distinct : omega (1/Real.pi)<alpha3 := by
     linarith [Real.pi_gt_three]
   linarith [Real.arctan_strictMono h]
 
+
+/-- Principal real inverse cotangent, with range (0, π). -/
+def arccot (x : ℝ) : ℝ := Real.pi / 2 - Real.arctan x
+
+theorem arctan_four_thirds_arccot : Real.arctan (4/3:ℝ) = arccot (3/4) := by
+  unfold arccot
+  have h := Real.arctan_inv_of_pos (by norm_num : (0:ℝ) < 3/4)
+  rw [show (3/4:ℝ)⁻¹ = 4/3 by norm_num] at h
+  exact h
+
+theorem arccos_three_fifths_arccot : Real.arccos (3/5:ℝ) = arccot (3/4) :=
+  arctan_four_thirds_arccos.symm.trans arctan_four_thirds_arccot
+
+theorem alpha3_combined_arccot :
+    alpha3 = omega (1/2) ∧ omega (1/2) = Real.arctan (4/3) ∧
+      Real.arctan (4/3) = Real.arccos (3/5) ∧
+      Real.arccos (3/5) = arccot (3/4) :=
+  ⟨alpha3_omega, omega_half_arctan, arctan_four_thirds_arccos,
+    arccos_three_fifths_arccot⟩
+
 end M12.AngularIdentity20261129
 
 #print axioms M12.AngularIdentity20261129.apexSlope_eq
@@ -67,3 +87,7 @@ end M12.AngularIdentity20261129
 #print axioms M12.AngularIdentity20261129.alpha3_tan
 #print axioms M12.AngularIdentity20261129.alpha3_plouffe
 #print axioms M12.AngularIdentity20261129.endpoint_distinct
+
+#print axioms M12.AngularIdentity20261129.arctan_four_thirds_arccot
+#print axioms M12.AngularIdentity20261129.arccos_three_fifths_arccot
+#print axioms M12.AngularIdentity20261129.alpha3_combined_arccot

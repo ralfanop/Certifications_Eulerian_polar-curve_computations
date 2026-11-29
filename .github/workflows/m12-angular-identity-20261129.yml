@@ -5,6 +5,11 @@ on:
       - 'lean/EulerianGrothendieck/AngularIdentity20261129.lean'
       - '.github/workflows/m12-angular-identity-20261129.yml'
       - 'docs/manuscript12/ANGULAR_IDENTITY_20261129.tex'
+  push:
+    branches: [main]
+    paths:
+      - 'lean/EulerianGrothendieck/AngularIdentity20261129.lean'
+      - '.github/workflows/m12-angular-identity-20261129.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Exact HEAD and nine axiom reports
+      - name: Exact HEAD and twelve axiom reports
         working-directory: lean
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -39,14 +44,14 @@ jobs:
           assert not re.search(r'\b(sorry|sorryAx|admit|native_decide|unsafe)\b|^\s*axiom\s',src,re.M)
           assert not re.search(r'sorryAx|Lean.ofReduceBool|error:|declaration uses .sorry.',log)
           names=re.findall(r'^#print axioms (\S+)$',src,re.M)
-          assert len(names)==len(set(names))==9
+          assert len(names)==len(set(names))==12
           for name in names:
               m=re.search(re.escape("'"+name+"'")+r' depends on axioms: \[([^\]]*)\]',log,re.S)
               if m:
                   assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},(name,m.group(1))
               else:
                   assert "'"+name+"' does not depend on any axioms" in log,name
-          print('M12 ANGULAR IDENTITY 9 EXACT HEAD DECLARATIONS SUCCESS')
+          print('M12 ANGULAR IDENTITY 12 EXACT HEAD DECLARATIONS SUCCESS')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
