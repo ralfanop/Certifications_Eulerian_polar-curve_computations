@@ -30,12 +30,12 @@ theorem geometric_progression (a t : ℝ) (ht : 0 < t) :
     rw [← Real.exp_nat_mul, ← Real.exp_add]
     congr 1
     ring
-  · rw [div_eq_mul_inv, one_div]
+  · simp only [div_eq_mul_inv, one_div]
 
 theorem kernel_geometric (t : ℝ) (ht : 0 < t) :
     HasSum (fun i : ℕ ⊕ ℕ => coeff i * (Real.exp (-rate i*t):ℂ)) (eulerianSech t) := by
-  have h1 := ((geometric_progression 1 t ht).ofReal).mul_left (2:ℂ)
-  have h3 := ((geometric_progression 3 t ht).ofReal).mul_left (-2:ℂ)
+  have h1 := (Complex.hasSum_ofReal.mpr (geometric_progression 1 t ht)).mul_left (2:ℂ)
+  have h3 := (Complex.hasSum_ofReal.mpr (geometric_progression 3 t ht)).mul_left (-2:ℂ)
   have h := HasSum.sum (f := fun i : ℕ ⊕ ℕ => coeff i * (Real.exp (-rate i*t):ℂ))
     (by simpa [Function.comp_def, coeff, rate] using h1)
     (by simpa [Function.comp_def, coeff, rate] using h3)
@@ -66,7 +66,7 @@ theorem rates_summable {s : ℂ} (hs : 1 < s.re) :
     apply Summable.of_nonneg_of_le (fun n => by positivity) _ hp'
     intro n
     rw [abs_of_nonneg (by positivity : 0 ≤ (n:ℝ)+1)]
-    rw [mul_div_assoc]
+    rw [← mul_div_assoc, mul_one]
     exact div_le_div_of_nonneg_left (by norm_num) (by positivity)
       (Real.rpow_le_rpow (by positivity) (by linarith) (by linarith))
   apply Summable.sum
@@ -82,7 +82,7 @@ theorem mellin_dirichlet_series {s : ℂ} (hs : 1 < s.re) :
 theorem scaled_power (n : ℕ) (a : ℝ) (ha : 0 < a) (s : ℂ) :
     ((4*n+4*a:ℝ):ℂ)^s = (4:ℂ)^s * ((n:ℂ)+(a:ℂ))^s := by
   rw [show (4*n+4*a:ℝ) = 4*((n:ℝ)+a) by ring,
-    Complex.mul_cpow_ofReal_nonneg (by norm_num : (0:ℝ) ≤ 4) (by positivity)]
+    Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (by norm_num : (0:ℝ) ≤ 4) (by positivity)]
   push_cast
   norm_num
 
@@ -92,7 +92,7 @@ theorem mellin_beta_right {s : ℂ} (hs : 1 < s.re) :
   have h3 := hasSum_hurwitzZeta_of_one_lt_re (a := (3/4:ℝ)) (by norm_num) hs
   have hpow : (4:ℂ)^s ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl (by norm_num))
   have he : Complex.exp (-s * Complex.log 4) = 1/(4:ℂ)^s := by
-    rw [Complex.cpow_def_of_ne_zero (by norm_num : (4:ℂ) ≠ 0), Complex.exp_neg]
+    rw [Complex.cpow_def_of_ne_zero (by norm_num : (4:ℂ) ≠ 0), show -s * Complex.log 4 = -(Complex.log 4 * s) by ring, Complex.exp_neg]
     simp
   let c : ℂ := 2 * Complex.Gamma s / (4:ℂ)^s
   have hleft : HasSum (fun n : ℕ => Complex.Gamma s * coeff (Sum.inl n) /
@@ -103,6 +103,7 @@ theorem mellin_beta_right {s : ℂ} (hs : 1 < s.re) :
     rw [show (4*(n:ℝ)+1) = 4*n+4*(1/4:ℝ) by ring, scaled_power n (1/4) (by norm_num)]
     unfold c
     ring
+    rfl
   have hright : HasSum (fun n : ℕ => Complex.Gamma s * coeff (Sum.inr n) /
       (rate (Sum.inr n):ℂ)^s) (-c * hurwitzZeta threeQuarter s) := by
     convert h3.mul_left (-c) using 1
@@ -111,6 +112,7 @@ theorem mellin_beta_right {s : ℂ} (hs : 1 < s.re) :
     rw [show (4*(n:ℝ)+3) = 4*n+4*(3/4:ℝ) by ring, scaled_power n (3/4) (by norm_num)]
     unfold c
     ring
+    rfl
   have h := HasSum.sum (f := fun i : ℕ ⊕ ℕ => Complex.Gamma s * coeff i / (rate i:ℂ)^s) hleft hright
   rw [(mellin_dirichlet_series hs).unique h, beta, he, hurwitzDifference]
   unfold c
@@ -128,7 +130,14 @@ theorem mellin_beta_strip (s : ℂ) (hs : 0 < s.re) (hs2 : s.re < 2) :
     change 0 < y.re ∧ y.re < 2 at hy
     simp only [Complex.add_re, Complex.real_smul, Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, zero_mul, sub_zero]
-    constructor <;> nlinarith
+    obtain ⟨hx0,hx2⟩ := hx
+    obtain ⟨hy0,hy2⟩ := hy
+    constructor
+    · by_cases ha' : a = 0
+      · have hb' : b = 1 := by linarith
+        simpa [ha',hb'] using hy0
+      · exact add_pos_of_pos_of_nonneg (mul_pos (lt_of_le_of_ne ha (Ne.symm ha')) hx0) (mul_nonneg hb hy0.le)
+    · nlinarith [mul_nonneg ha (sub_nonneg.mpr hx2.le), mul_nonneg hb (sub_nonneg.mpr hy2.le), mul_nonneg ha (sub_nonneg.mpr hx2.le), mul_pos (show 0 < a+b by linarith) (show 0 < min (2-x.re) (2-y.re) by exact lt_min (by linarith) (by linarith)), mul_nonneg ha (show 0 ≤ 2-x.re-min (2-x.re) (2-y.re) by linarith [min_le_left (2-x.re) (2-y.re)]), mul_nonneg hb (show 0 ≤ 2-y.re-min (2-x.re) (2-y.re) by linarith [min_le_right (2-x.re) (2-y.re)])]
   have hloc : LocallyIntegrableOn eulerianSech (Ioi 0) volume :=
     sech_continuous.continuousOn.locallyIntegrableOn measurableSet_Ioi
   have htop : eulerianSech =O[atTop] (fun t : ℝ => t ^ (-(2:ℝ))) :=
