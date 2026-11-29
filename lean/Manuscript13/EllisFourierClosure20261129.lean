@@ -96,6 +96,7 @@ theorem potential_integrable (a : ℝ) (ha : 0 < a) : Integrable (potential a) :
     unfold potential cauchy
     rw [Real.norm_of_nonneg (by positivity)]
     have hd : 0 < u^2+a^2 := by positivity
+    rw [← one_div]
     apply (le_div_iff₀ hd).2
     calc
       a^2 / (u^2+a^2)^2 * (u^2+a^2) = a^2/(u^2+a^2) := by field_simp [hd.ne']; ring
@@ -150,7 +151,7 @@ theorem complex_cosine_gram_re {ι : Type*} (s : Finset ι)
     (∑ i ∈ s, ∑ j ∈ s, star (c i) * c j * (Real.cos (v*(p i-p j)) : ℂ)).re =
       (∑ i ∈ s, ∑ j ∈ s, (c i).re*(c j).re*Real.cos (v*(p i-p j))) +
       (∑ i ∈ s, ∑ j ∈ s, (c i).im*(c j).im*Real.cos (v*(p i-p j))) := by
-  simp only [← Complex.reCLM_apply, map_sum, Complex.reCLM_apply, Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
+  simp only [Complex.re_sum, Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
     Complex.star_def,Complex.conj_re,Complex.conj_im,mul_zero,sub_zero]
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
@@ -239,7 +240,7 @@ theorem complex_averaged_gram_re {ι : Type*} (s : Finset ι) (c : ι → ℂ)
   have he : (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*(averagedKernel a (p i-p j) : ℂ)).re =
       (∑ i ∈ s, ∑ j ∈ s, (c i).re*(c j).re*averagedKernel a (p i-p j)) +
       (∑ i ∈ s, ∑ j ∈ s, (c i).im*(c j).im*averagedKernel a (p i-p j)) := by
-    simp only [← Complex.reCLM_apply, map_sum, Complex.reCLM_apply, Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
+    simp only [Complex.re_sum, Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
       Complex.star_def,Complex.conj_re,Complex.conj_im,mul_zero,sub_zero]
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
