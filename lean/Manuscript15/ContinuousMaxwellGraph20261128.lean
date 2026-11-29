@@ -131,7 +131,7 @@ def mkCurlTest (Ω : Set Point) (f : Point → Vec)
     (hs : tsupport f ⊆ Ω) : CurlTest Ω := by
   have hcurl : HasCompactSupport (curl f) :=
     HasCompactSupport.of_support_subset_isCompact hc
-      (subset_tsupport.trans (curl_support_subset f))
+      ((subset_tsupport (curl f)).trans (curl_support_subset f))
   exact ⟨f,hf,hc,hs,hf.continuous.memLp_of_hasCompactSupport hc,
     (curl_continuous f hf).memLp_of_hasCompactSupport hcurl⟩
 
@@ -242,7 +242,7 @@ theorem testFields_total (Ω : Set Point) (hΩ : IsOpen Ω) (u : FieldL2 Ω)
       have hg0 : g x=0 := by simpa [Function.support] using hnot
       exact hx (by simp [ff,hg0])
     have hfc : HasCompactSupport ff :=
-      HasCompactSupport.of_support_subset_isCompact hc (hfs.trans subset_tsupport)
+      HasCompactSupport.of_support_subset_isCompact hc (hfs.trans (subset_tsupport g))
     have hft : tsupport ff ⊆ Ω := (closure_mono hfs).trans hs
     let φ := mkCurlTest Ω ff hff hfc hft
     have hh := h φ
@@ -257,8 +257,8 @@ theorem testFields_total (Ω : Set Point) (hΩ : IsOpen Ω) (u : FieldL2 Ω)
         dsimp [ff]
         change inner ℂ v ((↑(g x):ℂ) • u x) =
           inner ℂ ((↑(g x):ℂ) • v) (u x)
-        rw [inner_smul_right,inner_smul_real_left]
-        simp [Algebra.smul_def]
+        rw [inner_smul_right,inner_smul_left]
+        simp
       _ = 0 := hh
   apply Lp.ext
   filter_upwards [hzero, ae_restrict_mem (μ := (volume : Measure Point)) hΩ.measurableSet,
