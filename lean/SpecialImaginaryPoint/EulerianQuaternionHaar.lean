@@ -85,8 +85,11 @@ theorem normalizedSphereVolume_univ :
     apply Measure.toSphere_ne_zero (volume : Measure E)
     apply Measure.ext
     intro S hS
-    rw [Measure.zero_apply]
-    exact le_antisymm (hz ▸ measure_mono (subset_univ S)) bot_le
+    have hle : (volume : Measure E).toSphere S ≤ (volume : Measure E).toSphere univ :=
+      measure_mono (subset_univ S)
+    rw [hz] at hle
+    have hzero : (volume : Measure E).toSphere S = 0 := le_antisymm hle bot_le
+    simpa using hzero
   have htop : (volume : Measure E).toSphere univ ≠ ∞ :=
     (measure_lt_top _ _).ne
   unfold normalizedSphereVolume
