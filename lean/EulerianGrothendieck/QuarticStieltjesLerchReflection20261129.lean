@@ -69,6 +69,8 @@ theorem sine_beta_right {s : ℂ} (hs : 1 < s.re) :
       rw [show (4*(n:ℂ)+1) = ((4*n+4*(1/4:ℝ):ℝ):ℂ) by push_cast; ring,
         scale_four n (1/4) (by norm_num)]
       unfold c
+      simp only [add_comm (↑n : ℂ) ((↑(1/4:ℝ)):ℂ), add_comm (↑n : ℂ) ((↑(3/4:ℝ)):ℂ)]
+      push_cast
       ring
     · rfl
   have h03 : HasSum (fun n => f (2*(2*n+1)+1)) (-c*hurwitzZeta threeQuarter s) := by
@@ -81,6 +83,8 @@ theorem sine_beta_right {s : ℂ} (hs : 1 < s.re) :
       rw [show (4*(n:ℂ)+3) = ((4*n+4*(3/4:ℝ):ℝ):ℂ) by push_cast; ring,
         scale_four n (3/4) (by norm_num)]
       unfold c
+      simp only [add_comm (↑n : ℂ) ((↑(1/4:ℝ)):ℂ), add_comm (↑n : ℂ) ((↑(3/4:ℝ)):ℂ)]
+      push_cast
       ring
     · rfl
   have ho : HasSum (fun n => f (2*n+1)) (c*hurwitzZeta quarter s +
@@ -92,8 +96,9 @@ theorem sine_beta_right {s : ℂ} (hs : 1 < s.re) :
   ring
 
 theorem sine_beta (s : ℂ) : sinZeta quarter s = betaD s := by
-  have hf := (differentiableAt_sinZeta quarter).analyticOnNhd
-  have hg := betaD_entire.analyticOnNhd
+  have hd : Differentiable ℂ (sinZeta quarter) := differentiableAt_sinZeta quarter
+  have hf : AnalyticOnNhd ℂ (sinZeta quarter) univ := hd.differentiableOn.analyticOnNhd isOpen_univ
+  have hg : AnalyticOnNhd ℂ betaD univ := betaD_entire.differentiableOn.analyticOnNhd isOpen_univ
   have h : sinZeta quarter =ᶠ[𝓝 (2:ℂ)] betaD := by
     filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
       (show (2:ℂ) ∈ {z : ℂ | 1 < z.re} by norm_num)] with z hz
@@ -112,8 +117,8 @@ theorem gamma_ratio_log_limit :
       atTop (𝓝 (Real.log (Real.Gamma (1/4)) - Real.log (Real.Gamma (3/4)))) := by
   have hp : 0 < Real.Gamma (1/4) := Real.Gamma_pos_of_pos (by norm_num)
   have hq : 0 < Real.Gamma (3/4) := Real.Gamma_pos_of_pos (by norm_num)
-  simpa [Real.log_div hp.ne' hq.ne'] using
-    (Real.continuousAt_log (div_ne_zero hp.ne' hq.ne')).tendsto.comp gamma_ratio_limit
+  rw [← Real.log_div hp.ne' hq.ne']
+  exact (Real.continuousAt_log (div_ne_zero hp.ne' hq.ne')).tendsto.comp gamma_ratio_limit
 
 theorem gammaR_two : Complex.Gammaℝ 2 = 1/(Real.pi:ℂ) := by
   rw [Complex.Gammaℝ_def]
@@ -125,7 +130,11 @@ theorem gammaR_derivative_two :
   have hi := hasDerivAt_id (2:ℂ)
   have hp : (Real.pi:ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   have hpow := (hi.neg.div_const (2:ℂ)).const_cpow (c := (Real.pi:ℂ)) (Or.inl hp)
-  have hG := Complex.hasDerivAt_Gamma_one.comp 2 (hi.div_const (2:ℂ))
+  have hi' : HasDerivAt (fun z : ℂ => z/2) (1/2) 2 := hi.div_const 2
+  have hG0 : HasDerivAt Complex.Gamma (-(Real.eulerMascheroniConstant:ℂ)) ((fun z : ℂ => z/2) 2) := by
+    norm_num only [div_self (by norm_num : (2:ℂ) ≠ 0)]
+    exact Complex.hasDerivAt_Gamma_one
+  have hG := hG0.comp 2 hi'
   have h := hpow.mul hG
   convert h using 1
   · funext z
@@ -155,13 +164,22 @@ theorem differentiated_completed (d : ℂ)
   have hBeta : HasDerivAt betaD (d - Complex.log 4 / 2) 0 := by
     have h := ((hasDerivAt_id (0:ℂ)).neg.mul_const (Complex.log 4)).cexp.mul hD
     convert h using 1
-    simp [h0]
-    ring
+    · rfl
+    · simp [h0, id]
+      ring
   have hB0 : betaD 0 = 1/2 := by simp [betaD,h0]
   have hI := hasDerivAt_id (0:ℂ)
-  have hleftG := gammaR_derivative_two.comp 0 (hI.const_sub 2)
-  have hrightG := Complex.hasDerivAt_Gammaℝ_one.comp 0 (hI.add_const 1)
-  have hleft := hleftG.mul ((difference_entire 1).hasDerivAt.comp 0 (hI.const_sub 1))
+  have h2 : HasDerivAt (fun z : ℂ => 2-z) (-1) 0 := hI.const_sub (2:ℂ)
+  have h1m : HasDerivAt (fun z : ℂ => 1-z) (-1) 0 := hI.const_sub (1:ℂ)
+  have h1p : HasDerivAt (fun z : ℂ => z+1) 1 0 := hI.add_const (1:ℂ)
+  have hG2 : HasDerivAt Complex.Gammaℝ (-((Real.eulerMascheroniConstant:ℂ)+Complex.log (Real.pi:ℂ))/(2*(Real.pi:ℂ))) ((fun z : ℂ => 2-z) 0) := by
+    simpa only [sub_zero] using gammaR_derivative_two
+  have hleftG := hG2.comp 0 h2
+  have hG1 := Complex.hasDerivAt_Gammaℝ_one
+  have hrightG := HasDerivAt.comp (f := Complex.Gammaℝ) (g := fun z : ℂ => z+1) 0 (by simpa only [zero_add] using hG1) h1p
+  have hD1 : HasDerivAt hurwitzDifference (deriv hurwitzDifference 1) ((fun z : ℂ => 1-z) 0) := by
+    simpa only [sub_zero] using (difference_entire 1).hasDerivAt
+  have hleft := hleftG.mul (hD1.comp 0 h1m)
   have hright := (hrightG.mul hBeta).const_mul 2
   have he : (fun s : ℂ => (2-s).Gammaℝ * hurwitzDifference (1-s)) =ᶠ[𝓝 0]
       (fun s : ℂ => 2*(s+1).Gammaℝ*betaD s) := by
@@ -229,7 +247,8 @@ theorem lerchApprox_derivative (n : ℕ) :
     convert (hExp ((k:ℝ)+1/4)).sub (hExp ((k:ℝ)+3/4)) using 1
     ring
   convert hSum.add ((hExp (n:ℝ)).const_mul (1/2:ℂ)) using 1
-  ring
+  · rfl
+  · ring
 
 theorem euler_product_log (n : ℕ) (hn : 0 < n) :
     Real.log (Real.GammaSeq (1/4) n / Real.GammaSeq (3/4) n) =
@@ -260,6 +279,7 @@ theorem lerchApprox_derivatives_limit :
   have h := Complex.continuous_ofReal.continuousAt.tendsto.comp gamma_ratio_log_limit
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+  change ((Real.log (Real.GammaSeq (1/4) n / Real.GammaSeq (3/4) n):ℝ):ℂ) = deriv (lerchApprox n) 0
   rw [(lerchApprox_derivative n).deriv, euler_product_log n hn]
   push_cast
   ring
