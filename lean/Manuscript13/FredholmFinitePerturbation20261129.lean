@@ -36,8 +36,8 @@ theorem finite_product_perturbation {ι : Type*} (s : Finset ι) (z : ι → ℂ
         exact add_le_add ih (mul_le_mul_of_nonneg_left hp (norm_nonneg _))
       _ = (1+‖z i‖)*a-1 := by ring
       _ ≤ _ := by
-        have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp ‖z i‖)
-          (Real.exp_pos _).le
+        have ha : 0 ≤ a := (Real.exp_pos _).le
+        have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp ‖z i‖) ha
         linarith
 
 theorem triangular_det_perturbation {ι : Type*} [Fintype ι] [LinearOrder ι]
@@ -45,7 +45,8 @@ theorem triangular_det_perturbation {ι : Type*} [Fintype ι] [LinearOrder ι]
     ‖(1+A).det-1‖ ≤ Real.exp (∑ i, ‖A i i‖)-1 := by
   have htri : (1+A).IsUpperTriangular := by
     intro i j hij
-    simp [Matrix.add_apply,Matrix.one_apply_ne (ne_of_gt hij),hA hij]
+    have hne : i ≠ j := ne_of_gt hij
+    rw [Matrix.add_apply,Matrix.one_apply_ne hne,hA hij,add_zero]
   rw [Matrix.det_of_isUpperTriangular htri]
   simp only [Matrix.add_apply,Matrix.one_apply_eq]
   exact finite_product_perturbation Finset.univ (fun i => A i i)
