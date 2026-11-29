@@ -27,8 +27,7 @@ theorem even_gaussian_arg (x : ℝ) :
 
 theorem odd_angle_factor (x : ℝ) :
     2 * √(216 / (π*x)) = √(432/x * (2/π)) := by
-  rw [← even_arg, sqrt_864]
-  rfl
+  rw [← even_arg, sqrt_864] <;> rfl
 
 theorem even_angle_factor (x : ℝ) :
     2 * √(864 / (π*x)) = √(4*432/x * (2/π)) := by
@@ -49,7 +48,7 @@ theorem ratio432 : √(432*(2/π)) / √(432/(2*π)) = 2 := by
   rw [show (432*(2/π):ℝ)=4*(432/(2*π)) by ring,
     Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 4),
     show (4:ℝ)=2^2 by norm_num, Real.sqrt_sq (by norm_num : (0:ℝ) ≤ 2)]
-  field_simp [ne_of_gt (Real.sqrt_pos.2 hp)]
+  field_simp [ne_of_gt (Real.sqrt_pos.2 hp)] <;> ring
 
 theorem slope_ratio_limit432 :
     Tendsto (fun m : ℕ => ((slopeQ (2*m) : ℚ) : ℝ) /
