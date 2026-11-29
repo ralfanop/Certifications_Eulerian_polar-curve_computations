@@ -134,12 +134,12 @@ theorem gammaR_derivative_two :
   have hG0 : HasDerivAt Complex.Gamma (-(Real.eulerMascheroniConstant:ℂ)) ((fun z : ℂ => z/2) 2) := by
     norm_num only [div_self (by norm_num : (2:ℂ) ≠ 0)]
     exact Complex.hasDerivAt_Gamma_one
-  have hG := hG0.comp 2 hi'
+  have hG := hG0.comp (h := fun z : ℂ => z/2) 2 hi'
   have h := hpow.mul hG
   convert h using 1
   · funext z
     exact Complex.Gammaℝ_def z
-  · norm_num [Complex.Gamma_one, Complex.cpow_neg_one]
+  · norm_num [Function.comp_def, id, Complex.Gamma_one, Complex.cpow_neg_one]
     field_simp [hp]
     ring
 
@@ -176,7 +176,7 @@ theorem differentiated_completed (d : ℂ)
     simpa only [sub_zero] using gammaR_derivative_two
   have hleftG := hG2.comp 0 h2
   have hG1 := Complex.hasDerivAt_Gammaℝ_one
-  have hrightG := HasDerivAt.comp (f := Complex.Gammaℝ) (g := fun z : ℂ => z+1) 0 (by simpa only [zero_add] using hG1) h1p
+  have hrightG := hG1.comp_of_eq 0 h1p (by simp)
   have hD1 : HasDerivAt hurwitzDifference (deriv hurwitzDifference 1) ((fun z : ℂ => 1-z) 0) := by
     simpa only [sub_zero] using (difference_entire 1).hasDerivAt
   have hleft := hleftG.mul (hD1.comp 0 h1m)
@@ -197,7 +197,7 @@ theorem differentiated_completed (d : ℂ)
     field_simp [hp] at hval
     linear_combination hval
   have hh := hleft.unique (hright.congr_of_eventuallyEq he.symm)
-  simp [gammaR_two, h1, hB0, Complex.Gammaℝ_one] at hh
+  simp [Function.comp_def, id, gammaR_two, h1, hB0, Complex.Gammaℝ_one] at hh
   have hlog : Complex.log (4*(Real.pi:ℂ)) = Complex.log 4 + Complex.log (Real.pi:ℂ) := by
     rw [← Complex.ofReal_ofNat, ← Complex.ofReal_mul, ← Complex.ofReal_log (by positivity),
       Real.log_mul (by norm_num : (4:ℝ) ≠ 0) Real.pi_ne_zero,
@@ -208,8 +208,8 @@ theorem differentiated_completed (d : ℂ)
       show (4:ℝ)=2^2 by norm_num, Real.log_pow]
     norm_num [Complex.ofReal_log (by norm_num : (0:ℝ) ≤ 2)]
   rw [hlog] at hh
-  field_simp [hp] at hh ⊢
-  linear_combination -hh + (Real.pi:ℂ)*hlog4
+  linear_combination (norm := skip) -(Real.pi:ℂ)*hh + (Real.pi:ℂ)/2*hlog4
+  field_simp [hp] <;> ring
 
 /-- Euler-regularized finite sums, with N=n+1 to include precisely the
 factors of GammaSeq n. The use of n instead of n+1 in the tail is legitimate
