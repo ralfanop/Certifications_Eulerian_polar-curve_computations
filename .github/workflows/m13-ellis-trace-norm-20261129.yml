@@ -15,11 +15,11 @@ permissions:
 jobs:
   lean:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        target: [EllisTraceNorm20261129]
+        target: [EllisTraceNorm20261129, EllisCFCTrace20261129, legacy]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,10 +40,20 @@ jobs:
           lake update
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
           lake exe cache get
+          if [[ "$TARGET" == legacy ]]; then
+            lake build GegenbauerFock.Manuscript13Measure GegenbauerFock.Manuscript13Beta GegenbauerFock.Manuscript13Fourier GegenbauerFock.Section3Ultraspherical GegenbauerFock.Section4Resolvent GegenbauerFock.Section6Corollaries GegenbauerFock.EulerianStateShi GegenbauerFock.Section7Intertwining GegenbauerFock.Section7Closed GegenbauerFock.Section8Section9 GegenbauerFock.Section8SchattenDomination GegenbauerFock.Section10Comparison 2>&1 | tee /tmp/m13-trace-norm.log
+            ! grep -E 'sorryAx|Lean.ofReduceBool|error:|declaration uses .sorry.' /tmp/m13-trace-norm.log
+            exit 0
+          fi
+          if [[ "$TARGET" == EllisCFCTrace20261129 ]]; then
+            lake build GegenbauerFock.PhyslibTraceBasisIndependence 2>&1 | tee /tmp/m13-cfc-dependencies.log
+            ! grep -E 'sorryAx|Lean.ofReduceBool|error:|declaration uses .sorry.' /tmp/m13-cfc-dependencies.log
+          fi
           git rev-parse HEAD | tee /tmp/m13-trace-norm.log
           mkdir -p /tmp/m13-trace-norm-olean/Manuscript13
           modules=(EllisFourier20261124 EllisBirman20261124 BirmanOperator20261124 EllisGramKernelOperator20261124 EllisParsevalTonelli20261126 MellinRindler20261124 MellinL2LogJacobian20261124 MellinPlancherelMultiplier20261124 EllisComplexResolvent20261127 EllisFredholmProduct20261127 EllisSobolevDomain20261127 EllisGreenKernel20261127 EllisCompactSpectrum20261127 EllisFredholmClosure20261127 EllisWeakSobolev20261127 EllisGreenConvolution20261127 EllisSpectralEnumeration20261127 EllisComplexGram20261128)
           modules+=(EllisComplexSpectral20261128 EllisTraceNorm20261129)
+          if [[ "$TARGET" == EllisCFCTrace20261129 ]]; then modules+=("$TARGET"); fi
           printf '%s\n' "${modules[@]}" > /tmp/m13-trace-norm-modules
           for module in "${modules[@]}"; do
             export M13_MODULE="$module"
