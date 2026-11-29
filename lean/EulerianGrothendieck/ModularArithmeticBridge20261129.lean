@@ -8,8 +8,9 @@ open M12.ModularImaginaryLength M12.QuadraticLFive
 theorem modular_arithmetic_coefficient :
     -(z0^2+z1^2)/4 =
       (((1/2:ℝ)*(Real.log golden/(Lfive 1).re)^2):ℂ) := by
-  rw [modular_coefficient, ← eq403]
-  norm_num
+  have h : (↑((1/2:ℝ)*(Real.log golden/(Lfive 1).re)^2):ℂ) = (5/8:ℂ) := by
+    exact_mod_cast eq403.symm
+  rw [modular_coefficient,h]
 
 theorem length_arithmetic_coefficient :
     -(ell/(2*(Real.pi:ℂ)))^2 =
