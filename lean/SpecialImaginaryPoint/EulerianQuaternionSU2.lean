@@ -18,6 +18,9 @@ local instance : FiniteDimensional ℝ ℍ :=
 
 abbrev SU2 := Matrix.specialUnitaryGroup (Fin 2) ℂ
 
+local instance : MeasurableSpace SU2 := borel SU2
+local instance : BorelSpace SU2 := ⟨rfl⟩
+
 def quaternionMatrix (q : ℍ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![⟨q.re,q.imI⟩, ⟨q.imJ,q.imK⟩;
      ⟨-q.imJ,q.imK⟩, ⟨q.re,-q.imI⟩]
@@ -32,7 +35,7 @@ theorem quaternionMatrix_mul (q p : ℍ) :
       Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im] <;> ring
 
 theorem quaternionMatrix_det (q : ℍ) :
-    (quaternionMatrix q).det = (Quaternion.normSq q : ℂ) := by
+    (quaternionMatrix q).det = ((Quaternion.normSq q : ℝ) : ℂ) := by
   rw [Matrix.det_fin_two]
   apply Complex.ext <;>
     simp [quaternionMatrix,Quaternion.normSq_def',Complex.mul_re,Complex.mul_im,
@@ -73,9 +76,11 @@ theorem quaternionMatrix_injective : Function.Injective quaternionMatrix := by
   intro q p h
   have h0 := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℂ => A 0 0) h
   have h1 := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℂ => A 0 1) h
-  exact Quaternion.ext
-    (congrArg Complex.re h0) (congrArg Complex.im h0)
-    (congrArg Complex.re h1) (congrArg Complex.im h1)
+  apply Quaternion.ext
+  · exact congrArg Complex.re h0
+  · exact congrArg Complex.im h0
+  · exact congrArg Complex.re h1
+  · exact congrArg Complex.im h1
 
 theorem quaternionToSU2_injective : Function.Injective quaternionToSU2 := by
   intro q p h
@@ -147,8 +152,20 @@ theorem quaternionMatrix_continuous : Continuous quaternionMatrix := by
   intro i
   apply continuous_pi
   intro j
-  fin_cases i <;> fin_cases j <;>
-    simp [Quaternion.continuous_re,Quaternion.continuous_imI,Quaternion.continuous_imJ,Quaternion.continuous_imK] <;> fun_prop
+  have hc (f g : ℍ → ℝ) (hf : Continuous f) (hg : Continuous g) :
+      Continuous (fun q => Complex.mk (f q) (g q)) := by
+    have he : (fun q => Complex.mk (f q) (g q)) =
+        (fun q => (f q : ℂ) + (g q : ℂ) * Complex.I) := by
+      funext q
+      apply Complex.ext <;> simp
+    rw [he]
+    exact (Complex.continuous_ofReal.comp hf).add
+      ((Complex.continuous_ofReal.comp hg).mul continuous_const)
+  fin_cases i <;> fin_cases j
+  · exact hc _ _ Quaternion.continuous_re Quaternion.continuous_imI
+  · exact hc _ _ Quaternion.continuous_imJ Quaternion.continuous_imK
+  · exact hc _ _ Quaternion.continuous_imJ.neg Quaternion.continuous_imK
+  · exact hc _ _ Quaternion.continuous_re Quaternion.continuous_imI.neg
 
 theorem quaternionToSU2_continuous : Continuous quaternionToSU2 := by
   apply Continuous.subtype_mk
@@ -167,8 +184,9 @@ theorem su2Haar_left (U : SU2) :
   have hm : Measurable (quaternionLeft q) :=
     (sphereLift_continuous _).measurable
   have hM : Measurable (fun V : SU2 => quaternionToSU2 q * V) := by
-    apply Measurable.subtype_mk
-    exact (continuous_const.mul continuous_subtype_val).measurable
+    apply Continuous.measurable
+    apply Continuous.subtype_mk
+    exact continuous_const.mul continuous_subtype_val
   unfold su2Haar
   rw [Measure.map_map hM quaternionToSU2_continuous.measurable]
   have he : (fun V : SU2 => quaternionToSU2 q * V) ∘ quaternionToSU2 =
@@ -183,8 +201,9 @@ theorem su2Haar_right (U : SU2) :
   have hm : Measurable (quaternionRight q) :=
     (sphereLift_continuous _).measurable
   have hM : Measurable (fun V : SU2 => V * quaternionToSU2 q) := by
-    apply Measurable.subtype_mk
-    exact (continuous_subtype_val.mul continuous_const).measurable
+    apply Continuous.measurable
+    apply Continuous.subtype_mk
+    exact continuous_subtype_val.mul continuous_const
   unfold su2Haar
   rw [Measure.map_map hM quaternionToSU2_continuous.measurable]
   have he : (fun V : SU2 => V * quaternionToSU2 q) ∘ quaternionToSU2 =
@@ -197,6 +216,7 @@ theorem su2_traceSquare_law :
     su2Haar.map (fun U : SU2 => ((Matrix.trace U.val).re/2)^2) =
       quaternionSquareLaw := by
   have hm : Measurable (fun U : SU2 => ((Matrix.trace U.val).re/2)^2) := by
+    apply Continuous.measurable
     unfold Matrix.trace
     fun_prop
   unfold su2Haar quaternionSquareLaw
