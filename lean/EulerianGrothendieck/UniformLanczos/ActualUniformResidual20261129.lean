@@ -54,11 +54,11 @@ theorem uniform_actual_integral_residual {t₁ t₂ s c Cf : ℝ}
   obtain ⟨hscale,hk'',hkprev⟩ := hN M k hMN hk'
   obtain ⟨_,hprev',_⟩ := hN M (k-1) hMN hprev
   have hF := hFirst M k (hNL.trans hMN) (by
-    simpa only [div_div] using hk'')
+    exact ⟨by linarith [hk''.1], hk''.2⟩)
   have hFp := hFirst M (k-1) (hNL.trans hMN) (by
-    simpa only [div_div] using hkprev)
+    exact ⟨by linarith [hkprev.1], hkprev.2⟩)
   have hprevF := hFirst M (k-1) (hNL.trans hMN) (by
-    simpa only [div_div] using hprev')
+    exact ⟨by linarith [hprev'.1], hprev'.2⟩)
   have hco : (((k-1:ℕ):ℝ)+1)^2 ≤ ((k:ℝ)+1)^2 := by
     have hle : ((k-1:ℕ):ℝ) ≤ (k:ℝ) := by exact_mod_cast Nat.sub_le k 1
     exact pow_le_pow_left₀ (by positivity) (by linarith) 2
