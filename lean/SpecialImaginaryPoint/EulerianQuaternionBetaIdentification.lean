@@ -60,7 +60,7 @@ theorem catalanBeta_supported :
     catalanBetaMeasure (CatalanInterval)ᶜ = 0 := by
   change (volume.withDensity (ProbabilityTheory.betaPDF (1/2) (3/2)))
     (Icc (0:ℝ) 1)ᶜ = 0
-  rw [Measure.withDensity_apply _ measurableSet_Icc.compl]
+  rw [withDensity_apply _ measurableSet_Icc.compl]
   apply setLIntegral_eq_zero measurableSet_Icc.compl
   intro x hx
   by_cases h : x ≤ 0
@@ -250,6 +250,78 @@ theorem jacobi_tendsto_Haar (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :
   simp_rw [jacobi_pade_exact r hr hr1]
   exact pade_tendsto_Haar r hr hr1
 
+/-! Return to the physical parameter s ≥ 0, including s = 0. -/
+def haarPadeParameter (s : ℝ) : ℝ :=
+  (Real.sqrt (1+s)-1)/(Real.sqrt (1+s)+1)
+
+theorem haarPadeParameter_pos_lt_one (s : ℝ) (hs : 0 < s) :
+    0 < haarPadeParameter s ∧ haarPadeParameter s < 1 := by
+  have hsq := Real.sq_sqrt (show 0 ≤ 1+s by linarith)
+  have hroot : 1 < Real.sqrt (1+s) := by
+    by_contra! h
+    nlinarith [Real.sqrt_nonneg (1+s),sq_nonneg (Real.sqrt (1+s)-1)]
+  have hd : 0 < Real.sqrt (1+s)+1 := by linarith
+  unfold haarPadeParameter
+  exact ⟨div_pos (by linarith) hd,(div_lt_one hd).2 (by linarith)⟩
+
+theorem haarPadeParameter_inverse (s : ℝ) (hs : 0 ≤ s) :
+    4*haarPadeParameter s/(1-haarPadeParameter s)^2 = s := by
+  let t := Real.sqrt (1+s)
+  have ht : 0 ≤ t := Real.sqrt_nonneg _
+  have hsq : t^2=1+s := Real.sq_sqrt (by linarith)
+  have hd : t+1 ≠ 0 := by linarith
+  change 4*((t-1)/(t+1))/(1-(t-1)/(t+1))^2 = s
+  have he : 1-(t-1)/(t+1)=2/(t+1) := by field_simp [hd] <;> ring
+  rw [he]
+  field_simp [hd] <;> nlinarith [hsq]
+
+theorem haarTransform_zero : haarTransform 0 = 1 := by
+  unfold haarTransform
+  simp [su2Haar_mass,measureReal_def]
+
+theorem haarTransform_closed (s : ℝ) (hs : 0 ≤ s) :
+    haarTransform s = 2/(1+Real.sqrt (1+s)) := by
+  rcases eq_or_lt_of_le hs with h|h
+  · subst s
+    rw [haarTransform_zero]
+    norm_num
+  · have hr := haarPadeParameter_pos_lt_one s h
+    have he := haarTransform_exact (haarPadeParameter s) hr.1 hr.2
+    rw [haarPadeParameter_inverse s hs] at he
+    rw [he]
+    unfold haarPadeParameter
+    have hd : Real.sqrt (1+s)+1 ≠ 0 := by positivity
+    field_simp [hd] <;> ring
+
+theorem padeIter_zero_parameter (n : ℕ) : padeIter 0 n = 1 := by
+  cases n <;> simp [padeIter,padeStep]
+
+theorem pade_tendsto_Haar_nonneg (s : ℝ) (hs : 0 ≤ s) :
+    Tendsto (padeIter (haarPadeParameter s)) atTop (𝓝 (haarTransform s)) := by
+  rcases eq_or_lt_of_le hs with h|h
+  · subst s
+    have he : haarPadeParameter 0 = 0 := by norm_num [haarPadeParameter]
+    rw [he,haarTransform_zero]
+    simpa only [padeIter_zero_parameter] using
+      (tendsto_const_nhds : Tendsto (fun _ : ℕ => (1:ℝ)) atTop (𝓝 1))
+  · have hr := haarPadeParameter_pos_lt_one s h
+    have he := pade_tendsto_Haar (haarPadeParameter s) hr.1 hr.2
+    rwa [haarPadeParameter_inverse s hs] at he
+
+theorem jacobi_tendsto_Haar_nonneg (s : ℝ) (hs : 0 ≤ s) :
+    Tendsto (fun n : ℕ => jacobiSpectralScalar (n+1) s) atTop (𝓝 (haarTransform s)) := by
+  rcases eq_or_lt_of_le hs with h|h
+  · subst s
+    rw [haarTransform_zero]
+    have he : (fun n : ℕ => jacobiSpectralScalar (n+1) 0) = fun _ => 1 := by
+      funext n
+      exact jacobi_spectralScalar_zero _ (by omega)
+    rw [he]
+    exact tendsto_const_nhds
+  · have hr := haarPadeParameter_pos_lt_one s h
+    have he := jacobi_tendsto_Haar (haarPadeParameter s) hr.1 hr.2
+    rwa [haarPadeParameter_inverse s hs] at he
+
 #print axioms catalanBetaDensity_nonneg
 #print axioms catalanBeta_measureIntegral
 #print axioms catalanBeta_supported
@@ -268,5 +340,12 @@ theorem jacobi_tendsto_Haar (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :
 #print axioms haarTransform_exact
 #print axioms pade_tendsto_Haar
 #print axioms jacobi_tendsto_Haar
+#print axioms haarPadeParameter_pos_lt_one
+#print axioms haarPadeParameter_inverse
+#print axioms haarTransform_zero
+#print axioms haarTransform_closed
+#print axioms padeIter_zero_parameter
+#print axioms pade_tendsto_Haar_nonneg
+#print axioms jacobi_tendsto_Haar_nonneg
 end
 end M14.EulerianSpin
