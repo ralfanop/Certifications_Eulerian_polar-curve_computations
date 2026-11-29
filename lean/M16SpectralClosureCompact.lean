@@ -67,7 +67,6 @@ theorem spectralGraph_domain (b : HilbertBasis ι ℂ E) (lam : ι → ℝ) (x :
     refine ⟨b.repr.symm v,(mem_spectralGraph b lam _ _).mpr ?_⟩
     intro j
     rw [b.repr.apply_symm_apply]
-    rfl
 
 /-- Finite truncations of both coordinates converge in the graph topology.
 This is the graph-core approximation, stronger than density in E. -/
@@ -207,7 +206,9 @@ theorem eigengraph_support (b : HilbertBasis ι ℂ E) (lam : ι → ℝ)
     (j : ι) (hj : lam j ≠ μ) : b.repr x j = 0 := by
   have hh := (mem_spectralGraph b lam _ _).mp h j
   have he : (μ : ℂ) * b.repr x j = (lam j : ℂ) * b.repr x j := by
-    simpa using hh
+    have hm : b.repr ((μ : ℂ) • x) = (μ : ℂ) • b.repr x := map_smul b.repr _ _
+    rw [hm] at hh
+    exact hh
   have hz : ((μ : ℂ) - (lam j : ℂ)) * b.repr x j = 0 := by
     rw [sub_mul,he,sub_self]
   refine (mul_eq_zero.mp hz).resolve_left ?_
@@ -234,6 +235,7 @@ def hodge_level_card_equiv (n : ℕ) :
   invFun k := ⟨⟨n,k⟩,rfl⟩
   left_inv j := by
     rcases j with ⟨⟨m,k⟩,h⟩
+    change m = n at h
     subst m
     rfl
   right_inv k := rfl
@@ -244,6 +246,8 @@ def dirac_level_card_equiv (n : ℕ) (s : Bool) :
   invFun k := ⟨⟨n,s,k⟩,rfl,rfl⟩
   left_inv j := by
     rcases j with ⟨⟨m,t,k⟩,hm,ht⟩
+    change m = n at hm
+    change t = s at ht
     subst m
     subst t
     rfl
