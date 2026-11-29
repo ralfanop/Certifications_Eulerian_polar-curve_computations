@@ -118,7 +118,7 @@ theorem paired_increment_sharp (f g h : ℝ → ℂ) (a C : ℝ)
     apply ContinuousOn.congr (f := fun t : ℝ => (1/2:ℝ) • (g (a+5/4+t/2)-g (a+t)))
     · have hc : ContinuousOn g (Icc a (a+2)) := fun x hx => (hg x hx).continuousAt.continuousWithinAt
       exact ((hc.comp (by fun_prop) (fun t ht => (hmem t ht).2)).sub
-        (hc.comp (by fun_prop) (fun t ht => (hmem t ht).1))).const_smul _
+        (hc.comp (by fun_prop) (fun t ht => (hmem t ht).1))).const_smul (1/2:ℝ)
     · intro t ht; rfl
   have hGi : IntervalIntegrable G volume 0 1 := ContinuousOn.intervalIntegrable_of_Icc (by norm_num) hGc
   have hint : (∫ t in (0:ℝ)..1, G t) = F 1-F 0 := by
@@ -138,11 +138,16 @@ theorem paired_increment_sharp (f g h : ℝ → ℂ) (a C : ℝ)
       _ ≤ ∫ t in (0:ℝ)..1, (5/8-t/4)*C :=
         intervalIntegral.integral_mono_on (by norm_num) hGi.norm hmajor hG
       _ = _ := by
-        rw [intervalIntegral.integral_mul_const,intervalIntegral.integral_sub
-          (continuous_const.intervalIntegrable _ _) ((continuous_id.div_const _).intervalIntegrable _ _),
-          intervalIntegral.integral_const,intervalIntegral.integral_div,integral_id]
-        norm_num
-        <;> ring
+        rw [intervalIntegral.integral_mul_const]
+        have hconst : IntervalIntegrable (fun _ : ℝ => (5/8:ℝ)) volume 0 1 :=
+          continuous_const.intervalIntegrable _ _
+        have hlin : IntervalIntegrable (fun t : ℝ => t/4) volume 0 1 :=
+          (by fun_prop : Continuous (fun t : ℝ => t/4)).intervalIntegrable _ _
+        rw [intervalIntegral.integral_sub hconst hlin,intervalIntegral.integral_const,
+          intervalIntegral.integral_div]
+        change (((1:ℝ)-0)*(5/8)-(∫ t in (0:ℝ)..1, t)/4)*C=1/2*C
+        rw [integral_id]
+        norm_num <;> ring
   have he : f (a+5/4)-f (a+7/4)+(1/2:ℝ) • (f (a+1)-f a) = -F 1 := by
     unfold F
     rw [show a+5/4+(1:ℝ)/2 = a+7/4 by ring]
