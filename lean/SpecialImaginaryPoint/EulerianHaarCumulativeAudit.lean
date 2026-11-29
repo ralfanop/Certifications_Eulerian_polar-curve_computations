@@ -12,7 +12,7 @@ import SpecialImaginaryPoint.EulerianPadeChebyshevPoles
 import SpecialImaginaryPoint.EulerianStieltjesJensenBounds
 import SpecialImaginaryPoint.EulerianJacobiNormalization
 
-/-! Cumulative audit of the exact 222 declarations in the Catalan–Jacobi–Padé–Haar programme. -/
+/-! Cumulative audit of the exact 229 declarations in the Catalan–Jacobi–Padé–Haar programme. -/
 
 -- EulerianCatalanMomentBridge
 #print axioms M14.EulerianSpin.catMoment_zero
@@ -263,3 +263,11 @@ import SpecialImaginaryPoint.EulerianJacobiNormalization
 #print axioms M14.EulerianSpin.haarTransform_exact
 #print axioms M14.EulerianSpin.pade_tendsto_Haar
 #print axioms M14.EulerianSpin.jacobi_tendsto_Haar
+
+#print axioms M14.EulerianSpin.haarPadeParameter_pos_lt_one
+#print axioms M14.EulerianSpin.haarPadeParameter_inverse
+#print axioms M14.EulerianSpin.haarTransform_zero
+#print axioms M14.EulerianSpin.haarTransform_closed
+#print axioms M14.EulerianSpin.padeIter_zero_parameter
+#print axioms M14.EulerianSpin.pade_tendsto_Haar_nonneg
+#print axioms M14.EulerianSpin.jacobi_tendsto_Haar_nonneg
