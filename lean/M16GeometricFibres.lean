@@ -189,7 +189,7 @@ def spinFibreEquiv : Q ≃ (ℂ × ℂ) where
 theorem spinCoords_I (q : Q) :
     spinCoords (qMul q qi) = Complex.I • spinCoords q := by
   apply Prod.ext <;> apply Complex.ext <;>
-    simp [spinCoords,qMul,qi,Complex.mul_re,Complex.mul_im] <;> ring
+    simp [spinCoords,qMul,qi,Complex.mul_re,Complex.mul_im,smul_eq_mul] <;> ring
 
 theorem spinCoords_normSq (q : Q) :
     Complex.normSq (spinCoords q).1 + Complex.normSq (spinCoords q).2 = qSq q := by
