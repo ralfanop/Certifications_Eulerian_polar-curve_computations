@@ -22,7 +22,7 @@ def pairTest {n : ℕ} (u v : Fin n → HC) (T : Op) : ℝ :=
 /-- Standard variational characterization of the extended trace norm.
 Both orthonormal families vary independently, even for non-selfadjoint T. -/
 def traceNorm (T : Op) : ℝ≥0∞ :=
-  ⨆ (n : ℕ) (u v : Fin n → HC) (_ : Orthonormal ℂ u) (_ : Orthonormal ℂ v),
+  ⨆ (n : ℕ) (u : Fin n → HC) (v : Fin n → HC) (hu : Orthonormal ℂ u) (hv : Orthonormal ℂ v),
     ENNReal.ofReal (pairTest u v T)
 
 theorem pairTest_nonneg {n : ℕ} (u v : Fin n → HC) (T : Op) :
@@ -77,7 +77,7 @@ theorem pairTest_rank_le {n : ℕ} (u v : Fin n → HC)
       nlinarith [sq_nonneg (‖inner ℂ (u i) w‖ - ‖inner ℂ (v i) w‖)]
     _ = ((∑ i : Fin n, ‖inner ℂ (u i) w‖^2) +
         (∑ i : Fin n, ‖inner ℂ (v i) w‖^2))/2 := by
-      simp [div_eq_mul_inv,Finset.sum_mul,Finset.sum_add_distrib]
+      simp only [div_eq_mul_inv,← Finset.sum_mul,Finset.sum_add_distrib]
     _ ≤ _ := by linarith
 
 theorem pairTest_sum_le {n : ℕ} (u v : Fin n → HC) (s : Finset ℕ) (A : ℕ → Op) :
@@ -87,7 +87,7 @@ theorem pairTest_sum_le {n : ℕ} (u v : Fin n → HC) (s : Finset ℕ) (A : ℕ
   | empty => simp [pairTest]
   | @insert i s hi ih =>
     rw [Finset.sum_insert hi,Finset.sum_insert hi]
-    exact (pairTest_add_le u v _ _).trans (add_le_add_left ih _)
+    exact (pairTest_add_le u v _ _).trans (add_le_add_right ih _)
 
 theorem pairTest_diagonal_le (T : Op) (d : PositiveSpectralData T)
     {n : ℕ} (u v : Fin n → HC) (hu : Orthonormal ℂ u) (hv : Orthonormal ℂ v) :
@@ -165,7 +165,7 @@ theorem spectralSection_eigen (T : Op) (d : PositiveSpectralData T) (n j : ℕ) 
       simp
     · simp [hij]
   simp_rw [h]
-  simp [Finset.sum_ite_eq',Finset.mem_range,apply_ite]
+  by_cases hj : j < n <;> simp [Finset.sum_ite_eq',Finset.mem_range,apply_ite,hj]
 
 def tailData (T : Op) (d : PositiveSpectralData T) (n : ℕ) :
     PositiveSpectralData (T - spectralSection T d n) where
@@ -210,7 +210,8 @@ theorem tail_mass (T : Op) (d : PositiveSpectralData T) (n : ℕ) :
 theorem traceNorm_section_tendsto (T : Op) (d : PositiveSpectralData T) :
     Tendsto (fun n : ℕ => traceNorm (T - spectralSection T d n)) atTop (𝓝 0) := by
   simp_rw [traceNorm_tail_exact,tail_mass]
-  have h := tendsto_const_nhds.sub d.summable.hasSum.tendsto_sum_nat
+  have hc : Tendsto (fun _ : ℕ => ∑' i, d.eig i) atTop (𝓝 (∑' i, d.eig i)) := tendsto_const_nhds
+  have h := hc.sub d.summable.hasSum.tendsto_sum_nat
   have ht := ENNReal.continuous_ofReal.continuousAt.tendsto.comp h
   simpa using ht
 
