@@ -10,16 +10,16 @@ noncomputable section
 open Set Metric MeasureTheory Matrix
 open scoped Quaternion ENNReal
 
-local instance : MeasurableSpace ℍ := borel ℍ
-local instance : BorelSpace ℍ := ⟨rfl⟩
-local instance : FiniteDimensional ℝ ℍ :=
+local instance su2TransportQuaternionMeasurable : MeasurableSpace ℍ := borel ℍ
+local instance su2TransportQuaternionBorel : BorelSpace ℍ := ⟨rfl⟩
+local instance su2TransportQuaternionFiniteDim : FiniteDimensional ℝ ℍ :=
   FiniteDimensional.of_injective Quaternion.linearIsometryEquivTuple.toLinearMap
     Quaternion.linearIsometryEquivTuple.injective
 
 abbrev SU2 := Matrix.specialUnitaryGroup (Fin 2) ℂ
 
-local instance : MeasurableSpace SU2 := borel SU2
-local instance : BorelSpace SU2 := ⟨rfl⟩
+local instance su2TransportMatrixMeasurable : MeasurableSpace SU2 := borel SU2
+local instance su2TransportMatrixBorel : BorelSpace SU2 := ⟨rfl⟩
 
 def quaternionMatrix (q : ℍ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![⟨q.re,q.imI⟩, ⟨q.imJ,q.imK⟩;

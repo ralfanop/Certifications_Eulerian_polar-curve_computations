@@ -1,0 +1,117 @@
+name: M14 final integrated Jacobi Pade Haar cumulative audit
+on:
+  push:
+    branches: [main, m14-quaternion-beta-identification-20261129]
+    paths:
+      - 'lean/SpecialImaginaryPoint/Eulerian*'
+      - '.github/workflows/m14-haar-cumulative-audit.yml'
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/EulerianHaarCumulativeAudit.lean'
+      - 'lean/SpecialImaginaryPoint/EulerianQuaternionBetaIdentification.lean'
+      - '.github/workflows/m14-haar-cumulative-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cumulative:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source blob identities
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianCatalanMomentBridge.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianCatalanMomentBridge.lean: $actual (expected 27e2aa695579a14431756ba8f103768055fd086b)"
+          test "$actual" = "27e2aa695579a14431756ba8f103768055fd086b"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianCatalanMomentBridge.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianStieltjesPade.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianStieltjesPade.lean: $actual (expected d79ad192353b229c246a2d1d40b31a95f2346e61)"
+          test "$actual" = "d79ad192353b229c246a2d1d40b31a95f2346e61"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianStieltjesPade.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean: $actual (expected 26b99443a9ec7a85cabbdfd768a4db91f78e66c3)"
+          test "$actual" = "26b99443a9ec7a85cabbdfd768a4db91f78e66c3"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianPisotPadeArithmetic.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianPadeChebyshevPoles.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianPadeChebyshevPoles.lean: $actual (expected 18e056a75410678d7e0f40eb1f99f8e9eab966fb)"
+          test "$actual" = "18e056a75410678d7e0f40eb1f99f8e9eab966fb"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianPadeChebyshevPoles.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianStieltjesJensenBounds.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianStieltjesJensenBounds.lean: $actual (expected 25c0a756be490b8a10a4a98a7a410bb450e2b9be)"
+          test "$actual" = "25c0a756be490b8a10a4a98a7a410bb450e2b9be"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianStieltjesJensenBounds.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianJacobiSpectral.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianJacobiSpectral.lean: $actual (expected d06cc159f2616803200cbd7ac2fb421bc14dc974)"
+          test "$actual" = "d06cc159f2616803200cbd7ac2fb421bc14dc974"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianJacobiSpectral.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianJacobiNormalization.lean)"
+          echo "lean/SpecialImaginaryPoint/EulerianJacobiNormalization.lean: $actual (expected aaff3bc32708aedc2720f600e48b1fb3a493a375)"
+          test "$actual" = "aaff3bc32708aedc2720f600e48b1fb3a493a375"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianJacobiNormalization.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianJacobiResolvent.lean)"
+          echo "EulerianJacobiResolvent: $actual (expected 721defd311b2c0495a7ad6fdf2dc6bba65c801be)"
+          test "$actual" = "721defd311b2c0495a7ad6fdf2dc6bba65c801be"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianJacobiResolvent.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianJacobiPadeIdentification.lean)"
+          echo "EulerianJacobiPadeIdentification: $actual (expected 250632b343a630412c35ad922197bc390c9a997c)"
+          test "$actual" = "250632b343a630412c35ad922197bc390c9a997c"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianJacobiPadeIdentification.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianQuaternionHaar.lean)"
+          echo "EulerianQuaternionHaar: $actual (expected 5d4abd4b54154d325492b9d3889b63e99eb9281b)"
+          test "$actual" = "5d4abd4b54154d325492b9d3889b63e99eb9281b"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianQuaternionHaar.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianQuaternionSU2.lean)"
+          echo "EulerianQuaternionSU2: $actual (expected 4ea89f069c8a5598781513a55acdfaa94fec5b19)"
+          test "$actual" = "4ea89f069c8a5598781513a55acdfaa94fec5b19"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianQuaternionSU2.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianBetaPadeTransform.lean)"
+          echo "EulerianBetaPadeTransform: $actual (expected e3fcb00b96dcb5e7de879dda0c84a6dce83f03c7)"
+          test "$actual" = "e3fcb00b96dcb5e7de879dda0c84a6dce83f03c7"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianBetaPadeTransform.lean
+          actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianQuaternionBetaMoments.lean)"
+          echo "EulerianQuaternionBetaMoments: $actual (expected a2922fae5aac24d9edfb46ed4597aaca0555fc4d)"
+          test "$actual" = "a2922fae5aac24d9edfb46ed4597aaca0555fc4d"
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianQuaternionBetaMoments.lean
+          git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianQuaternionBetaIdentification.lean
+          git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianQuaternionBetaIdentification.lean
+      - name: Install Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+        working-directory: lean
+      - name: Compile from integrated source and audit 229 distinct names
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
+          for module in EulerianLegendreDuality EulerianLegendreOrigin EulerianLegendreSupport EulerianLangevinRange EulerianSpinLaw EulerianSpinThreshold EulerianSpinCompletion EulerianSpinSharpAsymptotics EulerianSpinCatalanRemainder EulerianCatalanMomentBridge EulerianStieltjesPade EulerianPisotPadeArithmetic EulerianPadeChebyshevPoles EulerianStieltjesJensenBounds EulerianJacobiSpectral EulerianJacobiNormalization EulerianJacobiResolvent EulerianJacobiPadeIdentification EulerianQuaternionHaar EulerianQuaternionSU2 EulerianBetaPadeTransform EulerianQuaternionBetaMoments EulerianQuaternionBetaIdentification; do
+            lake env lean -o ".lake/build/lib/lean/SpecialImaginaryPoint/$module.olean" "SpecialImaginaryPoint/$module.lean" 2>&1 | tee "/tmp/$module.log"
+          done
+          lake env lean SpecialImaginaryPoint/EulerianHaarCumulativeAudit.lean 2>&1 | tee /tmp/m14-haar-cumulative-audit.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          src=Path('SpecialImaginaryPoint/EulerianHaarCumulativeAudit.lean').read_text()
+          expected=re.findall(r'^#print axioms (\S+)$',src,re.M)
+          assert len(expected)==len(set(expected))==229
+          s=Path('/tmp/m14-haar-cumulative-audit.log').read_text()
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
+          a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
+          assert len(a)==229 and {n for n,_ in a}==set(expected),a
+          for n,ax in a:
+              assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print('109/229 distinct declarations audited on integrated source tree')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-haar-cumulative-audit
+          path: /tmp/m14-haar-cumulative-audit.log

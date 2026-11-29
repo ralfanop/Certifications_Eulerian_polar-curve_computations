@@ -12,9 +12,9 @@ noncomputable section
 open Set Metric MeasureTheory Filter
 open scoped Quaternion ENNReal Topology
 
-local instance : MeasurableSpace ℍ := borel ℍ
-local instance : BorelSpace ℍ := ⟨rfl⟩
-local instance : FiniteDimensional ℝ ℍ :=
+local instance quaternionMomentQuaternionMeasurable : MeasurableSpace ℍ := borel ℍ
+local instance quaternionMomentQuaternionBorel : BorelSpace ℍ := ⟨rfl⟩
+local instance quaternionMomentQuaternionFiniteDim : FiniteDimensional ℝ ℍ :=
   FiniteDimensional.of_injective Quaternion.linearIsometryEquivTuple.toLinearMap
     Quaternion.linearIsometryEquivTuple.injective
 local instance : IsFiniteMeasure quaternionHaar :=
