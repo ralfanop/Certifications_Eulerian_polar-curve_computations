@@ -213,7 +213,7 @@ theorem traceNorm_section_tendsto (T : Op) (d : PositiveSpectralData T) :
   have hc : Tendsto (fun _ : ℕ => ∑' i, d.eig i) atTop (𝓝 (∑' i, d.eig i)) := tendsto_const_nhds
   have h := hc.sub d.summable.hasSum.tendsto_sum_nat
   have ht := ENNReal.continuous_ofReal.continuousAt.tendsto.comp h
-  simpa using ht
+  simpa only [Function.comp_def, sub_self, ENNReal.ofReal_zero] using ht
 
 theorem weighted_traceNorm_exact (a κ : ℝ) (ha : 0 < a) (hk : 0 < κ) :
     traceNorm (birmanSchwinger a κ ha hk) = ENNReal.ofReal (Real.pi/(4*a*κ)) := by
