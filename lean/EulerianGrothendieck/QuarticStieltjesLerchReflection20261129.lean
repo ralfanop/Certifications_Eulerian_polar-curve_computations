@@ -195,7 +195,7 @@ theorem differentiated_completed (d : ℂ)
   have h1 : hurwitzDifference 1 = (Real.pi:ℂ) := by
     field_simp [hp] at hval
     linear_combination hval
-  have hh := hleft.unique (hright.congr_of_eventuallyEq (by simpa [Function.comp_def, Pi.mul_apply, mul_assoc] using he))
+  have hh := hleft.unique (hright.congr_of_eventuallyEq (by filter_upwards [he] with z hz; exact hz.trans (by ring)))
   simp [Function.comp_def, id, gammaR_two, h1, hB0, Complex.Gammaℝ_one] at hh
   have hlog : Complex.log (4*(Real.pi:ℂ)) = Complex.log 4 + Complex.log (Real.pi:ℂ) := by
     rw [← Complex.ofReal_ofNat, ← Complex.ofReal_mul, ← Complex.ofReal_log (by positivity),
@@ -329,7 +329,10 @@ theorem paired_increment_bound (f g h : ℝ → ℂ) (a C : ℝ)
     have hd := (ha.sub_const (f (a+5/4))).sub
       ((hb'.sub_const (f a)).const_smul (1/2:ℝ))
     have he : HasDerivAt F (G t) t := by
-      simpa [F,G,Function.comp_def,smul_sub] using hd
+      convert hd using 1
+      · funext u
+        simp only [F, Function.comp_def, Pi.sub_apply, Pi.smul_apply]
+      · simp [G, smul_sub]
     exact he.hasDerivWithinAt
   have hG : ∀ t ∈ Icc (0:ℝ) 1, ‖G t‖ ≤ 5/8*C := by
     intro t ht
@@ -344,7 +347,7 @@ theorem paired_increment_bound (f g h : ℝ → ℂ) (a C : ℝ)
     rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 1/2)]
     nlinarith [mul_nonneg hC ht0]
   have h01 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-    hF hG (convex_Icc (0:ℝ) 1) (by norm_num) (by norm_num)
+    hF hG (convex_Icc (0:ℝ) 1) (show (0:ℝ) ∈ Icc 0 1 by norm_num) (show (1:ℝ) ∈ Icc 0 1 by norm_num)
   have h0 : F 0 = 0 := by simp [F]
   rw [h0, sub_zero, show (1:ℝ)-0 = 1 by ring, norm_one, mul_one] at h01
   have he : f (a+5/4)-f (a+7/4)+(1/2:ℝ) • (f (a+1)-f a) = -F 1 := by
@@ -410,7 +413,8 @@ theorem lerch_increment_bound (n : ℕ) (hn : 0 < n) (s : ℂ)
     rw [exp_log_eq_cpow s ((n:ℝ)+1+1/4) (by positivity),
       exp_log_eq_cpow s ((n:ℝ)+1+3/4) (by positivity),
       exp_log_eq_cpow s ((n:ℝ)+1) (by positivity),
-      exp_log_eq_cpow s (n:ℝ) hn',
+      show Complex.exp (-s * Complex.log (n:ℂ)) = (n:ℂ)^(-s) by
+        rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast (Nat.ne_of_gt hn))]; congr 1; ring,
       show (n:ℝ)+1+1/4 = (n:ℝ)+5/4 by ring,
       show (n:ℝ)+1+3/4 = (n:ℝ)+7/4 by ring]
     simp only [Complex.real_smul]
@@ -420,6 +424,21 @@ theorem lerch_increment_bound (n : ℕ) (hn : 0 < n) (s : ℂ)
   unfold C at hB
   convert hB using 1 <;> ring
 
+/-- The exact factorization used in Manuscript 12, Eq. (400). -/
+theorem lerch_increment_bound_radical (n : ℕ) (hn : 0 < n) (s : ℂ)
+    (hs : -1 < s.re) :
+    ‖lerchApprox (n+1) s - lerchApprox n s‖ ≤
+      ((1/2:ℝ)*Real.sqrt (5/2))^2 * ‖s*(s+1)‖ / (n:ℝ)^(2+s.re) := by
+  have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
+  have h := lerch_increment_bound n hn s hs
+  have hsq : ((1/2:ℝ)*Real.sqrt (5/2))^2 = 5/8 := by
+    rw [mul_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 5/2)]
+    norm_num
+  rw [hsq, div_eq_mul_inv, ← Real.rpow_neg hn'.le]
+  rw [show -(2+s.re) = -s.re-2 by ring]
+  exact h
+
+#print axioms lerch_increment_bound_radical
 #print axioms paired_increment_bound
 #print axioms complex_power_derivative
 #print axioms complex_power_second
