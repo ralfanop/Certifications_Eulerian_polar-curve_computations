@@ -143,16 +143,20 @@ theorem actual_connon :
   have hd := ordinary_difference_derivative.deriv
   rw [hd] at h
   have hl := congrArg (fun x : ℝ => (x:ℂ)) M12.QuarticStieltjesConnon.lerch_log_reduction
-  push_cast at hl h
-  rw [← Complex.ofReal_log Real.pi_pos.le, ← Complex.ofReal_ofNat,
-    ← Complex.ofReal_log (by norm_num : (0:ℝ) ≤ 2),
-    ← Complex.ofReal_ofNat, ← Complex.ofReal_log (by norm_num : (0:ℝ) ≤ 4)] at h
+  push_cast at hl
+  have h2C : Complex.log (2:ℂ) = (Real.log 2:ℂ) := by
+    rw [Complex.ofReal_log (by norm_num : (0:ℝ) ≤ 2)]
+    norm_num
+  have h4C : Complex.log (4:ℂ) = (Real.log 4:ℂ) := by
+    rw [Complex.ofReal_log (by norm_num : (0:ℝ) ≤ 4)]
+    norm_num
+  rw [← Complex.ofReal_log Real.pi_pos.le, h2C, h4C] at h
   have h4 : Real.log 4 = 2*Real.log 2 := by
     rw [show (4:ℝ)=2^2 by norm_num, Real.log_pow]
     norm_num
   rw [h4] at h
   push_cast at h
-  linear_combination -h - 2*(Real.pi:ℂ)*hl
+  linear_combination -h + 2*(Real.pi:ℂ)*hl
 
 #print axioms lerch_telescope
 #print axioms lerch_local_limit
