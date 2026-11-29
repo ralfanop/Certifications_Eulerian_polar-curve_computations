@@ -51,9 +51,10 @@ theorem lerch_local_limit :
     have h := lerch_increment_bound n hn w (ha.trans hw.1)
     have hn1 : 1 ≤ (n:ℝ) := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hn))
     refine h.trans ?_
-    gcongr
-    · exact hw.2.le
-    · exact Real.rpow_le_rpow_of_exponent_le hn1 (by linarith [hw.1])
+    exact mul_le_mul
+      (mul_le_mul_of_nonneg_left hw.2.le (by norm_num))
+      (Real.rpow_le_rpow_of_exponent_le hn1 (by linarith [hw.1]))
+      (Real.rpow_nonneg (Nat.cast_nonneg n) _) (by positivity)
   have hsum := tendstoUniformlyOn_tsum_nat_eventually
     (f := fun n w => lerchApprox (n+1) w - lerchApprox n w) hu hbound
   rw [Metric.tendstoUniformlyOn_iff] at hsum ⊢
@@ -128,7 +129,7 @@ theorem actual_lerch_zero : hurwitzDifference 0 = 1/2 := by
   have h := lerch_locally_uniform.tendsto_at
     (show (0:ℂ) ∈ {s : ℂ | -1 < s.re} by norm_num)
   simp only [lerchApprox_zero] at h
-  exact (tendsto_nhds_unique h tendsto_const_nhds).symm
+  exact tendsto_nhds_unique h tendsto_const_nhds
 
 theorem actual_lerch_derivative :
     HasDerivAt hurwitzDifference
