@@ -107,22 +107,30 @@ def dZero (f : Q → ℝ) : Fields :=
   (frameDeriv (imagQ e1) f,frameDeriv (imagQ e2) f,frameDeriv (imagQ e3) f)
 
 theorem star_dOne_eq_curl (v : Fields) : starTwo (dOne v) = curlFrame v := by
+  have h1 : evalOne v (1,0,0) = v.1 := funext fun y => by simp [evalOne]
+  have h2 : evalOne v (0,1,0) = v.2.1 := funext fun y => by simp [evalOne]
+  have h3 : evalOne v (0,0,1) = v.2.2 := funext fun y => by simp [evalOne]
   apply Prod.ext
   · funext x
-    simp [starTwo,dOne,dOneEval,evalOne,bracketC,crossC,imagQ,e1,e2,e3,curlFrame,qi,qj,qk,smul_eq_mul] <;> ring
+    simp [starTwo,dOne,dOneEval,evalOne,bracketC,crossC,imagQ,e1,e2,e3,curlFrame,qi,qj,qk,smul_eq_mul,h1,h2,h3] <;> ring
   · apply Prod.ext
     · funext x
-      simp [starTwo,dOne,dOneEval,evalOne,bracketC,crossC,imagQ,e1,e2,e3,curlFrame,qi,qj,qk,smul_eq_mul] <;> ring
+      simp [starTwo,dOne,dOneEval,evalOne,bracketC,crossC,imagQ,e1,e2,e3,curlFrame,qi,qj,qk,smul_eq_mul,h1,h2,h3] <;> ring
     · funext x
-      simp [starTwo,dOne,dOneEval,evalOne,bracketC,crossC,imagQ,e1,e2,e3,curlFrame,qi,qj,qk,smul_eq_mul] <;> ring
+      simp [starTwo,dOne,dOneEval,evalOne,bracketC,crossC,imagQ,e1,e2,e3,curlFrame,qi,qj,qk,smul_eq_mul,h1,h2,h3] <;> ring
 
 def deltaOne (v : Fields) (x : Q) : ℝ := -dTwo (starOne v) x
 
 def deltaTwo (w : TwoForm) : Fields := starTwo (dOne (starTwo w))
 
 theorem delta_one_eq_codiff (v : Fields) : deltaOne v = codiffFrame v := by
+  have h1 : evalOne v (1,0,0) = v.1 := funext fun y => by simp [evalOne]
+  have h2 : evalOne v (0,1,0) = v.2.1 := funext fun y => by simp [evalOne]
+  have h3 : evalOne v (0,0,1) = v.2.2 := funext fun y => by simp [evalOne]
+  have hT : ∀ (w : TwoForm) (a b : R3), evalTwo w a b = evalOne w.coeff (crossC a b) :=
+    fun _ _ _ => rfl
   funext x
-  simp [deltaOne,dTwo,starOne,evalTwo,evalOne,bracketC,crossC,imagQ,e1,e2,e3,codiffFrame,qi,qj,qk,smul_eq_mul] <;> ring
+  simp [deltaOne,dTwo,starOne,evalTwo,evalOne,bracketC,crossC,imagQ,e1,e2,e3,codiffFrame,qi,qj,qk,smul_eq_mul,h1,h2,h3,hT] <;> ring
 
 theorem d_zero_eq_grad (f : Q → ℝ) : dZero f = gradFrame f := rfl
 
