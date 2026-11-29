@@ -100,7 +100,8 @@ theorem cfc_tail_norm_tendsto (T : Op) (d : PositiveSpectralData T) :
     rw [cfc_traceNorm_diagonal _ (tailData T d n)]
     exact tail_mass T d n
   simp_rw [h]
-  simpa using tendsto_const_nhds.sub d.summable.hasSum.tendsto_sum_nat
+  have hc : Tendsto (fun _ : ℕ => ∑' i, d.eig i) atTop (𝓝 (∑' i, d.eig i)) := tendsto_const_nhds
+  simpa using hc.sub d.summable.hasSum.tendsto_sum_nat
 
 end
 end Manuscript13.EllisCFCTrace20261129
