@@ -1,0 +1,438 @@
+name: M15 complete inventoried certification replay on frozen main 20261129
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/m15-full-cumulative-20261129.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  main-cumulative:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e69ee508591d2fd8403557e02dd9619fcdae576b
+      - name: Compile the complete inventoried root modules on exact main snapshot and audit combined environment
+        working-directory: lean
+        env:
+          SNAPSHOT: e69ee508591d2fd8403557e02dd9619fcdae576b
+          FROZEN: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m15-cumulative .lake/build/lib/lean/Manuscript15
+          test "$(git rev-parse HEAD)" = "$SNAPSHOT"
+          git rev-parse HEAD | tee /tmp/m15-cumulative/head.txt
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          mkdir -p .lake/build/lib/lean/{Manuscript13,EulerianGrothendieck}
+          for m in Manuscript13/EllisFourier20261124 EulerianGrothendieck/CriticalWindowGammaVacuum Manuscript13/CrossThroatElliptic20261125 Manuscript13/CrossThroatLemniscate20261126; do
+            lake env lean -M16768 -o ".lake/build/lib/lean/$m.olean" "$m.lean" 2>&1 | tee "/tmp/m15-cumulative/${m##*/}.log"
+          done
+          for m in QuarticStieltjes20261128 QuarticStieltjesAnalytic20261128 QuarticStieltjesHurwitz20261128 QuarticStieltjesOrdinary20261129 QuarticStieltjesMellin20261129 QuarticStieltjesConnon20261129 QuarticStieltjesLerchReflection20261129 QuarticStieltjesLerchClosure20261129 QuadraticLFive20261129 ModularImaginaryLength20261129 ModularLerchBridge20261129 ModularArithmeticBridge20261129 AngularIdentity20261129; do
+            lake env lean -M16768 -o ".lake/build/lib/lean/EulerianGrothendieck/$m.olean" "EulerianGrothendieck/$m.lean" 2>&1 | tee "/tmp/m15-cumulative/$m.log"
+          done
+          python3 - <<'PY'
+          import re, os, subprocess, json
+          from pathlib import Path
+          files = [["CrossQuarticCurve20261125",20,"b62e7c186b615468ad92061a46b0c626103ccca6"],["CrossQuarticFibreClassification20261125",3,"a2e4bd109e22e8b518076215669913ee276d981a"],["CrossQuarticPeriodDifferential20261125",4,"173107d509a1344f53440103d989ef0d5c3b43b9"],["CrossQuarticFinitePeriod20261125",6,"4f4de00fd86c91b07ac2dd99bb8e66abaadda38b"],["CrossQuarticImproperPeriod20261125",7,"2c707a226c1e4b14dc39b141331d51e15299fc3b"],["Sections9To12Geometry20261125",26,"b7947501ed1683c31c37017dd4edd39876f5381f"],["GeometryAnalysis20261126",23,"d0fb9fa339968bc1c9c04e923463a94f2fa7fca8"],["HydraulicIntegrals20261126",16,"3e1fabaa1f0bdd69dddbf9940dd6f13413b195a1"],["DeltoidArclength20261127",4,"1971276cdad09a9fca94e61b157d14b5c0cf03ce"],["QuarticUniformTransfer20261127",2,"0d4b2a6f5d51fcddf5e85e5cc5cdb999af4cba8a"],["ProjectiveQuarticCharts20261127",4,"bed1c7cc767823a69cd24d4a731b3db00e3d8c1a"],["CreaseAnalyticKernel20261127",4,"6e9ad03e9e01687e771c7e4d5b768ae33552f3a1"],["MaxwellRadiativeKernel20261127",4,"9e60fe062173ca894bc59b494ffd39af7e7b1cc0"],["ConcreteCreaseRemainder20261127",18,"bf0a90d79038814436ccf9b16ce81737a4c44771"],["ProjectiveQuarticDescent20261128",23,"af2381c1c39556e32b873f0aa971a4cd373e1f88"],["QuarticSchemeRamification20261128",27,""],["ContinuousMaxwellGraph20261128",35,""],["GlobalQuarticCover20261129",5,""],["UnboundedCurlCurlResolvent20261129",13,""],["ExactModalAdmittance20261129",11,""],["ModularPythagorean20261129",11,""],["ModularRabotnov20261129",35,""],["GlobalRabotnovConvexity20261129",17,""]]
+          seen = set()
+          all_names = []
+          ledger = []
+          for mod, count, blob in files:
+              src = Path(f'Manuscript15/{mod}.lean')
+              actual = subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
+              if blob and os.environ['FROZEN']=='1':
+                  assert actual == blob, (mod, actual, blob)
+              names = re.findall(r'^#print axioms\s+(\S+)\s*$',src.read_text(),re.M)
+              assert len(names)==count and len(set(names))==count,(mod,names)
+              assert not seen.intersection(names),(mod,seen.intersection(names))
+              seen.update(names)
+              all_names.extend(names)
+              ledger.append({'module':mod,'blob':actual,'declarations':names})
+          assert len(all_names)==318, len(all_names)
+          Path('/tmp/m15-cumulative/modules.txt').write_text('\n'.join(x[0] for x in files)+'\n')
+          Path('/tmp/m15-cumulative/ledger.json').write_text(json.dumps(ledger,indent=2))
+          Path('/tmp/m15-cumulative/AllM15.lean').write_text(
+              '\n'.join('import Manuscript15.'+x[0] for x in files)+'\n\n'+
+              '\n'.join('#print axioms '+n for n in all_names)+'\n')
+          PY
+          while IFS= read -r mod; do
+            lake env lean -M16768 -o ".lake/build/lib/lean/Manuscript15/$mod.olean" "Manuscript15/$mod.lean" 2>&1 | tee "/tmp/m15-cumulative/$mod.log"
+          done < /tmp/m15-cumulative/modules.txt
+          lake env lean -M16768 /tmp/m15-cumulative/AllM15.lean 2>&1 | tee /tmp/m15-cumulative/combined.log
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          root=Path('/tmp/m15-cumulative')
+          ledger=json.loads((root/'ledger.json').read_text())
+          for f in root.glob('*.log'):
+              log=f.read_text()
+              assert not re.search(r'sorryAx|Lean.ofReduceBool|error:|declaration uses .sorry.',log),(f,'admitted proof or error')
+          log=(root/'combined.log').read_text()
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for entry in ledger:
+              for name in entry['declarations']:
+                  m=re.search(re.escape("'"+name+"'")+r' depends on axioms: \[([^\]]*)\]',log,re.S)
+                  if m:
+                      assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= allowed,(name,m.group(1))
+                  else:
+                      assert "'"+name+"' does not depend on any axioms" in log,name
+          print('M15 CUMULATIVE MAIN EXACT SNAPSHOT 23 MODULES 318 DISTINCT AXIOM REPORTS SUCCESS')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15-20261129-root-joint-audit
+          path: /tmp/m15-cumulative/
+
+  historical-lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      EC: Bracket CubeSlabs FourierModes EulerianFourier CentralSlope LocalLimit Combinatorics
+      PA: SincGaussian TailConstants IntegralBound FiniteComparisons ConsecutiveSlopes OddSlopeTail GlobalApex EvenAsymptotics SincExpBounds OddSecondOrder ApexDefinitions ExpansionCalculus LogSincSeries LaplaceAllOrders SlopeAllOrders EvenDirect AngleAllOrders ConsecutiveRatios DeficitRatioCoefficients QuantCalculus QuantSinc QuantLaplace QuantSlopes CardioidIdentities CardioidProbability CardioidRigidity CardioidModular
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e69ee508591d2fd8403557e02dd9619fcdae576b
+      - name: Checksums of the archived sources, scripts, certificates and logs
+        working-directory: certifications/manuscript15
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          test "$(ls LEAN/EulerianCert/*.lean LEAN/PrivateApex/*.lean | wc -l)" = 34
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Pinned toolchain and Mathlib cache
+        working-directory: certifications/manuscript15/LEAN
+        run: |
+          set -euo pipefail
+          cat lean-toolchain
+          lean --version
+          grep -F '0272bbe1c093d038d7257ab15306abd58245f9ff' lakefile.toml lake-manifest.json
+          lake exe cache get
+      - name: Build the 34 modules from source
+        working-directory: certifications/manuscript15/LEAN
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m15
+          mods="$(for x in $EC; do printf 'EulerianCert.%s ' $x; done)$(for x in $PA; do printf 'PrivateApex.%s ' $x; done)"
+          lake build $mods 2>&1 | tee /tmp/m15/build.log
+          ! grep -n -E "declaration uses 'sorry'|^error" /tmp/m15/build.log
+          echo "BUILD SUCCESS 34 modules"
+      - name: Axioms of every theorem, compared with the archived log
+        working-directory: certifications/manuscript15/LEAN
+        run: |
+          set -euo pipefail
+          A=/tmp/m15/axioms.lean
+          { echo "import PrivateApex.QuantSlopes"; echo "import PrivateApex.DeficitRatioCoefficients"
+            echo "import PrivateApex.CardioidRigidity"; echo "import PrivateApex.CardioidModular"; echo "import PrivateApex.ApexDefinitions"
+            echo "open PrivateApex PrivateApex.Cardioid"
+            for x in $PA; do grep -h "^theorem " PrivateApex/$x.lean | sed -E 's/^theorem ([^ :({]+).*/#print axioms \1/'; done; } > $A
+          lake env lean $A > /tmp/m15/AXIOMS.txt 2>&1
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          new = Path('/tmp/m15/AXIOMS.txt').read_text().splitlines()
+          old = Path('../LOGS/AXIOMS.txt').read_text().splitlines()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(new) == 508, len(new)
+          for line in new:
+              m = re.fullmatch(r"'(.+)' depends on axioms: \[([^\]]*)\]", line)
+              if m:
+                  ax = {a.strip() for a in m.group(2).split(',') if a.strip()}
+              else:
+                  assert re.fullmatch(r"'(.+)' does not depend on any axioms", line), line
+                  ax = set()
+              assert ax <= allowed, line
+          assert new == old, 'differs from LOGS/AXIOMS.txt'
+          print('AXIOM AUDIT SUCCESS 508 theorems, standard axioms only, identical to the archived log')
+          PY
+      - name: Source audit, compared with the archived audit
+        working-directory: certifications/manuscript15/LEAN
+        run: |
+          set -euo pipefail
+          { echo "sorry/admit/axiom/native_decide/unsafe occurrences in the sources (comment lines excluded):"; grep -nE "\b(sorry|admit|native_decide|unsafe)\b|^axiom " PrivateApex/*.lean EulerianCert/*.lean | grep -v "^\S*:[0-9]*:\s*--" ; echo "(end of list)"; } > /tmp/m15/SOURCE_AUDIT.txt
+          diff /tmp/m15/SOURCE_AUDIT.txt ../LOGS/SOURCE_AUDIT.txt
+          echo "SOURCE AUDIT SUCCESS (the only listed line is a doc comment stating that no native_decide is used)"
+      - name: leanchecker on the 27 PrivateApex modules
+        working-directory: certifications/manuscript15/LEAN
+        run: |
+          set -euo pipefail
+          : > /tmp/m15/leanchecker.log
+          for m in $PA; do
+            lake env leanchecker PrivateApex.$m >> /tmp/m15/leanchecker.log 2>&1
+            echo "PrivateApex.$m exit=0" | tee -a /tmp/m15/leanchecker.log
+          done
+          echo "LEANCHECKER SUCCESS 27 modules"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15-lean-logs
+          path: /tmp/m15
+  historical-arb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e69ee508591d2fd8403557e02dd9619fcdae576b
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Checksums
+        working-directory: certifications/manuscript15
+        run: sha256sum -c SHA256SUMS.txt
+      - name: Exact rational and symbolic checks
+        working-directory: certifications/manuscript15
+        run: |
+          set -euo pipefail
+          python -m pip install python-flint==0.9.0 mpmath==1.3.0 sympy==1.14.0
+          mkdir -p /tmp/m15arb
+          for s in verify_virtual_apex.py verify_all_order_jets.py verify_cusp_sixth_moment.py verify_eulerian_angles_n3_17_and_limit.py; do
+            python "$s" 2>&1 | tee "/tmp/m15arb/$s.log"
+          done
+      - name: Carlini-Laplace certificate at 3600000 bits, rerun and compared
+        working-directory: certifications/manuscript15/ARB
+        run: |
+          set -euo pipefail
+          d=/tmp/m15arb/eq295; mkdir -p $d/archived $d/run
+          unzip -q M15_Eq295_FLINT_Arb_3600000bits.zip -d $d/archived
+          cmp $d/archived/certify_M15_eq295.py Carlini-Laplace/certify_M15_eq295.py
+          cp Carlini-Laplace/certify_M15_eq295.py $d/run/
+          (cd $d/run && python certify_M15_eq295.py --certificate M15_eq295_balls.json | tee run.txt)
+          grep -Fx PASS $d/run/run.txt
+          cmp $d/run/M15_eq295_balls.json $d/archived/M15_eq295_balls.json
+          echo "EQ295 SUCCESS: enclosures identical to the archived certificate"
+          rm -rf $d/archived $d/run/M15_eq295_balls.json
+      - name: Minimum-apex certificate at 3600000 bits, rerun and compared
+        working-directory: certifications/manuscript15/ARB
+        run: |
+          set -euo pipefail
+          d=/tmp/m15arb/apex; mkdir -p $d/archived $d/run
+          unzip -q M15_virtual_apex_3600000bits.zip -d $d/archived
+          cp $d/archived/NUMERICS/certify_virtual_apex.py $d/archived/NUMERICS/verify_saved_decimals.py $d/run/
+          (cd $d/run && python certify_virtual_apex.py | tee run.log && python verify_saved_decimals.py | tee verify.log)
+          for f in radians_1000001_decimals_truncated.txt radians_1000001_decimals_rounded.txt degrees_1000001_decimals_truncated.txt degrees_1000001_decimals_rounded.txt radians_exact_binary_endpoints.json degrees_exact_binary_endpoints.json exact_comparisons.json; do
+            cmp "$d/run/$f" "$d/archived/NUMERICS/$f"
+          done
+          python - "$d" <<'PY'
+          import json, sys
+          d = sys.argv[1]
+          new = json.load(open(f'{d}/run/CERTIFICATE.json'))
+          old = json.load(open(f'{d}/archived/NUMERICS/CERTIFICATE.json'))
+          assert new['values'] == old['values'] and new['source_sha256'] == old['source_sha256']
+          print('APEX SUCCESS: 1000001-place decimals and exact endpoints identical to the archived certificate')
+          PY
+          rm -rf $d/archived $d/run/*_decimals_*.txt $d/run/*_endpoints.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15-arb-logs
+          path: /tmp/m15arb
+
+  m15cert-lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      MODS: Kernel PrincipalRoot Stability TriangularDensity Catenoid CarliniLaplace EllisMetric PeriodTwo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e69ee508591d2fd8403557e02dd9619fcdae576b
+      - name: Checksums of the archive
+        working-directory: certifications/manuscript15
+        run: sha256sum -c SHA256SUMS.txt
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Pinned toolchain and Mathlib cache
+        working-directory: certifications/manuscript15/LEAN/M15Cert
+        run: |
+          set -euo pipefail
+          cat lean-toolchain
+          lean --version
+          grep -F 'c55e6e786f49471c72fbddbec5415808896aec1e' lake-manifest.json
+          lake exe cache get
+      - name: Build the eight modules from source
+        working-directory: certifications/manuscript15/LEAN/M15Cert
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m15cert
+          lake build 2>&1 | tee /tmp/m15cert/build.log
+          ! grep -n -E "declaration uses 'sorry'|^error|^warning" /tmp/m15cert/build.log
+          ! grep -n -E "\b(sorry|admit|native_decide|unsafe)\b|^axiom " M15Cert.lean M15Cert/*.lean
+          echo "BUILD SUCCESS: 8 modules, no sorry, admit, native_decide, unsafe or axiom declaration"
+      - name: Axioms of the 68 audited theorems, compared with the archived output
+        working-directory: certifications/manuscript15/LEAN/M15Cert
+        run: |
+          set -euo pipefail
+          lean --version
+          lake env lean M15Cert/Axioms.lean > /tmp/m15cert/axioms.txt 2>&1
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          new = [l for l in Path('/tmp/m15cert/axioms.txt').read_text().splitlines() if l.strip()]
+          old = [l for l in Path('axioms_output.txt').read_text().splitlines() if l.strip()]
+          assert new == old, 'differs from axioms_output.txt'
+          lines = [l for l in new if 'depends on axioms' in l]
+          assert len(lines) == 68, len(lines)
+          for l in lines:
+              m = re.fullmatch(r"'(.+)' depends on axioms: \[([^\]]*)\]", l)
+              assert m, l
+              assert {a.strip() for a in m.group(2).split(',')} <= {'propext', 'Classical.choice', 'Quot.sound'}, l
+          print('AXIOM AUDIT SUCCESS: 68 theorems, standard axioms only, identical to axioms_output.txt')
+          PY
+      - name: leanchecker on the eight modules
+        working-directory: certifications/manuscript15/LEAN/M15Cert
+        run: |
+          set -euo pipefail
+          : > /tmp/m15cert/leanchecker.txt
+          for m in $MODS; do
+            lake env leanchecker M15Cert.$m >> /tmp/m15cert/leanchecker.log 2>&1
+            echo "leanchecker M15Cert.$m : exit 0" | tee -a /tmp/m15cert/leanchecker.txt
+          done
+          lean --version >> /tmp/m15cert/leanchecker.txt
+          diff /tmp/m15cert/leanchecker.txt leanchecker_output.txt
+          echo "LEANCHECKER SUCCESS: 8 modules, identical to leanchecker_output.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15cert-lean-logs
+          path: /tmp/m15cert
+  m15cert-arb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e69ee508591d2fd8403557e02dd9619fcdae576b
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Checksums of the archive and of the archived decimal files
+        working-directory: certifications/manuscript15
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          mkdir -p /tmp/m15c/archived
+          unzip -q ARB/M15_constants_FLINT_Arb_3600000bits_1000001digits.zip -d /tmp/m15c/archived
+          (cd /tmp/m15c/archived/digits && sha256sum -c "$GITHUB_WORKSPACE/certifications/manuscript15/ARB/Catenoid-Transport-Gibbs/digits_SHA256SUMS.txt")
+      - name: Recompute the certificate at 3600000 bits and compare the decimal files
+        working-directory: certifications/manuscript15/ARB/Catenoid-Transport-Gibbs
+        run: |
+          set -euo pipefail
+          python -m pip install python-flint==0.9.0 mpmath==1.4.1
+          python m15_arb_certify.py --out /tmp/m15c/run | tee /tmp/m15c/run_stdout.txt
+          grep -E '^ALL_OK True ' /tmp/m15c/run_stdout.txt
+          test "$(ls /tmp/m15c/run/digits/*.txt | wc -l)" = 14
+          for f in /tmp/m15c/archived/digits/*.txt; do cmp "$f" "/tmp/m15c/run/digits/$(basename "$f")"; done
+          echo "ARB SUCCESS: 14 constants, 1000001 correctly rounded decimals, identical to the archived files"
+      - name: Cross-check with mpmath (19998 decimals)
+        working-directory: certifications/manuscript15/ARB/Catenoid-Transport-Gibbs
+        run: |
+          set -euo pipefail
+          python m15_mpmath_crosscheck.py /tmp/m15c/run | tee /tmp/m15c/mpmath.txt
+          grep -Fx 'ALL_AGREE True' /tmp/m15c/mpmath.txt
+          rm -rf /tmp/m15c/archived /tmp/m15c/run/digits
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15cert-arb-logs
+          path: /tmp/m15c
+
+  disk-lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e69ee508591d2fd8403557e02dd9619fcdae576b
+      - name: Pinned toolchain and mathlib
+        working-directory: lean/EulerianGrothendieck
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "e69ee508591d2fd8403557e02dd9619fcdae576b"
+          git rev-parse HEAD
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+      - name: Compile complete chain and inspect all named axioms
+        working-directory: lean/EulerianGrothendieck
+        run: |
+          set -euo pipefail
+          lake build EulerianGrothendieck.ComplexArcsineDisk Bridge.AppendixAGd 2>&1 | tee /tmp/disk-final-build.log
+          mkdir -p Manuscript15 .lake/build/lib/lean/Manuscript15
+          for m in DiskFamily20261127 DiskFamilyExtremizers20261127 DiskFamilyCassiniTaylor20261127 DiskFamilyDifferential20261127; do
+            cp "../Manuscript15/$m.lean" Manuscript15/
+            lake env lean -M16768 -o ".lake/build/lib/lean/Manuscript15/$m.olean" "Manuscript15/$m.lean" 2>&1 | tee "/tmp/disk-final-$m.log"
+          done
+          if grep -Eq 'sorryAx|Lean.ofReduceBool|error:|declaration uses .sorry.' /tmp/disk-final-*.log; then exit 1; fi
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          counts = {'DiskFamily20261127':53,'DiskFamilyExtremizers20261127':6,'DiskFamilyCassiniTaylor20261127':7,'DiskFamilyDifferential20261127':24}
+          total = 0
+          for module, minimum in counts.items():
+              source = Path(f'Manuscript15/{module}.lean').read_text()
+              log = Path(f'/tmp/disk-final-{module}.log').read_text()
+              names = re.findall(r'^#print axioms (\S+)', source, re.M)
+              assert len(names) >= minimum and len(names) == len(set(names)), (module,names)
+              for name in names:
+                  m = re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", log, re.S)
+                  if m is None:
+                      assert "'" + name + "' does not depend on any axioms" in log, name
+                  else:
+                      assert {a.strip() for a in m.group(1).split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, name
+              total += len(names)
+              print(module, 'AXIOM AUDIT SUCCESS:', len(names))
+          print('INTEGRATED AXIOM AUDIT SUCCESS:', total)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15-disk-family-integrated-audit
+          path: /tmp/disk-final-*.log
+
+  modular-arb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e69ee508591d2fd8403557e02dd9619fcdae576b
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install python-flint==0.8.0
+      - name: Exact numerical checks
+        env:
+          EXPECTED_HEAD: e69ee508591d2fd8403557e02dd9619fcdae576b
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          python numerics/arb/m15_modular_rabotnov_20261129.py | tee /tmp/m15-section-711-arb.log
+          git rev-parse HEAD > m15-modular-rabotnov-arb/head.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15-section-711-arb
+          path: |
+            m15-modular-rabotnov-arb/
+            /tmp/m15-section-711-arb.log
