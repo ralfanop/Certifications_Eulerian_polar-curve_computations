@@ -42,6 +42,8 @@ def run(cmd,log):
         q=subprocess.run(cmd,cwd=lean,stdout=f,stderr=subprocess.STDOUT,text=True)
     s=log.read_text(errors="replace")
     if q.returncode or errors.search(s):
+        print(f"--- {log.name}: diagnostic tail ---",flush=True)
+        print(s[-12000:],flush=True)
         raise RuntimeError(f"{log.name}: exit={q.returncode}, forbidden/error output={bool(errors.search(s))}")
     for ax in re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s):
         if not set(v.strip() for v in ax.split(",") if v.strip()) <= allow:
@@ -71,7 +73,7 @@ set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let some idx := env.getModuleIdx? \`MODULE | throwError "module index unavailable"
-  let mut count := 0
+  let mut count : Nat := 0
   for (n, info) in env.constants.toList do
     if env.getModuleIdxFor? n == some idx && (info.isTheorem || info.isAxiom) then
       let axs ← collectAxioms n
@@ -82,7 +84,7 @@ run_cmd do
       logInfo m!"M14_AXIOMS|{n}|{axs.toList}"
       logInfo m!"M14_TYPE|{n}|{info.type}"
       count := count + 1
-  logInfo m!"M14_COUNT|{count}"
+  logInfo m!"M14_COUNT|{toString count}"
 """
 # Backticks are ordinary Lean name quotations, not escaped characters.
 audit=audit.replace("\\\x60","\x60")
