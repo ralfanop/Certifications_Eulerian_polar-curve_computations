@@ -9,15 +9,15 @@ namespace Manuscript15.ExactModalAdmittance20261129
 def teAdmittance (k : ℂ) : ℂ := -Complex.I*k
 def tmAdmittance (ν : ℝ) (k : ℂ) : ℂ := -Complex.I*(ν:ℂ)^2/k
 
-theorem tm_from_divergence (ν : ℝ) (k λ a b : ℂ)
-    (hk : k ≠ 0) (hdisp : k^2+λ=(ν:ℂ)^2)
-    (hdiv : Complex.I*k*b=λ*a) :
+theorem tm_from_divergence (ν : ℝ) (k lam a b : ℂ)
+    (hk : k ≠ 0) (hdisp : k^2+lam=(ν:ℂ)^2)
+    (hdiv : Complex.I*k*b=lam*a) :
     -Complex.I*k*a+b=tmAdmittance ν k*a := by
   have hI := Complex.I_sq
   unfold tmAdmittance
   apply (mul_right_cancel₀ hk)
   rw [show (-Complex.I*(ν:ℂ)^2/k*a)*k=(-Complex.I*(ν:ℂ)^2)*a by field_simp]
-  have hb : k*b= -Complex.I*λ*a := by
+  have hb : k*b= -Complex.I*lam*a := by
     linear_combination -Complex.I*hdiv + k*b*hI
   linear_combination -Complex.I*a*hdisp+hb
 
