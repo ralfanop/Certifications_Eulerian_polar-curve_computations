@@ -102,7 +102,7 @@ theorem anchored_profile_lip {t : ℝ} (ht : 0 < t) :
     linarith
 
 theorem first_moment_summable :
-    Summable (fun n : ℤ => |(n:ℝ)|*((1+|(n:ℝ)|)^5)⁻¹) := by
+    Summable (fun n : ℤ => |(n:ℝ)| * ((1+|(n:ℝ)|)^5)⁻¹) := by
   have h : Summable (fun n : ℤ => ((1+1*|(n:ℝ)|)^4)⁻¹) :=
     summable_profile one_pos (by omega)
   apply Summable.of_nonneg_of_le (fun n => by positivity) _ h
@@ -111,7 +111,9 @@ theorem first_moment_summable :
   have hp : 0 < 1+|(n:ℝ)| := by positivity
   rw [← div_eq_mul_inv,inv_eq_one_div,div_le_div_iff₀ (by positivity) (by positivity)]
   rw [pow_succ (1+|(n:ℝ)|) 4]
-  nlinarith [mul_nonneg (show 0 ≤ (1+|(n:ℝ)|)^4 by positivity) (show 0 ≤ (1:ℝ) by norm_num)]
+  calc
+    _ ≤ (1+|(n:ℝ)|) * (1+|(n:ℝ)|)^4 := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    _ = _ := by ring
 
 end UniformLanczos.ProfileGlobalAnchoredLip20261129
 #print axioms UniformLanczos.ProfileGlobalAnchoredLip20261129.inverse_slope
