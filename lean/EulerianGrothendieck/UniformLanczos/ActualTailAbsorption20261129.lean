@@ -50,8 +50,11 @@ theorem uniform_two_tails_all_orders {t₁ t₂ s c : ℝ}
   have hM1 : 1 ≤ M := le_trans (le_max_right _ _) hM
   have hm : 0 < (M:ℝ) := by exact_mod_cast (show 0 < M by omega)
   obtain ⟨h1,h2⟩ := hN M k (le_trans (le_max_left _ _) hM) hk
-  refine ⟨h1.trans ?_,h2.trans (uniform_tail_polynomial_factor c t₂ hc (by linarith) M k n hM1 hk.2)⟩
-  simpa only [neg_mul,mul_pow,div_div] using exp_inverse_power c (M:ℝ) hc hm n
+  constructor
+  · apply h1.trans
+    simpa only [neg_mul,mul_pow,div_div] using exp_inverse_power c (M:ℝ) hc hm n
+  · apply h2.trans
+    simpa only [neg_mul] using uniform_tail_polynomial_factor c t₂ hc (by linarith) M k n hM1 hk.2
 
 end UniformLanczos.ActualTailAbsorption20261129
 #print axioms UniformLanczos.ActualTailAbsorption20261129.exp_inverse_power
