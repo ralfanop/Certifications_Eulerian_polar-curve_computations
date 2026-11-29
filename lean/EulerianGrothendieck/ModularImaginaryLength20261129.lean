@@ -47,7 +47,7 @@ theorem modular_dilation : z1 = 2*z0 := by
     rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
     norm_num
   unfold z1 z0
-  rw [mul_div_assoc]
+  rw [← mul_div_assoc]
   apply (eq_div_iff sqrt_two_ne_zero).2
   calc
     Complex.I * (Real.sqrt 2:ℂ) * (Real.sqrt 2:ℂ) =
@@ -108,10 +108,11 @@ theorem modular_length_radical :
     -(ell/(2*(Real.pi:ℂ)))^2 =
       -(z0^2+z1^2)/4 ∧
       -(z0^2+z1^2)/4 = ((((1/2:ℝ)*Real.sqrt (5/2))^2):ℂ) := by
-  have h : (↑(((1/2:ℝ)*Real.sqrt (5/2))^2):ℂ) = (5/8:ℂ) := by
-    exact_mod_cast radical_coefficient
-  rw [ell_normalized_square,modular_coefficient,h]
-  exact ⟨rfl,rfl⟩
+  rw [ell_normalized_square,modular_coefficient]
+  constructor
+  · rfl
+  · simpa only [Complex.ofReal_div, Complex.ofReal_ofNat, Complex.ofReal_mul, Complex.ofReal_pow] using
+      congrArg Complex.ofReal radical_coefficient.symm
 
 theorem ell_coefficient_real :
     (-(ell/(2*(Real.pi:ℂ)))^2).re = 5/8 := by
