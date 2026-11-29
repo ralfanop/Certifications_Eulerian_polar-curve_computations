@@ -11,19 +11,33 @@ open Real Finset Filter
 open scoped Topology
 namespace PrivateApex.Normalisation432
 
-theorem odd_base : (216 : ℝ) / π = 432 / (2 * π) := by ring
+theorem odd_base : (216 : ℝ) / π = 432 / (2 * π) := by
+  field_simp [Real.pi_ne_zero] <;> ring
 
-theorem even_base : (864 : ℝ) / π = 432 * (2 / π) := by ring
+theorem even_base : (864 : ℝ) / π = 432 * (2 / π) := by
+  field_simp [Real.pi_ne_zero] <;> ring
 
-theorem odd_arg (x : ℝ) : (216 : ℝ) / (π*x) = 432 / (2*π*x) := by ring
+theorem odd_arg (x : ℝ) : (216 : ℝ) / (π*x) = 432 / (2*π*x) := by
+  by_cases hx : x = 0
+  · simp [hx]
+  · field_simp [hx, Real.pi_ne_zero] <;> ring
 
-theorem even_arg (x : ℝ) : (864 : ℝ) / (π*x) = 432/x * (2/π) := by ring
+theorem even_arg (x : ℝ) : (864 : ℝ) / (π*x) = 432/x * (2/π) := by
+  by_cases hx : x = 0
+  · simp [hx]
+  · field_simp [hx, Real.pi_ne_zero] <;> ring
 
 theorem odd_gaussian_arg (x : ℝ) :
-    (216 : ℝ)*x^2/(π*(x+2)^3) = 432*x^2/(2*π*(x+2)^3) := by ring
+    (216 : ℝ)*x^2/(π*(x+2)^3) = 432*x^2/(2*π*(x+2)^3) := by
+  by_cases hx : x+2 = 0
+  · simp [hx]
+  · field_simp [hx,Real.pi_ne_zero] <;> ring
 
 theorem even_gaussian_arg (x : ℝ) :
-    (864 : ℝ)*x^2/(π*(x+2)^3) = 432*(2/π)*x^2/(x+2)^3 := by ring
+    (864 : ℝ)*x^2/(π*(x+2)^3) = 432*(2/π)*x^2/(x+2)^3 := by
+  by_cases hx : x+2 = 0
+  · simp [hx]
+  · field_simp [hx,Real.pi_ne_zero] <;> ring
 
 theorem odd_angle_factor (x : ℝ) :
     2 * √(216 / (π*x)) = √(432/x * (2/π)) := by
@@ -31,7 +45,9 @@ theorem odd_angle_factor (x : ℝ) :
 
 theorem even_angle_factor (x : ℝ) :
     2 * √(864 / (π*x)) = √(4*432/x * (2/π)) := by
-  rw [show (4*432/x*(2/π):ℝ)=4*(864/(π*x)) by ring,
+  rw [show (4*432/x*(2/π):ℝ)=4*(864/(π*x)) by
+      rw [even_arg]
+      ring,
     Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 4),
     show (4:ℝ)=2^2 by norm_num, Real.sqrt_sq (by norm_num : (0:ℝ) ≤ 2)]
 
@@ -39,13 +55,20 @@ theorem odd_inverse_arg (x : ℝ) : π*x/216 = 2*π*x/432 := by ring
 
 theorem even_inverse_arg (x : ℝ) : π*x/864 = π*x/(432*2) := by ring
 
-theorem odd_cycloidal (x : ℝ) : 432/(2*π*x) = (432/4)*(2/π)/x := by ring
+theorem odd_cycloidal (x : ℝ) : 432/(2*π*x) = (432/4)*(2/π)/x := by
+  by_cases hx : x = 0
+  · simp [hx]
+  · field_simp [hx, Real.pi_ne_zero] <;> ring
 
-theorem even_cycloidal (x : ℝ) : 432/x*(2/π) = 432*(2/π)/x := by ring
+theorem even_cycloidal (x : ℝ) : 432/x*(2/π) = 432*(2/π)/x := by
+  by_cases hx : x = 0
+  · simp [hx]
+  · field_simp [hx, Real.pi_ne_zero] <;> ring
 
 theorem ratio432 : √(432*(2/π)) / √(432/(2*π)) = 2 := by
   have hp : 0 < (432:ℝ)/(2*π) := by positivity
-  rw [show (432*(2/π):ℝ)=4*(432/(2*π)) by ring,
+  rw [show (432*(2/π):ℝ)=4*(432/(2*π)) by
+      field_simp [Real.pi_ne_zero] <;> ring,
     Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 4),
     show (4:ℝ)=2^2 by norm_num, Real.sqrt_sq (by norm_num : (0:ℝ) ≤ 2)]
   field_simp [ne_of_gt (Real.sqrt_pos.2 hp)] <;> ring
