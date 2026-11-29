@@ -37,7 +37,7 @@ theorem actual_entry_integrable (g : 𝓢(ℝ,ℂ)) (u : Bonds) (m k l : ℤ) :
 without a separate measurability or absolute-moment premise. -/
 theorem actual_complex_decay (g : 𝓢(ℝ,ℂ)) (u : Bonds) (k m : ℤ) (N : ℕ) :
     ‖complexEntry g u k m‖ ≤
-      (2*2^N*K N*(∫ t : ℝ, ‖weight g t‖*|t|*(1+|t|)^N))/
+      (2*2^N*K N*(∫ t : ℝ, ‖weight g t‖ * |t| * (1 + |t|)^N))/
         (1+|(k:ℝ)-m|+|(m:ℝ)-(k-1:ℤ)|)^N := by
   unfold complexEntry
   simpa only [density_identification] using
@@ -46,7 +46,7 @@ theorem actual_complex_decay (g : 𝓢(ℝ,ℂ)) (u : Bonds) (k m : ℤ) (N : �
 
 theorem actual_real_decay (g : 𝓢(ℝ,ℂ)) (u : Bonds) (k m : ℤ) (N : ℕ) :
     |actualKernel g u k m| ≤
-      (2*2^N*K N*(∫ t : ℝ, ‖weight g t‖*|t|*(1+|t|)^N))/
+      (2*2^N*K N*(∫ t : ℝ, ‖weight g t‖ * |t| * (1 + |t|)^N))/
         (1+|(k:ℝ)-m|+|(m:ℝ)-(k-1:ℤ)|)^N := by
   rw [actual_complex_entry]
   exact (Complex.abs_re_le_norm _).trans (actual_complex_decay g u k m N)
