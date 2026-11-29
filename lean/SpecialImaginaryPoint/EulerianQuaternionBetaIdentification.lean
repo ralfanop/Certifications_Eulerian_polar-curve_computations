@@ -15,11 +15,14 @@ noncomputable section
 open Set MeasureTheory ProbabilityTheory Filter
 open scoped ENNReal Topology Quaternion
 
-local instance : MeasurableSpace ℍ := borel ℍ
-local instance : BorelSpace ℍ := ⟨rfl⟩
-local instance : FiniteDimensional ℝ ℍ :=
+local instance betaIdentificationQuaternionMeasurable : MeasurableSpace ℍ := borel ℍ
+local instance betaIdentificationQuaternionBorel : BorelSpace ℍ := ⟨rfl⟩
+local instance betaIdentificationQuaternionFiniteDim : FiniteDimensional ℝ ℍ :=
   FiniteDimensional.of_injective Quaternion.linearIsometryEquivTuple.toLinearMap
     Quaternion.linearIsometryEquivTuple.injective
+
+local instance betaIdentificationSU2Measurable : MeasurableSpace SU2 := borel SU2
+local instance betaIdentificationSU2Borel : BorelSpace SU2 := ⟨rfl⟩
 
 abbrev CatalanInterval := Icc (0:ℝ) 1
 abbrev catalanBetaMeasure : Measure ℝ := ProbabilityTheory.betaMeasure (1/2) (3/2)
