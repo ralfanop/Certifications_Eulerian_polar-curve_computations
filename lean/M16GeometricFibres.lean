@@ -122,8 +122,10 @@ theorem dual_roundtrip (x : S3) (a : Cotangent x) :
 
 theorem undual_roundtrip (x : S3) (a : R3 →ₗ[ℝ] ℝ) :
     dualMap x (undualMap x a) = a := by
-  ext v
-  simp [undualMap,dualMap]
+  apply LinearMap.ext
+  intro v
+  change a ((tangentEquiv x).symm (tangentEquiv x v)) = a v
+  rw [LinearEquiv.symm_apply_apply]
 
 def cotangentEquiv (x : S3) : Cotangent x ≃ (R3 →ₗ[ℝ] ℝ) where
   toFun := dualMap x
@@ -142,7 +144,7 @@ def twoFormEval (x : S3) (c : R3) (u v : tangent x) : ℝ :=
 
 theorem twoForm_alternating (x : S3) (c : R3) (u : tangent x) :
     twoFormEval x c u u = 0 := by
-  simp [twoFormEval,cross3,dot3]
+  simp [twoFormEval,cross3,dot3] <;> ring
 
 theorem twoForm_skew (x : S3) (c : R3) (u v : tangent x) :
     twoFormEval x c u v = -twoFormEval x c v u := by
