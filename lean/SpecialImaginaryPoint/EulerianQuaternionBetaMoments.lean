@@ -116,6 +116,7 @@ theorem rotationDerivative_bound (j : Fin 3) (k : ℕ) (t : ℝ) (q : UnitSphere
     calc
       _ ≤ ((k:ℝ)+1)*1*1 := by
         gcongr
+        exact ha k
       _ = _ := by ring
   rw [Real.norm_eq_abs]
   unfold rotationDerivative
@@ -221,7 +222,7 @@ theorem quaternionSquareLaw_moments (n : ℕ) :
   change quaternionRealMoment (2*n) = catMoment n
   induction n with
   | zero =>
-    simp [quaternionRealMoment,catMoment_zero,quaternionHaar_mass]
+    simp [quaternionRealMoment, catMoment_zero, Measure.real, quaternionHaar_mass]
   | succ n ih =>
     have h := quaternionRealMoment_recurrence (2*n)
     rw [show 2*(n+1)=2*n+2 by omega]
