@@ -297,6 +297,136 @@ theorem lerch_from_locally_uniform
   have he := tendsto_nhds_unique hv lerchApprox_derivatives_limit
   exact he ▸ (difference_entire 0).hasDerivAt
 
+/-! The second-order cancellation below uses the same type of pointwise
+remainder domination as the certified central-slopes argument (preprint,
+p. 23, Lemma 3.15 (90)), but is independently proved for complex powers.
+No import of the differently pinned M11 library is required. -/
+
+/-- A second-order remainder estimate for a translated pair of intervals.
+The first-order terms cancel exactly. -/
+theorem paired_increment_bound (f g h : ℝ → ℂ) (a C : ℝ)
+    (hC : 0 ≤ C)
+    (hf : ∀ x ∈ Icc a (a+2), HasDerivAt f (g x) x)
+    (hg : ∀ x ∈ Icc a (a+2), HasDerivAt g (h x) x)
+    (hb : ∀ x ∈ Icc a (a+2), ‖h x‖ ≤ C) :
+    ‖f (a+5/4) - f (a+7/4) + (1/2:ℝ) • (f (a+1) - f a)‖ ≤
+      5/8*C := by
+  let F : ℝ → ℂ := fun t =>
+    f (a+5/4+t/2) - f (a+5/4) - (1/2:ℝ) • (f (a+t) - f a)
+  let G : ℝ → ℂ := fun t => (1/2:ℝ) • (g (a+5/4+t/2) - g (a+t))
+  have hmem (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) :
+      a+t ∈ Icc a (a+2) ∧ a+5/4+t/2 ∈ Icc a (a+2) := by
+    rcases ht with ⟨hl,hu⟩
+    exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+  have hF : ∀ t ∈ Icc (0:ℝ) 1, HasDerivWithinAt F (G t) (Icc 0 1) t := by
+    intro t ht
+    have hA : HasDerivAt (fun u : ℝ => a+5/4+u/2) (1/2) t := by
+      simpa using ((hasDerivAt_id t).div_const 2).const_add (a+5/4)
+    have hB : HasDerivAt (fun u : ℝ => a+u) 1 t :=
+      (hasDerivAt_id t).const_add a
+    have ha := (hf _ (hmem t ht).2).scomp t hA
+    have hb' := (hf _ (hmem t ht).1).scomp t hB
+    have hd := (ha.sub_const (f (a+5/4))).sub
+      ((hb'.sub_const (f a)).const_smul (1/2:ℝ))
+    have he : HasDerivAt F (G t) t := by
+      simpa [F,G,Function.comp_def,smul_sub] using hd
+    exact he.hasDerivWithinAt
+  have hG : ∀ t ∈ Icc (0:ℝ) 1, ‖G t‖ ≤ 5/8*C := by
+    intro t ht
+    have hm := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun x hx => (hg x hx).hasDerivWithinAt) hb (convex_Icc a (a+2))
+      (hmem t ht).1 (hmem t ht).2
+    have ht0 : 0 ≤ t := ht.1
+    have ht1 : t ≤ 1 := ht.2
+    rw [show a+5/4+t/2-(a+t) = 5/4-t/2 by ring,
+      Real.norm_eq_abs, abs_of_nonneg (by linarith)] at hm
+    change ‖(1/2:ℝ) • (g (a+5/4+t/2)-g (a+t))‖ ≤ _
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 1/2)]
+    nlinarith [mul_nonneg hC ht0]
+  have h01 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+    hF hG (convex_Icc (0:ℝ) 1) (by norm_num) (by norm_num)
+  have h0 : F 0 = 0 := by simp [F]
+  rw [h0, sub_zero, show (1:ℝ)-0 = 1 by ring, norm_one, mul_one] at h01
+  have he : f (a+5/4)-f (a+7/4)+(1/2:ℝ) • (f (a+1)-f a) = -F 1 := by
+    unfold F
+    rw [show a+5/4+(1:ℝ)/2 = a+7/4 by ring]
+    abel
+  rw [he, norm_neg]
+  exact h01
+
+theorem complex_power_derivative (c : ℂ) (x : ℝ) (hx : 0 < x) :
+    HasDerivAt (fun t : ℝ => (t:ℂ)^c) (c*(x:ℂ)^(c-1)) x := by
+  by_cases hc : c = 0
+  · subst c
+    simpa using (hasDerivAt_const x (1:ℂ))
+  · exact hasDerivAt_ofReal_cpow_const hx.ne' hc
+
+theorem complex_power_second (s : ℂ) (x : ℝ) (hx : 0 < x) :
+    HasDerivAt (fun t : ℝ => (-s)*(t:ℂ)^(-s-1))
+      (s*(s+1)*(x:ℂ)^(-s-2)) x := by
+  have hd := (complex_power_derivative (-s-1) x hx).const_mul (-s)
+  rw [show -s-1-1 = -s-2 by ring] at hd
+  convert hd using 1 <;> ring
+
+theorem complex_power_second_bound (s : ℂ) (a x : ℝ)
+    (ha : 0 < a) (hx : a ≤ x) (hs : -1 < s.re) :
+    ‖s*(s+1)*(x:ℂ)^(-s-2)‖ ≤ ‖s*(s+1)‖ * a ^ (-s.re-2) := by
+  have hx0 : 0 < x := ha.trans_le hx
+  rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+  have he : (-s-2 : ℂ).re = -s.re-2 := by simp
+  rw [he]
+  exact mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_nonpos ha hx (by linarith)) (norm_nonneg _)
+
+theorem exp_log_eq_cpow (s : ℂ) (x : ℝ) (hx : 0 < x) :
+    Complex.exp (-s*(Real.log x:ℂ)) = (x:ℂ)^(-s) := by
+  have hn : (x:ℂ) ≠ 0 := by exact_mod_cast hx.ne'
+  rw [Complex.cpow_def_of_ne_zero hn, ← Complex.ofReal_log hx.le]
+  congr 1
+  ring
+
+/-- Actual uniformizable estimate of the increment; no convergence or
+Hurwitz identity is assumed in its statement. -/
+theorem lerch_increment_bound (n : ℕ) (hn : 0 < n) (s : ℂ)
+    (hs : -1 < s.re) :
+    ‖lerchApprox (n+1) s - lerchApprox n s‖ ≤
+      (5/8:ℝ)*‖s*(s+1)‖*(n:ℝ)^(-s.re-2) := by
+  have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
+  let f : ℝ → ℂ := fun x => (x:ℂ)^(-s)
+  let g : ℝ → ℂ := fun x => (-s)*(x:ℂ)^(-s-1)
+  let h : ℝ → ℂ := fun x => s*(s+1)*(x:ℂ)^(-s-2)
+  let C := ‖s*(s+1)‖*(n:ℝ)^(-s.re-2)
+  have hC : 0 ≤ C := by unfold C; positivity
+  have hB := paired_increment_bound f g h (n:ℝ) C hC
+    (fun x hx => complex_power_derivative (-s) x (hn'.trans_le hx.1))
+    (fun x hx => complex_power_second s x (hn'.trans_le hx.1))
+    (fun x hx => complex_power_second_bound s (n:ℝ) x hn' hx.1 hs)
+  have he : lerchApprox (n+1) s - lerchApprox n s =
+      f ((n:ℝ)+5/4) - f ((n:ℝ)+7/4) +
+      (1/2:ℝ) • (f ((n:ℝ)+1) - f (n:ℝ)) := by
+    unfold lerchApprox f
+    rw [Finset.sum_range_succ]
+    push_cast
+    rw [exp_log_eq_cpow s ((n:ℝ)+1+1/4) (by positivity),
+      exp_log_eq_cpow s ((n:ℝ)+1+3/4) (by positivity),
+      exp_log_eq_cpow s ((n:ℝ)+1) (by positivity),
+      exp_log_eq_cpow s (n:ℝ) hn',
+      show (n:ℝ)+1+1/4 = (n:ℝ)+5/4 by ring,
+      show (n:ℝ)+1+3/4 = (n:ℝ)+7/4 by ring]
+    simp only [Complex.real_smul]
+    push_cast
+    ring
+  rw [he]
+  unfold C at hB
+  convert hB using 1 <;> ring
+
+#print axioms paired_increment_bound
+#print axioms complex_power_derivative
+#print axioms complex_power_second
+#print axioms complex_power_second_bound
+#print axioms exp_log_eq_cpow
+#print axioms lerch_increment_bound
+
 #print axioms lerchApprox_zero
 #print axioms lerchApprox_entire
 #print axioms lerchApprox_derivative
