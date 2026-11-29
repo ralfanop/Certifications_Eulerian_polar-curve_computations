@@ -155,7 +155,6 @@ theorem Lfive_right (s : ℂ) (hs : 1 < s.re) :
       Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (by norm_num : (0:ℝ) ≤ 5) (by positivity)]
     push_cast
     simp only [c, Complex.cpow_neg, one_div]
-    congr 1 <;> ring
   have hsum := (((h 1 (by omega) (by omega)).sub (h 2 (by omega) (by omega))).sub
     (h 3 (by omega) (by omega))).add (h 4 (by omega) (by omega))
   convert hsum using 1
@@ -163,9 +162,12 @@ theorem Lfive_right (s : ℂ) (hs : 1 < s.re) :
     norm_num [block]
   · unfold Lfive ZMod.LFunction c
     have hsum5 (F : ZMod 5 → ℂ) : (∑ j : ZMod 5, F j) = F 0 + F 1 + F 2 + F 3 + F 4 := by
-      change (∑ j : Fin 5, F j) = _
-      simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Finset.sum_empty, add_zero]
-      change F 0 + (F 1 + (F 2 + (F 3 + F 4))) = _
+      have hu : (Finset.univ : Finset (ZMod 5)) = {0,1,2,3,4} := by decide
+      rw [hu]
+      rw [Finset.sum_insert (show (0:ZMod 5) ∉ ({1,2,3,4}:Finset (ZMod 5)) by decide),
+        Finset.sum_insert (show (1:ZMod 5) ∉ ({2,3,4}:Finset (ZMod 5)) by decide),
+        Finset.sum_insert (show (2:ZMod 5) ∉ ({3,4}:Finset (ZMod 5)) by decide),
+        Finset.sum_insert (show (3:ZMod 5) ∉ ({4}:Finset (ZMod 5)) by decide), Finset.sum_singleton]
       ring
     rw [hsum5]
     have h0 : chi5Int 0 = 0 := by decide
