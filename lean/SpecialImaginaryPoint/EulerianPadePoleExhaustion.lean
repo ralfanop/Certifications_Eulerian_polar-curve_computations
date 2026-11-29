@@ -26,7 +26,7 @@ theorem continuant_degree_upper (n : ℕ) : (continuant n).natDegree ≤ n/2 := 
   | one => simp [continuant]
   | more n ih ih' =>
     change (continuant (n+1)+X*continuant n).natDegree ≤ (n+2)/2
-    apply le_trans natDegree_add_le
+    apply le_trans (natDegree_add_le _ _)
     rw [natDegree_X_mul (continuant_ne_zero n)]
     omega
 
@@ -51,7 +51,8 @@ theorem poleAngle_range (n k : ℕ) (hk : k ∈ poleIndices n) :
   have h := (poleIndices_mem n k).mp hk
   have hk' : 2*(k:ℝ) < (n:ℝ)+2 := by exact_mod_cast h.2
   constructor
-  · positivity
+  · have hkpos : (0:ℝ) < (k:ℝ) := by exact_mod_cast h.1
+    positivity
   · apply (div_lt_iff₀ (by positivity : 0 < (n:ℝ)+2)).2
     nlinarith [mul_pos Real.pi_pos (show 0 < (n:ℝ)+2-2*k by linarith)]
 
@@ -75,7 +76,7 @@ theorem pole_strictAnti (n k l : ℕ) (hk : k ∈ poleIndices n)
   change -1/(Real.cos u)^2 < -1/(Real.cos t)^2
   have hd : 1/(Real.cos t)^2 < 1/(Real.cos u)^2 :=
     (div_lt_div_iff₀ (pow_pos hct _) (pow_pos hcu _)).2 (by linarith)
-  linarith
+  simpa only [neg_div] using (neg_lt_neg hd)
 
 def poleRootSet (n : ℕ) : Finset ℝ :=
   (poleIndices n).image (fun k => padePole n k/4)
@@ -133,7 +134,7 @@ theorem continuant_roots_complex (n : ℕ) :
   have hc : (continuant (n+1)).roots.card = (continuant (n+1)).natDegree := by
     rw [continuant_roots_exact,Finset.card_val,poleRootSet_card,continuant_degree_exact]
   rw [← Polynomial.roots_map_of_injective_of_card_eq_natDegree
-    (algebraMap ℝ ℂ) (FaithfulSMul.algebraMap_injective ℝ ℂ) hc,continuant_roots_exact]
+    (FaithfulSMul.algebraMap_injective ℝ ℂ) hc,continuant_roots_exact]
 
 theorem continuant_roots_simple (n : ℕ) : (continuant (n+1)).roots.Nodup := by
   rw [continuant_roots_exact]
