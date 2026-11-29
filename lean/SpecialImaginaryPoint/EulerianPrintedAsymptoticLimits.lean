@@ -19,7 +19,7 @@ theorem pade_error_normalized (r : ℝ) (hr : 0 < r) (hr1 : r < 1) (n : ℕ) :
   rw [padeIter_error r hr hr1 n,abs_div,abs_mul,abs_mul,abs_of_pos hp,
     abs_pow,abs_neg,abs_of_pos hr,abs_of_pos hd]
   rw [pow_succ r n]
-  field_simp [hr.ne',hd.ne']
+  field_simp [hr.ne',hd.ne'] <;> ring
 
 theorem pade_error_normalized_limit (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :
     Tendsto (fun n : ℕ => |padeIter r n - (1-r)|/r^(n+1)) atTop
