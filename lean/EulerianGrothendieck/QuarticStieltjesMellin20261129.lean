@@ -63,9 +63,16 @@ theorem kernel_geometric (t : ℝ) (ht : 0 < t) :
       2*(Real.exp (-1*t)/(1-Real.exp (-4*t))) +
       (-2)*(Real.exp (-3*t)/(1-Real.exp (-4*t))) := by
     have hh : Real.exp t + Real.exp (-t) ≠ 0 := by positivity
-    field_simp [hh, sub_ne_zero.mpr h4.symm]
     rw [neg_one_mul, h3', h4']
-    linear_combination (2 * Real.exp (-t)^2 - 2) * he
+    have hd : 1 - Real.exp (-t)^4 ≠ 0 := by
+      rw [← h4']
+      exact sub_ne_zero.mpr h4.symm
+    calc
+      2/(Real.exp t + Real.exp (-t)) =
+          (2*Real.exp (-t)-2*Real.exp (-t)^3)/(1-Real.exp (-t)^4) := by
+        apply (div_eq_div_iff hh hd).2
+        linear_combination (2 * Real.exp (-t)^2 - 2) * he
+      _ = _ := by ring
   unfold eulerianSech
   exact_mod_cast hreal
 
