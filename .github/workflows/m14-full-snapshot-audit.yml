@@ -1,0 +1,167 @@
+name: M14 exact-main full manuscript source audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/m14_snapshot_audit.py'
+      - 'docs/manuscript14/M14_125_FULL_AUDIT.md'
+      - '.github/workflows/m14-full-snapshot-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SNAPSHOT: 2bde841e2bcc2ce7b30d9e5a28b0f6e2e7f503d2
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SNAPSHOT }}
+          path: snapshot
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+        working-directory: snapshot/lean
+      - name: Compile and audit exact main snapshot
+        working-directory: snapshot
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$SNAPSHOT"
+          python ../control/scripts/m14_snapshot_audit.py --snapshot "$SNAPSHOT" --shard ${{ matrix.shard }} --shards 8 --out /tmp/m14-audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-kernel-shard-${{ matrix.shard }}
+          path: /tmp/m14-audit/
+  spin-arb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0,1,2,3]
+        model: [printed,ideal]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SNAPSHOT }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install python-flint==0.9.0
+      - name: Replay spin enclosures on exact main
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SNAPSHOT"
+          python certificates/manuscript14/v14122_spin_one_arb.py --index ${{ matrix.index }} --model ${{ matrix.model }} --bits 3600000 --digits 1000001 | tee arb.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-snapshot-spin-${{ matrix.model }}-${{ matrix.index }}
+          path: |
+            m14-v14122-spin.json.gz
+            arb.log
+  threshold-arb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ['printed','1','2','3','4','5','6','10','20']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SNAPSHOT }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install python-flint==0.9.0
+      - name: Replay threshold root certificates on exact main
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SNAPSHOT"
+          python certificates/manuscript14/spin_threshold_arb.py --case ${{ matrix.case }} --bits 3600000 --digits 1000001 | tee threshold.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-snapshot-threshold-${{ matrix.case }}
+          path: |
+            threshold.json.gz
+            threshold.log
+  legendre-arb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [dual,curvature]
+        index: [0,1,2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SNAPSHOT }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install python-flint==0.9.0
+      - name: Replay Legendre enclosures on exact main
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SNAPSHOT"
+          python certificates/manuscript14/arb_eulerian_legendre_duality.py --bits 3600000 --kind ${{ matrix.kind }} --index ${{ matrix.index }} --output out/certificate.json.gz | tee arb.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-snapshot-legendre-${{ matrix.kind }}-${{ matrix.index }}
+          path: |
+            out/
+            arb.log
+  aggregate:
+    if: always()
+    needs: [kernel, spin-arb, threshold-arb, legendre-arb]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: m14-kernel-shard-*
+          path: audit
+      - name: Validate full source inventory and numerical job outcomes
+        env:
+          KERNEL: ${{ needs.kernel.result }}
+          SPIN: ${{ needs.spin-arb.result }}
+          THRESHOLD: ${{ needs.threshold-arb.result }}
+          LEGENDRE: ${{ needs.legendre-arb.result }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          inventories=list(Path('audit').rglob('inventory.json'))
+          assert len(inventories)==8,len(inventories)
+          inv=[json.loads(p.read_text()) for p in inventories]
+          assert all(x['snapshot']==os.environ['SNAPSHOT'] for x in inv)
+          expected=inv[0]['all_targets']
+          assert len(expected)==207 and all(x['all_targets']==expected for x in inv)
+          records=[r for p in Path('audit').rglob('results.json') for r in json.loads(p.read_text())]
+          assert len(records)==207 and {r['module'] for r in records}==set(expected)
+          assert all(r['status']=='pass' for r in records)
+          names={n for r in records for n in r['names']}
+          print('207/207 target modules; distinct audited theorem/axiom names:',len(names))
+          assert all(os.environ[k]=='success' for k in ['KERNEL','SPIN','THRESHOLD','LEGENDRE'])
+          print('All 23 replay cases and all kernel shards passed at',os.environ['SNAPSHOT'])
+          PY
