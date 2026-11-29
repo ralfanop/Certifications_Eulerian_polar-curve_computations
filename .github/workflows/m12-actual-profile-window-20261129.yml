@@ -1,4 +1,4 @@
-name: M12 Theorem 5.14: literal profile bond positivity and proportional Jacobi window
+name: "M12 Theorem 5.14: literal profile bond positivity and proportional Jacobi window"
 on:
   pull_request:
     paths:
