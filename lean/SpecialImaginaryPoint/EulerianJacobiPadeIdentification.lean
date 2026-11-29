@@ -34,7 +34,7 @@ theorem green_cont_rec (t : ℝ) (j : ℕ) :
     (contEval (t^2/4) (j+2):ℂ) =
     (contEval (t^2/4) (j+1):ℂ)+((t^2/4:ℝ):ℂ)*(contEval (t^2/4) j:ℂ) := by
   have h := congrArg (fun x : ℝ => (x : ℂ)) (contEval_rec (t^(2:ℕ)/4) j)
-  push_cast at h
+  push_cast at h ⊢
   exact h
 
 theorem greenColumn_first (t : ℝ) (N : ℕ) (h : 0 < N) :
