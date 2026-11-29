@@ -112,27 +112,27 @@ local instance : FiniteDimensional ℝ ℍ :=
 
 def quaternionLeftIso (q : ℍ) (hq : ‖q‖=1) : ℍ ≃ₗᵢ[ℝ] ℍ := by
   have hn : q ≠ 0 := by intro h; simp [h] at hq
-  refine { toLinearEquiv := {
+  let e : ℍ ≃ₗ[ℝ] ℍ := {
     toFun := fun x => q*x
     invFun := fun x => q⁻¹*x
     left_inv := fun x => by dsimp; rw [← mul_assoc,inv_mul_cancel₀ hn,one_mul]
     right_inv := fun x => by dsimp; rw [← mul_assoc,mul_inv_cancel₀ hn,one_mul]
     map_add' := fun x y => mul_add q x y
     map_smul' := fun c x => by simp [mul_smul_comm]
-    },
-    norm_map' := fun x => by dsimp; rw [norm_mul,hq,one_mul] }
+    }
+  exact ⟨e, fun x => by change ‖q*x‖ = ‖x‖; rw [norm_mul,hq,one_mul]⟩
 
 def quaternionRightIso (q : ℍ) (hq : ‖q‖=1) : ℍ ≃ₗᵢ[ℝ] ℍ := by
   have hn : q ≠ 0 := by intro h; simp [h] at hq
-  refine { toLinearEquiv := {
+  let e : ℍ ≃ₗ[ℝ] ℍ := {
     toFun := fun x => x*q
     invFun := fun x => x*q⁻¹
     left_inv := fun x => by dsimp; rw [mul_assoc,mul_inv_cancel₀ hn,mul_one]
     right_inv := fun x => by dsimp; rw [mul_assoc,inv_mul_cancel₀ hn,mul_one]
     map_add' := fun x y => add_mul x y q
     map_smul' := fun c x => by simp [smul_mul_assoc]
-    },
-    norm_map' := fun x => by dsimp; rw [norm_mul,hq,mul_one] }
+    }
+  exact ⟨e, fun x => by change ‖x*q‖ = ‖x‖; rw [norm_mul,hq,mul_one]⟩
 
 def quaternionHaar : Measure (UnitSphere ℍ) := normalizedSphereVolume
 
