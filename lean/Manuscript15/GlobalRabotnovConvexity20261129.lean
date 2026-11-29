@@ -163,7 +163,7 @@ theorem support_affine (z x y : ℂ) (a b : ℝ) (hab : a+b=1) :
     support z (a • x+b • y)=a*support z x+b*support z y := by
   unfold support
   simp only [Complex.real_smul,Complex.mul_re,Complex.sub_re,Complex.sub_im,
-    Complex.add_re,Complex.add_im,Complex.ofReal_re,Complex.ofReal_im]
+    Complex.add_re,Complex.add_im,Complex.ofReal_re,Complex.ofReal_im,Complex.mul_im]
   linear_combination (-(conj (z*deriv FE z)).re*(FE z).re+
     (conj (z*deriv FE z)).im*(FE z).im)*hab.symm
 
@@ -195,6 +195,7 @@ theorem strict_support (z w : ℂ) (hz : ‖z‖ < 4) (hw : ‖w‖ < ‖z‖) :
   have hmain : (conj (z*d)*(d*q)).re=‖d‖^2*(conj z*q).re := by
     rw [map_mul,show conj z*conj d*(d*q)= (conj d*d)*(conj z*q) by ring,
       Complex.conj_mul']
+    rw [← Complex.ofReal_pow]
     simp [Complex.mul_re]
   have herr : (conj (z*d)*e).re ≤ ‖z‖*‖d‖*(M/2*‖q‖^2) := by
     calc
@@ -225,7 +226,7 @@ theorem convex_small_image (r : ℝ) (hr : 0 < r) (hr4 : r < 4) :
   intro x hx y hy
   change x ∈ U at hx
   change y ∈ U at hy
-  have hs : IsPreconnected (segment ℝ x y) := (convex_segment ℝ x y).isPreconnected
+  have hs : IsPreconnected (segment ℝ x y) := (convex_segment (𝕜 := ℝ) x y).isPreconnected
   apply hs.subset_of_closure_inter_subset hU
   · exact ⟨x,left_mem_segment ℝ x y,hx⟩
   · intro v hv
