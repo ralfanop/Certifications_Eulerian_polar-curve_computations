@@ -87,39 +87,47 @@ theorem odd_slope_all_orders_432 (p : ℕ) : ∃ K : ℝ, ∀ j : ℕ, 1 ≤ j �
     |((slopeQ (2 * j + 1) : ℚ) : ℝ) - √(432 / (2 * π * ((2 * j + 2 : ℕ) : ℝ))) *
         ∑ i ∈ range p, (dC i : ℝ) / ((2 * j + 2 : ℕ) : ℝ) ^ i| ≤
       K * √(432 / (2 * π * ((2 * j + 2 : ℕ) : ℝ))) / ((2 * j + 2 : ℕ) : ℝ) ^ p := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_slope_all_orders p
+  simpa only [← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_slope_all_orders p
 
 theorem even_slope_all_orders_432 (p : ℕ) : ∃ K : ℝ, ∀ m : ℕ, 2 ≤ m →
     |((slopeQ (2 * m) : ℚ) : ℝ) - √(432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
         ∑ i ∈ range p, (eC i : ℝ) / ((2 * m + 1 : ℕ) : ℝ) ^ i| ≤
       K * √(432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) / ((2 * m + 1 : ℕ) : ℝ) ^ p := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_slope_all_orders p
+  simpa only [← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_slope_all_orders p
 
 theorem odd_angle_all_orders_432 (p : ℕ) : ∃ K : ℝ, ∀ j : ℕ, 1 ≤ j →
     |(π - realApexAngle j) - √(432 / ((2 * j + 2 : ℕ) : ℝ) * (2 / π)) *
         ∑ i ∈ range p, angR (432 / (2 * π)) dC i / ((2 * j + 2 : ℕ) : ℝ) ^ i| ≤
       K * (√(432 / ((2 * j + 2 : ℕ) : ℝ) * (2 / π))) / ((2 * j + 2 : ℕ) : ℝ) ^ p := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_angle_all_orders p
+  have h := odd_angle_all_orders p
+  simp only [odd_angle_factor, odd_base] at h
+  exact h
 
 theorem even_angle_all_orders_432 (p : ℕ) : ∃ K : ℝ, ∀ m : ℕ, 2 ≤ m →
     |(π - virtualApexAngle m) - √(4 * 432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
         ∑ i ∈ range p, angR (432 * (2 / π)) eC i / ((2 * m + 1 : ℕ) : ℝ) ^ i| ≤
       K * (√(4 * 432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π))) / ((2 * m + 1 : ℕ) : ℝ) ^ p := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_angle_all_orders p
+  have h := even_angle_all_orders p
+  simp only [even_angle_factor, even_base] at h
+  exact h
 
 theorem odd_angle_eighth_order_432 : ∃ K : ℝ, ∀ j : ℕ, 1 ≤ j →
     |(π - realApexAngle j) - √(432 / ((2 * j + 2 : ℕ) : ℝ) * (2 / π)) *
         ∑ i ∈ range 9, (∑ k ∈ range (i + 1), (oddAngTab i k : ℝ) * (432 / (2 * π)) ^ k) /
           ((2 * j + 2 : ℕ) : ℝ) ^ i| ≤
       K * (√(432 / ((2 * j + 2 : ℕ) : ℝ) * (2 / π))) / ((2 * j + 2 : ℕ) : ℝ) ^ 9 := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_angle_eighth_order
+  have h := odd_angle_eighth_order
+  simp only [odd_angle_factor, odd_base] at h
+  exact h
 
 theorem even_angle_eighth_order_432 : ∃ K : ℝ, ∀ m : ℕ, 2 ≤ m →
     |(π - virtualApexAngle m) - √(4 * 432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
         ∑ i ∈ range 9, (∑ k ∈ range (i + 1), (evenAngTab i k : ℝ) * (432 * (2 / π)) ^ k) /
           ((2 * m + 1 : ℕ) : ℝ) ^ i| ≤
       K * (√(4 * 432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π))) / ((2 * m + 1 : ℕ) : ℝ) ^ 9 := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_angle_eighth_order
+  have h := even_angle_eighth_order
+  simp only [even_angle_factor, even_base] at h
+  exact h
 
 theorem odd_slope_explicit_432 {p : ℕ} (hp : p ≤ 7) {j : ℕ} (hj : 1 ≤ j) :
     |((slopeQ (2 * j + 1) : ℚ) : ℝ) - √(432 / (2 * π * ((2 * j + 2 : ℕ) : ℝ))) *
@@ -127,7 +135,7 @@ theorem odd_slope_explicit_432 {p : ℕ} (hp : p ≤ 7) {j : ℕ} (hj : 1 ≤ j)
       √(432 / (2 * π * ((2 * j + 2 : ℕ) : ℝ))) *
         ((oddK p : ℝ) / ((2 * j + 2 : ℕ) : ℝ) ^ p +
           (lapT p : ℝ) * exp (-(((2 * j + 2 : ℕ) : ℝ) / 12))) := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_slope_explicit hp hj
+  simpa only [← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_slope_explicit hp hj
 
 theorem even_slope_explicit_432 {p : ℕ} (hp : p ≤ 7) {m : ℕ} (hm : 2 ≤ m) :
     |((slopeQ (2 * m) : ℚ) : ℝ) - √(432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
@@ -135,7 +143,7 @@ theorem even_slope_explicit_432 {p : ℕ} (hp : p ≤ 7) {m : ℕ} (hm : 2 ≤ m
       √(432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
         ((evenK p : ℝ) / ((2 * m + 1 : ℕ) : ℝ) ^ p +
           (lapT p : ℝ) * exp (-(((2 * m + 1 : ℕ) : ℝ) / 12))) := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_slope_explicit hp hm
+  simpa only [← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_slope_explicit hp hm
 
 theorem odd_slope_remainder_432 {p : ℕ} (hp : p ≤ 7) {j : ℕ} (hj : 1 ≤ j) :
     |((slopeQ (2 * j + 1) : ℚ) : ℝ) - √(432 / (2 * π * ((2 * j + 2 : ℕ) : ℝ))) *
@@ -143,7 +151,7 @@ theorem odd_slope_remainder_432 {p : ℕ} (hp : p ≤ 7) {j : ℕ} (hj : 1 ≤ j
       √(432 / (2 * π * ((2 * j + 2 : ℕ) : ℝ))) *
         ((oddKtab p : ℝ) / ((2 * j + 2 : ℕ) : ℝ) ^ p +
           (lapTtab p : ℝ) * exp (-(((2 * j + 2 : ℕ) : ℝ) / 12))) := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_slope_remainder hp hj
+  simpa only [← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_slope_remainder hp hj
 
 theorem even_slope_remainder_432 {p : ℕ} (hp : p ≤ 7) {m : ℕ} (hm : 2 ≤ m) :
     |((slopeQ (2 * m) : ℚ) : ℝ) - √(432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
@@ -151,7 +159,7 @@ theorem even_slope_remainder_432 {p : ℕ} (hp : p ≤ 7) {m : ℕ} (hm : 2 ≤ 
       √(432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
         ((evenKtab p : ℝ) / ((2 * m + 1 : ℕ) : ℝ) ^ p +
           (lapTtab p : ℝ) * exp (-(((2 * m + 1 : ℕ) : ℝ) / 12))) := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_slope_remainder hp hm
+  simpa only [← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_slope_remainder hp hm
 
 theorem odd_slope_remainder_power_432 {p : ℕ} (hp : p ≤ 7) {j : ℕ} (hj : 1 ≤ j) :
     |((slopeQ (2 * j + 1) : ℚ) : ℝ) - √(432 / (2 * π * ((2 * j + 2 : ℕ) : ℝ))) *
@@ -159,7 +167,7 @@ theorem odd_slope_remainder_power_432 {p : ℕ} (hp : p ≤ 7) {j : ℕ} (hj : 1
       √(432 / (2 * π * ((2 * j + 2 : ℕ) : ℝ))) *
         (((oddKtab p : ℝ) + (lapTtab p : ℝ) * ((p.factorial : ℝ) * 12 ^ p)) /
           ((2 * j + 2 : ℕ) : ℝ) ^ p) := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_slope_remainder_power hp hj
+  simpa only [← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_slope_remainder_power hp hj
 
 theorem even_slope_remainder_power_432 {p : ℕ} (hp : p ≤ 7) {m : ℕ} (hm : 2 ≤ m) :
     |((slopeQ (2 * m) : ℚ) : ℝ) - √(432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
@@ -167,21 +175,21 @@ theorem even_slope_remainder_power_432 {p : ℕ} (hp : p ≤ 7) {m : ℕ} (hm : 
       √(432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
         (((evenKtab p : ℝ) + (lapTtab p : ℝ) * ((p.factorial : ℝ) * 12 ^ p)) /
           ((2 * m + 1 : ℕ) : ℝ) ^ p) := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_slope_remainder_power hp hm
+  simpa only [← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_slope_remainder_power hp hm
 
 theorem odd_slope_remainder_large_432 {p : ℕ} (hp : p ≤ 7) {j : ℕ} (hj : 499 ≤ j) :
     |((slopeQ (2 * j + 1) : ℚ) : ℝ) - √(432 / (2 * π * ((2 * j + 2 : ℕ) : ℝ))) *
         ∑ i ∈ range p, (dC i : ℝ) / ((2 * j + 2 : ℕ) : ℝ) ^ i| ≤
       √(432 / (2 * π * ((2 * j + 2 : ℕ) : ℝ))) *
         (((oddKtab p : ℝ) + 1) / ((2 * j + 2 : ℕ) : ℝ) ^ p) := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_slope_remainder_large hp hj
+  simpa only [← odd_arg, ← even_arg, ← odd_base, ← even_base] using odd_slope_remainder_large hp hj
 
 theorem even_slope_remainder_large_432 {p : ℕ} (hp : p ≤ 7) {m : ℕ} (hm : 500 ≤ m) :
     |((slopeQ (2 * m) : ℚ) : ℝ) - √(432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
         ∑ i ∈ range p, (eC i : ℝ) / ((2 * m + 1 : ℕ) : ℝ) ^ i| ≤
       √(432 / ((2 * m + 1 : ℕ) : ℝ) * (2 / π)) *
         (((evenKtab p : ℝ) + 1) / ((2 * m + 1 : ℕ) : ℝ) ^ p) := by
-  simpa only [← odd_angle_factor, ← even_angle_factor, ← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_slope_remainder_large hp hm
+  simpa only [← odd_arg, ← even_arg, ← odd_base, ← even_base] using even_slope_remainder_large hp hm
 
 theorem Ac_one_432 : Ac 1 = -15/4 - (1/6)*(432/π) := by
   rw [Ac_one]
