@@ -66,16 +66,16 @@ jobs:
           test "$actual" = "5d4abd4b54154d325492b9d3889b63e99eb9281b"
           git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianQuaternionHaar.lean
           actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianQuaternionSU2.lean)"
-          echo "EulerianQuaternionSU2: $actual (expected 5d4a19b1d26f7078a6e635c2a6207b47159d8f75)"
-          test "$actual" = "5d4a19b1d26f7078a6e635c2a6207b47159d8f75"
+          echo "EulerianQuaternionSU2: $actual (expected 4ea89f069c8a5598781513a55acdfaa94fec5b19)"
+          test "$actual" = "4ea89f069c8a5598781513a55acdfaa94fec5b19"
           git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianQuaternionSU2.lean
           actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianBetaPadeTransform.lean)"
           echo "EulerianBetaPadeTransform: $actual (expected e3fcb00b96dcb5e7de879dda0c84a6dce83f03c7)"
           test "$actual" = "e3fcb00b96dcb5e7de879dda0c84a6dce83f03c7"
           git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianBetaPadeTransform.lean
           actual="$(git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianQuaternionBetaMoments.lean)"
-          echo "EulerianQuaternionBetaMoments: $actual (expected 8f72e2cfcc09fcef51f08290b9cb589150bef5a1)"
-          test "$actual" = "8f72e2cfcc09fcef51f08290b9cb589150bef5a1"
+          echo "EulerianQuaternionBetaMoments: $actual (expected a2922fae5aac24d9edfb46ed4597aaca0555fc4d)"
+          test "$actual" = "a2922fae5aac24d9edfb46ed4597aaca0555fc4d"
           git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianQuaternionBetaMoments.lean
           git rev-parse HEAD:lean/SpecialImaginaryPoint/EulerianQuaternionBetaIdentification.lean
           git diff --exit-code HEAD -- lean/SpecialImaginaryPoint/EulerianQuaternionBetaIdentification.lean
