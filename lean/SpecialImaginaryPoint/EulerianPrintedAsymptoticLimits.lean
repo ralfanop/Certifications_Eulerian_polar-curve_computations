@@ -74,6 +74,7 @@ theorem spin_reference_minus_one_tendsto :
     Tendsto (fun j : ℝ => spinReference j-1) atTop atTop := by
   refine tendsto_atTop_mono' _ ?_ tendsto_id
   filter_upwards [eventually_ge_atTop (1:ℝ)] with j hj
+  change j ≤ spinReference j-1
   unfold spinReference
   linarith [Real.sqrt_nonneg (j*(j+1))]
 
@@ -94,13 +95,14 @@ theorem spin_scaled_exponential_majorant (j : ℝ) (hj : 1 ≤ j) (N : ℕ) :
   have hq : R^2 ≤ 4*(R-1)^2 := by
     nlinarith [mul_nonneg (show 0 ≤ R-2 by linarith)
       (show 0 ≤ 3*R-2 by linarith)]
-  have hm := mul_le_mul hp hq (sq_nonneg R) (by positivity : 0 ≤ (R-1)^(N+1))
+  have hm := mul_le_mul hp hq (sq_nonneg R) (pow_nonneg (show 0 ≤ R-1 by linarith) _)
   change j^(N+1)*(R^2/(Real.exp (R-1)-1)) ≤
       4*((R-1)^(N+3)/(Real.exp (R-1)-1))
   rw [← mul_div_assoc,← mul_div_assoc]
   apply div_le_div_of_nonneg_right _ hden.le
-  rw [show N+3=N+1+2 by omega,pow_add]
-  linarith only [hm]
+  calc
+    j^(N+1)*R^2 ≤ (R-1)^(N+1)*(4*(R-1)^2) := hm
+    _ = 4*(R-1)^(N+3) := by rw [show N+3=N+1+2 by omega, pow_add (R-1) (N+1) 2]; ring
 
 theorem spin_scaled_exponential_tendsto (N : ℕ) :
     Tendsto (fun j : ℝ =>
@@ -153,7 +155,7 @@ theorem spin_scaled_next_error_tendsto (N : ℕ) :
   have hl := hh.neg
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (by simpa using hl) hh
   · filter_upwards [eventually_ge_atTop (1:ℝ)] with j hj
-    exact (abs_le.mp (spin_scaled_next_error j hj N)).1
+    linarith only [(abs_le.mp (spin_scaled_next_error j hj N)).1]
   · filter_upwards [eventually_ge_atTop (1:ℝ)] with j hj
     exact (abs_le.mp (spin_scaled_next_error j hj N)).2
 
