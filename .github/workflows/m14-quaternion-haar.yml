@@ -36,12 +36,12 @@ jobs:
           s=Path('/tmp/quaternion-haar.log').read_text()
           expected=re.findall(r'^#print axioms (\S+)$',Path('SpecialImaginaryPoint/EulerianQuaternionHaar.lean').read_text(),re.M)
           a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
-          assert len(expected)==len(set(expected))==len(a)==15
+          assert len(expected)==len(set(expected))==len(a)==16
           assert {n.split('.')[-1] for n,_ in a}==set(expected)
           assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
           for n,ax in a:
               assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
-          print('15/15 quaternion Haar declarations audited')
+          print('16/16 quaternion Haar declarations audited')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
