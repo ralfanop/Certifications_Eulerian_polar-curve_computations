@@ -62,7 +62,7 @@ theorem eigen_of_small_generalized {V : Type*} [AddCommGroup V] [Module ℂ V]
 the two vectors of the chain certified in #737. -/
 theorem double_primary_basis (n : ℕ) (w z : ℂ)
     (hm : rootMultiplicity z (A n w).charpoly = 2) :
-    ∃ b : Module.Basis (Fin 2) ℂ ((A n w).mulVecLin.maxGenEigenspace z),
+    ∃ b : Module.Basis (Fin 2) ℂ (Module.End.maxGenEigenspace (A n w).mulVecLin z),
       (A n w).mulVecLin (b 0 : Fin (n+2) → ℂ) = z • (b 0 : Fin (n+2) → ℂ) ∧
       (A n w).mulVecLin (b 1 : Fin (n+2) → ℂ) =
         z • (b 1 : Fin (n+2) → ℂ) + (b 0 : Fin (n+2) → ℂ) := by
@@ -70,7 +70,7 @@ theorem double_primary_basis (n : ℕ) (w z : ℂ)
   obtain ⟨x,y,hx,he,hy⟩ := double_root_chain n w z hm
   obtain ⟨X,Y,hX,hY,hli⟩ := chain_pair (A n w).mulVecLin z x y hx he hy
   have hc : Fintype.card (Fin 2) =
-      Module.finrank ℂ ((A n w).mulVecLin.maxGenEigenspace z) := by
+      Module.finrank ℂ (Module.End.maxGenEigenspace (A n w).mulVecLin z) := by
     rw [generalized_dimension, hm]
     simp
   let b := basisOfLinearIndependentOfCardEqFinrank hli hc
@@ -83,14 +83,14 @@ theorem double_primary_basis (n : ℕ) (w z : ℂ)
 Zero-dimensional spaces contribute no indices. -/
 theorem primary_basis (n : ℕ) (w z : ℂ) (d : ℕ)
     (hd : d = rootMultiplicity z (A n w).charpoly) :
-    ∃ b : Module.Basis (Fin d) ℂ ((A n w).mulVecLin.maxGenEigenspace z),
+    ∃ b : Module.Basis (Fin d) ℂ (Module.End.maxGenEigenspace (A n w).mulVecLin z),
       (∀ i : Fin d, i.val = 0 →
         (A n w).mulVecLin (b i : Fin (n+2) → ℂ) = z • (b i : Fin (n+2) → ℂ)) ∧
       (∀ i j : Fin d, j.val = i.val + 1 →
         (A n w).mulVecLin (b j : Fin (n+2) → ℂ) =
           z • (b j : Fin (n+2) → ℂ) + (b i : Fin (n+2) → ℂ)) := by
   classical
-  have hdim : Module.finrank ℂ ((A n w).mulVecLin.maxGenEigenspace z) = d :=
+  have hdim : Module.finrank ℂ (Module.End.maxGenEigenspace (A n w).mulVecLin z) = d :=
     (generalized_dimension n w z).trans hd.symm
   have hle : d ≤ 2 := hd.trans_le (algebraic_multiplicity_le_two n w z)
   interval_cases d
@@ -129,7 +129,7 @@ theorem global_chain_basis (n : ℕ) (w : ℂ) :
       (∀ z i j, j.val = i.val + 1 →
         (A n w).mulVecLin (b ⟨z,j⟩) = z • b ⟨z,j⟩ + b ⟨z,i⟩) := by
   classical
-  let f := (A n w).mulVecLin
+  let f : Module.End ℂ (Fin (n+2) → ℂ) := (A n w).mulVecLin
   have h : ∀ z : ℂ, ∃ b : Module.Basis (Fin (rootMultiplicity z (A n w).charpoly))
       ℂ (f.maxGenEigenspace z),
       (∀ i, i.val = 0 → f (b i : Fin (n+2) → ℂ) = z • (b i : Fin (n+2) → ℂ)) ∧
