@@ -50,8 +50,10 @@ theorem beta_derivative_at_zero (d : ℂ)
     convert (hasDerivAt_id (0:ℂ)).neg.mul_const (Complex.log 4) using 1 <;> simp
   have h := he.cexp.mul hD
   convert h using 1
-  simp [h0]
-  ring
+  · funext z
+    simp [beta, Pi.mul_apply]
+  · simp [h0]
+    ring
 
 /-- The exact algebraic conclusion of the differentiated reflection.
 The premise is the analytic value of the ordinary Laurent difference
