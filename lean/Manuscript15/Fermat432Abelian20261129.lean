@@ -36,21 +36,25 @@ theorem backward_polynomial (p : H) : F (backward p) = 216*W p := by
 
 theorem backward_forward (p : H) : backward (forward p) = scale 72 p := by
   cases p
-  congr <;> simp [backward, forward, scale] <;> ring
+  simp only [backward, forward, scale]
+  congr 1 <;> ring
 
 theorem forward_backward (p : H) : forward (backward p) = scale 72 p := by
   cases p
-  congr <;> simp [backward, forward, scale] <;> ring
+  simp only [backward, forward, scale]
+  congr 1 <;> ring
 
 theorem forward_scale (c : ℚ) (p : H) :
     forward (scale c p) = scale c (forward p) := by
   cases p
-  congr <;> simp [forward, scale] <;> ring
+  simp only [forward, scale]
+  congr 1 <;> ring
 
 theorem backward_scale (c : ℚ) (p : H) :
     backward (scale c p) = scale c (backward p) := by
   cases p
-  congr <;> simp [backward, scale] <;> ring
+  simp only [backward, scale]
+  congr 1 <;> ring
 
 theorem scale_one (p : H) : scale 1 p = p := by
   cases p
@@ -59,7 +63,8 @@ theorem scale_one (p : H) : scale 1 p = p := by
 theorem scale_mul (a b : ℚ) (p : H) :
     scale a (scale b p) = scale (a*b) p := by
   cases p
-  congr <;> simp [scale] <;> ring
+  simp only [scale]
+  congr 1 <;> ring
 
 theorem scale_zeroH (c : ℚ) : scale c zeroH = zeroH := by
   simp [scale,zeroH]
@@ -173,7 +178,8 @@ theorem differential_fermat (x y : ℚ) (hy : y ≠ 0) (hs : x+y ≠ 0)
   field_simp [hy,hs,hd] <;> ring
 
 theorem minimal_model (x y : ℚ) (h : y^2+y=x^3-7) :
-    (8*y+4)^2 = (4*x)^3-432 := by linarith [congrArg (fun t : ℚ => 64*t) h]
+    (8*y+4)^2 = (4*x)^3-432 := by
+  linear_combination 64*h
 
 theorem minimal_differential (y : ℚ) (hy : 2*y+1 ≠ 0) :
     (4:ℚ)/(2*(8*y+4)) = (1/2)*(1/(2*y+1)) := by
@@ -220,11 +226,8 @@ theorem period_compensation (o : ℝ) :
       o^3/2*Real.sqrt (2/Real.pi) := by
   rw [Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 432)]
   have h : Real.sqrt (432:ℝ) = 72*Real.sqrt (1/12) := by
-    have h1 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 432)
-    have h2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 1/12)
-    have h3 := Real.sqrt_nonneg (432:ℝ)
-    have h4 := Real.sqrt_nonneg (1/12:ℝ)
-    nlinarith [sq_nonneg (Real.sqrt (432:ℝ)-72*Real.sqrt (1/12))]
+    rw [show (432:ℝ) = 72^2*(1/12) by norm_num,
+      Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num : (0:ℝ) ≤ 72)]
   rw [h]
   have hs := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 1/12)
   calc
