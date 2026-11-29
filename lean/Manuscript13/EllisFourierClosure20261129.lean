@@ -202,6 +202,80 @@ theorem averagedKernel_real_positive {ι : Type*} (s : Finset ι)
   rw [he]
   exact mul_nonneg (by unfold potential; positivity) h
 
+theorem averagedKernel_eq_sinc (a q : ℝ) (ha : 0 < a) :
+    averagedKernel a q = ∫ u : ℝ, potential a u * sinc (u*q) := by
+  have he : (fun z : ℝ × ℝ => potential a z.1 * Real.cos (z.2*z.1*q)) =
+      fun z => potential a z.1 * Real.cos (z.2*q*z.1) := by
+    funext z
+    congr 2
+    ring
+  have hi : Integrable (fun z : ℝ × ℝ => potential a z.1 * Real.cos (z.2*z.1*q))
+      (volume.prod (volume.restrict (Ioc (0:ℝ) 1))) := by
+    rw [he]
+    exact cosine_product_integrable a q ha
+  unfold averagedKernel
+  rw [integral_prod _ hi]
+  apply integral_congr_ae
+  filter_upwards [] with u
+  rw [integral_const_mul,← cosine_average (u*q),
+    intervalIntegral.integral_of_le (by norm_num)]
+  congr 1
+  apply integral_congr_ae
+  filter_upwards [] with t
+  congr 1
+  ring
+
+theorem averagedKernel_even (a q : ℝ) : averagedKernel a (-q) = averagedKernel a q := by
+  unfold averagedKernel
+  apply integral_congr_ae
+  filter_upwards [] with z
+  rw [mul_neg,Real.cos_neg]
+
+theorem complex_averaged_gram_re {ι : Type*} (s : Finset ι) (c : ι → ℂ)
+    (p : ι → ℝ) (a : ℝ) (ha : 0 < a) :
+    0 ≤ (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*(averagedKernel a (p i-p j) : ℂ)).re := by
+  have he : (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*(averagedKernel a (p i-p j) : ℂ)).re =
+      (∑ i ∈ s, ∑ j ∈ s, (c i).re*(c j).re*averagedKernel a (p i-p j)) +
+      (∑ i ∈ s, ∑ j ∈ s, (c i).im*(c j).im*averagedKernel a (p i-p j)) := by
+    simp only [map_sum,Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
+      Complex.star_def,Complex.conj_re,Complex.conj_im,mul_zero,sub_zero]
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro j hj
+    ring
+  rw [he]
+  exact add_nonneg (averagedKernel_real_positive s (fun i => (c i).re) p a ha)
+    (averagedKernel_real_positive s (fun i => (c i).im) p a ha)
+
+theorem complex_averaged_gram_real {ι : Type*} (s : Finset ι) (c : ι → ℂ)
+    (p : ι → ℝ) (a : ℝ) :
+    (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*(averagedKernel a (p i-p j) : ℂ)).im = 0 := by
+  let F : ι → ι → ℂ := fun i j => star (c i)*c j*(averagedKernel a (p i-p j) : ℂ)
+  have h (i j : ι) : star (F i j) = F j i := by
+    unfold F
+    simp only [star_mul,star_star,Complex.star_def,Complex.conj_ofReal]
+    rw [show p i-p j = -(p j-p i) by ring,averagedKernel_even]
+    ring
+  have hs : star (∑ i ∈ s, ∑ j ∈ s, F i j) = ∑ i ∈ s, ∑ j ∈ s, F i j := by
+    simp only [star_sum,h]
+    exact Finset.sum_comm
+  have hi := congrArg Complex.im hs
+  change -(∑ i ∈ s, ∑ j ∈ s, F i j).im = (∑ i ∈ s, ∑ j ∈ s, F i j).im at hi
+  change (∑ i ∈ s, ∑ j ∈ s, F i j).im = 0
+  linarith
+
+theorem actual_sinc_complex_positive {ι : Type*} (s : Finset ι) (c : ι → ℂ)
+    (p : ι → ℝ) (a : ℝ) (ha : 0 < a) :
+    let z := ∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*
+      ((∫ u : ℝ, potential a u * sinc (u*(p i-p j))) : ℂ)
+    z.im = 0 ∧ 0 ≤ z.re := by
+  dsimp
+  simp_rw [← averagedKernel_eq_sinc a _ ha]
+  exact ⟨complex_averaged_gram_real s c p a,complex_averaged_gram_re s c p a ha⟩
+
 end
 end Manuscript13.EllisFourierClosure20261129
 #print axioms Manuscript13.EllisFourierClosure20261129.multiplier_cauchy
@@ -217,3 +291,8 @@ end Manuscript13.EllisFourierClosure20261129
 #print axioms Manuscript13.EllisFourierClosure20261129.complex_cosine_gram_re
 #print axioms Manuscript13.EllisFourierClosure20261129.complex_cosine_gram_nonneg
 #print axioms Manuscript13.EllisFourierClosure20261129.averagedKernel_real_positive
+#print axioms Manuscript13.EllisFourierClosure20261129.averagedKernel_eq_sinc
+#print axioms Manuscript13.EllisFourierClosure20261129.averagedKernel_even
+#print axioms Manuscript13.EllisFourierClosure20261129.complex_averaged_gram_re
+#print axioms Manuscript13.EllisFourierClosure20261129.complex_averaged_gram_real
+#print axioms Manuscript13.EllisFourierClosure20261129.actual_sinc_complex_positive
