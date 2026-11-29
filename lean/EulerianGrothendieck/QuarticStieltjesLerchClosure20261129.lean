@@ -85,8 +85,7 @@ theorem lerch_right_limit (s : ℂ) (hs : 1 < s.re) :
     filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
     have hpos : 0 < (n:ℝ) := by exact_mod_cast hn
     change (n:ℝ)^(-s.re) = ‖Complex.exp (-s*(Real.log (n:ℝ):ℂ))‖
-    rw [exp_log_eq_cpow s _ hpos, Complex.norm_cpow_eq_rpow_re_of_pos hpos]
-    simp
+    rw [exp_log_eq_cpow s _ hpos, Complex.norm_cpow_eq_rpow_re_of_pos hpos] <;> simp
   have htotal := hh.add (ht.const_mul (1/2:ℂ))
   rw [mul_zero, add_zero] at htotal
   apply htotal.congr'
@@ -101,8 +100,7 @@ theorem lerch_right_limit (s : ℂ) (hs : 1 < s.re) :
   rw [exp_log_eq_cpow s ((k:ℝ)+1/4) (by positivity),
     exp_log_eq_cpow s ((k:ℝ)+3/4) (by positivity)]
   rw [Complex.cpow_neg, Complex.cpow_neg]
-  push_cast
-  simp only [one_div]
+  push_cast <;> simp only [one_div]
 
 
 theorem lerch_limit_eq : EqOn lerchLimit hurwitzDifference lerchDomain := by
