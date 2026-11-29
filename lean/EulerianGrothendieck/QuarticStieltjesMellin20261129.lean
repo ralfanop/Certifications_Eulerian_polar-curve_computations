@@ -36,12 +36,19 @@ theorem kernel_geometric (t : ℝ) (ht : 0 < t) :
     HasSum (fun i : ℕ ⊕ ℕ => coeff i * (Real.exp (-rate i*t):ℂ)) (eulerianSech t) := by
   have h1 := (Complex.hasSum_ofReal.mpr (geometric_progression 1 t ht)).mul_left (2:ℂ)
   have h3 := (Complex.hasSum_ofReal.mpr (geometric_progression 3 t ht)).mul_left (-2:ℂ)
-  have h := HasSum.sum (f := fun i : ℕ ⊕ ℕ => coeff i * (Real.exp (-rate i*t):ℂ))
-    (by convert h1 using 1 <;> try rfl; funext n; simp only [Function.comp_def, coeff, rate, Sum.elim_inl]; push_cast; congr 2 <;> ring)
-    (by convert h3 using 1 <;> try rfl; funext n; simp only [Function.comp_def, coeff, rate, Sum.elim_inr]; push_cast; congr 2 <;> ring)
+  have hleft : HasSum ((fun i : ℕ ⊕ ℕ => coeff i * (Real.exp (-rate i*t):ℂ)) ∘ Sum.inl)
+      (2 * (Real.exp (-1*t)/(1-Real.exp (-4*t)):ℝ)) := by
+    convert h1 using 1
+    funext n
+    rfl
+  have hright : HasSum ((fun i : ℕ ⊕ ℕ => coeff i * (Real.exp (-rate i*t):ℂ)) ∘ Sum.inr)
+      (-2 * (Real.exp (-3*t)/(1-Real.exp (-4*t)):ℝ)) := by
+    convert h3 using 1
+    funext n
+    rfl
+  have h := HasSum.sum hleft hright
   convert h using 1
-  unfold eulerianSech
-  push_cast
+  have hx : Real.exp (-t) ≠ 0 := (Real.exp_pos _).ne'
   have h4 : Real.exp (-4*t) ≠ 1 := by
     have : Real.exp (-4*t) < 1 := by
       rw [← Real.exp_zero]
@@ -52,10 +59,15 @@ theorem kernel_geometric (t : ℝ) (ht : 0 < t) :
     rw [← Real.exp_nat_mul]; congr 1; ring
   have h4' : Real.exp (-4*t) = Real.exp (-t)^4 := by
     rw [← Real.exp_nat_mul]; congr 1; ring
-  norm_num [h3', h4'] at *
-  apply Complex.ofReal_injective
-  field_simp [h4, Real.exp_pos t |>.ne', Real.exp_pos (-t) |>.ne']
-  nlinarith [congrArg (fun x : ℝ => x * Real.exp (-t)^4) he]
+  have hreal : 2/(Real.exp t + Real.exp (-t)) =
+      2*(Real.exp (-1*t)/(1-Real.exp (-4*t))) +
+      (-2)*(Real.exp (-3*t)/(1-Real.exp (-4*t))) := by
+    have hh : Real.exp t + Real.exp (-t) ≠ 0 := by positivity
+    field_simp [hh, sub_ne_zero.mpr h4.symm]
+    rw [neg_one_mul, h3', h4']
+    linear_combination (2 * Real.exp (-t)^2 - 2) * he
+  unfold eulerianSech
+  exact_mod_cast hreal
 
 theorem rates_summable {s : ℂ} (hs : 1 < s.re) :
     Summable (fun i : ℕ ⊕ ℕ => ‖coeff i‖ / rate i ^ s.re) := by
