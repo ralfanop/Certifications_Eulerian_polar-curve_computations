@@ -37,8 +37,8 @@ theorem kernel_geometric (t : ℝ) (ht : 0 < t) :
   have h1 := (Complex.hasSum_ofReal.mpr (geometric_progression 1 t ht)).mul_left (2:ℂ)
   have h3 := (Complex.hasSum_ofReal.mpr (geometric_progression 3 t ht)).mul_left (-2:ℂ)
   have h := HasSum.sum (f := fun i : ℕ ⊕ ℕ => coeff i * (Real.exp (-rate i*t):ℂ))
-    (by simpa [Function.comp_def, coeff, rate] using h1)
-    (by simpa [Function.comp_def, coeff, rate] using h3)
+    (by convert h1 using 1 <;> try rfl; funext n; simp only [Function.comp_def, coeff, rate, Sum.elim_inl]; push_cast; congr 2 <;> ring)
+    (by convert h3 using 1 <;> try rfl; funext n; simp only [Function.comp_def, coeff, rate, Sum.elim_inr]; push_cast; congr 2 <;> ring)
   convert h using 1
   unfold eulerianSech
   push_cast
