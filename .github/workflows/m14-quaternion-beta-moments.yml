@@ -1,0 +1,66 @@
+name: M14 independent quaternion Beta moments
+on:
+  push:
+    branches: [main, m14-quaternion-beta-moments-20261129]
+    paths:
+      - 'lean/SpecialImaginaryPoint/EulerianQuaternionBetaMoments.lean'
+      - '.github/workflows/m14-quaternion-beta-moments.yml'
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/EulerianQuaternionBetaMoments.lean'
+      - '.github/workflows/m14-quaternion-beta-moments.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+        working-directory: lean
+      - name: Compile dependencies and audit
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
+          for module in EulerianLegendreDuality EulerianLegendreOrigin EulerianLegendreSupport EulerianLangevinRange EulerianSpinLaw EulerianSpinThreshold EulerianSpinCompletion EulerianSpinSharpAsymptotics EulerianSpinCatalanRemainder EulerianCatalanMomentBridge EulerianQuaternionHaar; do
+            lake env lean -o ".lake/build/lib/lean/SpecialImaginaryPoint/$module.olean" "SpecialImaginaryPoint/$module.lean" 2>&1 | tee "/tmp/$module.log"
+          done
+          lake env lean SpecialImaginaryPoint/EulerianQuaternionBetaMoments.lean 2>&1 | tee /tmp/quaternion-beta-moments.log
+          python - <<'PY'
+          import re
+          s=open('/tmp/quaternion-beta-moments.log').read()
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
+          a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
+          expected=re.findall(r'^#print axioms (\S+)
+          for n,ax in a:
+              assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print('17/17 quaternion marginal moment declarations audited')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quaternion-beta-moments-audit
+          path: /tmp/quaternion-beta-moments.log
+,open('SpecialImaginaryPoint/EulerianQuaternionBetaMoments.lean').read(),re.M)
+          assert len(expected)==len(set(expected))==len(a)==17,a
+          assert {n.split('.')[-1] for n,_ in a}==set(expected)
+          for n,ax in a:
+              assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print('17/17 quaternion marginal moment declarations audited')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quaternion-beta-moments-audit
+          path: /tmp/quaternion-beta-moments.log
