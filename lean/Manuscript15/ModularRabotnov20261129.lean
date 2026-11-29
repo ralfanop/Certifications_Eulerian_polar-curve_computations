@@ -22,10 +22,17 @@ theorem FE_hasSum_square (t : ℂ) :
   convert h using 1
   funext n
   unfold term
-  have hf : (((2*n+1).factorial:ℕ):ℂ) ≠ 0 := by positivity
-  have hp : (2:ℂ)^n ≠ 0 := pow_ne_zero _ (by norm_num)
-  rw [div_pow, pow_succ, pow_mul, show 2*n+1=2*n+1 by rfl]
-  simp only [pow_add,pow_one,pow_mul]
+  have hf : (((2*n+1).factorial:ℕ):ℂ) ≠ 0 := by
+    exact_mod_cast Nat.factorial_ne_zero (2*n+1)
+  have hp : (4:ℂ)^n ≠ 0 := pow_ne_zero _ (by norm_num)
+  have h2 : (2:ℂ)^(2*n+1)=4^n*2 := by
+    rw [pow_succ,pow_mul]
+    norm_num
+  have ht : (t^2)^(n+1)=t^(2*n+1)*t := by
+    rw [← pow_mul,← pow_succ]
+    congr 1
+    omega
+  rw [div_pow,h2,ht]
   field_simp [hf,hp] <;> ring
 
 theorem FE_square (t : ℂ) :
@@ -45,6 +52,7 @@ theorem CH_square (t : ℂ) : CH (t^2)=Complex.cosh (t/2) := by
   intro n
   simp only [div_pow,pow_mul]
   norm_num
+  <;> rw [div_div]
 
 theorem FE_dilation (w : ℂ) : FE (4*w)=4*FE w*CH w := by
   obtain ⟨t,ht⟩ := IsAlgClosed.exists_pow_nat_eq w (by decide : 0 < (2:ℕ))
@@ -89,8 +97,11 @@ theorem u_ratio (n : ℕ) : u (n+1) ≤ (9/80:ℝ)*u n := by
     rw [show 9*((n:ℝ)+2)^2*(2*n+4)*(2*n+5)-80*((n:ℝ)+3)^2 =
       36*(n:ℝ)^4+306*(n:ℝ)^3+892*(n:ℝ)^2+888*(n:ℝ) by ring]
     positivity
-  apply (le_div_iff₀ (by positivity : 0 < ((2*n+3).factorial:ℝ))).2
-  field_simp [hd.ne'] <;> nlinarith
+  rw [← mul_div_assoc]
+  apply (div_le_div_iff₀ (by positivity) hd).2
+  have h' : ((n:ℝ)+3)^2 ≤ (9/80:ℝ)*((n:ℝ)+2)^2*(2*n+4)*(2*n+5) := by
+    nlinarith only [h]
+  convert mul_le_mul_of_nonneg_right h' hd.le using 1 <;> ring
 
 theorem u_geometric (n : ℕ) : u n ≤ (2/3:ℝ)*(9/80:ℝ)^n := by
   induction n with
@@ -188,8 +199,7 @@ theorem dtail_bound (n : ℕ) (w : ℂ) (hw : ‖w‖ ≤ 4) : ‖dtail n w‖ �
   unfold dtail
   rw [norm_mul,norm_mul,norm_ctail,norm_pow]
   have hn : ‖(n+2:ℂ)‖=(n:ℝ)+2 := by
-    rw [← Nat.cast_add,Complex.norm_natCast,Nat.cast_add]
-    norm_num
+    first | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+2)) | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+1))
   rw [hn]
   calc
     _ ≤ (1/((4:ℝ)^(n+1)*((2*n+3).factorial:ℝ)))*((n:ℝ)+2)*4^(n+1) := by
@@ -202,11 +212,9 @@ theorem ddtail_bound (n : ℕ) (w : ℂ) (hw : ‖w‖ ≤ 4) : ‖ddtail n w‖
   unfold ddtail
   rw [norm_mul,norm_mul,norm_mul,norm_ctail,norm_pow]
   have hn : ‖(n+2:ℂ)‖=(n:ℝ)+2 := by
-    rw [← Nat.cast_add,Complex.norm_natCast,Nat.cast_add]
-    norm_num
+    first | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+2)) | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+1))
   have hn' : ‖(n+1:ℂ)‖=(n:ℝ)+1 := by
-    rw [← Nat.cast_add,Complex.norm_natCast,Nat.cast_add]
-    norm_num
+    first | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+2)) | simpa only [Nat.cast_add,Nat.cast_ofNat] using (Complex.norm_natCast (n+1))
   rw [hn,hn']
   calc
     _ ≤ (1/((4:ℝ)^(n+1)*((2*n+3).factorial:ℝ)))*((n:ℝ)+2)*((n:ℝ)+1)*4^n := by
@@ -222,7 +230,9 @@ theorem FE_deriv (w : ℂ) (hw : ‖w‖ < 4) :
     (t := Metric.ball (0:ℂ) 4) (y₀ := (0:ℂ)) majorant1_summable
     Metric.isOpen_ball (convex_ball (0:ℂ) 4).isPreconnected
     (fun n y _ => tail_deriv n y)
-    (fun n y hy => dtail_bound n y (by have hh : ‖y‖ < 4 := by simpa [Metric.mem_ball,dist_zero_right] using hy; exact hh.le))
+    (fun n y hy => dtail_bound n y (by
+      have hh : ‖y‖ < 4 := by simpa [Metric.mem_ball,dist_zero_right] using hy
+      exact hh.le))
     (by simp) (by simp [tail]) (by simpa [Metric.mem_ball,dist_zero_right] using hw)
   have hd := (hasDerivAt_id w).add h
   convert hd using 1
@@ -235,7 +245,9 @@ theorem FE_second (w : ℂ) (hw : ‖w‖ < 4) :
     (t := Metric.ball (0:ℂ) 4) (y₀ := (0:ℂ)) (majorant2_summable.div_const 4)
     Metric.isOpen_ball (convex_ball (0:ℂ) 4).isPreconnected
     (fun n y _ => dtail_deriv n y)
-    (fun n y hy => ddtail_bound n y (by have hh : ‖y‖ < 4 := by simpa [Metric.mem_ball,dist_zero_right] using hy; exact hh.le))
+    (fun n y hy => ddtail_bound n y (by
+      have hh : ‖y‖ < 4 := by simpa [Metric.mem_ball,dist_zero_right] using hy
+      exact hh.le))
     (by simp) (by simp [dtail]) (by simpa [Metric.mem_ball,dist_zero_right] using hw)
   have hc := h.const_add 1
   apply hc.congr_of_eventuallyEq
@@ -326,8 +338,9 @@ theorem modular_rabotnov_ratio :
   have hd := FE_dilation (1/2)
   rw [show (4:ℂ)*(1/2)=2 by norm_num,hc] at hd
   have hr : FE 2/(4*FE (1/2))=Complex.cosh (1/(Real.sqrt 8:ℂ)) := by
+    apply (div_eq_iff (mul_ne_zero (by norm_num : (4:ℂ) ≠ 0) FE_half_ne)).2
     rw [hd]
-    field_simp [FE_half_ne] <;> ring
+    ring
   refine ⟨hr,?_⟩
   rw [FE_half,FE_two] at hr
   have hn : rE z0≠0 := by
