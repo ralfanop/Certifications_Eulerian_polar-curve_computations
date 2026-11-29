@@ -20,9 +20,8 @@ theorem shifted_envelope_summable (i : ℤ) :
   let g : ℤ → ℝ := fun n => ((1+1*|(n:ℝ)|)^2)⁻¹
   have hg : Summable g := summable_profile one_pos le_rfl
   have hh := (Equiv.subRight i).summable_iff.mpr hg
-  convert hh using 1
-  funext j
-  simp only [g,d,Int.cast_sub,one_mul,abs_sub_comm]
+  change Summable (fun j : ℤ => g (j-i)) at hh
+  simpa only [g,d,Int.cast_sub,one_mul,abs_sub_comm] using hh
 
 theorem shifted_envelope_sum (i : ℤ) :
     (∑' j : ℤ, ((1+d i j)^2)⁻¹) = Z2 := by
@@ -84,7 +83,7 @@ theorem chain_bound (K : ℤ → ℤ → ℝ) (c A : ℝ)
     have hF0 : ∀ j, 0 ≤ F j := fun j => mul_nonneg (hK0 i j) (ih j k).1
     have hbound : ∀ j, F j ≤ Q*((1+d i j)^2)⁻¹ := by
       intro j
-      have h := mul_le_mul (hK i j) (ih j k).2 (ih j k).1 (by positivity)
+      have h := mul_le_mul (hK i j) (ih j k).2 (ih j k).1 (mul_nonneg (mul_nonneg hA (pow_nonneg (by linarith [d_nonneg i j]) _)) (Real.exp_nonneg _))
       have he := mul_le_mul_of_nonneg_left (exp_split_bound c hc p i j k) (show 0 ≤ A*B^n by positivity)
       calc
         _ ≤ (A*(1+d i j)^p*Real.exp (-c*d i j))*(B^n*Real.exp (-(c/2)*d j k)) := h
