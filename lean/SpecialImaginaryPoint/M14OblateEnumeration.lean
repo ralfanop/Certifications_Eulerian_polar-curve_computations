@@ -21,6 +21,7 @@ theorem closed_legendre_nonneg (x : DClosed.domain) :
     rw [← hy,← hv]
     exact DPMap_inner_self_nonneg y
   have hm := LinearPMap.mem_graph DClosed x
+  change ( (x:H), DClosed x) ∈ (DClosed.graph : Set (H × H)) at hm
   rw [DClosed_graph_eq] at hm
   exact closure_minimal hs hc hm
 
@@ -42,7 +43,11 @@ theorem oblate_eigenvalue_nonneg (c l : ℝ) (v : H)
   rw [hD,inner_add_left,inner_smul_left,inner_smul_left,
     inner_self_eq_norm_sq_to_K,hn] at hd
   have hd' : 0 ≤ l-c^2+c^2*(⟪M v,v⟫_ℂ).re := by
-    convert hd using 1 <;> simp [Complex.mul_re,Complex.pow_re,Complex.pow_im, RCLike.re_to_complex]
+    have hcast : (c:ℂ)^2 = ((c^2:ℝ):ℂ) := by push_cast
+    rw [hcast] at hd
+    simpa only [Complex.conj_ofReal, Complex.ofReal_one, one_pow, mul_one,
+      RCLike.re_to_complex, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, zero_mul, sub_zero] using hd
   nlinarith [mul_nonneg (sq_nonneg c) (sub_nonneg.mpr hr)]
 
 theorem orthonormal_sep {κ : Type} (b : HilbertBasis κ ℂ H) {i j : κ}
@@ -90,6 +95,7 @@ theorem eigen_sublevel_finite (c : ℝ) {κ : Type} (b : HilbertBasis κ ℂ H)
   have hpre : ((l i+1:ℝ):ℂ) • b i ∈ Metric.closedBall (0:H) (max 0 L+1) := by
     rw [Metric.mem_closedBall,dist_zero_right,norm_smul,b.orthonormal.norm_eq_one,
       mul_one,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by linarith)]
+    change l i ≤ L at hi
     exact add_le_add_right (le_trans hi (le_max_right _ _)) _
   apply hsub
   refine ⟨_,hpre,?_⟩
@@ -104,7 +110,7 @@ theorem hilbert_index_infinite {κ : Type} (b : HilbertBasis κ ℂ H) : Infinit
   by_contra h
   letI : Finite κ := not_infinite_iff_finite.mp h
   letI : Fintype κ := Fintype.ofFinite κ
-  letI : FiniteDimensional ℂ H := FiniteDimensional.of_fintype_basis b.toOrthonormalBasis.toBasis
+  letI : FiniteDimensional ℂ H := b.toOrthonormalBasis.toBasis.finiteDimensional_of_finite
   exact (Module.Finite.not_linearIndependent_of_infinite eB) eB.orthonormal.linearIndependent
 
 /-- Enumeration by the cardinality of strict lower sets. -/
@@ -119,7 +125,9 @@ theorem enumerate_locally_finite_range {κ : Type} [Infinite κ] (l : κ → ℝ
       fun y => ⟨e.symm y.1, by
         have h := congrArg Subtype.val (e.apply_symm_apply y.1)
         change l (e.symm y.1) = y.1.1 at h
-        rw [h]; exact le_of_lt y.2⟩
+        change l (e.symm y.1) ≤ x.1
+        rw [h]
+        exact le_of_lt y.2⟩
     have hInj : Function.Injective f := by
       intro a b hab
       apply Subtype.ext
@@ -137,7 +145,9 @@ theorem enumerate_locally_finite_range {κ : Type} [Infinite κ] (l : κ → ℝ
       rw [Set.Finite.mem_toFinset] at hz ⊢
       exact lt_trans hz hxy
     · intro h
-      have hx : x ∈ (hfin y).toFinset := Set.Finite.mem_toFinset.mpr hxy
+      have hx : x ∈ (hfin y).toFinset := by
+        rw [Set.Finite.mem_toFinset]
+        exact hxy
       rw [← h,Set.Finite.mem_toFinset] at hx
       exact lt_irrefl x hx
   let r : S ≃o Set.range rank :=
@@ -150,7 +160,11 @@ theorem enumerate_locally_finite_range {κ : Type} [Infinite κ] (l : κ → ℝ
   intro i j hij
   have h := r.symm.strictMono (N.strictMono hij)
   change (r.symm (N i)).1 < (r.symm (N j)).1 at h
-  simpa [Function.comp_def,e,Equiv.ofInjective] using h
+  have hval (z : S) : l (e.symm z) = z.1 := by
+    exact congrArg Subtype.val (e.apply_symm_apply z)
+  change l (e.symm (r.symm (N i))) < l (e.symm (r.symm (N j)))
+  rw [hval,hval]
+  exact h
 
 theorem oblateInput_exists (c : ℝ) (hc : 0 < c) : Nonempty (OblateInput c) := by
   obtain ⟨κ,b,l,g,hg,hinj,hbg,hode,hn,hex⟩ := regular_spectrum_complete c hc
@@ -170,9 +184,15 @@ theorem oblateInput_exists (c : ℝ) (hc : 0 < c) : Nonempty (OblateInput c) := 
       (fun x hx => (expr_bridge c _ _ x).trans (hode i x hx)) (hn i)
     exact ⟨v,hr,hs,fun x hx => (expr_bridge c _ _ x).symm.trans (ho x hx),hne⟩
   choose v hr hs ho hne using hv
-  refine ⟨{lam := l ∘ E, lam_strictMono := hmono, Ps := v ∘ E,
-    Ps_real := fun n => hr (E n), Ps_contDiff := fun n => hs (E n),
-    Ps_eq := fun n => ho (E n), Ps_ne := fun n => hne (E n), unique := ?_}⟩
+  refine ⟨{
+    lam := l ∘ E
+    lam_strictMono := hmono
+    Ps := v ∘ E
+    Ps_real := fun n => hr (E n)
+    Ps_contDiff := fun n => hs (E n)
+    Ps_eq := fun n => ho (E n)
+    Ps_ne := fun n => hne (E n)
+    unique := ?_ }⟩
   intro a w hw hwe hwn
   obtain ⟨i,hi,_,_⟩ := hex a w hw hwe hwn
   obtain ⟨k,hk⟩ := E.surjective i
@@ -183,12 +203,12 @@ theorem oblateInput_exists (c : ℝ) (hc : 0 < c) : Nonempty (OblateInput c) := 
     (fun x hx => (expr_bridge c _ _ x).trans (by rw [← hi]; exact hwe x hx)) (hne i)
   exact ⟨z,fun x hx => by simpa [Function.comp_def,hk] using hz hx⟩
 
-#print axioms closed_legendre_nonneg
-#print axioms oblate_eigenvalue_nonneg
-#print axioms orthonormal_sep
-#print axioms finite_orthonormal_in_compact
-#print axioms eigen_sublevel_finite
-#print axioms hilbert_index_infinite
-#print axioms enumerate_locally_finite_range
-#print axioms oblateInput_exists
+#print axioms Manuscript14Gram.DLMF30.closed_legendre_nonneg
+#print axioms Manuscript14Gram.DLMF30.oblate_eigenvalue_nonneg
+#print axioms Manuscript14Gram.DLMF30.orthonormal_sep
+#print axioms Manuscript14Gram.DLMF30.finite_orthonormal_in_compact
+#print axioms Manuscript14Gram.DLMF30.eigen_sublevel_finite
+#print axioms Manuscript14Gram.DLMF30.hilbert_index_infinite
+#print axioms Manuscript14Gram.DLMF30.enumerate_locally_finite_range
+#print axioms Manuscript14Gram.DLMF30.oblateInput_exists
 end Manuscript14Gram.DLMF30
