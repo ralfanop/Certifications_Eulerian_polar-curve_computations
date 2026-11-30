@@ -1,0 +1,53 @@
+name: M14 relative zeta holomorphic series
+on:
+  push:
+    branches: [m14-relative-zeta-infinite-20261130]
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/M14RelativeZetaInfinite.lean'
+      - '.github/workflows/m14-relative-zeta-infinite.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+        working-directory: lean
+      - name: Compile complex relative spectral zeta and audit
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
+          lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/Section67ScalarCertificate.olean SpecialImaginaryPoint/Section67ScalarCertificate.lean
+          lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/M14RelativeZeta.olean SpecialImaginaryPoint/M14RelativeZeta.lean
+          lake env lean SpecialImaginaryPoint/M14RelativeZetaInfinite.lean 2>&1 | tee /tmp/relative-zeta-infinite.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('/tmp/relative-zeta-infinite.log').read_text()
+          expected=re.findall(r'^#print axioms (\S+)$',Path('SpecialImaginaryPoint/M14RelativeZetaInfinite.lean').read_text(),re.M)
+          a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
+          assert len(expected)==len(set(expected))==len(a)==11
+          assert {n.split('.')[-1] for n,_ in a}==set(expected)
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
+          for n,ax in a:
+              assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print('11/11 complex relative zeta declarations audited')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relative-zeta-infinite-audit
+          path: /tmp/relative-zeta-infinite.log
