@@ -16,15 +16,20 @@ def density (t : ℝ) := Real.sin t*Real.cos t
 
 theorem xi_derivative (t : ℝ) :
     HasDerivAt xi (-2*Real.sin (2*t)) t := by
-  unfold xi
-  convert (Real.hasDerivAt_cos (2*t)).comp t ((hasDerivAt_id t).const_mul 2) using 1 <;> ring
+  have hi : HasDerivAt (fun u : ℝ => 2*u) 2 t := by
+    simpa using (hasDerivAt_id t).const_mul 2
+  have h := (Real.hasDerivAt_cos (2*t)).comp t hi
+  convert h using 1 <;> try rfl <;> ring
 
 theorem xi_second (t : ℝ) : deriv (deriv xi) t = -4*xi t := by
   have he : deriv xi = fun u => -2*Real.sin (2*u) :=
     funext fun u => (xi_derivative u).deriv
   rw [he]
-  have h := ((Real.hasDerivAt_sin (2*t)).comp t ((hasDerivAt_id t).const_mul 2)).const_mul (-2)
-  convert h.deriv using 1 <;> unfold xi <;> ring
+  have hi : HasDerivAt (fun u : ℝ => 2*u) 2 t := by
+    simpa using (hasDerivAt_id t).const_mul 2
+  have h := ((Real.hasDerivAt_sin (2*t)).comp t hi).const_mul (-2)
+  change deriv (fun u => -2*Real.sin (2*u)) t = -4*xi t
+  convert h.deriv using 1 <;> try rfl <;> simp [xi] <;> ring
 
 theorem density_derivative (t : ℝ) :
     HasDerivAt density (Real.cos t^2-Real.sin t^2) t := by
@@ -53,14 +58,16 @@ theorem xi_radial_laplacian (t : ℝ) (ht : 0 < t) (ht' : t < Real.pi/2) :
   rw [xi_second,density_derivative_eq,(xi_derivative t).deriv,Real.sin_two_mul]
   have hd := (density_pos t ht ht').ne'
   -- expand the density explicitly and cancel the nonzero factor
+  have hs : Real.sin t ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi ht (by linarith [Real.pi_pos])).ne'
+  have hc : Real.cos t ≠ 0 := (Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos],ht'⟩).ne'
   unfold density at hd ⊢
-  field_simp [hd]
+  field_simp [hs,hc]
   <;> ring
 
 /-- Genuine derivatives of the composed axial function in the regular chart. -/
 theorem axial_first (f : ℝ → ℝ) (hf : ContDiff ℝ 2 f) (t : ℝ) :
     deriv (f ∘ xi) t=deriv f (xi t)*deriv xi t := by
-  rw [← (xi_derivative t).deriv]
+  rw [(xi_derivative t).deriv]
   exact ((hf.differentiable (by norm_num) (xi t)).hasDerivAt.comp t (xi_derivative t)).deriv
 
 theorem axial_second (f : ℝ → ℝ) (hf : ContDiff ℝ 2 f) (t : ℝ) :
@@ -73,10 +80,14 @@ theorem axial_second (f : ℝ → ℝ) (hf : ContDiff ℝ 2 f) (t : ℝ) :
   have hd := (hf2.deriv'.differentiable one_ne_zero (xi t)).hasDerivAt.comp t (xi_derivative t)
   have hx : HasDerivAt (deriv xi) (deriv (deriv xi) t) t := by
     have hfun : deriv xi=fun u => -2*Real.sin (2*u) := funext fun u => (xi_derivative u).deriv
-    rw [hfun,xi_second]
-    unfold xi
-    convert (((Real.hasDerivAt_sin (2*t)).comp t ((hasDerivAt_id t).const_mul 2)).const_mul (-2)) using 1 <;> ring
+    rw [xi_second,hfun]
+    have hi : HasDerivAt (fun u : ℝ => 2*u) 2 t := by
+      simpa using (hasDerivAt_id t).const_mul 2
+    have h := ((Real.hasDerivAt_sin (2*t)).comp t hi).const_mul (-2)
+    convert h using 1 <;> try rfl <;> simp [xi] <;> ring
+  change deriv ((deriv f ∘ xi) * deriv xi) t = _
   rw [(hd.mul hx).deriv,(xi_derivative t).deriv]
+  simp only [Function.comp_apply]
   ring
 
 theorem axial_laplacian (f : ℝ → ℝ) (hf : ContDiff ℝ 2 f)
