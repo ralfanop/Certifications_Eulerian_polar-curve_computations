@@ -47,7 +47,16 @@ local instance : CompactSpace Sphere := isCompact_iff_compactSpace.mp sphere_com
 def coefficient (i j : Fin 2) : C(Sphere, ℂ) where
   toFun x := rep x.val i j
   continuous_toFun := by
-    fin_cases i <;> fin_cases j <;> simp [rep] <;> fun_prop
+    have hmk (a b : Sphere → ℝ) (ha : Continuous a) (hb : Continuous b) :
+        Continuous (fun x => (⟨a x,b x⟩ : ℂ)) := by
+      have he : (fun x => (⟨a x,b x⟩ : ℂ)) =
+          (fun x => (a x : ℂ) + (b x : ℂ) * Complex.I) := by
+        funext x
+        apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im]
+      rw [he]
+      exact (Complex.continuous_ofReal.comp ha).add
+        ((Complex.continuous_ofReal.comp hb).mul continuous_const)
+    fin_cases i <;> fin_cases j <;> simp [rep] <;> apply hmk <;> fun_prop
 
 def generators : Set C(Sphere, ℂ) :=
   Set.range (fun ij : Fin 2 × Fin 2 => coefficient ij.1 ij.2)
