@@ -38,7 +38,7 @@ theorem integral_directional_e1 (f : Field) (hf : ContDiff ℝ 1 f)
     apply integral_eq_zero_of_hasDerivAt_of_integrable (f:=fun x => f (x,y)) _ hd hy
     intro x
     have ha : HasDerivAt (fun t : ℝ => (t,y)) e1 x := by
-      simpa [e1] using (hasDerivAt_id x).prod (hasDerivAt_const x y)
+      simpa [e1] using (hasDerivAt_id x).prodMk (hasDerivAt_const x y)
     exact ((hf.differentiable one_ne_zero (x,y)).hasFDerivAt.comp_hasDerivAt x ha)
   rw [integral_congr_ae hz,integral_zero]
 
@@ -55,7 +55,7 @@ theorem integral_directional_e2 (f : Field) (hf : ContDiff ℝ 1 f)
     apply integral_eq_zero_of_hasDerivAt_of_integrable (f:=fun y => f (x,y)) _ hd hx
     intro y
     have ha : HasDerivAt (fun t : ℝ => (x,t)) e2 y := by
-      simpa [e2] using (hasDerivAt_const y x).prod (hasDerivAt_id y)
+      simpa [e2] using (hasDerivAt_const y x).prodMk (hasDerivAt_id y)
     exact ((hf.differentiable one_ne_zero (x,y)).hasFDerivAt.comp_hasDerivAt y ha)
   rw [integral_congr_ae hz,integral_zero]
 
