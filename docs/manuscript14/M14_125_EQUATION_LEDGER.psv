@@ -71,7 +71,7 @@ number|label|status|anchor|boundary
 70|eq:langevin-values|partial|Section67ScalarCertificate:trace_special;Section67ScalarCertificate:hasDerivAt_Lval|Underlying exact special scalar and derivative; decimal precision not certified by these anchors.
 71|eq:langevin-variance|partial|Section67ScalarCertificate:hasDerivAt_Lval|Exact derivative formula; printed decimal precision requires Arb comparison.
 72|eq:langevin-riccati|partial|EulerianLegendreDuality:langevinRaw_hasDerivAt;EulerianLegendreDuality:curvature_reciprocal|Actual derivative identities; compare printed Riccati form algebraically.
-73|eq:painleve-three|missing|-|Printed Painleve III differential identity for w=1/z-cot z, with w and z nonzero away from poles. Need actual complex derivatives and Riccati-to-Painleve derivation.
+73|eq:painleve-three|anchor|M14PainleveIII:eq73_painleveIII|Actual complex function and second derivative on nonsingular domain; merged #840, CI 46512750954. Compared with later PDF p.22; original TeX bytes not independently recovered.
 74|eq:eulerian-legendre-dual|partial|EulerianLegendreDuality:conjugate_eq_of_support|Support identity for the supremum; actual global supporting point to compare.
 75|eq:eulerian-legendre-normalisation|anchor|EulerianLegendreDuality:profile_zero|Exact value of extended profile at zero.
 76|eq:eulerian-legendre-derivatives|partial|EulerianLegendreDuality:envelope_derivative|Envelope derivative from a differentiable inverse; inverse construction to compare.
