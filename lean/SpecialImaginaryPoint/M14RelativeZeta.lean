@@ -35,24 +35,33 @@ theorem relativeTerm_zero (a t : ℝ) : relativeTerm a t 0=0 := by
 theorem shiftedPower_derivative (a s : ℝ) :
     HasDerivAt (shiftedPower a) (-Real.log a*shiftedPower a s) s := by
   have h := ((hasDerivAt_id s).neg.mul_const (Real.log a)).exp
-  convert h using 1 <;> simp [shiftedPower] <;> ring
+  convert h using 1
+  · funext u
+    simp [shiftedPower]
+  · simp [shiftedPower]
+    <;> ring
 
 theorem relativeTerm_derivative_zero (a t : ℝ) (ha : 0 < a) (ht : 0 ≤ t) :
     HasDerivAt (relativeTerm a t) (-Real.log (1+t/a)) 0 := by
   have h := (shiftedPower_derivative (a+t) 0).sub (shiftedPower_derivative a 0)
   have hp : 0 < a+t := by linarith
-  have he : 1+t/a=(a+t)/a := by field_simp [ha.ne']; ring
+  have he : 1+t/a=(a+t)/a := by field_simp [ha.ne'] <;> ring
   convert h using 1
+  · rfl
   · rw [he,Real.log_div hp.ne' ha.ne']
-    simp [shiftedPower]
-    ring
+    simp [shiftedPower] <;> ring
 
 theorem relativeTruncation_derivative_zero (a : ℕ → ℝ) (ha : ∀ n, 0 < a n)
     (t : ℝ) (ht : 0 ≤ t) (N : ℕ) :
     HasDerivAt (relativeTruncation a t N)
       (-(∑ n ∈ Finset.range N, Real.log (1+t/a n))) 0 := by
   induction N with
-  | zero => simpa [relativeTruncation] using (hasDerivAt_const (0:ℝ) (0:ℝ))
+  | zero =>
+    have he : relativeTruncation a t 0 = fun _ : ℝ => (0:ℝ) := by
+      funext u
+      simp [relativeTruncation]
+    rw [he]
+    simpa using (hasDerivAt_const (0:ℝ) (0:ℝ))
   | succ N ih =>
     have he : relativeTruncation a t (N+1) =
         fun s => relativeTruncation a t N s+relativeTerm (a N) t s := by
@@ -89,7 +98,9 @@ theorem relativeDerivative_limit (a : ℕ → ℝ) (ha : ∀ n, 0 < a n)
     (h : HasProd (fun n => 1+t/a n) p) :
     Tendsto (fun N : ℕ => deriv (relativeTruncation a t N) 0) atTop
       (𝓝 (-Real.log p)) := by
-  have hpos (n : ℕ) : 0 < 1+t/a n := by positivity
+  have hpos (n : ℕ) : 0 < 1+t/a n := by
+    have hn := div_nonneg ht (ha n).le
+    linarith
   have hh := (log_sum_limit _ hpos p hp h).neg
   simpa only [(relativeTruncation_derivative_zero a ha t ht _).deriv] using hh
 
