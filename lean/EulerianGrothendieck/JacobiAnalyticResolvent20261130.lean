@@ -88,7 +88,8 @@ theorem jetFamily_zero (A : Op) (jet : ℕ → ℕ → ℝ) (R N : ℕ) :
   have hs : (∑ q ∈ range N, (0:ℂ)^(q+1) • jetOperator jet (q+1) R) = 0 := by
     apply Finset.sum_eq_zero
     intro q _
-    rw [zero_pow (Nat.succ_ne_zero q),zero_smul]
+    rw [zero_pow (Nat.succ_ne_zero q)]
+    exact zero_smul ℂ _
   rw [hs,add_zero]
 
 theorem jetFamily_analytic (A : Op) (jet : ℕ → ℕ → ℝ) (R N : ℕ) (e : ℂ) :
@@ -140,7 +141,8 @@ theorem jetFamily_derivative_succ (A : Op) (jet : ℕ → ℕ → ℝ) (R N n : 
     · subst q
       simp
     · have h' : n+1 ≠ q+1 := by omega
-      simp [h,h']
+      rw [if_neg (Ne.symm h),if_neg h]
+      exact zero_smul ℂ _
   simp_rw [hq]
   simp [Finset.sum_ite_eq']
 
