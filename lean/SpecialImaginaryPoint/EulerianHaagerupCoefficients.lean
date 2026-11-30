@@ -60,10 +60,11 @@ theorem hypergeometric_recurrence (n : ℕ) :
   apply mul_left_cancel₀ hn
   calc
     _ = ((n : ℝ)+1)^2 * (((n : ℝ)+2)*haagerupCoeff (n+1)) := by ring
-    _ = ((n : ℝ)+1)^2 * arcMoment (n+1)^2 := by rw [h]
+    _ = ((n : ℝ)+1)^2 * arcMoment (n+1)^2 := by
+      rw [show (n:ℝ)+2 = (n:ℝ)+1+1 by ring, h]
     _ = (((n : ℝ)+1)*arcMoment (n+1))^2 := by ring
     _ = (((n : ℝ)+1/2)*arcMoment n)^2 := by rw [hr]
-    _ = _ := by rw [← h0]; ring
+    _ = _ := by rw [mul_pow, ← h0]; ring
 
 /-- Exact coefficient identity for differentiation of k times the kernel. -/
 theorem derivative_coefficient (n : ℕ) :
@@ -86,9 +87,8 @@ theorem root_reticular (k J : ℝ) (hk : k ≠ 0) :
   constructor
   · intro h
     have he := (div_eq_iff hk).mp h
-    apply (div_eq_iff (by norm_num : (64:ℝ) ≠ 0)).2
     apply mul_left_cancel₀ Real.pi_ne_zero
-    linear_combination 8*he
+    linear_combination (1/8:ℝ)*he
   · intro h
     rw [h]
     field_simp [hk] <;> ring
