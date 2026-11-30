@@ -27,7 +27,10 @@ theorem green_hasDerivAt (f : ℝ → ℝ) (hf : Continuous f) (a x : ℝ) :
     HasDerivAt (green f a) (a-primitive f x) x := by
   have h := ((hasDerivAt_id x).mul ((primitive_hasDerivAt f hf x).const_sub a)).add
     (primitive_hasDerivAt (fun t => t*f t) (continuous_id.mul hf) x)
-  convert h using 1 <;> ring
+  convert h using 1
+  · rfl
+  · simp only [id_eq]
+    ring
 
 theorem green_deriv (f : ℝ → ℝ) (hf : Continuous f) (a : ℝ) :
     deriv (green f a) = fun x => a-primitive f x := by
@@ -68,7 +71,7 @@ theorem dirichlet_kernel_split (f : ℝ → ℝ) (hf : Continuous f) (x : ℝ) :
     (hi.intervalIntegrable 0 x) (hi.intervalIntegrable x 1)
   have he (y : ℝ) : (∫ t in (0:ℝ)..y, (1-t)*f t) =
       primitive f y-firstMoment f y := by
-    unfold primitive firstMoment
+    unfold firstMoment primitive
     rw [← intervalIntegral.integral_sub (μ := volume) (hf.intervalIntegrable 0 y)
       ((continuous_id.mul hf).intervalIntegrable 0 y)]
     apply intervalIntegral.integral_congr
