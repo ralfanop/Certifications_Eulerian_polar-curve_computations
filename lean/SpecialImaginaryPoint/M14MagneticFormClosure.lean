@@ -28,8 +28,8 @@ theorem directional_support (v : Plane) (f : Field) (hf : HasCompactSupport f) :
 theorem integral_directional_e1 (f : Field) (hf : ContDiff ℝ 1 f)
     (hc : HasCompactSupport f) :
     (∫ x, directional e1 f x)=0 := by
-  have hI := hf.continuous.integrable_of_hasCompactSupport hc
-  have hD := (directional_cont e1 f hf).integrable_of_hasCompactSupport
+  have hI : Integrable f (volume : Measure Plane) := hf.continuous.integrable_of_hasCompactSupport hc
+  have hD : Integrable (directional e1 f) (volume : Measure Plane) := (directional_cont e1 f hf).integrable_of_hasCompactSupport
     (directional_support e1 f hc)
   rw [Measure.volume_eq_prod] at hI hD ⊢
   rw [integral_prod_symm _ hD]
@@ -45,8 +45,8 @@ theorem integral_directional_e1 (f : Field) (hf : ContDiff ℝ 1 f)
 theorem integral_directional_e2 (f : Field) (hf : ContDiff ℝ 1 f)
     (hc : HasCompactSupport f) :
     (∫ x, directional e2 f x)=0 := by
-  have hI := hf.continuous.integrable_of_hasCompactSupport hc
-  have hD := (directional_cont e2 f hf).integrable_of_hasCompactSupport
+  have hI : Integrable f (volume : Measure Plane) := hf.continuous.integrable_of_hasCompactSupport hc
+  have hD : Integrable (directional e2 f) (volume : Measure Plane) := (directional_cont e2 f hf).integrable_of_hasCompactSupport
     (directional_support e2 f hc)
   rw [Measure.volume_eq_prod] at hI hD ⊢
   rw [integral_prod _ hD]
@@ -63,7 +63,7 @@ theorem directional_star (v : Plane) (f : Field) (x : Plane)
     (hf : DifferentiableAt ℝ f x) :
     directional v (fun y => star (f y)) x=star (directional v f x) := by
   have h := Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp x hf.hasFDerivAt
-  change fderiv ℝ (Complex.conjCLE ∘ f) x v=_
+  change fderiv ℝ (Complex.conjCLE.toContinuousLinearMap ∘ f) x v=_
   rw [h.fderiv]
   rfl
 
@@ -181,7 +181,7 @@ theorem coreGraph_closable (h : ℝ) (v : Plane) (hv : v=e1 ∨ v=e2)
     obtain ⟨f,huf,hfc,hf⟩ := hu
     let z : H := (mag_memLp h v a ha f hf hfc).toLp _
     have hz : (u,z) ∈ coreGraph h v a :=
-      ⟨f,hf,hfc,huf,MemLp.coeFn_toLp _⟩
+      ⟨f,hf,hfc,huf,(mag_memLp h v a ha f hf hfc).coeFn_toLp⟩
     have he := closure_coreGraph_pairing h v hv a ha (0,w) (u,z) hw hz
     simpa using he
   have hc : IsClosed {u : H | ⟪w,u⟫_ℂ=0} :=
