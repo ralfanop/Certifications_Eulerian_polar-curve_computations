@@ -70,8 +70,7 @@ theorem actual_bilateral_path_hasFDerivAt (u v : Bonds) (g : 𝓢(ℝ,ℂ)) (t :
   have hL : HasFDerivAt (direction u v) (direction u v) t :=
     (direction u v).hasFDerivAt
   have hP : HasFDerivAt (pathGenerator u v) (direction u v) t := by
-    have h := (hasFDerivAt_const (actualGenerator u) t).add hL
-    simpa only [pathGenerator,Pi.add_apply,zero_add] using h
+    exact hL.const_add (actualGenerator u)
   exact (actual_fourier_hasFDerivAt g (pathGenerator u v t)).comp t hP
 
 /-- The extension along that full direction is exactly the actual CFC
