@@ -61,10 +61,14 @@ theorem actual_cauchy_expansion (J : Op) (V R0 R1 : ℝ → Op)
     ((entryMap k l).continuous.comp (((h0c.mul hV).pow N).mul h1c))
   have hsum : IntervalIntegrable (fun t => ∑ n ∈ range N, e^n*A n t)
       volume 0 1 := by
-    simpa only [Finset.sum_apply] using
-      (IntervalIntegrable.sum (μ := volume) (a := (0:ℝ)) (b := 1)
-        (range N) (f := fun n t => e^n*A n t)
-        (fun n _ => (continuous_const.mul (hA n)).intervalIntegrable (μ := volume) 0 1))
+    have he : (fun t : ℝ => ∑ n ∈ range N, e^n*A n t) =
+        ∑ n ∈ range N, (fun t : ℝ => e^n*A n t) := by
+      funext t
+      rw [Finset.sum_apply]
+    rw [he]
+    exact IntervalIntegrable.sum (μ := volume) (a := (0:ℝ)) (b := 1)
+      (range N) (f := fun n t => e^n*A n t)
+      (fun n _ => (continuous_const.mul (hA n)).intervalIntegrable (μ := volume) 0 1)
   calc
     _ = ∫ t in (0:ℝ)..1, (∑ n ∈ range N, e^n*A n t)+e^N*E t := by
       apply intervalIntegral.integral_congr
