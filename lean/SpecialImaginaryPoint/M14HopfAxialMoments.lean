@@ -25,8 +25,8 @@ def K (q : Q) : ℝ := q.val.re*q.val.imK+q.val.imI*q.val.imJ
 
 theorem T_range (q : Q) : T q ∈ Icc (0:ℝ) 1 := by
   unfold T
-  exact ⟨by positivity,by nlinarith [quaternion_unit_coordinates q,
-    sq_nonneg q.val.imJ,sq_nonneg q.val.imK]⟩
+  refine ⟨by positivity, ?_⟩
+  nlinarith [quaternion_unit_coordinates q, sq_nonneg q.val.imJ, sq_nonneg q.val.imK]
 
 theorem cross_square (q : Q) : J q^2+K q^2=T q*(1-T q) := by
   unfold J K T
@@ -86,7 +86,10 @@ theorem rot_T_hasDerivAt (b : Bool) (t : ℝ) (q : Q) :
   have h := (((hc.pow 2).mul_const (T q)).add
     ((hs.pow 2).mul_const (1-T q))).sub
     (((hc.const_mul 2).mul hs).mul_const (cross b q))
-  convert h using 1 <;> try rfl <;> norm_num <;> ring
+  convert h using 1
+  · rfl
+  · norm_num [Nat.reduceSub]
+    <;> ring
 
 theorem rot_cross_hasDerivAt (b : Bool) (t : ℝ) (q : Q) :
     HasDerivAt (fun u => cross b (rot b u q)) (2*T (rot b t q)-1) t := by
@@ -98,15 +101,20 @@ theorem rot_cross_hasDerivAt (b : Bool) (t : ℝ) (q : Q) :
   have hs := Real.hasDerivAt_sin t
   have h := (((hc.pow 2).sub (hs.pow 2)).mul_const (cross b q)).add
     ((hs.mul hc).mul_const (2*T q-1))
-  convert h using 1 <;> try rfl <;> norm_num <;>
-    linear_combination Real.sin_sq_add_cos_sq t
+  convert h using 1
+  · rfl
+  · norm_num [Nat.reduceSub]
+    <;> linear_combination (Real.sin_sq_add_cos_sq t)
 
 theorem cross_abs_le (b : Bool) (q : Q) : |cross b q| ≤ 1 := by
   have h := cross_square q
   have hT := T_range q
-  rw [abs_le]
-  cases b <;> simp [cross] <;> constructor <;>
-    nlinarith [sq_nonneg (T q),sq_nonneg (J q),sq_nonneg (K q)]
+  have hc : (cross b q)^2 ≤ 1 := by
+    cases b <;> simp [cross] <;>
+      nlinarith [hT.2,sq_nonneg (T q),sq_nonneg (J q),sq_nonneg (K q)]
+  rw [← sq_abs] at hc
+  by_contra! hh
+  nlinarith [mul_pos (sub_pos.mpr hh) (show 0 < |cross b q|+1 by positivity)]
 
 def test (b : Bool) (n : ℕ) (t : ℝ) (q : Q) :=
   T (rot b t q)^(n+1)*cross b (rot b t q)
@@ -137,7 +145,8 @@ theorem dtest_bound (b : Bool) (n : ℕ) (t : ℝ) (q : Q) :
     _ ≤ 1+2*((n:ℝ)+1) := by
       rw [abs_mul,abs_pow,abs_mul,abs_mul,abs_pow,abs_pow,abs_of_nonneg (by positivity : 0 ≤ 2*((n:ℝ)+1))]
       calc
-        _ ≤ 1*1+(2*((n:ℝ)+1))*1*1 := by gcongr
+        _ ≤ 1*1+(2*((n:ℝ)+1))*1*1 := by
+          gcongr <;> apply hp
         _ = _ := by ring
 
 theorem rot_cont (b : Bool) (t : ℝ) : Continuous (rot b t) :=
@@ -188,7 +197,8 @@ theorem moment_recurrence (n : ℕ) :
   have h1 := dtest_integral_zero true n
   have hrot (b : Bool) (q : Q) : rot b 0 q=q := by
     apply Subtype.ext
-    cases b <;> simp [rot,axisUnit,axisQuaternion,quaternionLeft_value]
+    cases b <;> simp [rot,axisUnit,axisQuaternion,quaternionLeft_value] <;>
+      change (1:ℍ)*q.val=q.val <;> exact one_mul _
   have hp (q : Q) : dtest false n 0 q+dtest true n 0 q =
       4*T q^(n+2)-2*T q^(n+1)-
         2*((n:ℝ)+1)*(T q^(n+1)-T q^(n+2)) := by
@@ -210,10 +220,13 @@ theorem moment_recurrence (n : ℕ) :
   rw [hE] at hI
   have hm (k : ℕ) : Integrable (fun q => T q^k) quaternionHaar :=
     (T_cont.pow _).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  rw [integral_sub (((hm (n+2)).const_mul 4).sub ((hm (n+1)).const_mul 2))
-      (((hm (n+1)).sub (hm (n+2))).const_mul _),
-    integral_sub ((hm (n+2)).const_mul 4) ((hm (n+1)).const_mul 2),
-    integral_const_mul,integral_const_mul,integral_const_mul,integral_sub (hm (n+1)) (hm (n+2))] at hI
+  have hEq : (fun q : Q => 4*T q^(n+2)-2*T q^(n+1)-
+        2*((n:ℝ)+1)*(T q^(n+1)-T q^(n+2))) =
+      fun q => (2*((n:ℝ)+3))*T q^(n+2)-(2*((n:ℝ)+2))*T q^(n+1) := by
+    funext q
+    ring
+  rw [hEq,integral_sub ((hm (n+2)).const_mul (2*((n:ℝ)+3)))
+    ((hm (n+1)).const_mul (2*((n:ℝ)+2))),integral_const_mul,integral_const_mul] at hI
   unfold moment
   linarith
 
@@ -242,15 +255,22 @@ theorem moment_exact (n : ℕ) : moment n=1/((n:ℝ)+1) := by
   | _ n ih =>
     rcases n with _ | _ | n
     · simpa using moment_zero
-    · simpa using moment_one
+    · norm_num
+      exact moment_one
     · have h := moment_recurrence n
       rw [ih (n+1) (by omega)] at h
       push_cast at h ⊢
       have hn : (n:ℝ)+2 ≠ 0 := by positivity
       have hn' : (n:ℝ)+3 ≠ 0 := by positivity
+      have hden : (n:ℝ)+1+1+1=(n:ℝ)+3 := by ring
+      have hden2 : (n:ℝ)+1+1=(n:ℝ)+2 := by ring
+      rw [hden2] at h
+      rw [hden]
+      change moment (n+2)=1/((n:ℝ)+3)
       apply (eq_div_iff hn').2
-      field_simp [hn] at h
-      nlinarith
+      have hcancel : ((n:ℝ)+2)*(1/((n:ℝ)+2))=1 := by field_simp [hn]
+      rw [hcancel] at h
+      linarith
 
 #print axioms moment_zero
 #print axioms moment_one
