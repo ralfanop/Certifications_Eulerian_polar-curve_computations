@@ -178,6 +178,114 @@ theorem actual_unitary_basis (M : ℕ) [Fact (4 ≤ M)] (n : ℕ) :
     (actualHilbertBasis M).repr.symm (lp.single 2 n (1:ℝ)) = basisVector M n := by
   rw [HilbertBasis.repr_symm_single,actual_basis_apply]
 
+abbrev WeightedH (M : ℕ) := Lp ℝ 2 (weightedMeasure M)
+
+theorem coordinate_bound (x : supportInterval) : ‖(x:ℝ)‖ ≤ 1/2 := by
+  rw [Real.norm_eq_abs,abs_le]
+  exact x.property
+
+theorem coordinate_memLp (M : ℕ) (v : WeightedH M) :
+    MemLp (fun x : supportInterval => (x:ℝ)*v x) 2 (weightedMeasure M) := by
+  apply (Lp.memLp v).of_le_mul
+    (continuous_subtype_val.aestronglyMeasurable.mul (Lp.aestronglyMeasurable v))
+  filter_upwards [] with x
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_right (coordinate_bound x) (norm_nonneg _)
+
+def coordinateVector (M : ℕ) (v : WeightedH M) : WeightedH M :=
+  (coordinate_memLp M v).toLp (fun x => (x:ℝ)*v x)
+
+theorem coordinate_ae (M : ℕ) (v : WeightedH M) :
+    coordinateVector M v =ᵐ[weightedMeasure M] (fun x => (x:ℝ)*v x) :=
+  (coordinate_memLp M v).coeFn_toLp
+
+theorem coordinate_norm (M : ℕ) (v : WeightedH M) :
+    ‖coordinateVector M v‖ ≤ (1/2:ℝ)*‖v‖ := by
+  apply Lp.norm_le_mul_norm_of_ae_le_mul
+  filter_upwards [coordinate_ae M v] with x hx
+  rw [hx,norm_mul]
+  exact mul_le_mul_of_nonneg_right (coordinate_bound x) (norm_nonneg _)
+
+def coordinateOperator (M : ℕ) : WeightedH M →L[ℝ] WeightedH M :=
+  (show WeightedH M →ₗ[ℝ] WeightedH M from
+    { toFun := coordinateVector M
+      map_add' := by
+        intro v w
+        apply Lp.ext
+        filter_upwards [coordinate_ae M (v+w),coordinate_ae M v,coordinate_ae M w,
+          Lp.coeFn_add v w,Lp.coeFn_add (coordinateVector M v) (coordinateVector M w)]
+          with x h₁ h₂ h₃ h₄ h₅
+        simp only [Pi.add_apply] at h₄ h₅
+        rw [h₁,h₄,h₅,h₂,h₃]
+        ring
+      map_smul' := by
+        intro a v
+        apply Lp.ext
+        filter_upwards [coordinate_ae M (a • v),coordinate_ae M v,
+          Lp.coeFn_smul a v,Lp.coeFn_smul a (coordinateVector M v)]
+          with x h₁ h₂ h₃ h₄
+        simp only [Pi.smul_apply,smul_eq_mul] at h₃ h₄
+        rw [h₁,h₃,h₄,h₂]
+        ring }).mkContinuous (1/2) (coordinate_norm M)
+
+theorem coordinate_operator_norm (M : ℕ) : ‖coordinateOperator M‖ ≤ 1/2 :=
+  ContinuousLinearMap.opNorm_le_bound _ (by norm_num) (coordinate_norm M)
+
+theorem coordinate_poly (M : ℕ) [Fact (4 ≤ M)] (p : ℝ[X]) :
+    coordinateOperator M (polyImage M p) = polyImage M (X*p) := by
+  change coordinateVector M (polyImage M p) = polyImage M (X*p)
+  apply Lp.ext
+  filter_upwards [coordinate_ae M (polyImage M p),
+    ContinuousMap.coeFn_toLp 2 (weightedMeasure M) ℝ (p.toContinuousMapOn supportInterval),
+    ContinuousMap.coeFn_toLp 2 (weightedMeasure M) ℝ ((X*p).toContinuousMapOn supportInterval)]
+    with x h₁ h₂ h₃
+  change polyImage M p x = p.eval x at h₂
+  change polyImage M (X*p) x = (X*p).eval x at h₃
+  rw [h₁,h₂,h₃,Polynomial.eval_mul,Polynomial.eval_X]
+
+/-- Conjugation by the actual complete orthonormal basis. -/
+def spectralJacobi (M : ℕ) [Fact (4 ≤ M)] :
+    lp (fun _ : ℕ => ℝ) 2 →L[ℝ] lp (fun _ : ℕ => ℝ) 2 :=
+  (actualHilbertBasis M).repr.toLinearIsometry.toContinuousLinearMap.comp
+    ((coordinateOperator M).comp
+      (actualHilbertBasis M).repr.symm.toLinearIsometry.toContinuousLinearMap)
+
+theorem actual_intertwining (M : ℕ) [Fact (4 ≤ M)] (v : WeightedH M) :
+    spectralJacobi M ((actualHilbertBasis M).repr v) =
+      (actualHilbertBasis M).repr (coordinateOperator M v) := by
+  simp [spectralJacobi]
+
+theorem actual_matrix_entry (M : ℕ) [h : Fact (4 ≤ M)] (i j : ℕ) :
+    spectralJacobi M (lp.single 2 j (1:ℝ)) i =
+      momentFunctional M h.out (normalized M h.out i*(X*normalized M h.out j)) := by
+  change (actualHilbertBasis M).repr
+    (coordinateOperator M ((actualHilbertBasis M).repr.symm (lp.single 2 j (1:ℝ)))) i = _
+  rw [actual_unitary_basis,HilbertBasis.repr_apply_apply,actual_basis_apply]
+  unfold basisVector
+  rw [coordinate_poly,poly_inner]
+
+theorem actual_matrix_diagonal (M : ℕ) [h : Fact (4 ≤ M)] (i : ℕ) :
+    spectralJacobi M (lp.single 2 i (1:ℝ)) i = 0 := by
+  rw [actual_matrix_entry]
+  rw [show normalized M h.out i*(X*normalized M h.out i) =
+    X*normalized M h.out i*normalized M h.out i by ring]
+  unfold normalized P
+  exact actual_scaled_diagonal_zero M h.out i _
+
+theorem actual_matrix_adjacent (M : ℕ) [h : Fact (4 ≤ M)] (n : ℕ) :
+    spectralJacobi M (lp.single 2 n (1:ℝ)) (n+1) = actualBond M ((n:ℤ)+1) := by
+  rw [actual_matrix_entry]
+  rw [show normalized M h.out (n+1)*(X*normalized M h.out n) =
+    X*normalized M h.out n*normalized M h.out (n+1) by ring]
+  exact normalized_adjacent M h.out n
+
+theorem actual_matrix_offband (M : ℕ) [h : Fact (4 ≤ M)] (i j : ℕ) (hij : j+1 < i) :
+    spectralJacobi M (lp.single 2 j (1:ℝ)) i = 0 := by
+  rw [actual_matrix_entry]
+  rw [show normalized M h.out i*(X*normalized M h.out j) =
+    X*normalized M h.out j*normalized M h.out i by ring]
+  exact normalized_offband M h.out j i hij
+
 end UniformLanczos.ActualWeightedHilbert20261130
 #print axioms UniformLanczos.ActualWeightedHilbert20261130.poly_inner
 #print axioms UniformLanczos.ActualWeightedHilbert20261130.polynomial_dense
@@ -187,3 +295,15 @@ end UniformLanczos.ActualWeightedHilbert20261130
 #print axioms UniformLanczos.ActualWeightedHilbert20261130.actualHilbertBasis
 #print axioms UniformLanczos.ActualWeightedHilbert20261130.actual_basis_apply
 #print axioms UniformLanczos.ActualWeightedHilbert20261130.actual_unitary_basis
+
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.coordinate_bound
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.coordinate_memLp
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.coordinate_ae
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.coordinate_norm
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.coordinate_operator_norm
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.coordinate_poly
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.actual_intertwining
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.actual_matrix_entry
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.actual_matrix_diagonal
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.actual_matrix_adjacent
+#print axioms UniformLanczos.ActualWeightedHilbert20261130.actual_matrix_offband
