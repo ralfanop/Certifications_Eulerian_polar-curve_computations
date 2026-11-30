@@ -34,7 +34,8 @@ theorem denominator_ne (x : ℝ) : 1-generatorSymbol x ≠ 0 := by
 theorem inverse_bound (x : ℝ) : ‖inverseSymbol x‖ ≤ 1 := by
   have h : (1:ℝ) ≤ ‖1-generatorSymbol x‖ := by
     have h' := Complex.abs_re_le_norm (1-generatorSymbol x)
-    simpa [denominator_re] using h'
+    rw [denominator_re,abs_one] at h'
+    exact h'
   unfold inverseSymbol
   rw [norm_inv]
   exact inv_le_one_of_one_le₀ h
@@ -65,7 +66,8 @@ theorem graph_iff_inverse (f g : H expMeasure) :
     have hs' : mellinFourier (f-g) x = mellinFourier f x - mellinFourier g x := by
       rw [map_sub]
       exact hs
-    rw [hi,hs',← hx,← mul_one_sub]
+    rw [hi,hs',← hx]
+    rw [show mellinFourier f x - generatorSymbol x * mellinFourier f x = (1-generatorSymbol x) * mellinFourier f x by ring]
     unfold inverseSymbol
     field_simp [denominator_ne x]
   · intro h
