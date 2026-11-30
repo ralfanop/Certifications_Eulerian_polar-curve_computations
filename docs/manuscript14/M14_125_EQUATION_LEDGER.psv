@@ -126,7 +126,7 @@ number|label|status|anchor|boundary
 125|editorial-m14-780-2|unreviewed|-|Clause-level matching not yet performed.
 126|eq:jacobi-recurrence|unreviewed|-|Clause-level matching not yet performed.
 127|eq:m14-hopf-coordinate|unreviewed|-|Clause-level matching not yet performed.
-128|eq:m14-hopf-unitary|unreviewed|-|Clause-level matching not yet performed.
+128|eq:m14-hopf-unitary|partial|M14HopfAxialMoments:moment_exact|All moments of the squared axial coordinate established; measure uniqueness and surjectivity of L2 pullback onto phase-invariant space still open.
 129|eq:m14-hopf-laplacian|partial|M14HopfFeffermanChart:axial_laplacian|Regular chart only; global manifold and closed domain not established.
 130|eq:m14-hopf-kernel|unreviewed|-|Clause-level matching not yet performed.
 131|eq:m14-hopf-spheroidal|unreviewed|-|Clause-level matching not yet performed.
@@ -145,11 +145,11 @@ number|label|status|anchor|boundary
 144|editorial-m14-933-2|unreviewed|-|Clause-level matching not yet performed.
 145|eq:m14-feffer-shift|unreviewed|-|Clause-level matching not yet performed.
 146|eq:A-def|unreviewed|-|Clause-level matching not yet performed.
-147|eq:A-spec|partial|M14DifferentialGreen:homogeneous_dirichlet_unique|Classical Green construction; spectral completeness/domain open.
+147|eq:A-spec|partial|M14DifferentialModes:dMode_eigen|Classical eigenmodes on the unit interval established; completeness, arbitrary L and closed differential domain open.
 148|eq:B-def|unreviewed|-|Clause-level matching not yet performed.
-149|eq:B-spec|partial|M14DifferentialGreen:homogeneous_mixed_unique|Classical Green construction; spectral completeness/domain open.
-150|eq:det-all|partial|M14RelativeZeta:dirichlet_relativeDerivative_limit|Zeta derivative limit only; infinite holomorphic and differential domain bridge open.
-151|eq:det-cosh|partial|M14RelativeZeta:mixed_relativeDerivative_limit|Zeta derivative limit only; infinite holomorphic and differential domain bridge open.
+149|eq:B-spec|partial|M14DifferentialModes:dnMode_eigen|Classical DN eigenmodes established; spectral completeness and closed differential domain open.
+150|eq:det-all|partial|M14RelativeZetaInfinite:dirichlet_relativeDet|Infinite relative spectral zeta derivative and determinant established for the Dirichlet sequence; individual operator zeta determinants and differential realization require comparison.
+151|eq:det-cosh|partial|M14RelativeZetaInfinite:mixed_relativeDet|Infinite relative spectral zeta derivative and determinant established for the DN sequence; individual operator zeta determinants and differential realization require comparison.
 152|eq:det-special|unreviewed|-|Clause-level matching not yet performed.
 153|eq:trace-master|unreviewed|-|Clause-level matching not yet performed.
 154|eq:trace-tanh|unreviewed|-|Clause-level matching not yet performed.
@@ -191,16 +191,16 @@ number|label|status|anchor|boundary
 190|eq:magnetic-c1|unreviewed|-|Clause-level matching not yet performed.
 191|eq:magnetic-normalised|unreviewed|-|Clause-level matching not yet performed.
 192|eq:magnetic-partition|unreviewed|-|Clause-level matching not yet performed.
-193|eq:magnetic-heat-limit|unreviewed|-|Clause-level matching not yet performed.
+193|eq:magnetic-heat-limit|partial|Section74HeatMomentLimit:full_moment_limit|Conditional spectral-series convergence; actual magnetic eigenvalue asymptotic, uniform heat bound and closed operator bridge remain open.
 194|eq:magnetic-euler-fredholm|unreviewed|-|Clause-level matching not yet performed.
 195|eq:magnetic-shift|unreviewed|-|Clause-level matching not yet performed.
 196|eq:magnetic-form-bound|partial|M14MagneticCovariantPDE:real_momentum_commutator|Differential commutator only; integrated magnetic lower bound and closure open.
 197|eq:magnetic-uniform-bound|unreviewed|-|Clause-level matching not yet performed.
 198|eq:magnetic-low-lying|unreviewed|-|Clause-level matching not yet performed.
-199|eq:magnetic-tail-half|unreviewed|-|Clause-level matching not yet performed.
-200|eq:magnetic-shift-limit|unreviewed|-|Clause-level matching not yet performed.
-201|eq:magnetic-mean|unreviewed|-|Clause-level matching not yet performed.
-202|eq:magnetic-variance|unreviewed|-|Clause-level matching not yet performed.
+199|eq:magnetic-tail-half|partial|Section74HeatMomentLimit:ordered_weight_bound|Ordered exponential tail estimate at half-time; identification of series with operator trace remains open.
+200|eq:magnetic-shift-limit|partial|Section74HeatMomentLimit:full_moment_limit|Conditional convergence of spectral sums; actual magnetic low-lying asymptotic and uniform trace bound remain open.
+201|eq:magnetic-mean|partial|Section74HeatMomentLimit:iteratedDeriv_heat_eq_moment|Termwise heat-series derivatives; physical trace identification and normalized magnetic moment limit not yet established.
+202|eq:magnetic-variance|partial|Section74HeatMomentLimit:iteratedDeriv_heat_eq_moment|Termwise second derivatives; normalized magnetic variance limit requires operator and asymptotic bridge.
 203|eq:magnetic-duplication|unreviewed|-|Clause-level matching not yet performed.
 204|eq:covering-E|unreviewed|-|Clause-level matching not yet performed.
 205|eq:covering-factor|unreviewed|-|Clause-level matching not yet performed.
