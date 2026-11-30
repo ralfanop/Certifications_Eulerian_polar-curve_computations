@@ -90,10 +90,12 @@ def symmetricAction (n : ℕ) (x : S3) : Degree n ≃ₗ[ℂ] Degree n :=
     invFun := degreeAction n (rep (qConj x.val))
     left_inv := by
       intro p
+      change degreeAction n (rep (qConj x.val)) (degreeAction n (rep x.val) p) = p
       rw [degreeAction_mul,← rep_mul,qConj_mul_self x.val x.property,rep_one]
       exact degreeAction_one n p
     right_inv := by
       intro p
+      change degreeAction n (rep x.val) (degreeAction n (rep (qConj x.val)) p) = p
       rw [degreeAction_mul,← rep_mul,qMul_self_conj x.val x.property,rep_one]
       exact degreeAction_one n p }
 
