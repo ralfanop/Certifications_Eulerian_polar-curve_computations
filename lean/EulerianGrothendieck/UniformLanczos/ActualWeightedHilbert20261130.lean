@@ -10,7 +10,7 @@ noncomputable section
 open Polynomial MeasureTheory Set Finset
 open scoped ENNReal InnerProductSpace
 open EulerianBridge.Saddle
-open UniformLanczos.ActualOrthogonalFamily20261129
+open UniformLanczos.ActualOrthogonalFamily20261129 UniformLanczos.Theorem59
 open UniformLanczos.ActualOrthogonalJacobi20261130
 open UniformLanczos.ActualParityMultiplication20261130
 open UniformLanczos.Lemma513ActualGM UniformLanczos.Lemma513SupportUniform
@@ -22,7 +22,7 @@ local instance : CompactSpace supportInterval := isCompact_iff_compactSpace.mp i
 def weightedMeasure (M : ℕ) : Measure supportInterval :=
   volume.withDensity (fun x : supportInterval => ENNReal.ofReal (gM M x))
 
-instance weightedFinite (M : ℕ) (hM : Fact (4 ≤ M)) :
+instance weightedFinite (M : ℕ) [hM : Fact (4 ≤ M)] :
     IsFiniteMeasure (weightedMeasure M) := by
   have hc : Continuous (fun x : supportInterval => gM M x) :=
     (actual_gM_continuous (by have := hM.out; omega : 3 ≤ M)).comp continuous_subtype_val
@@ -86,7 +86,7 @@ theorem polynomial_dense (M : ℕ) [Fact (4 ≤ M)] :
   rw [he]
   intro y
   have hy : y ∈ closure (Set.range T) := hd y
-  apply closure_minimal _ isClosed_closure hy
+  refine closure_minimal (s := Set.range T) ?_ isClosed_closure hy
   intro y hy
   obtain ⟨x,rfl⟩ := hy
   have hh := image_closure_subset_closure_image T.continuous
