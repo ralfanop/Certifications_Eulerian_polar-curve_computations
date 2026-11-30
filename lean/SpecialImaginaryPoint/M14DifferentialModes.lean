@@ -140,6 +140,59 @@ theorem dGreen_mode (n : ℕ) (x : ℝ) (hx : x ∈ Icc (0:ℝ) 1) :
   rw [div_eq_mul_inv]
   linarith
 
+theorem dnGreen_mode (n : ℕ) (x : ℝ) (hx : x ∈ Icc (0:ℝ) 1) :
+    mixedGreen (mode (dnFreq n)) x = mode (dnFreq n) x/mixedLambda n := by
+  let f := mode (dnFreq n)
+  let l := mixedLambda n
+  have hl : l ≠ 0 := (mixedLambda_pos n).ne'
+  have hf : ContDiff ℝ 2 f := mode_contDiff _
+  let u := mixedGreen f
+  have hu : ContDiff ℝ 2 u := green_contDiff f hf.continuous _
+  let v : ℝ → ℝ := fun t => f t * l⁻¹
+  have hv : ContDiff ℝ 2 v := hf.mul contDiff_const
+  have hder (g : ℝ → ℝ) (hg : Differentiable ℝ g) :
+      deriv (fun t => g t*l⁻¹) = fun t => deriv g t*l⁻¹ := by
+    funext t
+    exact ((hg t).hasDerivAt.mul_const _).deriv
+  have hfd : ContDiff ℝ (1+1) f := by norm_num; exact hf
+  have he : ∀ t ∈ Icc (0:ℝ) 1, deriv (deriv (u-v)) t=0 := by
+    intro t _
+    have hs : deriv (u-v) = deriv u-deriv v := by
+      funext y
+      exact ((hu.differentiable (by norm_num) y).hasDerivAt.sub
+        (hv.differentiable (by norm_num) y).hasDerivAt).deriv
+    have hu2 : ContDiff ℝ (1+1) u := by norm_num; exact hu
+    have hv2 : ContDiff ℝ (1+1) v := by norm_num; exact hv
+    rw [hs,((hu2.deriv'.differentiable one_ne_zero t).hasDerivAt.sub
+      (hv2.deriv'.differentiable one_ne_zero t).hasDerivAt).deriv]
+    have hG : -deriv (deriv u) t=f t := green_second f hf.continuous _ t
+    have hE : -deriv (deriv f) t=l*f t := dnMode_eigen n t
+    have hV : deriv (deriv v) t=deriv (deriv f) t*l⁻¹ := by
+      unfold v
+      rw [hder f (hf.differentiable (by norm_num)),
+        hder (deriv f) (hfd.deriv'.differentiable one_ne_zero)]
+    rw [hV]
+    field_simp [hl]
+    linear_combination -l*hG+hE
+  have hb := mixed_boundary f hf.continuous
+  have hm := dnMode_boundary n
+  have h0 : (u-v) 0=0 := by simp [u,v,hb.1,show f 0=0 from hm.1]
+  have h1 : deriv (u-v) 1=0 := by
+    have hs := ((hu.differentiable (by norm_num) 1).hasDerivAt.sub
+      (hv.differentiable (by norm_num) 1).hasDerivAt).deriv
+    rw [hs]
+    have hU : deriv u 1 = 0 := hb.2
+    have hF : deriv f 1 = 0 := hm.2
+    have hV : deriv v 1 = 0 := by
+      change deriv (fun t => f t*l⁻¹) 1 = 0
+      rw [hder f (hf.differentiable (by norm_num)),hF,zero_mul]
+    rw [hU,hV,sub_self]
+  have h := homogeneous_mixed_unique (u-v) (hu.sub hv) he h0 h1 x hx
+  change u x-f x*l⁻¹=0 at h
+  change u x=f x/l
+  rw [div_eq_mul_inv]
+  linarith
+
 #print axioms mode_derivative
 #print axioms mode_second
 #print axioms mode_contDiff
@@ -151,4 +204,5 @@ theorem dGreen_mode (n : ℕ) (x : ℝ) (hx : x ∈ Icc (0:ℝ) 1) :
 #print axioms dMode_eigen
 #print axioms dnMode_eigen
 #print axioms dGreen_mode
+#print axioms dnGreen_mode
 end Manuscript14.DifferentialModes
