@@ -2,7 +2,7 @@ name: M15 432 single radical normalisation Lean and Arb
 on:
   pull_request:
     paths:
-      - 'certifications/manuscript15/LEAN/PrivateApex/Normalisation432.lean'
+      - 'certifications/manuscript15/LEAN/Extensions/Normalisation432.lean'
       - 'numerics/arb/m15_normalisation432_20261129.py'
       - '.github/workflows/m15-normalisation432-20261129.yml'
   workflow_dispatch:
@@ -30,12 +30,12 @@ jobs:
           mkdir -p /tmp/m15-432-lean
           git rev-parse HEAD > /tmp/m15-432-lean/head.txt
           lake build PrivateApex.DeficitRatioCoefficients PrivateApex.QuantSlopes 2>&1 | tee /tmp/m15-432-lean/dependencies.log
-          lake env lean -M16768 PrivateApex/Normalisation432.lean 2>&1 | tee /tmp/m15-432-lean/kernel.log
+          lake env lean -M16768 Extensions/Normalisation432.lean 2>&1 | tee /tmp/m15-432-lean/kernel.log
           python - <<'PY'
           import re
           from pathlib import Path
           root=Path('/tmp/m15-432-lean')
-          src=Path('PrivateApex/Normalisation432.lean').read_text()
+          src=Path('Extensions/Normalisation432.lean').read_text()
           log=(root/'kernel.log').read_text()
           assert not re.search(r'\b(sorry|admit|sorryAx|native_decide|unsafe)\b|^\s*axiom\s',src,re.M)
           for f in root.glob('*.log'):
