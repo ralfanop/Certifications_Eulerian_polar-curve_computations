@@ -22,7 +22,7 @@ accounts for the Lebesgue-null omitted ray. -/
 theorem disk_borel (s : Set (ℝ × ℝ)) (hs : MeasurableSet s) :
     diskVolume s = polarVolume (polarPoint ⁻¹' s) := by
   classical
-  let f : ℝ × ℝ → ℝ≥0∞ := (s ∩ disk).indicator
+  let f : ℝ × ℝ → ENNReal := (s ∩ disk).indicator
     (fun p => ENNReal.ofReal (density p))
   have hf := lintegral_comp_polarCoord_symm f
   have hd : (∫⁻ p, f p) = diskVolume s := by
