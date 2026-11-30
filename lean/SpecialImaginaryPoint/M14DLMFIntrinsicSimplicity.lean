@@ -281,8 +281,10 @@ theorem real_projection_solution (c l : ℝ) (w : ℝ → ℂ)
   rw [h1,h2]
   simp only [Function.comp_apply,hP]
   apply Complex.ext
-  · simpa [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im] using hr
-  · simp [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
+  · simpa only [Complex.add_re, Complex.sub_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, Complex.zero_re] using hr
+  · simp only [Complex.add_im, Complex.sub_im, Complex.mul_im, Complex.ofReal_re,
+      Complex.ofReal_im, zero_mul, mul_zero, zero_add, sub_zero, Complex.zero_im]
 
 /-- Every nonzero complex regular solution yields a nonzero real
 regular solution with the same characteristic value. Choose the real
