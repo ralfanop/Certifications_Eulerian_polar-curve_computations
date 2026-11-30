@@ -55,7 +55,32 @@ jobs:
         with:
           name: m15-fermat432-lean
           path: /tmp/m15-fermat432-lean/
+  gamma:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [g1, g2, g6, gh, g56]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          python -m pip install python-flint==0.8.0
+          python -u numerics/arb/m15_fermat432_periods_20261129.py gamma "${{ matrix.name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gamma-${{ matrix.name }}
+          path: m15-fermat432-arb/${{ matrix.name }}.json
+          if-no-files-found: error
   arb:
+    needs: gamma
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -65,6 +90,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gamma-*
+          merge-multiple: true
+          path: m15-fermat432-arb
       - name: Compare Gamma, beta and Gaussian normalisations with exact endpoints
         run: |
           set -euo pipefail
@@ -72,7 +102,7 @@ jobs:
           python -m pip install python-flint==0.8.0
           mkdir -p m15-fermat432-arb
           git rev-parse HEAD > m15-fermat432-arb/head.txt
-          python numerics/arb/m15_fermat432_periods_20261129.py | tee m15-fermat432-arb/run.log
+          python numerics/arb/m15_fermat432_periods_20261129.py assemble | tee m15-fermat432-arb/run.log
           grep -F 'M15 FERMAT432 ARB SUCCESS 15 ' m15-fermat432-arb/run.log
       - uses: actions/upload-artifact@v4
         if: always()
