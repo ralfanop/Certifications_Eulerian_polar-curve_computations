@@ -6,6 +6,8 @@ on:
       - 'lean/M16ClebschGordanCoupling.lean'
       - 'lean/M16PeterWeylDensity.lean'
       - 'lean/M16SymmetricPowerGenerators.lean'
+      - 'lean/M16SU2SymmetricAction.lean'
+      - 'lean/M16HaarDensity.lean'
       - '.github/workflows/m16-su2-harmonic-coupling.yml'
   workflow_dispatch:
 permissions:
@@ -40,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .lake/build/lib/lean/Manuscript16 .lake/build/lib/lean/SharedCore
-          for m in SharedCore/FredholmCompactParametrix SharedCore/FredholmAtkinson Manuscript16/V165TypedGraphSchur Manuscript16/V165GraphNeumann Manuscript16/V166CompactTransfer Manuscript16/DiracMaxwellObstructionIndex20261124 Manuscript16/DiracMaxwellGraphSpace20261124 Manuscript16/V166L2SpectralInverse Manuscript16/V166SpectralCutoffs Manuscript16/DiracMaxwellCoefficientModel20261124 M16KreinSpatial M16KreinDomains M16KreinOperator M16KreinGraphGap M16KreinSpectralGraphClosure M16KreinGeometricRealization M16S3Geometry M16S3Frame M16ComplexHilbert M16IntrinsicBridge M16ComplexificationDensityCompact M16GeometricFibres M16SpectralClosureCompact M16HodgeDiracCoframe M16SU2Harmonic M16ClebschGordanCoupling M16PeterWeylDensity M16SymmetricPowerGenerators; do
+          for m in SharedCore/FredholmCompactParametrix SharedCore/FredholmAtkinson Manuscript16/V165TypedGraphSchur Manuscript16/V165GraphNeumann Manuscript16/V166CompactTransfer Manuscript16/DiracMaxwellObstructionIndex20261124 Manuscript16/DiracMaxwellGraphSpace20261124 Manuscript16/V166L2SpectralInverse Manuscript16/V166SpectralCutoffs Manuscript16/DiracMaxwellCoefficientModel20261124 M16KreinSpatial M16KreinDomains M16KreinOperator M16KreinGraphGap M16KreinSpectralGraphClosure M16KreinGeometricRealization M16S3Geometry M16S3Frame M16ComplexHilbert M16IntrinsicBridge M16ComplexificationDensityCompact M16GeometricFibres M16SpectralClosureCompact M16HodgeDiracCoframe M16SU2Harmonic M16ClebschGordanCoupling M16PeterWeylDensity M16SU2SymmetricAction M16HaarDensity M16SymmetricPowerGenerators; do
             lake env lean -o ".lake/build/lib/lean/$m.olean" "$m.lean" 2>&1 | tee "/tmp/m16-gap-$(basename "$m").log"
           done
       - name: Strict declaration and dependency audit
@@ -50,7 +52,7 @@ jobs:
           import re, json, hashlib
           from pathlib import Path
           out = {}
-          for m,n in [('M16KreinSpatial',12),('M16KreinDomains',7),('M16KreinOperator',15),('M16KreinGraphGap',38),('M16KreinSpectralGraphClosure',2),('M16KreinGeometricRealization',11),('M16S3Geometry',17),('M16S3Frame',21),('M16ComplexHilbert',11),('M16IntrinsicBridge',17),('M16ComplexificationDensityCompact',9),('M16GeometricFibres',18),('M16SpectralClosureCompact',16),('M16HodgeDiracCoframe',18),('M16SU2Harmonic',13),('M16ClebschGordanCoupling',16),('M16PeterWeylDensity',8),('M16SymmetricPowerGenerators',29)]:
+          for m,n in [('M16KreinSpatial',12),('M16KreinDomains',7),('M16KreinOperator',15),('M16KreinGraphGap',38),('M16KreinSpectralGraphClosure',2),('M16KreinGeometricRealization',11),('M16S3Geometry',17),('M16S3Frame',21),('M16ComplexHilbert',11),('M16IntrinsicBridge',17),('M16ComplexificationDensityCompact',9),('M16GeometricFibres',18),('M16SpectralClosureCompact',16),('M16HodgeDiracCoframe',18),('M16SU2Harmonic',13),('M16ClebschGordanCoupling',16),('M16PeterWeylDensity',8),('M16SymmetricPowerGenerators',29),('M16SU2SymmetricAction',11),('M16HaarDensity',13)]:
               p = Path('lean') / (m+'.lean')
               src = p.read_text()
               log = Path('/tmp/m16-gap-'+m+'.log').read_text()
@@ -83,7 +85,7 @@ jobs:
               out[m]={'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'reports':len(actual)}
           out['head'] = Path('/tmp/m16-gap-head.log').read_text().strip()
           Path('/tmp/m16-gap-audit.json').write_text(json.dumps(out,indent=2)+'\n')
-          print('SUCCESS: 66 SU(2), spin coupling, uniform density and symmetric-power generator reports; cumulative geometric dependency audit')
+          print('SUCCESS: 90 SU(2), spin coupling, symmetric powers, Haar averaging and L2 density reports; cumulative geometric dependency audit')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
