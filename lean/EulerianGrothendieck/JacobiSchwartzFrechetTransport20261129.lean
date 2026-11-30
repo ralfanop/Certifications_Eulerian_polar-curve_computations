@@ -1,10 +1,16 @@
 import EulerianGrothendieck.JacobiSchwartzFourier20261127
+import Mathlib.Analysis.Normed.Operator.NormedSpace
+
+set_option synthInstance.maxHeartbeats 1000000
+set_option maxHeartbeats 2000000
+set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 open MeasureTheory NormedSpace
-open scoped SchwartzMap ENNReal
+open scoped SchwartzMap ENNReal Topology InnerProductSpace
 namespace M12SchwartzFrechetTransport
 open M12BilateralJacobi M12JacobiFourier M12ExpFrechet
+attribute [local reducible] M12JacobiFourier.skewSpace
 section General
 variable {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
   [CompleteSpace R] [StarRing R] [ContinuousStar R] [CStarRing R] [Nontrivial R]
@@ -40,9 +46,10 @@ theorem integrandD_continuous (w : ℝ → R) (hw : Continuous w) (A : skewSpace
   have h₂ : Continuous (fun t : ℝ => generator (R := R) t) := by
     unfold generator
     exact continuous_id.smul continuous_const
-  have h₃ := ((ContinuousLinearMap.compL ℝ (skewSpace R) R R).continuous.comp
-    (diagonal_D_continuous A)).clm_apply h₂
-  exact ((ContinuousLinearMap.compL ℝ (skewSpace R) R R).continuous.comp h₁).clm_apply h₃
+  have h₃ : Continuous (fun t : ℝ => (D (generator t A) (generator t A)).comp (generator t)) :=
+    ((ContinuousLinearMap.compL ℝ (↥(skewSpace R)) R R).continuous.comp
+      (diagonal_D_continuous A)).clm_apply h₂
+  exact ((ContinuousLinearMap.compL ℝ (↥(skewSpace R)) R R).continuous.comp h₁).clm_apply h₃
 
 theorem continuous_fourier_hasFDerivAt (w : ℝ → R) (hw : Continuous w)
     (hwI : Integrable w) (hm : Integrable (fun t : ℝ => ‖w t‖ * |t|))
@@ -94,12 +101,11 @@ theorem actual_fourier_hasFDerivAt (g : 𝓢(ℝ,ℂ)) (A : skewSpace Op) :
 /-- The differentiable Fourier extension agrees with the literal normal
 continuous functional calculus at every admissible bilateral Jacobi point. -/
 theorem actual_cfc_transport (u : Bonds) (g : 𝓢(ℝ,ℂ)) :
-    hom u ({ toFun := fun z : Spec u => g (z:ℂ).re
-      continuous_toFun := g.continuous.comp (Complex.continuous_re.comp continuous_subtype_val) } :
-        C(Spec u,ℂ)) = fourierOp (actualWeight g) (actualGenerator u) := by
+    hom u (⟨fun z : Spec u => g (z:ℂ).re,
+      g.continuous.comp (Complex.continuous_re.comp continuous_subtype_val)⟩ : C(Spec u,ℂ)) = fourierOp (actualWeight g) (actualGenerator u) := by
   have h := cfc_fourier u (M12SchwartzFourier.weight g) (M12SchwartzFourier.weight g).integrable
-    ({ toFun := fun z : Spec u => g (z:ℂ).re
-       continuous_toFun := g.continuous.comp (Complex.continuous_re.comp continuous_subtype_val) })
+    (⟨fun z : Spec u => g (z:ℂ).re,
+      g.continuous.comp (Complex.continuous_re.comp continuous_subtype_val)⟩ : C(Spec u,ℂ))
     (by
       intro z
       have hz : (z:ℂ).im = 0 := by
