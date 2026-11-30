@@ -26,6 +26,7 @@ theorem actual_moment_reflection (M : ℕ) (hM : 4 ≤ M)
     _ = ∫ x : ℝ, a * (p.eval x * gM M x) := by
       apply integral_congr_ae
       exact Filter.Eventually.of_forall (fun x => by
+        change p.eval (-x) * gM M (-x) = a * (p.eval x * gM M x)
         rw [hp x, actual_gM_even (by omega : 2 ≤ M) x, mul_assoc])
     _ = _ := integral_const_mul _ _
 
@@ -55,6 +56,7 @@ theorem actual_family_parity (M : ℕ) (hM : 4 ≤ M) (n : ℕ) :
         ring
       have hcoef : c i = ((-1:ℝ)^n * (-1:ℝ)^i.val) * c i := by
         have hh := congrArg (fun z : ℝ => z / L (family L i.val * family L i.val)) hnum
+        dsimp only at hh
         rw [mul_div_assoc] at hh
         exact hh
       have hs : (-1:ℝ)^i.val * (-1:ℝ)^i.val = 1 := by
