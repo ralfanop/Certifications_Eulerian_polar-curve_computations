@@ -1,6 +1,7 @@
 import EulerianGrothendieck.JacobiLocalJetCutoff20261130
 import EulerianGrothendieck.JacobiStrongCompressions20261127
 import Mathlib.Analysis.Analytic.Constructions
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Normed.Algebra.Spectrum
 
 noncomputable section
@@ -123,6 +124,68 @@ theorem cutoff_jet_entry_analytic (u : Bonds) (jet : ℕ → ℕ → ℝ) (R N :
     AnalyticAt ℂ (fun e : ℂ => entry (resolvent (jetFamily (J u) jet R N e) z) k l) 0 := by
   exact ((entryMap k l).analyticAt _).comp (cutoff_jet_resolvent_analytic u jet R N z hz)
 
+/-- Actual derivatives of the position-dependent cutoff polynomial at
+zero, with the factorial and the order of each jet retained. -/
+theorem jetFamily_derivative_succ (A : Op) (jet : ℕ → ℕ → ℝ) (R N n : ℕ) :
+    iteratedDeriv (n+1) (jetFamily A jet R N) (0:ℂ) =
+      if n < N then ((n+1).factorial:ℂ) • jetOperator jet (n+1) R else 0 := by
+  unfold jetFamily
+  rw [iteratedDeriv_const_add (by omega : 0 < n+1)]
+  rw [iteratedDeriv_fun_sum (fun q _ => by fun_prop)]
+  have hq (q : ℕ) :
+      iteratedDeriv (n+1) (fun e : ℂ => e^(q+1) • jetOperator jet (q+1) R) 0 =
+        if q=n then ((n+1).factorial:ℂ) • jetOperator jet (n+1) R else 0 := by
+    rw [iteratedDeriv_smul_const (by fun_prop),iteratedDeriv_fun_pow_zero]
+    by_cases h : q=n
+    · subst q
+      simp
+    · have h' : n+1 ≠ q+1 := by omega
+      simp [h,h']
+  simp_rw [hq]
+  simp [Finset.sum_ite_eq']
+
+/-- The literal inverse equations hold on an open neighborhood of the
+frozen parameter; this is not a contour-invertibility input. -/
+theorem jetFamily_inverse_near_zero (u : Bonds) (jet : ℕ → ℕ → ℝ) (R N : ℕ)
+    (z : ℂ) (hz : 1 < ‖z‖) :
+    ∀ᶠ e : ℂ in 𝓝 0, (z • (1:Op)-jetFamily (J u) jet R N e)*
+      resolvent (jetFamily (J u) jet R N e) z = 1 := by
+  let F : ℂ → Op := fun e => z • (1:Op)-jetFamily (J u) jet R N e
+  have hc : Continuous F :=
+    continuous_iff_continuousAt.mpr (fun e =>
+      (analyticAt_const.sub (jetFamily_analytic (J u) jet R N e)).continuousAt)
+  have hu : IsUnit (F 0) := by
+    unfold F
+    rw [jetFamily_zero,← Algebra.algebraMap_eq_smul_one]
+    exact exterior_resolvent u z hz
+  have he : ∀ᶠ e in 𝓝 (0:ℂ), IsUnit (F e) :=
+    (Units.isOpen.preimage hc).mem_nhds hu
+  filter_upwards [he] with e h
+  have h' : z ∈ resolventSet ℂ (jetFamily (J u) jet R N e) := by
+    rw [spectrum.mem_resolventSet_iff,Algebra.algebraMap_eq_smul_one]
+    exact h
+  exact (resolvent_inverse_equations _ _ h').1
+
+/-- Exact Leibniz coefficient identity for every analytic derivative of
+the actual cutoff inverse, derived from the inverse equation. -/
+theorem jetFamily_inverse_leibniz (u : Bonds) (jet : ℕ → ℕ → ℝ) (R N n : ℕ)
+    (z : ℂ) (hz : 1 < ‖z‖) :
+    (∑ i ∈ range (n+1),
+      (n.choose i:Op) *
+        iteratedDeriv i (fun e : ℂ => z • (1:Op)-jetFamily (J u) jet R N e) 0 *
+        iteratedDeriv (n-i) (fun e : ℂ => resolvent (jetFamily (J u) jet R N e) z) 0)
+      = if n=0 then 1 else 0 := by
+  let F : ℂ → Op := fun e => z • (1:Op)-jetFamily (J u) jet R N e
+  let G : ℂ → Op := fun e => resolvent (jetFamily (J u) jet R N e) z
+  have hF : AnalyticAt ℂ F 0 :=
+    analyticAt_const.sub (jetFamily_analytic (J u) jet R N 0)
+  have hG : AnalyticAt ℂ G 0 := cutoff_jet_resolvent_analytic u jet R N z hz
+  have he : F*G =ᶠ[𝓝 (0:ℂ)] (fun _ => (1:Op)) :=
+    jetFamily_inverse_near_zero u jet R N z hz
+  have hh := he.iteratedDeriv_eq n
+  rw [iteratedDeriv_mul hF.contDiffAt hG.contDiffAt,iteratedDeriv_const] at hh
+  exact hh
+
 end M12AnalyticResolvent
 #print axioms M12AnalyticResolvent.exterior_resolvent
 #print axioms M12AnalyticResolvent.resolvent_inverse_equations
@@ -132,3 +195,7 @@ end M12AnalyticResolvent
 #print axioms M12AnalyticResolvent.jetFamily_analytic
 #print axioms M12AnalyticResolvent.cutoff_jet_resolvent_analytic
 #print axioms M12AnalyticResolvent.cutoff_jet_entry_analytic
+
+#print axioms M12AnalyticResolvent.jetFamily_derivative_succ
+#print axioms M12AnalyticResolvent.jetFamily_inverse_near_zero
+#print axioms M12AnalyticResolvent.jetFamily_inverse_leibniz
