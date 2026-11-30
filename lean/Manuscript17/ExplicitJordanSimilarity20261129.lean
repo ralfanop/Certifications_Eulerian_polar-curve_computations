@@ -52,7 +52,7 @@ theorem explicit_similarity (n : ℕ) (w : ℂ) :
   have hf : LinearMap.toMatrix s s f = A n w := by
     change LinearMap.toMatrix (Pi.basisFun ℂ _) (Pi.basisFun ℂ _) (A n w).mulVecLin = A n w
     ext i j
-    simp [LinearMap.toMatrix_apply, Matrix.mulVec, dotProduct, Pi.basisFun_apply]
+    simp [LinearMap.toMatrix_apply, Matrix.mulVec, dotProduct, Pi.basisFun_apply, Pi.single_apply]
   have hJ : Q * A n w * P = J := by
     rw [← hf]
     dsimp [P,Q,J]
@@ -75,7 +75,7 @@ theorem explicit_similarity (n : ℕ) (w : ℂ) :
         rcases v with ⟨z,a⟩
         change t = z at hval
         subst t
-        exact h1 z d a (by omega)
+        exact h1 z d a (by simpa only using hstep.symm)
       exact hchain (e k) (e j) hz hk
     simp [J, LinearMap.toMatrix_apply, hv, Finsupp.single_apply, eq_comm]
 
