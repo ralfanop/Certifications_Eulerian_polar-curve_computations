@@ -24,9 +24,8 @@ theorem w_hasDerivAt (z : ℂ) (hz : z ≠ 0) (hs : Complex.sin z ≠ 0) :
   · unfold w
     rfl
   · unfold riccati w
-    have ht := Complex.sin_sq_add_cos_sq z
-    field_simp [hz, hs]
-    linear_combination ht
+    simp only [id_eq]
+    field_simp [hz, hs] <;> ring
 
 theorem w_deriv (z : ℂ) (hz : z ≠ 0) (hs : Complex.sin z ≠ 0) :
     deriv w z = riccati z :=
@@ -42,8 +41,8 @@ theorem riccati_hasDerivAt (z : ℂ) (hz : z ≠ 0) (hs : Complex.sin z ≠ 0) :
   convert h using 1
   · unfold riccati
     rfl
-  · field_simp [hz]
-    <;> ring
+  · simp only [id_eq, Pi.mul_apply]
+    field_simp [hz] <;> ring
 
 theorem w_second_deriv (z : ℂ) (hz : z ≠ 0) (hs : Complex.sin z ≠ 0) :
     deriv (deriv w) z =
