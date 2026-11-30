@@ -32,7 +32,7 @@ theorem rep_conj (x : Q) : rep (qConj x) = (rep x).conjTranspose := by
 
 theorem rep_det (x : Q) : (rep x).det = (qSq x : ℂ) := by
   rw [Matrix.det_fin_two]
-  apply Complex.ext <;> simp [rep,qSq,Complex.mul_re,Complex.mul_im] <;> ring
+  apply Complex.ext <;> simp [rep,qSq,pow_two,Complex.mul_re,Complex.mul_im] <;> ring
 
 theorem rep_unitary (x : S3) :
     (rep x.val).conjTranspose * rep x.val = 1 ∧
