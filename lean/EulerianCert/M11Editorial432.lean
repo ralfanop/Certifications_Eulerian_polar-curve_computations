@@ -30,7 +30,7 @@ theorem eq108 (D x : ℝ) (hD : 0 < D) :
   · unfold Combinatorics.G
     rw [hrec, show -6 * D * (x - 1/2)^2 = -(6 * D * (x - 1/2)^2) by ring,
       Real.exp_neg]
-    ring
+    field_simp
   · rw [show (x - 1/2)^2 = x^2 - x + 1/4 by ring]
 
 theorem eq110_prefactor (D : ℝ) :
@@ -70,9 +70,11 @@ theorem eq116_literal (D : ℝ) (hD : 0 < D) (R : ℝ) :
 theorem eq117_old_new (D : ℝ) :
     √(216 / (π * D)) = √(432 / (2 * π * D)) := by
   congr 1
-  ring_nf
-  <;> simp [div_eq_mul_inv, mul_inv_rev₀]
-  <;> ring
+  by_cases hD : D = 0
+  · simp [hD]
+  · have hp : π ≠ 0 := Real.pi_pos.ne'
+    field_simp
+    <;> ring
 
 theorem eq117_literal (D : ℝ) (hD : 0 < D) (R : ℝ) :
     3 * √(8 / π) * √(3 / D) * (1 - 15/(4*D) + R) =
