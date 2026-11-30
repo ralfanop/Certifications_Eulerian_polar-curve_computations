@@ -43,8 +43,8 @@ theorem resolvent_norm_bound (A : Op) (B : ℝ) (hA : ‖A‖ ≤ B)
   have hn : ‖z‖*‖y‖ ≤ ‖x‖+B*‖y‖ := by
     rw [← norm_smul,he]
     exact (norm_add_le _ _).trans
-      (add_le_add_left ((A.le_opNorm y).trans
-        (mul_le_mul_of_nonneg_right hA (norm_nonneg y))) _)
+      (add_le_add le_rfl ((A.le_opNorm y).trans
+        (mul_le_mul_of_nonneg_right hA (norm_nonneg y))))
   change ‖y‖ ≤ (1/(‖z‖-B))*‖x‖
   rw [one_div,inv_mul_eq_div]
   apply (le_div_iff₀ (sub_pos.mpr hz)).2
@@ -83,7 +83,12 @@ def jetFamily (A : Op) (jet : ℕ → ℕ → ℝ) (R N : ℕ) (e : ℂ) : Op :=
 
 theorem jetFamily_zero (A : Op) (jet : ℕ → ℕ → ℝ) (R N : ℕ) :
     jetFamily A jet R N 0 = A := by
-  simp [jetFamily,zero_pow (Nat.succ_ne_zero _)]
+  unfold jetFamily
+  have hs : (∑ q ∈ range N, (0:ℂ)^(q+1) • jetOperator jet (q+1) R) = 0 := by
+    apply Finset.sum_eq_zero
+    intro q _
+    rw [zero_pow (Nat.succ_ne_zero q),zero_smul]
+  rw [hs,add_zero]
 
 theorem jetFamily_analytic (A : Op) (jet : ℕ → ℕ → ℝ) (R N : ℕ) (e : ℂ) :
     AnalyticAt ℂ (jetFamily A jet R N) e := by
