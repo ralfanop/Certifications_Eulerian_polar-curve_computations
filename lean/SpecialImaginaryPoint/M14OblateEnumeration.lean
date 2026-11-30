@@ -45,9 +45,16 @@ theorem oblate_eigenvalue_nonneg (c l : ℝ) (v : H)
   have hd' : 0 ≤ l-c^2+c^2*(⟪M v,v⟫_ℂ).re := by
     have hcast : (c:ℂ)^2 = ((c^2:ℝ):ℂ) := by push_cast <;> rfl
     rw [hcast] at hd
+    have hcRe : ((c:ℂ)^2).re = c^2 := by
+      rw [pow_two, Complex.mul_re]
+      simp [pow_two]
+    have hcIm : ((c:ℂ)^2).im = 0 := by
+      rw [pow_two, Complex.mul_im]
+      simp
     norm_num [Complex.conj_ofReal, Complex.ofReal_one, one_pow, mul_one,
       RCLike.re_to_complex, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, zero_mul, sub_zero] at hd
+    rw [hcRe,hcIm,zero_mul,sub_zero] at hd
     exact hd
   nlinarith [mul_nonneg (sq_nonneg c) (sub_nonneg.mpr hr)]
 
