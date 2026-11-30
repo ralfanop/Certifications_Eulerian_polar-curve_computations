@@ -236,9 +236,11 @@ theorem density_hasSum (u v w : Bonds) (t s : ℝ) (hs : s ∈ Icc (0:ℝ) 1)
 
 theorem density_bond_continuous (u : Bonds) (t : ℝ) (m k l : ℤ) :
     Continuous (fun s : ℝ => entry (U u ((1-s)*t)*bond m*U u (s*t)) k l) := by
-  exact (entryMap k l).continuous.comp
-    ((M12SmoothCompressions.density_joint_cont u m).comp
-      (continuous_const.prodMk continuous_id))
+  have hd : Continuous (fun s : ℝ => M12SmoothCompressions.density u t s m) :=
+    (M12SmoothCompressions.density_joint_cont u m).comp
+      (continuous_const.prodMk continuous_id)
+  change Continuous (fun s : ℝ => entryMap k l (M12SmoothCompressions.density u t s m))
+  exact (entryMap k l).continuous.comp hd
 
 theorem bondDuhamel_entry_integral (u : Bonds) (t : ℝ) (m k l : ℤ) :
     entry (bondDuhamel u t m) k l =
@@ -299,7 +301,9 @@ theorem fullFourier_hasSum (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : ℤ) :
     (fun m => by
       filter_upwards [] with t
       dsimp [F,c,b]
-      rw [norm_mul,norm_mul,norm_mul,norm_mul,Complex.norm_real,Complex.norm_I,mul_one,Real.norm_eq_abs]
+      simp only [norm_mul,Complex.norm_real,Complex.norm_I,mul_one,Real.norm_eq_abs]
+      have hb' : |v.1 m-w.1 m| ≤ 1 := by
+        simpa only [Complex.norm_real,Real.norm_eq_abs] using bond_difference_bound v w m
       have h₁ := duhamel_entry_bound u t m k l 2
       have h₂ : ‖entry (bondDuhamel u t m) k l‖ ≤
           2*2^2*K 2*(1+|t|)^2/(1+|(k:ℝ)-m|)^2 := by
@@ -310,11 +314,11 @@ theorem fullFourier_hasSum (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : ℤ) :
         exact pow_le_pow_left₀ (by positivity) (by linarith [abs_nonneg ((m:ℝ)-l)]) 2
       calc
         _ ≤ 1*(‖M12SchwartzFourier.weight g t‖*|t| * ‖entry (bondDuhamel u t m) k l‖) :=
-          mul_le_mul_of_nonneg_right (bond_difference_bound v w m) (by positivity)
+          mul_le_mul_of_nonneg_right hb' (by positivity)
         _ ≤ 1*(‖M12SchwartzFourier.weight g t‖*|t| * 
             (2*2^2*K 2*(1+|t|)^2/(1+|(k:ℝ)-m|)^2)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h₂ (by positivity)) zero_le_one
-        _ = _ := by ring)
+        _ = (2*2^2*K 2*(‖M12SchwartzFourier.weight g t‖*|t| * (1+|t|)^2))*(1/(1+|(k:ℝ)-m|)^2) := by ring)
     (Eventually.of_forall fun t => hb.mul_left (c t))
     (by simp_rw [tsum_mul_left]; exact hc.mul_const _)
     (Eventually.of_forall fun t => by
