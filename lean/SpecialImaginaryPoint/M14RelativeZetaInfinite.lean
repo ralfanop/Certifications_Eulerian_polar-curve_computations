@@ -168,7 +168,9 @@ theorem relative_hasDerivAt (a : ℕ → ℝ)
     linarith
   have hb (n : ℕ) (z : ℂ) (hz : z ∈ region R) :
       ‖dterm (a n) t z‖ ≤ u n := by
-    have hn : 1 ≤ a n := by nlinarith [ha n,sq_nonneg (n:ℝ)]
+    have hn : 1 ≤ a n := by
+      have hn0 : 0 ≤ (n:ℝ) := Nat.cast_nonneg n
+      exact le_trans (by nlinarith [sq_nonneg (n:ℝ)] : (1:ℝ) ≤ ((n:ℝ)+1)^2) (ha n)
     have hz1 : -(1/8:ℝ) ≤ z.re := hz.1.le
     have hz2 : ‖z‖ ≤ R := by
       have h := hz.2
@@ -217,14 +219,16 @@ theorem relative_zero_derivative (a : ℕ → ℝ)
     have hbase : Summable (fun n : ℕ => 1/((n:ℝ)+1)^2) := by
       have h := (Real.summable_one_div_nat_add_rpow 1 2).2 (by norm_num)
       refine h.congr (fun n => ?_)
-      rw [Real.rpow_two,abs_of_nonneg (by positivity)]
+      rw [abs_of_nonneg (by positivity : 0 ≤ (n:ℝ)+1),Real.rpow_two]
     have hm : Summable (fun n : ℕ => t/((n:ℝ)+1)^2) := by
       simpa only [div_eq_mul_one_div] using hbase.mul_left t
     exact Summable.of_nonneg_of_le (fun n => div_nonneg ht (ha0 n).le)
       (fun n => div_le_div_of_nonneg_left ht (by positivity) (ha n)) hm
   have hlog : Summable (fun n : ℕ => Real.log (1+t/a n)) :=
     Real.summable_log_one_add_of_summable hs
-  have hpos (n : ℕ) : 0 < 1+t/a n := by positivity
+  have hpos (n : ℕ) : 0 < 1+t/a n := by
+    have h := div_nonneg ht (ha0 n).le
+    linarith
   have hsum : (∑' n, Real.log (1+t/a n)) = Real.log p :=
     tendsto_nhds_unique hlog.hasSum.tendsto_sum_nat (log_sum_limit _ hpos p hp hprod)
   rw [(relative_hasDerivAt a ha t ht 0 (by norm_num)).deriv]
