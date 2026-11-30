@@ -89,7 +89,8 @@ theorem jetFamily_zero (A : Op) (jet : ℕ → ℕ → ℝ) (R N : ℕ) :
     apply Finset.sum_eq_zero
     intro q _
     rw [zero_pow (Nat.succ_ne_zero q)]
-    exact zero_smul ℂ _
+    change (0:ℂ) • jetOperator jet (q+1) R = (0:Op)
+    exact zero_smul ℂ (jetOperator jet (q+1) R)
   rw [hs,add_zero]
 
 theorem jetFamily_analytic (A : Op) (jet : ℕ → ℕ → ℝ) (R N : ℕ) (e : ℂ) :
