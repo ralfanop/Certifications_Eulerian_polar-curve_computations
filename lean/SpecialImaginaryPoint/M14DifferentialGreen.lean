@@ -27,7 +27,7 @@ theorem green_hasDerivAt (f : ℝ → ℝ) (hf : Continuous f) (a x : ℝ) :
     HasDerivAt (green f a) (a-primitive f x) x := by
   have h := ((hasDerivAt_id x).mul ((primitive_hasDerivAt f hf x).const_sub a)).add
     (primitive_hasDerivAt (fun t => t*f t) (continuous_id.mul hf) x)
-  convert h using 1 <;> simp [green,firstMoment] <;> ring
+  convert h using 1 <;> ring
 
 theorem green_deriv (f : ℝ → ℝ) (hf : Continuous f) (a : ℝ) :
     deriv (green f a) = fun x => a-primitive f x := by
@@ -64,12 +64,12 @@ theorem dirichlet_kernel_split (f : ℝ → ℝ) (hf : Continuous f) (x : ℝ) :
       x*(∫ t in x..1, (1-t)*f t) := by
   have hi : Continuous (fun t : ℝ => (1-t)*f t) :=
     (continuous_const.sub continuous_id).mul hf
-  have hsplit := intervalIntegral.integral_add_adjacent_intervals
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
     (hi.intervalIntegrable 0 x) (hi.intervalIntegrable x 1)
   have he (y : ℝ) : (∫ t in (0:ℝ)..y, (1-t)*f t) =
       primitive f y-firstMoment f y := by
     unfold primitive firstMoment
-    rw [← intervalIntegral.integral_sub (hf.intervalIntegrable 0 y)
+    rw [← intervalIntegral.integral_sub (μ := volume) (hf.intervalIntegrable 0 y)
       ((continuous_id.mul hf).intervalIntegrable 0 y)]
     apply intervalIntegral.integral_congr
     intro t _
@@ -82,7 +82,7 @@ theorem dirichlet_kernel_split (f : ℝ → ℝ) (hf : Continuous f) (x : ℝ) :
 theorem mixed_kernel_split (f : ℝ → ℝ) (hf : Continuous f) (x : ℝ) :
     mixedGreen f x =
       (∫ t in (0:ℝ)..x, t*f t) + x*(∫ t in x..1, f t) := by
-  have h := intervalIntegral.integral_add_adjacent_intervals
+  have h := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
     (hf.intervalIntegrable 0 x) (hf.intervalIntegrable x 1)
   change primitive f x+(∫ t in x..1,f t)=primitive f 1 at h
   unfold mixedGreen green mixedSlope
@@ -104,7 +104,8 @@ theorem homogeneous_affine (u : ℝ → ℝ) (hu : ContDiff ℝ 2 u)
         rw [← he t ht']
         exact (hd.differentiable one_ne_zero t).hasDerivAt)
       (continuous_const.intervalIntegrable 0 x)
-    simpa using h.symm
+    simp at h
+    linarith
   intro x hx
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (a:=0) (b:=x) (f:=u) (f':=fun _ => deriv u 0)
