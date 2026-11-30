@@ -62,7 +62,7 @@ theorem exp_decay_integrable (x : ℝ) (hx : 0 < x) :
 theorem exp_decay_integral (x : ℝ) (hx : 0 < x) :
     (∫ t : ℝ in Ioi 0, Real.exp (-x*t)) = 1/x := by
   have h := integral_comp_mul_left_Ioi (fun t : ℝ => Real.exp (-t)) 0 hx
-  simpa only [neg_mul, zero_div, smul_eq_mul, integral_exp_neg_Ioi_zero, mul_one, one_div] using h
+  simpa only [neg_mul, mul_zero, smul_eq_mul, integral_exp_neg_Ioi_zero, mul_one, one_div] using h
 
 theorem density_nonnegative (x t : ℝ) : 0 ≤ binetDensity x t := by
   unfold binetDensity
@@ -207,7 +207,7 @@ theorem binet_density_difference (x t : ℝ) (ht : 0 < t) :
   unfold Lval expDifference
   rw [he]
   field_simp [hs,ht.ne'] <;> ring_nf at htrig ⊢
-  all_goals linear_combination t*(1-Real.exp (-x*t))*htrig
+  all_goals linear_combination t*Real.exp (-x*t)*htrig
 
 def expDifferenceDerivative (x t : ℝ) : ℝ :=
   ((-x)*Real.exp (-x*t)+(x+1)*Real.exp (-(x+1)*t))/t -
@@ -246,8 +246,13 @@ theorem expDifferenceDerivative_integral (x : ℝ) (hx : 0 < x) :
     exact (Function.update_of_ne (ne_of_gt (show 0 < t from ht)) _ _).symm
   have hf0 : f 0 = 1 := by simp [f]
   have hc : ContinuousWithinAt f (Ici 0) 0 := by
-    have he : insert (0:ℝ) (Ioi 0) = Ici 0 := by ext t; simp only [mem_insert_iff, mem_Ioi, mem_Ici]; constructor
-      · rintro (rfl | h); · exact le_rfl; · exact h.le
+    have he : insert (0:ℝ) (Ioi 0) = Ici 0 := by
+      ext t
+      simp only [mem_insert_iff, mem_Ioi, mem_Ici]
+      constructor
+      · rintro (rfl | h)
+        · exact le_rfl
+        · exact h.le
       · intro h
         rcases eq_or_lt_of_le h with h | h
         · exact Or.inl h.symm
