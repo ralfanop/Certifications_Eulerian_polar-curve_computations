@@ -21,8 +21,7 @@ theorem diagonal_order_nonneg (T : Op) (d : PositiveSpectralData T) : 0 ≤ T :=
   have hsym := (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp
     (diagonal_selfAdjoint T d.basis d.eig d.eigen)) x x
   have hc : star (inner ℂ (T x) x) = inner ℂ (T x) x := by
-    rw [inner_conj_symm x (T x)]
-    exact hsym.symm
+    exact (inner_conj_symm (𝕜 := ℂ) x (T x)).trans hsym.symm
   have hi : (inner ℂ (T x) x).im = 0 := by
     have hh := congrArg Complex.im hc
     change -(inner ℂ (T x) x).im = (inner ℂ (T x) x).im at hh
@@ -41,7 +40,7 @@ theorem diagonal_value (T : Op) (d : PositiveSpectralData T) (i : ℕ) :
 /-- The basis indexed by its actual range, as required by the existing
 source-compatible CFC trace-class witness. -/
 def rangeBasis (e : HilbertBasis ℕ ℂ HC) : HilbertBasis (Set.range (e : ℕ → HC)) ℂ HC := by
-  let q := Equiv.ofInjective (e : ℕ → HC) e.orthonormal.injective
+  let q := Equiv.ofInjective (e : ℕ → HC) (Orthonormal.linearIndependent e.orthonormal).injective
   let v : Set.range (e : ℕ → HC) → HC := fun i => e (q.symm i)
   have ho : Orthonormal ℂ v := e.orthonormal.comp q.symm q.symm.injective
   have hr : Set.range v = Set.range (e : ℕ → HC) := by
@@ -56,7 +55,7 @@ def rangeBasis (e : HilbertBasis ℕ ℂ HC) : HilbertBasis (Set.range (e : ℕ 
   exact HilbertBasis.mkOfOrthogonalEqBot ho ht
 
 theorem rangeBasis_apply (e : HilbertBasis ℕ ℂ HC) (i : Set.range (e : ℕ → HC)) :
-    rangeBasis e i = e ((Equiv.ofInjective (e : ℕ → HC) e.orthonormal.injective).symm i) := by
+    rangeBasis e i = e ((Equiv.ofInjective (e : ℕ → HC) (Orthonormal.linearIndependent e.orthonormal).injective).symm i) := by
   simp [rangeBasis]
 
 theorem diagonal_isTraceClass (T : Op) (d : PositiveSpectralData T) :
@@ -65,13 +64,19 @@ theorem diagonal_isTraceClass (T : Op) (d : PositiveSpectralData T) :
     (rangeBasis d.basis)
   simp_rw [rangeBasis_apply,diagonal_value]
   exact ((Equiv.ofInjective (d.basis : ℕ → HC)
-    d.basis.orthonormal.injective).symm.summable_iff).mpr d.summable
+    (Orthonormal.linearIndependent d.basis.orthonormal).injective).symm.summable_iff).mpr d.summable
+
+private theorem generic_positive_trace {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] [CompleteSpace V] (T : V →L[ℂ] V)
+    (hT : 0 ≤ T) (h : ProbabilisticTheory.IsTraceClass T)
+    (e : HilbertBasis ℕ ℂ V) :
+    ProbabilisticTheory.traceNorm T h = ∑' i, (inner ℂ (e i) (T (e i))).re := by
+  rw [ProbabilisticTheory.traceNorm_eq_of_hilbertBasis h e, CFC.abs_of_nonneg T hT]
 
 theorem cfc_traceNorm_diagonal (T : Op) (d : PositiveSpectralData T)
     (h : ProbabilisticTheory.IsTraceClass T) :
     ProbabilisticTheory.traceNorm T h = ∑' i, d.eig i := by
-  rw [ProbabilisticTheory.traceNorm_eq_of_hilbertBasis h d.basis,
-    CFC.abs_of_nonneg T (diagonal_order_nonneg T d)]
+  rw [generic_positive_trace T (diagonal_order_nonneg T d) h d.basis]
   exact tsum_congr (diagonal_value T d)
 
 theorem cfc_variational_agree (T : Op) (d : PositiveSpectralData T) :
