@@ -87,9 +87,8 @@ theorem rot_T_hasDerivAt (b : Bool) (t : ℝ) (q : Q) :
     ((hs.pow 2).mul_const (1-T q))).sub
     (((hc.const_mul 2).mul hs).mul_const (cross b q))
   convert h using 1
-  · rfl
-  · norm_num [Nat.reduceSub]
-    <;> ring
+  norm_num
+  <;> ring
 
 theorem rot_cross_hasDerivAt (b : Bool) (t : ℝ) (q : Q) :
     HasDerivAt (fun u => cross b (rot b u q)) (2*T (rot b t q)-1) t := by
@@ -102,15 +101,15 @@ theorem rot_cross_hasDerivAt (b : Bool) (t : ℝ) (q : Q) :
   have h := (((hc.pow 2).sub (hs.pow 2)).mul_const (cross b q)).add
     ((hs.mul hc).mul_const (2*T q-1))
   convert h using 1
-  · rfl
-  · norm_num [Nat.reduceSub]
-    <;> linear_combination (Real.sin_sq_add_cos_sq t)
+  norm_num
+  <;> linear_combination (Real.sin_sq_add_cos_sq t)
 
 theorem cross_abs_le (b : Bool) (q : Q) : |cross b q| ≤ 1 := by
   have h := cross_square q
   have hT := T_range q
   have hc : (cross b q)^2 ≤ 1 := by
-    cases b <;> simp [cross] <;>
+    cases b <;> change _ ≤ (1:ℝ) <;>
+      simp only [cross, Bool.false_eq_true, ite_false, ite_true] <;>
       nlinarith [hT.2,sq_nonneg (T q),sq_nonneg (J q),sq_nonneg (K q)]
   rw [← sq_abs] at hc
   by_contra! hh
