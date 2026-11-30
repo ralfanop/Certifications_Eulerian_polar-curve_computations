@@ -309,8 +309,11 @@ theorem isolate_monomial (n k : ℕ) (W : Submodule ℂ Seq)
           exact isolate_zero n js v j hm
         · exact hsub hu j (by omega)
       simp [monomial,hj,hz,Pi.smul_apply,smul_eq_mul]
-  have hv' := W.smul_mem ((u k)⁻¹) hu
-  rw [hu_eq,smul_smul,inv_mul_cancel₀ hn,one_smul] at hv'
+  have hu' : (u k) • monomial k ∈ W := by
+    rw [← hu_eq]
+    exact hu
+  have hv' := W.smul_mem ((u k)⁻¹) hu'
+  rw [smul_smul,inv_mul_cancel₀ hn,one_smul] at hv'
   exact hv'
 
 theorem descend_monomial (W : Submodule ℂ Seq)
