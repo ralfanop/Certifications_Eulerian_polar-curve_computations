@@ -2,8 +2,8 @@ number|label|status|anchor|boundary
 1|eq:fundamental|unreviewed|-|Clause-level matching not yet performed.
 2|editorial-m14-135-2|unreviewed|-|Clause-level matching not yet performed.
 3|eq:point|unreviewed|-|Clause-level matching not yet performed.
-4|editorial-m14-141-2|unreviewed|-|Clause-level matching not yet performed.
-5|editorial-m14-141-3|unreviewed|-|Clause-level matching not yet performed.
+4|editorial-m14-141-2|anchor|Section67ScalarCertificate:a_eq|Exact a=1/sqrt(8), via the equivalent positive radical 1/(2 sqrt(2)).
+5|editorial-m14-141-3|anchor|Section67ScalarCertificate:z0_eq|Exact z0=2 i a.
 6|eq:Bfactor-def|unreviewed|-|Clause-level matching not yet performed.
 7|editorial-m14-160-2|unreviewed|-|Clause-level matching not yet performed.
 8|eq:Bfactor-real|unreviewed|-|Clause-level matching not yet performed.
@@ -12,30 +12,30 @@ number|label|status|anchor|boundary
 11|eq:eulerian-poles|unreviewed|-|Clause-level matching not yet performed.
 12|eq:eulerian-pole-separation|unreviewed|-|Clause-level matching not yet performed.
 13|eq:dominant-pole-modulus|unreviewed|-|Clause-level matching not yet performed.
-14|eq:companion-constants|unreviewed|-|Clause-level matching not yet performed.
+14|eq:companion-constants|anchor|Section67ScalarCertificate:z1_eq_two_mul_z0;Section67ScalarCertificate:z1_eq|Exact doubling and companion imaginary value.
 15|eq:ultra-density|unreviewed|-|Clause-level matching not yet performed.
 16|eq:ultra-eulerian|unreviewed|-|Clause-level matching not yet performed.
 17|eq:ultra-eulerian-fourier|unreviewed|-|Clause-level matching not yet performed.
-18|eq:D-eigen|unreviewed|-|Clause-level matching not yet performed.
-19|eq:D-def|unreviewed|-|Clause-level matching not yet performed.
+18|eq:D-eigen|anchor|GegenbauerSpectralRealisation:DClosed_e;GegenbauerSpectralRealisation:eB_polynomial|Actual closed Legendre eigenbasis; compare printed polynomial normalisation.
+19|eq:D-def|anchor|GegenbauerSpectralRealisation:DClosed_domain_iff;GegenbauerSpectralRealisation:DClosed_hasSum|Actual spectral domain and expansion, with eigenvalues n(n+1).
 20|eq:prelim-bernoulli|unreviewed|-|Clause-level matching not yet performed.
 21|eq:parry-beta-n|unreviewed|-|Clause-level matching not yet performed.
 22|eq:prelim-parry-discriminant|unreviewed|-|Clause-level matching not yet performed.
 23|eq:prelim-typeB|unreviewed|-|Clause-level matching not yet performed.
 24|eq:sonine-watson|unreviewed|-|Clause-level matching not yet performed.
 25|eq:spheroidal-sp|partial|M14DLMFIntrinsicSimplicity:regular_spectrum_complete|Real normalization exists; ordered DLMF enumeration and compact resolvent still require separate comparison.
-26|eq:euler-prod|unreviewed|-|Clause-level matching not yet performed.
-27|eq:euler-prod-cosh|unreviewed|-|Clause-level matching not yet performed.
-28|eq:duplication|unreviewed|-|Clause-level matching not yet performed.
+26|eq:euler-prod|anchor|Section67ScalarCertificate:hasProd_sinh|Actual infinite product with nonzero x; zero endpoint interpreted by continuity.
+27|eq:euler-prod-cosh|anchor|Section67ScalarCertificate:hasProd_cosh|Actual infinite product with nonzero x; zero case trivial.
+28|eq:duplication|anchor|Section67ScalarCertificate:rE_two_mul|Entire complex doubling identity.
 29|eq:singular-modulus|unreviewed|-|Clause-level matching not yet performed.
 30|eq:class-no|unreviewed|-|Clause-level matching not yet performed.
-31|eq:main-value|unreviewed|-|Clause-level matching not yet performed.
+31|eq:main-value|partial|Section67ScalarCertificate:rE_z0|Exact Eulerian value; Bessel, hypergeometric and factorial-series links need other anchors.
 32|eq:tail-bound|unreviewed|-|Clause-level matching not yet performed.
 33|eq:numeric|unreviewed|-|Clause-level matching not yet performed.
-34|eq:pair-summary|unreviewed|-|Clause-level matching not yet performed.
+34|eq:pair-summary|anchor|Section67ScalarCertificate:S_z0;Section67ScalarCertificate:S_z1;Section67ScalarCertificate:z1_eq_two_mul_z0|Both inversion identities and doubling.
 35|eq:pair-summary-j|unreviewed|-|Clause-level matching not yet performed.
-36|eq:pair-summary-difference|unreviewed|-|Clause-level matching not yet performed.
-37|eq:sphere-integral|unreviewed|-|Clause-level matching not yet performed.
+36|eq:pair-summary-difference|anchor|Section67ScalarCertificate:pair_difference|Exact positive real companion difference.
+37|eq:sphere-integral|partial|BlochMeasureCertificate:partition_special;BlochMeasureCertificate:lintegral_axial|Chart probability integral and axial law; intrinsic sphere-area identification remains to compare.
 38|eq:sphere-I0-angular|unreviewed|-|Clause-level matching not yet performed.
 39|eq:sonine-def|unreviewed|-|Clause-level matching not yet performed.
 40|eq:radial-operators|unreviewed|-|Clause-level matching not yet performed.
@@ -52,55 +52,55 @@ number|label|status|anchor|boundary
 51|editorial-m14-449-3|unreviewed|-|Clause-level matching not yet performed.
 52|eq:eulerian-ode|unreviewed|-|Clause-level matching not yet performed.
 53|eq:green-real|unreviewed|-|Clause-level matching not yet performed.
-54|eq:partition|unreviewed|-|Clause-level matching not yet performed.
-55|eq:langevin-definition|unreviewed|-|Clause-level matching not yet performed.
-56|eq:partition-special|unreviewed|-|Clause-level matching not yet performed.
-57|eq:partition-langevin-special|unreviewed|-|Clause-level matching not yet performed.
-58|eq:var|unreviewed|-|Clause-level matching not yet performed.
+54|eq:partition|partial|BlochMeasureCertificate:partition_function|Normalised spherical partition integral in the chart; factor 4 pi and intrinsic area transport.
+55|eq:langevin-definition|partial|EulerianLegendreDuality:profile_log_deriv_eq;Section67ScalarCertificate:hasDerivAt_Lval|Logarithmic derivative and Langevin function via profile; compare definitions and zero extension.
+56|eq:partition-special|anchor|Section67ScalarCertificate:rE_z0;BlochMeasureCertificate:partition_special|Exact value of the normalised partition at the special point; sphere chart normalisation recorded.
+57|eq:partition-langevin-special|partial|Section67ScalarCertificate:one_div_a;Section67ScalarCertificate:hasDerivAt_Lval|Exact reciprocal and Langevin definition; check specialisation.
+58|eq:var|partial|Section67ScalarCertificate:hasDerivAt_Lval;Section67ScalarCertificate:a_sq|Derivative expression and a squared; intrinsic variance identification separate.
 59|eq:vmf-marginal|unreviewed|-|Clause-level matching not yet performed.
 60|editorial-m14-500-2|unreviewed|-|Clause-level matching not yet performed.
-61|eq:magnetisation|unreviewed|-|Clause-level matching not yet performed.
-62|eq:magnetisation-variance|unreviewed|-|Clause-level matching not yet performed.
-63|eq:descent-spins|unreviewed|-|Clause-level matching not yet performed.
-64|eq:descent-variance|unreviewed|-|Clause-level matching not yet performed.
+61|eq:magnetisation|partial|Theorem42Certificate:quasiPower_mean;Theorem42Certificate:tilt_mean|Exact leading mean and tilted derivative; finite-n quasi-power remainder not established by these declarations.
+62|eq:magnetisation-variance|partial|Theorem42Certificate:meanField_hasDerivAt;Theorem42Certificate:tilt_variance|Leading variance derivative; uniform exponential error still to match.
+63|eq:descent-spins|anchor|Theorem42Certificate:spin_corr_adjacent;Theorem42Certificate:spin_corr_disjoint|Exact adjacent and disjoint permutation-spin correlations.
+64|eq:descent-variance|anchor|Theorem42Certificate:descent_variance|Exact finite permutation descent variance, with index shift.
 65|eq:descent-kernel-def|unreviewed|-|Clause-level matching not yet performed.
 66|eq:descent-kernel-bernoulli|unreviewed|-|Clause-level matching not yet performed.
-67|eq:descent-kernel|unreviewed|-|Clause-level matching not yet performed.
-68|eq:harper-fields|unreviewed|-|Clause-level matching not yet performed.
+67|eq:descent-kernel|anchor|Theorem42Certificate:descent_kernel|Complex analytic identity on its nonpole domain.
+68|eq:harper-fields|anchor|Theorem42Certificate:ising_field|Exact logistic field representation; negative roots are an explicit premise.
 69|editorial-m14-541-2|unreviewed|-|Clause-level matching not yet performed.
 70|eq:langevin-values|unreviewed|-|Clause-level matching not yet performed.
 71|eq:langevin-variance|unreviewed|-|Clause-level matching not yet performed.
 72|eq:langevin-riccati|unreviewed|-|Clause-level matching not yet performed.
 73|eq:painleve-three|unreviewed|-|Clause-level matching not yet performed.
-74|eq:eulerian-legendre-dual|unreviewed|-|Clause-level matching not yet performed.
-75|eq:eulerian-legendre-normalisation|unreviewed|-|Clause-level matching not yet performed.
-76|eq:eulerian-legendre-derivatives|unreviewed|-|Clause-level matching not yet performed.
-77|eq:eulerian-legendre-curvature|unreviewed|-|Clause-level matching not yet performed.
-78|eq:eulerian-legendre-origin-curvature|unreviewed|-|Clause-level matching not yet performed.
-79|eq:cross-legendreI|unreviewed|-|Clause-level matching not yet performed.
+74|eq:eulerian-legendre-dual|partial|EulerianLegendreDuality:conjugate_eq_of_support|Support identity for the supremum; actual global supporting point to compare.
+75|eq:eulerian-legendre-normalisation|anchor|EulerianLegendreDuality:profile_zero|Exact value of extended profile at zero.
+76|eq:eulerian-legendre-derivatives|partial|EulerianLegendreDuality:envelope_derivative|Envelope derivative from a differentiable inverse; inverse construction to compare.
+77|eq:eulerian-legendre-curvature|partial|EulerianLegendreDuality:curvature_reciprocal;EulerianLegendreDuality:curvature_positive_of_ne|Reciprocal curvature and positivity away from zero; global inverse and origin clauses.
+78|eq:eulerian-legendre-origin-curvature|partial|EulerianLegendreOrigin:profile_second_deriv_zero;EulerianLegendreOrigin:langevin_hasDerivAt_zero;EulerianLegendreDuality:reciprocal_origin|Origin derivative 1/3 and its reciprocal; identify derivative of actual conjugate.
+79|eq:cross-legendreI|anchor|EulerianLegendreManuscriptRate:manuscriptRate_order_six_bound|Quantified sixth-order remainder for manuscript rate.
 80|eq:cross-legendreV|unreviewed|-|Clause-level matching not yet performed.
 81|eq:cross-legendrelim|unreviewed|-|Clause-level matching not yet performed.
 82|eq:superpara-coupling|unreviewed|-|Clause-level matching not yet performed.
-83|eq:spin-ratio|unreviewed|-|Clause-level matching not yet performed.
-84|eq:spin-critical|unreviewed|-|Clause-level matching not yet performed.
-85|eq:spin-critical-ideal|unreviewed|-|Clause-level matching not yet performed.
-86|eq:spin-critical-reference|unreviewed|-|Clause-level matching not yet performed.
-87|eq:spin-cumulant|unreviewed|-|Clause-level matching not yet performed.
-88|eq:spin-probability|unreviewed|-|Clause-level matching not yet performed.
-89|eq:spin-q|unreviewed|-|Clause-level matching not yet performed.
-90|eq:spin-log-quantitative|unreviewed|-|Clause-level matching not yet performed.
-91|eq:spin-log-asymptotic|unreviewed|-|Clause-level matching not yet performed.
-92|eq:spin-P|unreviewed|-|Clause-level matching not yet performed.
-93|eq:spin-A|unreviewed|-|Clause-level matching not yet performed.
-94|eq:spin-deficit|unreviewed|-|Clause-level matching not yet performed.
-95|eq:spin-log-exact|unreviewed|-|Clause-level matching not yet performed.
-96|eq:spin-legendre-edge|unreviewed|-|Clause-level matching not yet performed.
-97|eq:classical-dual-bound|unreviewed|-|Clause-level matching not yet performed.
-98|eq:spin-fisher-metric|unreviewed|-|Clause-level matching not yet performed.
-99|eq:spin-fisher-exponential|unreviewed|-|Clause-level matching not yet performed.
-100|eq:spin-fisher-distance|unreviewed|-|Clause-level matching not yet performed.
-101|eq:spin-fisher-bound|unreviewed|-|Clause-level matching not yet performed.
-102|eq:spin-variance-bound|unreviewed|-|Clause-level matching not yet performed.
+83|eq:spin-ratio|partial|EulerianSpinThreshold:spinRatio_gt_one|Definition of spinRatio in the same module is the displayed radical; theorem supplies its domain property.
+84|eq:spin-critical|partial|EulerianSpinThreshold:critical_exact;EulerianSpinThreshold:threshold_exact|critical defined by the printed inverse Langevin formula; certified threshold identity.
+85|eq:spin-critical-ideal|partial|EulerianSpinThreshold:critical_exact;EulerianSpinThreshold:spinRatio_gt_one|Specialisation to the ideal spin ratio; reciprocal radical algebra to match.
+86|eq:spin-critical-reference|anchor|EulerianSpinThreshold:spin_reference_exact|Exact rationalisation.
+87|eq:spin-cumulant|anchor|EulerianSpinLaw:actual_partition|Actual finite Zeeman log-partition with n=2J.
+88|eq:spin-probability|partial|EulerianSpinLaw:logProbability_hasDerivAt;EulerianSpinLaw:raw_zero_pos|Probability ratio appears in the definition of logProbability; derivative and positive normalisation.
+89|eq:spin-q|partial|EulerianSpinCompletion:q_eq_mean;EulerianSpinLaw:logPartition_hasDerivAt|Equality q=K'/J; comparison with explicit Brillouin closed form still needed.
+90|eq:spin-log-quantitative|anchor|EulerianSpinCompletion:quantitative_inverse|Explicit inverse bound with n=2J.
+91|eq:spin-log-asymptotic|anchor|EulerianSpinCompletion:quantitative_inverse|Explicit linear bound implies printed one-sided O(1-q) for fixed spin.
+92|eq:spin-P|partial|EulerianSpinLaw:P_zero;EulerianSpinLaw:P_ge_one|Exact finite polynomial is defined as P; listed theorems verify its zero and positivity.
+93|eq:spin-A|partial|EulerianSpinLaw:A_zero;EulerianSpinLaw:moment_factor|Exact finite polynomial is defined as A; moment factorisation confirms indexing.
+94|eq:spin-deficit|anchor|EulerianSpinLaw:scaled_deficit|Exact scaled deficit with r=exp(-t).
+95|eq:spin-log-exact|anchor|EulerianSpinLaw:log_saturation_identity|Exact logarithmic identity.
+96|eq:spin-legendre-edge|anchor|EulerianSpinLaw:endpoint_conjugate|Exact endpoint supremum for finite Zeeman law.
+97|eq:classical-dual-bound|anchor|EulerianSpinCompletion:classical_conjugate_lower|Exact classical conjugate lower bound.
+98|eq:spin-fisher-metric|anchor|EulerianSpinLaw:fisher_eq_variance;EulerianSpinLaw:fisher_positive;EulerianSpinLaw:mean_hasDerivAt|Actual score-square Fisher metric, positive variance and second derivative.
+99|eq:spin-fisher-exponential|anchor|EulerianSpinCompletion:fisher_exponential_bound|Quantified exponential estimate for t>=0.
+100|eq:spin-fisher-distance|partial|EulerianSpinCompletion:fisher_length_bound;EulerianSpinCompletion:saturation_distance_bound|Distance defined as supremum of finite lengths; equality with improper integral needs comparison.
+101|eq:spin-fisher-bound|anchor|EulerianSpinCompletion:saturation_distance_bound|Explicit distance bound for nonnegative t.
+102|eq:spin-variance-bound|anchor|EulerianSpinCompletion:variance_center_bound;EulerianSpinCompletion:fisher_exponential_bound;EulerianSpinLaw:fisher_eq_variance|Both upper bounds, with t>=0 for the last estimate.
 103|eq:binary-product|unreviewed|-|Clause-level matching not yet performed.
 104|eq:binary-langevin|unreviewed|-|Clause-level matching not yet performed.
 105|eq:binary-variance|unreviewed|-|Clause-level matching not yet performed.
@@ -112,8 +112,8 @@ number|label|status|anchor|boundary
 111|eq:gram-commutation|unreviewed|-|Clause-level matching not yet performed.
 112|eq:gram-nuclear|unreviewed|-|Clause-level matching not yet performed.
 113|editorial-m14-723-2|unreviewed|-|Clause-level matching not yet performed.
-114|eq:gram-ibp|unreviewed|-|Clause-level matching not yet performed.
-115|eq:gram-domain-check|unreviewed|-|Clause-level matching not yet performed.
+114|eq:gram-ibp|partial|GegenbauerSpectralRealisation:coeff_DClosed|Closed-domain coefficient identity; smooth differential expression and integration by parts require exact bridge.
+115|eq:gram-domain-check|partial|GegenbauerSpectralRealisation:DClosed_domain_iff;GegenbauerSpectralRealisation:DClosed_hasSum|Domain and spectral expansion; Parseval equality for displayed smooth expression to compare.
 116|eq:gram-commutation-core|unreviewed|-|Clause-level matching not yet performed.
 117|eq:gram-commutation-core-end|unreviewed|-|Clause-level matching not yet performed.
 118|eq:gram-boundary|unreviewed|-|Clause-level matching not yet performed.
@@ -135,8 +135,8 @@ number|label|status|anchor|boundary
 134|eq:m14-hopf-determinant|unreviewed|-|Clause-level matching not yet performed.
 135|eq:m14-hopf-trace|unreviewed|-|Clause-level matching not yet performed.
 136|eq:m14-hopf-lap-explicit|partial|M14HopfFeffermanChart:axial_laplacian|Local coordinate formula; verify full operator context.
-137|eq:m14-feffer-map|unreviewed|-|Clause-level matching not yet performed.
-138|editorial-m14-907-2|unreviewed|-|Clause-level matching not yet performed.
+137|eq:m14-feffer-map|partial|M14FeffermanGlobal:phi_left_inverse;M14FeffermanGlobal:phi_right_inverse|Actual circle-quaternion map phi and inverse; check phase sign convention against printed tau parametrisation.
+138|editorial-m14-907-2|partial|M14FeffermanGlobal:phi_measurePreserving|Measure-preserving map established; induced pullback operator and its domain still to construct.
 139|eq:m14-feffer-homothety|partial|M14HopfFeffermanChart:pulledMetric_inverse|Metric chart computation only; not global metric transport.
 140|eq:m14-feffer-operators|partial|M14HopfFeffermanChart:fefferman_symbol|Principal symbol only.
 141|editorial-m14-924-2|unreviewed|-|Clause-level matching not yet performed.
@@ -144,24 +144,24 @@ number|label|status|anchor|boundary
 143|eq:m14-feffer-commutes|unreviewed|-|Clause-level matching not yet performed.
 144|editorial-m14-933-2|unreviewed|-|Clause-level matching not yet performed.
 145|eq:m14-feffer-shift|unreviewed|-|Clause-level matching not yet performed.
-146|eq:A-def|unreviewed|-|Clause-level matching not yet performed.
+146|eq:A-def|partial|M14DifferentialGreen:green_second;M14DifferentialGreen:dirichlet_boundary|Actual classical differential inverse on unit interval; W2,2 domain and arbitrary L remain open.
 147|eq:A-spec|partial|M14DifferentialModes:dMode_eigen|Classical eigenmodes on the unit interval established; completeness, arbitrary L and closed differential domain open.
-148|eq:B-def|unreviewed|-|Clause-level matching not yet performed.
+148|eq:B-def|partial|M14DifferentialGreen:green_second;M14DifferentialGreen:mixed_boundary|Actual classical mixed differential inverse; closed W2,2 domain remains open.
 149|eq:B-spec|partial|M14DifferentialModes:dnMode_eigen|Classical DN eigenmodes established; spectral completeness and closed differential domain open.
 150|eq:det-all|partial|M14RelativeZetaInfinite:dirichlet_relativeDet|Infinite relative spectral zeta derivative and determinant established for the Dirichlet sequence; individual operator zeta determinants and differential realization require comparison.
 151|eq:det-cosh|partial|M14RelativeZetaInfinite:mixed_relativeDet|Infinite relative spectral zeta derivative and determinant established for the DN sequence; individual operator zeta determinants and differential realization require comparison.
-152|eq:det-special|unreviewed|-|Clause-level matching not yet performed.
-153|eq:trace-master|unreviewed|-|Clause-level matching not yet performed.
-154|eq:trace-tanh|unreviewed|-|Clause-level matching not yet performed.
-155|eq:trace-square|unreviewed|-|Clause-level matching not yet performed.
-156|eq:trace-special|unreviewed|-|Clause-level matching not yet performed.
+152|eq:det-special|partial|Section67ScalarCertificate:eq73;M14RelativeZetaInfinite:dirichlet_relativeDet|Special Euler product and relative spectral determinant; individual zeta determinant ratio and differential inverse bridge remain.
+153|eq:trace-master|partial|Section67ScalarCertificate:trace_master|Exact scalar spectral trace identity; differential operator trace equivalence not yet established.
+154|eq:trace-tanh|partial|Section67ScalarCertificate:trace_tanh|Exact scalar mixed spectral trace identity; differential operator trace bridge open.
+155|eq:trace-square|partial|Section67ScalarCertificate:trace_square;Section67ScalarCertificate:hasDerivAt_Lval|Exact scalar derivative and squared spectral trace; differential bridge open.
+156|eq:trace-special|partial|Section67ScalarCertificate:trace_special;Section67ScalarCertificate:TD_a_series|Exact scalar spectral trace at a; differential bridge open.
 157|eq:trace-special-numeric|unreviewed|-|Clause-level matching not yet performed.
-158|eq:trace-B-special|unreviewed|-|Clause-level matching not yet performed.
+158|eq:trace-B-special|partial|Section67ScalarCertificate:trace_B_special;Section67ScalarCertificate:TDN_a_series|Exact mixed spectral trace at a; differential bridge open.
 159|eq:trace-B-special-numeric|unreviewed|-|Clause-level matching not yet performed.
-160|eq:trace-sum|unreviewed|-|Clause-level matching not yet performed.
-161|eq:trace-sum-B|unreviewed|-|Clause-level matching not yet performed.
-162|eq:hs2|unreviewed|-|Clause-level matching not yet performed.
-163|eq:hs2-trace|unreviewed|-|Clause-level matching not yet performed.
+160|eq:trace-sum|anchor|Section67ScalarCertificate:trace_master;EulerianLegendreDuality:profile_log_deriv_eq;Section67ScalarCertificate:summable_tdTerm|Actual summable series and derivative of log profile on positive x, using positive profile.
+161|eq:trace-sum-B|partial|Section67ScalarCertificate:trace_tanh;Section67ScalarCertificate:TDN_eq|Exact hyperbolic tangent series; derivative of log cosh is standard calculus but separate displayed derivative to match.
+162|eq:hs2|partial|Section67ScalarCertificate:QD_a_series;Section67ScalarCertificate:summable_qdTerm|Actual squared spectral sum, not yet differential Hilbert-Schmidt norm.
+163|eq:hs2-trace|partial|Section67ScalarCertificate:hs2_special|Exact scalar squared trace identity; differential operator trace and norm equivalence remain.
 164|eq:hs2-value|unreviewed|-|Clause-level matching not yet performed.
 165|eq:zeta-expansion|unreviewed|-|Clause-level matching not yet performed.
 166|eq:zeta-terms|unreviewed|-|Clause-level matching not yet performed.
@@ -171,12 +171,12 @@ number|label|status|anchor|boundary
 170|eq:stirling-dirichlet|anchor|StirlingBinetFactorialIdentification:normalizedSpectralRemainder_factorial|Check full printed formula against theorem type.
 171|eq:stirling-mobius-series|anchor|StirlingBinetFactorialIdentification:factorial_mobius_sine_identity|Check normalization and all printed clauses.
 172|eq:mobius-dirichlet-exact|anchor|StirlingBinetFactorialIdentification:factorial_mobius_sine_identity|Check normalization and all printed clauses.
-173|eq:modular-duplication|unreviewed|-|Clause-level matching not yet performed.
-174|eq:det-factorisation|unreviewed|-|Clause-level matching not yet performed.
-175|eq:companion-profile|unreviewed|-|Clause-level matching not yet performed.
-176|eq:companion-langevin|unreviewed|-|Clause-level matching not yet performed.
-177|eq:companion-variance|unreviewed|-|Clause-level matching not yet performed.
-178|eq:companion-traces|unreviewed|-|Clause-level matching not yet performed.
+173|eq:modular-duplication|anchor|Section67ScalarCertificate:eq91|Exact inversion and doubling at the special point.
+174|eq:det-factorisation|partial|Section67ScalarCertificate:eq92;Section67ScalarCertificate:det_split|Exact product factorisation; actual differential Fredholm parity split to compare.
+175|eq:companion-profile|partial|M14RelativeZetaInfinite:dirichlet_relativeDet;Section67ScalarCertificate:rE_z1|Exact relative spectral determinant at b; individual zeta determinant ratio still open.
+176|eq:companion-langevin|anchor|Section67ScalarCertificate:eq94|Exact companion Langevin duplication.
+177|eq:companion-variance|partial|Section67ScalarCertificate:eq95|Exact scalar variance-function duplication; intrinsic variance interpretation to compare.
+178|eq:companion-traces|partial|Section67ScalarCertificate:eq96;Section67ScalarCertificate:TD_b_series;Section67ScalarCertificate:TDN_a_series|Exact spectral trace split; differential operator identification remains.
 179|eq:kappa-network|unreviewed|-|Clause-level matching not yet performed.
 180|eq:kappa-network-B|unreviewed|-|Clause-level matching not yet performed.
 181|eq:companion-r-num|unreviewed|-|Clause-level matching not yet performed.
@@ -202,44 +202,44 @@ number|label|status|anchor|boundary
 201|eq:magnetic-mean|partial|Section74HeatMomentLimit:iteratedDeriv_heat_eq_moment|Termwise heat-series derivatives; physical trace identification and normalized magnetic moment limit not yet established.
 202|eq:magnetic-variance|partial|Section74HeatMomentLimit:iteratedDeriv_heat_eq_moment|Termwise second derivatives; normalized magnetic variance limit requires operator and asymptotic bridge.
 203|eq:magnetic-duplication|unreviewed|-|Clause-level matching not yet performed.
-204|eq:covering-E|unreviewed|-|Clause-level matching not yet performed.
-205|eq:covering-factor|unreviewed|-|Clause-level matching not yet performed.
-206|eq:covering-invariance|unreviewed|-|Clause-level matching not yet performed.
-207|eq:covering-parity|unreviewed|-|Clause-level matching not yet performed.
-208|eq:covering-exact|unreviewed|-|Clause-level matching not yet performed.
-209|eq:covering-actions|unreviewed|-|Clause-level matching not yet performed.
-210|eq:covering-dilation|unreviewed|-|Clause-level matching not yet performed.
-211|eq:mt-constant|unreviewed|-|Clause-level matching not yet performed.
+204|eq:covering-E|partial|Section89Certificate:rE_factor|Infinite product for complex q via square map; actual Fredholm determinant identification separate.
+205|eq:covering-factor|anchor|Section89Certificate:rE_factor|Exact factorisation through q=τ²/2 with product defined by finite limits.
+206|eq:covering-invariance|anchor|Section89Certificate:rE_neg|Exact evenness.
+207|eq:covering-parity|partial|Section89Certificate:lift_parity;Section89Certificate:winding_double|Parity for explicit exponential lift and winding increment; full covering path lift to compare.
+208|eq:covering-exact|partial|Section89Certificate:deck;Section89Certificate:winding_double;Section89Certificate:lift_parity|Deck and winding algebra; fundamental-group exact sequence remains to be assembled.
+209|eq:covering-actions|anchor|Section89Certificate:Q_S|Exact inversion action for nonzero τ.
+210|eq:covering-dilation|anchor|Section89Certificate:Q_two_mul|Exact dilation action.
+211|eq:mt-constant|partial|Section89Certificate:mt_trace;Section89Certificate:mt_complex|C0 defined in source; exact trace and complex expression support its value.
 212|eq:mt-constant-num|unreviewed|-|Clause-level matching not yet performed.
-213|eq:mt-trace|unreviewed|-|Clause-level matching not yet performed.
+213|eq:mt-trace|partial|Section89Certificate:mt_trace;Section89Certificate:mt_complex|Exact scalar spectral and complex values; differential trace and remaining chain clauses to compare.
 214|eq:mt-series|unreviewed|-|Clause-level matching not yet performed.
-215|eq:mt-companion|unreviewed|-|Clause-level matching not yet performed.
-216|eq:mt-dn-trace|unreviewed|-|Clause-level matching not yet performed.
+215|eq:mt-companion|partial|Section89Certificate:mt_companion;Section89Certificate:A2_sum|Scalar companion trace split; actual operator A2/DN bridge open.
+216|eq:mt-dn-trace|partial|Section89Certificate:mt_companion;Section89Certificate:cot_sub_two_cot|Mixed scalar trace companion and cotangent identity; exact operator and tan relation to compare.
 217|eq:mt-companion-num|unreviewed|-|Clause-level matching not yet performed.
-218|eq:kw-selfdual-condition|unreviewed|-|Clause-level matching not yet performed.
-219|eq:kw-selfdual|unreviewed|-|Clause-level matching not yet performed.
+218|eq:kw-selfdual-condition|anchor|Section89Certificate:sinh_two_Kc|Exact self-duality condition.
+219|eq:kw-selfdual|partial|Section89Certificate:exp_two_Kc;Section89Certificate:sinh_two_Kc|Kc defined by log(1+sqrt2)/2; exact self-dual exponential identity.
 220|eq:kw-selfdual-num|unreviewed|-|Clause-level matching not yet performed.
-221|eq:kw-boundary|unreviewed|-|Clause-level matching not yet performed.
-222|eq:kw-boundary-tail|unreviewed|-|Clause-level matching not yet performed.
+221|eq:kw-boundary|partial|Section89Certificate:arcsine_moment|Exact arcsine moments; boundary integral and L/zeta ratio need further anchors.
+222|eq:kw-boundary-tail|partial|Section89Certificate:tanh_Kc;Section89Certificate:Zstar_quadratic|Exact algebraic boundary weight; L/zeta expression separate.
 223|eq:kw-boundary-point|unreviewed|-|Clause-level matching not yet performed.
-224|eq:kw-constants|unreviewed|-|Clause-level matching not yet performed.
-225|eq:kw-constants-cosh|unreviewed|-|Clause-level matching not yet performed.
-226|eq:kw-weight|unreviewed|-|Clause-level matching not yet performed.
-227|eq:kw-fields|unreviewed|-|Clause-level matching not yet performed.
-228|eq:kw-fields-H0|unreviewed|-|Clause-level matching not yet performed.
-229|eq:kw-fields-H1|unreviewed|-|Clause-level matching not yet performed.
-230|eq:paths-U7|unreviewed|-|Clause-level matching not yet performed.
-231|eq:paths-viete|unreviewed|-|Clause-level matching not yet performed.
+224|eq:kw-constants|anchor|Section89Certificate:tanh_two_Kc|Exact tanh at twice critical coupling.
+225|eq:kw-constants-cosh|anchor|Section89Certificate:cosh_two_Kc;Section89Certificate:tanh_two_Kc|Exact cosh and reciprocal b.
+226|eq:kw-weight|anchor|Section89Certificate:tanh_Kc|Exact critical weight and exponential.
+227|eq:kw-fields|anchor|Section89Certificate:arctan_z0|Exact complex arctangent identity.
+228|eq:kw-fields-H0|anchor|Section89Certificate:fields_Kc|Exact first field value.
+229|eq:kw-fields-H1|anchor|Section89Certificate:fields_Kc|Exact companion field value.
+230|eq:paths-U7|partial|Section89Certificate:U7_factor;Section89Certificate:U7_zeros;Section89Certificate:perron_P7|Exact Chebyshev factorisation and roots; actual path adjacency determinant to compare.
+231|eq:paths-viete|partial|Section89Certificate:viete_tendsto;Section89Certificate:viete_factors|Exact Viète limit and first factors; weighted tail identity separate Eq211VieteTail.
 232|eq:paths-I4|unreviewed|-|Clause-level matching not yet performed.
-233|eq:quartic|unreviewed|-|Clause-level matching not yet performed.
+233|eq:quartic|anchor|V14122Bernoulli:quartic|Exact rational polynomial Bernoulli expression.
 234|eq:quartic-roots|unreviewed|-|Clause-level matching not yet performed.
 235|eq:quartic-root-identity|unreviewed|-|Clause-level matching not yet performed.
 236|eq:quartic-root|unreviewed|-|Clause-level matching not yet performed.
 237|eq:quartic-root-num|unreviewed|-|Clause-level matching not yet performed.
-238|eq:bender-poly|unreviewed|-|Clause-level matching not yet performed.
-239|eq:bender-quartic|unreviewed|-|Clause-level matching not yet performed.
+238|eq:bender-poly|partial|V14122Krein:characteristic_determinant|Actual characteristic polynomial of the defined PT matrix; compare real/complex coefficient conventions.
+239|eq:bender-quartic|partial|V14122Krein:characteristic_determinant;V14122Krein:discriminant_scale|Characteristic determinant and discriminant under coupling relation; full scaling polynomial identity separate.
 240|eq:bender-scale|unreviewed|-|Clause-level matching not yet performed.
-241|eq:bender-coupling|unreviewed|-|Clause-level matching not yet performed.
+241|eq:bender-coupling|partial|V14122Krein:discriminant_scale|Uses printed coupling equality as premise; does not derive it.
 242|eq:bender-ratio|unreviewed|-|Clause-level matching not yet performed.
 243|eq:bender-hermitian|unreviewed|-|Clause-level matching not yet performed.
 244|eq:bender-hermitian-coupling|unreviewed|-|Clause-level matching not yet performed.
@@ -250,40 +250,40 @@ number|label|status|anchor|boundary
 249|eq:quartic-limit-left|unreviewed|-|Clause-level matching not yet performed.
 250|eq:quartic-limit-right|unreviewed|-|Clause-level matching not yet performed.
 251|eq:quartic-morse-components|unreviewed|-|Clause-level matching not yet performed.
-252|eq:green-count|unreviewed|-|Clause-level matching not yet performed.
-253|eq:green-hadamard|unreviewed|-|Clause-level matching not yet performed.
-254|eq:green-hyper|unreviewed|-|Clause-level matching not yet performed.
-255|eq:krein-boost|unreviewed|-|Clause-level matching not yet performed.
-256|eq:krein-geodesic|unreviewed|-|Clause-level matching not yet performed.
-257|eq:krein-product|unreviewed|-|Clause-level matching not yet performed.
-258|eq:krein-SE|unreviewed|-|Clause-level matching not yet performed.
-259|eq:krein-product-spectrum|unreviewed|-|Clause-level matching not yet performed.
+252|eq:green-count|partial|Section89Certificate:walk_count;Section89Certificate:arcsine_moment|Exact closed-walk coefficient combinatorics and arcsine moment; operator adjacency power identity remains to match.
+253|eq:green-hadamard|partial|Section89Certificate:walk_count|Exact coefficients; actual infinite-lattice resolvent series not established here.
+254|eq:green-hyper|partial|Section89Certificate:hyper_coeff|Exact hypergeometric coefficient identity; convergence and resolvent bridge separate.
+255|eq:krein-boost|partial|V14122Krein:boost_preserves|Explicit boost matrix defined in source; Krein preservation proved, matrix exponential identification separate.
+256|eq:krein-geodesic|anchor|V14122Krein:symmetry_conjugation|Exact conjugation with c=cosh t and s=sinh t, using double-angle identities.
+257|eq:krein-product|partial|V14122Krein:symmetry_product|Exact matrix product S(c,s)J; exponential identification separate.
+258|eq:krein-SE|partial|V14122Krein:special_square|Explicit special matrix S(sqrt2,1) and involution; parameter identification to compare.
+259|eq:krein-product-spectrum|partial|V14122Krein:symmetry_product|Exact matrix product; spectrum at special parameters needs direct eigenvalue declaration.
 260|eq:krein-angular-special|unreviewed|-|Clause-level matching not yet performed.
-261|eq:krein-z0|unreviewed|-|Clause-level matching not yet performed.
+261|eq:krein-z0|partial|V14122Krein:special_angular|Exact scalar angular relation; identify z0 and p.
 262|eq:krein-transvection-spectrum|unreviewed|-|Clause-level matching not yet performed.
 263|eq:krein-disk|unreviewed|-|Clause-level matching not yet performed.
 264|eq:krein-mobius|unreviewed|-|Clause-level matching not yet performed.
-265|eq:krein-curvature|unreviewed|-|Clause-level matching not yet performed.
-266|eq:krein-pt-H|unreviewed|-|Clause-level matching not yet performed.
-267|eq:krein-pt-W|unreviewed|-|Clause-level matching not yet performed.
-268|eq:krein-pt-adjoint|unreviewed|-|Clause-level matching not yet performed.
-269|eq:krein-pt-det|unreviewed|-|Clause-level matching not yet performed.
-270|eq:krein-pt-S|unreviewed|-|Clause-level matching not yet performed.
-271|eq:krein-pt-involution|unreviewed|-|Clause-level matching not yet performed.
+265|eq:krein-curvature|partial|V14122Krein:angular_curvature|Exact Lie-algebra curvature expression; geometric curvature convention and global model to compare.
+266|eq:krein-pt-H|partial|V14122Krein:characteristic_determinant;V14122Krein:indefinite_adjoint|Actual H matrix is defined and characteristic determinant/adjoint proved; compare printed block entries.
+267|eq:krein-pt-W|partial|V14122Krein:indefinite_adjoint;V14122Krein:gram_factorization|Actual W matrix defined and adjoint verified; compare printed block entries.
+268|eq:krein-pt-adjoint|anchor|V14122Krein:indefinite_adjoint|Exact indefinite adjoint identity.
+269|eq:krein-pt-det|anchor|V14122Krein:characteristic_determinant|Actual 4x4 characteristic determinant.
+270|eq:krein-pt-S|partial|V14122Krein:numerator_identity;V14122Krein:numerator_square|Exact numerator; division by Delta and involution scope to compare.
+271|eq:krein-pt-involution|anchor|V14122Krein:numerator_square|Actual matrix square identity with discriminant factor.
 272|eq:krein-pt-normalised|unreviewed|-|Clause-level matching not yet performed.
 273|eq:krein-pt-ratio|unreviewed|-|Clause-level matching not yet performed.
-274|eq:bloch-def|unreviewed|-|Clause-level matching not yet performed.
-275|eq:bloch-theta|unreviewed|-|Clause-level matching not yet performed.
-276|eq:bloch-antipode|unreviewed|-|Clause-level matching not yet performed.
-277|eq:bloch-measure|unreviewed|-|Clause-level matching not yet performed.
-278|eq:spin-average|unreviewed|-|Clause-level matching not yet performed.
-279|eq:spin-average-z0|unreviewed|-|Clause-level matching not yet performed.
-280|eq:brillouin-def|unreviewed|-|Clause-level matching not yet performed.
-281|eq:brillouin-half|unreviewed|-|Clause-level matching not yet performed.
-282|eq:brillouin-half-m|unreviewed|-|Clause-level matching not yet performed.
-283|eq:brillouin-split|unreviewed|-|Clause-level matching not yet performed.
-284|eq:brillouin-product|unreviewed|-|Clause-level matching not yet performed.
-285|eq:parry-xe|unreviewed|-|Clause-level matching not yet performed.
+274|eq:bloch-def|partial|Section89Certificate:bloch_expectations;Section89Certificate:bloch_unit|Actual spinor expectation and unit norm; projective quotient construction to compare.
+275|eq:bloch-theta|partial|Section89Certificate:Θ_antiunitary;Section89Certificate:Θ_Θ|Explicit Theta defined in source; antiunitarity and square verified.
+276|eq:bloch-antipode|anchor|Section89Certificate:bloch_Θ|Exact antipodal spinor-coordinate identity.
+277|eq:bloch-measure|partial|BlochMeasureCertificate:map_bloch_coords;BlochMeasureCertificate:μFS_univ|Actual chart measure pushforward; global intrinsic sphere measure and CP1 transport separate.
+278|eq:spin-average|partial|BlochMeasureCertificate:partition_function|Exact normalised chart integral; global CP1 bridge remains.
+279|eq:spin-average-z0|partial|BlochMeasureCertificate:partition_special;Section67ScalarCertificate:rE_z0|Exact chart special integral and Eulerian value; global CP1 bridge remains.
+280|eq:brillouin-def|partial|Section89Certificate:Bril_half|General Bril defined in source; half-spin case certified.
+281|eq:brillouin-half|partial|Section89Certificate:thermal_trace;M14RelativeZetaInfinite:mixed_relativeDet|Exact scalar thermal trace and relative spectral determinant; actual differential Fredholm bridge remains.
+282|eq:brillouin-half-m|partial|Section89Certificate:Bril_half;Section67ScalarCertificate:trace_tanh|Exact Brillouin and scalar mixed spectral trace; differential operator identification separate.
+283|eq:brillouin-split|anchor|Section89Certificate:Bril_half;Section67ScalarCertificate:langevin_dup|Exact scalar Brillouin and Langevin doubling.
+284|eq:brillouin-product|anchor|Section89Certificate:product_split;Section89Certificate:thermal_trace|Exact partition and thermal trace product.
+285|eq:parry-xe|anchor|Section67ScalarCertificate:rE_z1|Exact companion value with b=1/sqrt2.
 286|eq:parry-root-bracket|unreviewed|-|Clause-level matching not yet performed.
 287|eq:parry-finite-word|unreviewed|-|Clause-level matching not yet performed.
 288|eq:parry-euler-word|unreviewed|-|Clause-level matching not yet performed.
@@ -300,39 +300,39 @@ number|label|status|anchor|boundary
 299|eq:parry-index-asymptotics|unreviewed|-|Clause-level matching not yet performed.
 300|eq:parry-rho-z1|unreviewed|-|Clause-level matching not yet performed.
 301|eq:parry-rho-z0|unreviewed|-|Clause-level matching not yet performed.
-302|eq:spin-R-catalan|unreviewed|-|Clause-level matching not yet performed.
-303|eq:spin-R-exact|unreviewed|-|Clause-level matching not yet performed.
-304|eq:spin-R-between|unreviewed|-|Clause-level matching not yet performed.
-305|eq:spin-R-exp|unreviewed|-|Clause-level matching not yet performed.
-306|eq:catalan-beta-density|unreviewed|-|Clause-level matching not yet performed.
-307|eq:catalan-beta-moment|unreviewed|-|Clause-level matching not yet performed.
-308|eq:catalan-F|unreviewed|-|Clause-level matching not yet performed.
-309|eq:catalan-spin-F|unreviewed|-|Clause-level matching not yet performed.
-310|eq:catalan-finite-remainder|unreviewed|-|Clause-level matching not yet performed.
-311|eq:catalan-weighted-W|unreviewed|-|Clause-level matching not yet performed.
-312|eq:catalan-R-series|unreviewed|-|Clause-level matching not yet performed.
-313|eq:catalan-jensen|unreviewed|-|Clause-level matching not yet performed.
-314|eq:catalan-order20|unreviewed|-|Clause-level matching not yet performed.
+302|eq:spin-R-catalan|partial|EulerianSpinSharpAsymptotics:reference_spin_eq;EulerianSpinThreshold:spin_reference_exact|Exact algebraic reference R_J defined as spinReference.
+303|eq:spin-R-exact|anchor|EulerianSpinSharpAsymptotics:threshold_correction;EulerianSpinSharpAsymptotics:reference_spin_eq|Exact threshold correction at ideal spin.
+304|eq:spin-R-between|anchor|EulerianSpinCatalanRemainder:spinCritical_gt_reference_sub_one;EulerianSpinSharpAsymptotics:threshold_lt_reference;EulerianSpinSharpAsymptotics:reference_spin_eq|Two strict bounds for J>=1/2.
+305|eq:spin-R-exp|anchor|EulerianSpinCatalanRemainder:spin_exponential_error|Exact positive exponential error bound.
+306|eq:catalan-beta-density|anchor|EulerianBetaPadeTransform:beta_density_exact;EulerianBetaPadeTransform:beta_half_threeHalf|Actual Beta(1/2,3/2) density with exact normalisation; interior 0<x<1.
+307|eq:catalan-beta-moment|anchor|EulerianQuaternionBetaIdentification:beta_catalan_moments;EulerianCatalanMomentBridge:catMoment_recurrence|Actual Beta moments and Catalan sequence.
+308|eq:catalan-F|anchor|EulerianQuaternionBetaIdentification:haarTransform_beta;EulerianQuaternionBetaIdentification:haarTransform_closed|Actual beta density transform and closed form on nonnegative s.
+309|eq:catalan-spin-F|partial|EulerianSpinSharpAsymptotics:reference_spin_eq;EulerianQuaternionBetaIdentification:haarTransform_closed|Algebraic spin reference and exact transform; printed combination 4J+2+F(1/J) needs direct rewrite.
+310|eq:catalan-finite-remainder|partial|EulerianStieltjesPade:weightedResolvent_split;EulerianQuaternionBetaIdentification:beta_angular_moments;EulerianBetaPadeTransform:weightedResolvent_half|Exact finite remainder in angular representation; weighted beta change-of-variables for every n to compare.
+311|eq:catalan-weighted-W|partial|EulerianStieltjesPade:weightedResolvent_recurrence;EulerianBetaPadeTransform:catalanBeta_setIntegral|Actual angular weighted integrals and general beta change-of-variables; identify printed weighted integral.
+312|eq:catalan-R-series|partial|EulerianCatalanMomentBridge:spinTaylor_catalan;EulerianCatalanMomentBridge:spin_catalan_total_error|Finite Catalan polynomial and error; printed infinite series and convergence range require separate proof.
+313|eq:catalan-jensen|partial|EulerianStieltjesPade:resolvent_tangent;EulerianStieltjesPade:resolvent_chord|Pointwise Jensen tangent and chord bounds; integrate against weighted beta law to obtain printed inequality.
+314|eq:catalan-order20|anchor|EulerianSpinCatalanRemainder:spin_order20_signed_error;EulerianCatalanMomentBridge:spinTaylor_catalan|Exact signed order-20 error bound and coefficient normalisation.
 315|eq:catalan-asymptotic-limit|anchor|EulerianPrintedAsymptoticLimits:spin_catalan_signed_asymptotic|Exact asymptotic anchor #788.
-316|eq:catalan-fixedpoint|unreviewed|-|Clause-level matching not yet performed.
-317|eq:catalan-pade-rec|unreviewed|-|Clause-level matching not yet performed.
-318|eq:catalan-continuant|unreviewed|-|Clause-level matching not yet performed.
-319|eq:catalan-r|unreviewed|-|Clause-level matching not yet performed.
-320|eq:catalan-pade-closed|unreviewed|-|Clause-level matching not yet performed.
-321|eq:catalan-pade-error|unreviewed|-|Clause-level matching not yet performed.
-322|eq:catalan-pade-bound|unreviewed|-|Clause-level matching not yet performed.
-323|eq:catalan-jacobi-vec|unreviewed|-|Clause-level matching not yet performed.
-324|eq:catalan-jacobi-eig|unreviewed|-|Clause-level matching not yet performed.
+316|eq:catalan-fixedpoint|partial|EulerianQuaternionBetaIdentification:haarTransform_closed;EulerianQuaternionBetaIdentification:haarPadeParameter_inverse|Exact closed form and parameter inversion; quadratic fixed-point rewrite not separately declared.
+317|eq:catalan-pade-rec|partial|EulerianStieltjesPade:padeIter_closed;EulerianQuaternionBetaIdentification:haarPadeParameter_inverse|Actual recursive padeIter defined via r; parameter substitution yields printed recurrence.
+318|eq:catalan-continuant|anchor|EulerianPadeChebyshevPoles:pade_continuant;EulerianQuaternionBetaIdentification:haarPadeParameter_inverse|Exact continuant quotient in r parametrisation; use s conversion.
+319|eq:catalan-r|anchor|EulerianQuaternionBetaIdentification:haarPadeParameter_pos_lt_one;EulerianQuaternionBetaIdentification:haarPadeParameter_inverse|Exact parameter definition and range.
+320|eq:catalan-pade-closed|anchor|EulerianStieltjesPade:padeIter_closed|Exact closed convergent formula in r.
+321|eq:catalan-pade-error|anchor|EulerianStieltjesPade:padeIter_error|Exact signed finite error.
+322|eq:catalan-pade-bound|anchor|EulerianPisotPadeArithmetic:pade_geometric_bound|Exact geometric error estimate.
+323|eq:catalan-jacobi-vec|anchor|EulerianJacobiNormalization:normalizedJacobi_dot;EulerianJacobiNormalization:normalizedJacobi_resolution|Normalised sine vector defined in module; orthonormality and resolution verified.
+324|eq:catalan-jacobi-eig|anchor|EulerianJacobiNormalization:normalizedJacobi_eigenvector;EulerianJacobiSpectral:jacobiEigenvalue_injective|Actual finite Jacobi eigenvalues, distinctness.
 325|eq:catalan-jacobi-inverse|anchor|EulerianPrintedAsymptoticLimits:jacobi_matrix_pade_all_nonneg|All nonnegative s anchor #788.
 326|eq:catalan-jacobi-spectral|anchor|EulerianPrintedAsymptoticLimits:jacobi_pade_all_nonneg|All nonnegative s anchor #788.
-327|eq:catalan-green-column|unreviewed|-|Clause-level matching not yet performed.
+327|eq:catalan-green-column|partial|EulerianJacobiPadeIdentification:greenColumn_inside;EulerianJacobiPadeIdentification:greenColumn_equation;EulerianJacobiPadeIdentification:green_inverse_equation|Unnormalised column with opposite sign parameter t; check t=-sqrt(s), Q_N normalisation and complex equation.
 328|eq:catalan-pade-poles|anchor|EulerianPadePoleExhaustion:pade_poles_exhaustive_complex;EulerianPadePoleExhaustion:continuant_roots_simple|Exhaustive simple complex poles #794; check quotient cancellation separately.
-329|eq:catalan-pade-three|unreviewed|-|Clause-level matching not yet performed.
-330|eq:catalan-pisot-trace|unreviewed|-|Clause-level matching not yet performed.
-331|eq:catalan-pisot-r|unreviewed|-|Clause-level matching not yet performed.
+329|eq:catalan-pade-three|partial|EulerianPadeChebyshevPoles:contEval_four;EulerianPadeChebyshevPoles:pade_continuant|Denominator and general quotient exact; numerator at n=3 and s scaling require explicit rewrite.
+330|eq:catalan-pisot-trace|anchor|EulerianPisotPadeArithmetic:pisotTrace_eq|Exact integer trace sequence.
+331|eq:catalan-pisot-r|partial|EulerianPisotPadeArithmetic:pisot_parameter;EulerianPisotPadeArithmetic:pisot_conj_pos;EulerianQuaternionBetaIdentification:haarPadeParameter_inverse|Exact parameter relation m=2J+1; printed radical algebra and uniqueness to compare.
 332|eq:catalan-pisot-error|anchor|EulerianPrintedAsymptoticLimits:pisot_pade_error_limit|Exact normalized limit #788.
 333|eq:catalan-haar-law|anchor|EulerianQuaternionBetaIdentification:quaternionSquareLaw_eq_beta|Borel measure equality #769.
-334|eq:catalan-haar-map|anchor|EulerianQuaternionBetaIdentification:su2_traceSquare_eq_beta|SU(2) trace square #769.
-335|eq:catalan-haar-transform|anchor|EulerianQuaternionBetaIdentification:haarTransform_closed|Exact transform #769.
-336|eq:catalan-haar-mixed|unreviewed|-|Clause-level matching not yet performed.
-337|eq:catalan-haar-recurrence|unreviewed|-|Clause-level matching not yet performed.
+334|eq:catalan-haar-map|anchor|EulerianQuaternionSU2:quaternionMatrix_mul;EulerianQuaternionSU2:quaternionToSU2_injective;EulerianQuaternionSU2:quaternionToSU2_surjective|Actual explicit matrix defined in quaternionMatrix, group multiplication and bijectivity certified; replaces trace-square-only anchor.
+335|eq:catalan-haar-transform|anchor|EulerianQuaternionBetaIdentification:haarTransform_closed;EulerianQuaternionBetaIdentification:pade_tendsto_Haar_nonneg|Actual Haar transform and convergence for s>=0; both clauses anchored.
+336|eq:catalan-haar-mixed|anchor|EulerianQuaternionBetaMoments:quaternionMixedMoment_identity|Exact mixed moment identity.
+337|eq:catalan-haar-recurrence|anchor|EulerianQuaternionBetaMoments:quaternionRealMoment_recurrence|Exact moment recurrence.
