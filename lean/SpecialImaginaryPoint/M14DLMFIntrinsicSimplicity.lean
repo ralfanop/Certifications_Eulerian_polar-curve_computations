@@ -251,6 +251,68 @@ theorem regular_spectrum_complete (c : ℝ) (hc : 0 < c) :
       (fun x hx => by rw [expr_bridge,hl]; exact hode i x hx)
       (fun x hx => (expr_bridge c _ _ x).trans (he x hx)) (hn i)
 
+
+/-- Real projection commutes with the spheroidal differential expression:
+all its coefficients are real. This is a statement about the actual
+derivatives of the projected function, not formal symbols. -/
+theorem real_projection_solution (c l : ℝ) (w : ℝ → ℂ)
+    (hw : ContDiff ℝ 2 w)
+    (he : ∀ x ∈ Icc (-1:ℝ) 1, expr c l w x = 0) :
+    ContDiff ℝ 2 (fun x => ((w x).re : ℂ)) ∧
+      ∀ x ∈ Icc (-1:ℝ) 1, expr c l (fun t => ((w t).re : ℂ)) x = 0 := by
+  let P : ℂ →L[ℝ] ℂ := Complex.ofRealCLM.comp Complex.reCLM
+  have hP (z : ℂ) : P z = (z.re : ℂ) := rfl
+  have hp : ContDiff ℝ 2 (P ∘ w) := P.contDiff.comp hw
+  have hw2 : ContDiff ℝ (1+1) w := by norm_num; exact hw
+  have h1 : deriv (P ∘ w) = P ∘ deriv w := by
+    funext x
+    exact (P.hasFDerivAt.comp_hasDerivAt x
+      (hw.differentiable (by norm_num) x).hasDerivAt).deriv
+  have h2 : deriv (P ∘ deriv w) = P ∘ deriv (deriv w) := by
+    funext x
+    exact (P.hasFDerivAt.comp_hasDerivAt x
+      (hw2.deriv'.differentiable one_ne_zero x).hasDerivAt).deriv
+  change ContDiff ℝ 2 (P ∘ w) ∧
+    ∀ x ∈ Icc (-1:ℝ) 1, expr c l (P ∘ w) x = 0
+  refine ⟨hp, ?_⟩
+  intro x hx
+  have hr := congrArg Complex.re (he x hx)
+  unfold expr at hr ⊢
+  rw [h1,h2]
+  simp only [Function.comp_apply,hP]
+  apply Complex.ext
+  · simpa [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im] using hr
+  · simp [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
+
+/-- Every nonzero complex regular solution yields a nonzero real
+regular solution with the same characteristic value. Choose the real
+part unless it vanishes at a witness; otherwise rotate by I first.
+This is sufficient for the reality and nonvanishing fields of OblateInput. -/
+theorem regular_solution_real (c l : ℝ) (w : ℝ → ℂ)
+    (hw : ContDiff ℝ 2 w)
+    (he : ∀ x ∈ Icc (-1:ℝ) 1, expr c l w x = 0)
+    (hne : ∃ x ∈ Icc (-1:ℝ) 1, w x ≠ 0) :
+    ∃ v : ℝ → ℂ, (∀ x, (v x).im = 0) ∧ ContDiff ℝ 2 v ∧
+      (∀ x ∈ Icc (-1:ℝ) 1, expr c l v x = 0) ∧
+      ∃ x ∈ Icc (-1:ℝ) 1, v x ≠ 0 := by
+  obtain ⟨x,hx,hxne⟩ := hne
+  by_cases h : (w x).re = 0
+  · have hi : (w x).im ≠ 0 := by
+      intro hi
+      apply hxne
+      apply Complex.ext <;> simp [h,hi]
+    have hu : ContDiff ℝ 2 (fun t => Complex.I*w t) := contDiff_const.mul hw
+    obtain ⟨hd,hode⟩ := real_projection_solution c l (fun t => Complex.I*w t) hu
+      (regular_solution_smul c l w hw Complex.I he)
+    refine ⟨fun t => (((Complex.I*w t).re : ℝ) : ℂ), fun _ => Complex.ofReal_im _, hd,hode,x,hx,?_⟩
+    intro hz
+    have hz' := congrArg Complex.re hz
+    exact hi (by simpa [Complex.mul_re] using hz')
+  · obtain ⟨hd,hode⟩ := real_projection_solution c l w hw he
+    refine ⟨fun t => ((w t).re : ℂ),fun _ => Complex.ofReal_im _,hd,hode,x,hx,?_⟩
+    intro hz
+    exact h (by simpa using congrArg Complex.re hz)
+
 end Manuscript14Gram.DLMF30
 
 #print axioms Manuscript14Gram.DLMF30.expr_bridge
@@ -263,3 +325,5 @@ end Manuscript14Gram.DLMF30
 #print axioms Manuscript14Gram.DLMF30.regular_solution_proportional
 #print axioms Manuscript14Gram.DLMF30.regular_solution_eigen
 #print axioms Manuscript14Gram.DLMF30.regular_spectrum_complete
+#print axioms Manuscript14Gram.DLMF30.real_projection_solution
+#print axioms Manuscript14Gram.DLMF30.regular_solution_real
