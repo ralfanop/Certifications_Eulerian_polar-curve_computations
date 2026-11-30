@@ -5,7 +5,7 @@ this is not an independent proof of modularity or of an analytic L-series.
 """
 import gzip, hashlib, json, sys
 from pathlib import Path
-from flint import arb, ctx, fmpz
+from flint import arb, ctx, fmpz, fmpq
 sys.set_int_max_str_digits(0)
 BITS,DIGITS=3600000,1000001
 ctx.prec=BITS
@@ -17,11 +17,26 @@ third=arb(1)/3
 sixth=arb(1)/6
 half=arb(1)/2
 two_thirds=arb(2)/3
-g1=third.gamma()
-g2=two_thirds.gamma()
-g6=sixth.gamma()
-gh=half.gamma()
-g56=(arb(5)/6).gamma()
+args={"g1":third,"g2":two_thirds,"g6":sixth,"gh":half,"g56":arb(5)/6}
+if len(sys.argv)==3 and sys.argv[1]=="gamma":
+    name=sys.argv[2]
+    x=args[name].gamma()
+    assert x.is_finite() and x.rel_accuracy_bits()>=3400000
+    (out/(name+".json")).write_text(json.dumps({"name":name,"bits":BITS,
+        "lo":str(x.lower().fmpq()),"hi":str(x.upper().fmpq())}))
+    print(name,"Gamma PASS",x.rel_accuracy_bits(),flush=True)
+    sys.exit(0)
+def gamma_value(name):
+    if sys.argv[1:]==["assemble"]:
+        r=json.loads((out/(name+".json")).read_text())
+        assert r["name"]==name and r["bits"]==BITS
+        lo,hi=fmpq(r["lo"]),fmpq(r["hi"])
+        assert 0<lo<=hi
+        x=arb((lo+hi)/2,(hi-lo)/2)
+        assert x.lower().fmpq()<=lo and x.upper().fmpq()>=hi
+        return x
+    return args[name].gamma()
+g1,g2,g6,gh,g56=(gamma_value(n) for n in args)
 print("Gamma evaluations complete",flush=True)
 S=g1**3/(2*pi)
 F=S/arb(12).sqrt()
