@@ -1,0 +1,57 @@
+name: M14 semantic crosswalk inventory
+on:
+  push:
+    branches: [m14-semantic-crosswalk-20261130]
+  pull_request:
+    paths:
+      - 'docs/manuscript14/M14_125_SEMANTIC_INVENTORY.psv'
+      - '.github/workflows/m14-semantic-crosswalk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate printed-environment coverage and source anchors
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          from collections import Counter
+          import re
+          p=Path('docs/manuscript14/M14_125_SEMANTIC_INVENTORY.psv')
+          rows=list(csv.DictReader(p.open(),delimiter='|'))
+          assert len(rows)==84
+          assert [int(r['ordinal']) for r in rows]==list(range(1,85))
+          assert len({r['label'] for r in rows})==84
+          counts=Counter(r['environment'] for r in rows)
+          assert counts['definition']==14 and counts['remark']==13 and counts['example']==1 and counts['question']==10
+          assert sum(counts[k] for k in ('theorem','proposition','corollary','lemma'))==46
+          allowed={'definition','review','partial','conditional','unresolved','direct-anchor','open-question'}
+          for row in rows:
+              assert row['status'] in allowed,row
+              if row['environment']=='question':
+                  assert row['status']=='open-question',row
+              if row['environment']=='definition':
+                  assert row['status']=='definition',row
+              if row['environment'] in ('theorem','proposition','corollary','lemma'):
+                  assert row['status'] in {'partial','conditional','unresolved','direct-anchor'},row
+              if row['modules']!='-':
+                  for module in row['modules'].split(';'):
+                      path=Path('lean/SpecialImaginaryPoint')/(module+'.lean')
+                      assert path.is_file(),(row['label'],str(path))
+          anchors={
+            'EulerianJacobiPadeIdentification':['jacobi_matrix_pade_exact','jacobi_pade_exact'],
+            'EulerianQuaternionBetaIdentification':['quaternionSquareLaw_eq_beta','su2_traceSquare_eq_beta','haarTransform_closed','pade_tendsto_Haar_nonneg','jacobi_tendsto_Haar_nonneg'],
+          }
+          for module,names in anchors.items():
+              source=(Path('lean/SpecialImaginaryPoint')/(module+'.lean')).read_text()
+              for name in names:
+                  assert re.search(r'\b(?:theorem|lemma)\s+'+re.escape(name)+r'\b',source),(module,name)
+          print('84/84 printed environments inventoried')
+          print('46 theorem-like results explicitly classified')
+          print(dict(Counter(r['status'] for r in rows)))
+          print('Source anchors verified; this is not a semantic equivalence proof or Lean recompilation.')
+          PY
