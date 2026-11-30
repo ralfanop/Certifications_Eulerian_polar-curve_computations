@@ -56,10 +56,13 @@ theorem poly_inner (M : ℕ) [h : Fact (4 ≤ M)] (p q : ℝ[X]) :
   change (∫ x : supportInterval, q.eval (x:ℝ) * star (p.eval (x:ℝ)) ∂weightedMeasure M) = _
   simp only [star_trivial]
   unfold weightedMeasure
-  rw [integral_withDensity_eq_integral_toReal_smul
-    (ENNReal.measurable_ofReal.comp ((actual_gM_continuous
-      (by have := h.out; omega : 3 ≤ M)).comp continuous_subtype_val).measurable)
-    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  have hm : Measurable (fun x : supportInterval => ENNReal.ofReal (gM M x)) :=
+    ENNReal.measurable_ofReal.comp ((actual_gM_continuous
+      (by have := h.out; omega : 3 ≤ M)).comp continuous_subtype_val).measurable
+  have ht : ∀ᵐ x ∂(Measure.comap (Subtype.val : supportInterval → ℝ) volume),
+      ENNReal.ofReal (gM M x) < ∞ := Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top
+  rw [integral_withDensity_eq_integral_toReal_smul hm ht
+    (fun x : supportInterval => q.eval (x:ℝ) * p.eval (x:ℝ))]
   simp only [ENNReal.toReal_ofReal (actual_gM_nonneg M _),smul_eq_mul]
   change (∫ x : supportInterval, gM M x * (q.eval (x:ℝ) * p.eval (x:ℝ)) ∂(Measure.comap (Subtype.val : supportInterval → ℝ) volume)) = _
   rw [integral_subtype_comap (show MeasurableSet supportInterval from measurableSet_Icc)
@@ -80,15 +83,20 @@ theorem polynomial_dense (M : ℕ) [Fact (4 ≤ M)] :
     DenseRange (polyLinear M) := by
   let T : C(supportInterval,ℝ) →L[ℝ] MeasureTheory.Lp ℝ 2 (weightedMeasure M) :=
     ContinuousMap.toLp 2 (weightedMeasure M) ℝ
-  have hd : DenseRange T := ContinuousMap.toLp_denseRange 2 (weightedMeasure M) ℝ (by norm_num)
+  have hd : DenseRange T := ContinuousMap.toLp_denseRange (p := 2) ℝ ℝ (weightedMeasure M) (by norm_num)
   have hp : Dense (polynomialFunctions supportInterval : Set C(supportInterval,ℝ)) := by
     rw [dense_iff_closure_eq,← Subalgebra.topologicalClosure_coe,
       polynomialFunctions.topologicalClosure]
     rfl
   have he : Set.range (polyLinear M) =
       T '' (polynomialFunctions supportInterval : Set C(supportInterval,ℝ)) := by
-    rw [polynomialFunctions_coe, Set.image_range]
-    rfl
+    rw [polynomialFunctions_coe]
+    ext y
+    constructor
+    · rintro ⟨p,rfl⟩
+      exact ⟨p.toContinuousMapOn supportInterval,⟨p,rfl⟩,rfl⟩
+    · rintro ⟨_,⟨p,rfl⟩,rfl⟩
+      exact ⟨p,rfl⟩
   change Dense (Set.range (polyLinear M))
   rw [he]
   intro y
