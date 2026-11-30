@@ -13,64 +13,64 @@ abbrev Field := Plane → ℂ
 def e1 : Plane := (1,0)
 def e2 : Plane := (0,1)
 
-def partial (v : Plane) (f : Field) : Field := fun x => fderiv ℝ f x v
+def directional (v : Plane) (f : Field) : Field := fun x => fderiv ℝ f x v
 
 def momentum (h : ℝ) (v : Plane) (A f : Field) : Field :=
-  fun x => -(h:ℂ)*Complex.I*partial v f x-A x*f x
+  fun x => -(h:ℂ)*Complex.I*directional v f x-A x*f x
 
 theorem partial_contDiff (v : Plane) (f : Field) (hf : ContDiff ℝ 2 f) :
-    ContDiff ℝ 1 (partial v f) := by
+    ContDiff ℝ 1 (directional v f) := by
   have hh : ContDiff ℝ (1+1) f := by norm_num; exact hf
   have hd : ContDiff ℝ 1 (fderiv ℝ f) := hh.fderiv_right (by norm_num)
-  unfold partial
+  unfold directional
   fun_prop
 
 theorem partial_partial (v w : Plane) (f : Field) (hf : ContDiff ℝ 2 f) (x : Plane) :
-    partial v (partial w f) x = fderiv ℝ (fderiv ℝ f) x v w := by
+    directional v (directional w f) x = fderiv ℝ (fderiv ℝ f) x v w := by
   have hh : ContDiff ℝ (1+1) f := by norm_num; exact hf
   have hd : ContDiff ℝ 1 (fderiv ℝ f) := hh.fderiv_right (by norm_num)
   have H := (hd.differentiable one_ne_zero x).hasFDerivAt
   have H' := H.clm_apply (hasFDerivAt_const w x)
-  unfold partial
+  unfold directional
   rw [H'.fderiv]
   simp
 
 theorem partial_commute (v w : Plane) (f : Field) (hf : ContDiff ℝ 2 f) (x : Plane) :
-    partial v (partial w f) x = partial w (partial v f) x := by
+    directional v (directional w f) x = directional w (directional v f) x := by
   rw [partial_partial v w f hf,partial_partial w v f hf]
   exact (hf.contDiffAt.isSymmSndFDerivAt (by norm_num [minSmoothness])) v w
 
 theorem partial_product (v : Plane) (A f : Field) (x : Plane)
     (hA : DifferentiableAt ℝ A x) (hf : DifferentiableAt ℝ f x) :
-    partial v (fun y => A y*f y) x =
-      partial v A x*f x+A x*partial v f x := by
-  unfold partial
+    directional v (fun y => A y*f y) x =
+      directional v A x*f x+A x*directional v f x := by
+  unfold directional
   rw [(hA.hasFDerivAt.mul hf.hasFDerivAt).fderiv]
   simp [mul_comm,add_comm]
 
 theorem partial_momentum (h : ℝ) (v w : Plane) (A f : Field)
     (hA : ContDiff ℝ 1 A) (hf : ContDiff ℝ 2 f) (x : Plane) :
-    partial v (momentum h w A f) x =
-      -(h:ℂ)*Complex.I*partial v (partial w f) x-
-        (partial v A x*f x+A x*partial v f x) := by
+    directional v (momentum h w A f) x =
+      -(h:ℂ)*Complex.I*directional v (directional w f) x-
+        (directional v A x*f x+A x*directional v f x) := by
   have hd := (partial_contDiff w f hf).differentiable one_ne_zero x
   have ha := hA.differentiable one_ne_zero x
   have hff := hf.differentiable (by norm_num) x
   have h₁ := hd.hasFDerivAt.const_mul (-(h:ℂ)*Complex.I)
   have h₂ := ha.hasFDerivAt.mul hff.hasFDerivAt
-  change fderiv ℝ (fun y => -(h:ℂ)*Complex.I*partial w f y-A y*f y) x v = _
+  change fderiv ℝ (fun y => -(h:ℂ)*Complex.I*directional w f y-A y*f y) x v = _
   rw [(h₁.sub h₂).fderiv]
-  simp [partial, mul_comm, add_comm]
+  simp [directional, mul_comm, add_comm]
 
 /-- The actual differential commutator, with no hypothesis on its value. -/
 theorem momentum_commutator (h : ℝ) (A1 A2 f : Field)
     (h1 : ContDiff ℝ 1 A1) (h2 : ContDiff ℝ 1 A2) (hf : ContDiff ℝ 2 f) (x : Plane) :
     momentum h e1 A1 (momentum h e2 A2 f) x -
       momentum h e2 A2 (momentum h e1 A1 f) x =
-        Complex.I*(h:ℂ)*(partial e1 A2 x-partial e2 A1 x)*f x := by
-  change -(h:ℂ)*Complex.I*partial e1 (momentum h e2 A2 f) x-
+        Complex.I*(h:ℂ)*(directional e1 A2 x-directional e2 A1 x)*f x := by
+  change -(h:ℂ)*Complex.I*directional e1 (momentum h e2 A2 f) x-
       A1 x*momentum h e2 A2 f x-
-    (-(h:ℂ)*Complex.I*partial e2 (momentum h e1 A1 f) x-
+    (-(h:ℂ)*Complex.I*directional e2 (momentum h e1 A1 f) x-
       A2 x*momentum h e1 A1 f x) = _
   rw [partial_momentum h e1 e2 A2 f h2 hf,
       partial_momentum h e2 e1 A1 f h1 hf,partial_commute e1 e2 f hf]
@@ -84,7 +84,7 @@ theorem real_momentum_commutator (h : ℝ) (a1 a2 : Plane → ℝ) (f : Field)
     let A2 : Field := fun y => (a2 y:ℂ)
     momentum h e1 A1 (momentum h e2 A2 f) x -
       momentum h e2 A2 (momentum h e1 A1 f) x =
-        Complex.I*(h:ℂ)*(partial e1 A2 x-partial e2 A1 x)*f x := by
+        Complex.I*(h:ℂ)*(directional e1 A2 x-directional e2 A1 x)*f x := by
   dsimp
   apply momentum_commutator h _ _ f
   · fun_prop
