@@ -198,11 +198,17 @@ theorem period_diagonal (a : ℝ) (ha : 0 < a) :
 theorem agm_iter_positive (a b : ℝ≥0) (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
     0 < (NNReal.agmSequences a b n).1 ∧ 0 < (NNReal.agmSequences a b n).2 := by
   induction n with
-  | zero => rw [NNReal.agmSequences_zero]; constructor <;> positivity
+  | zero =>
+    rw [NNReal.agmSequences_zero]
+    constructor
+    · exact NNReal.sqrt_pos.2 (mul_pos ha hb)
+    · exact div_pos (add_pos ha hb) (by norm_num)
   | succ n ih =>
     rw [NNReal.agmSequences_succ']
     obtain ⟨h1,h2⟩ := ih
-    constructor <;> positivity
+    constructor
+    · exact NNReal.sqrt_pos.2 (mul_pos h1 h2)
+    · exact div_pos (add_pos h1 h2) (by norm_num)
 
 theorem period_agm_iter (a b : ℝ≥0) (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
     period (NNReal.agmSequences a b n).1 (NNReal.agmSequences a b n).2 =
@@ -254,8 +260,8 @@ theorem period_agm_exact (a b : ℝ≥0) (ha : 0 < a) (hb : 0 < b) :
   have hu (n : ℕ) : period a b ≤ Real.pi/(2*x n) := by
     rw [← period_diagonal _ (hp n).1,← period_agm_iter a b ha hb n]
     exact period_antitone (x n) (x n) (x n) (y n) (hp n).1 (hp n).1 le_rfl (hxy n)
-  exact le_antisymm (le_of_tendsto hxt (Eventually.of_forall hu))
-    (ge_of_tendsto hyt (Eventually.of_forall hl))
+  exact le_antisymm (ge_of_tendsto hxt (Eventually.of_forall hu))
+    (le_of_tendsto hyt (Eventually.of_forall hl))
 
 end
 end Manuscript13.CrossThroatAGM20261129
