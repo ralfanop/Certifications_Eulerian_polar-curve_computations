@@ -28,7 +28,7 @@ def phase (z : C) : Q := ⟨(z.val:ℍ),by
     rw [Quaternion.normSq_def']
     have h := Complex.sq_norm z.val
     rw [hz,one_pow,Complex.normSq_apply] at h
-    simpa using h.symm
+    simpa [pow_two] using h.symm
   rw [Quaternion.normSq_eq_norm_mul_self] at hs
   rw [mem_sphere,dist_zero_right]
   nlinarith [norm_nonneg (z.val:ℍ)]⟩
@@ -139,7 +139,7 @@ theorem phase_axial_invariant (z : C) (q : Q) :
   rw [hz,one_pow,Complex.normSq_apply] at h
   simp [axial,quaternionLeft_value,phase,
     Quaternion.re_mul,Quaternion.imI_mul,Quaternion.imJ_mul,Quaternion.imK_mul]
-  linear_combination -(axial q)*h
+  linear_combination -(q.val.re^2+q.val.imI^2-q.val.imJ^2-q.val.imK^2)*h
 
 theorem phi_axial_invariant (p : C × Q) : axial (phi p).2=axial p.2 :=
   phase_axial_invariant _ _
@@ -158,7 +158,9 @@ theorem phi_measure (mu : Measure C) :
     (measurable_const.prodMk measurable_id) hS
   have h := congrArg (fun m : Measure Q => m (Prod.mk z ⁻¹' S))
     (quaternionHaar_left (phase (conjugate z)))
-  rw [Measure.map_apply (sphereLift_continuous _).measurable hz] at h
+  have hleft : Measurable (quaternionLeft (phase (conjugate z))) :=
+    (sphereLift_continuous _).measurable
+  rw [Measure.map_apply hleft hz] at h
   exact h
 
 theorem phi_measurePreserving (mu : Measure C) :
