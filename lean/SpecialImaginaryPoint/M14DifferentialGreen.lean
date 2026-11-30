@@ -72,8 +72,10 @@ theorem dirichlet_kernel_split (f : ℝ → ℝ) (hf : Continuous f) (x : ℝ) :
   have he (y : ℝ) : (∫ t in (0:ℝ)..y, (1-t)*f t) =
       primitive f y-firstMoment f y := by
     unfold firstMoment primitive
-    rw [← intervalIntegral.integral_sub (μ := volume) (hf.intervalIntegrable 0 y)
-      ((continuous_id.mul hf).intervalIntegrable 0 y)]
+    have htf : Continuous (fun t : ℝ => t * f t) := continuous_id.mul hf
+    have hsub := intervalIntegral.integral_sub (μ := volume)
+      (hf.intervalIntegrable 0 y) (htf.intervalIntegrable 0 y)
+    rw [← hsub]
     apply intervalIntegral.integral_congr
     intro t _
     ring
