@@ -125,6 +125,158 @@ theorem summed_locality_bound (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : ℤ)
         (fun m => by simpa only [mul_one_div] using term_decay u v w g k l m N) hs
     _ = _ := tsum_mul_left
 
+open M12DKBilateral M12StrongCompressions
+
+def window (N : ℕ) : Finset ℤ := Finset.Icc (-(N:ℤ)) (N:ℤ)
+
+theorem window_exhaustion : Tendsto window atTop atTop := by
+  apply Filter.tendsto_atTop_finset_of_monotone
+  · intro i j hij m hm
+    rw [window,Finset.mem_Icc] at hm ⊢
+    have hij' : (i:ℤ) ≤ j := by exact_mod_cast hij
+    omega
+  · intro m
+    refine ⟨m.natAbs,?_⟩
+    rw [window,Finset.mem_Icc]
+    omega
+
+/-- Exact finite bond decomposition of the literal difference. -/
+theorem cut_difference_sum (v w : Bonds) (N : ℕ) :
+    J (cut v N)-J (cut w N) =
+      ∑ m ∈ window N, ((v.1 m-w.1 m : ℝ):ℂ) • bond m := by
+  classical
+  ext x k
+  change J (cut v N) x k-J (cut w N) x k =
+    ((∑ m ∈ window N, ((v.1 m-w.1 m : ℝ):ℂ) • bond m : Op) x) k
+  rw [J_apply,J_apply]
+  simp only [ContinuousLinearMap.sum_apply,lp.coeFn_sum,Finset.sum_apply,
+    ContinuousLinearMap.smul_apply,lp.coeFn_smul,Pi.smul_apply,smul_eq_mul,bond_apply]
+  simp_rw [mul_add,Finset.sum_add_distrib]
+  have h₁ : (∑ m ∈ window N, ((v.1 m-w.1 m : ℝ):ℂ)*(if k=m then x (k-1) else 0)) =
+      if k ∈ window N then ((v.1 k-w.1 k : ℝ):ℂ)*x (k-1) else 0 := by
+    simp_rw [mul_ite,mul_zero]
+    simp [Finset.sum_ite_eq',eq_comm]
+  have h₂ : (∑ m ∈ window N, ((v.1 m-w.1 m : ℝ):ℂ)*(if k+1=m then x (k+1) else 0)) =
+      if k+1 ∈ window N then ((v.1 (k+1)-w.1 (k+1) : ℝ):ℂ)*x (k+1) else 0 := by
+    simp_rw [mul_ite,mul_zero]
+    simp [Finset.sum_ite_eq',eq_comm]
+  rw [h₁,h₂]
+  simp only [window,Finset.mem_Icc,cut]
+  split_ifs <;> push_cast <;> ring
+
+def fullDensity (u v w : Bonds) (t s : ℝ) (k l : ℤ) : ℂ :=
+  entry (U u ((1-s)*t)*(J v-J w)*U u (s*t)) k l
+
+def fullDuhamelEntry (u v w : Bonds) (t : ℝ) (k l : ℤ) : ℂ :=
+  ∫ s in (0:ℝ)..1, fullDensity u v w t s k l
+
+def fullFourierEntry (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : ℤ) : ℂ :=
+  ∫ t : ℝ, M12SchwartzFourier.weight g t*((t:ℂ)*Complex.I)*fullDuhamelEntry u v w t k l
+
+theorem density_cut_tendsto (u v w : Bonds) (t s : ℝ) (k l : ℤ) :
+    Tendsto (fun N : ℕ => fullDensity u (cut v N) (cut w N) t s k l) atTop
+      (𝓝 (fullDensity u v w t s k l)) := by
+  let x : H := U u (s*t) (lp.single 2 l 1)
+  have h := (cutoff_strong v x).sub (cutoff_strong w x)
+  have h' := (U u ((1-s)*t)).continuous.continuousAt.tendsto.comp h
+  have he : Continuous (fun y : H => y k) :=
+    (lp.continuous_apply (p := (2:ℝ≥0∞)) k)
+  exact he.continuousAt.tendsto.comp h'
+
+theorem density_cut_sum (u v w : Bonds) (t s : ℝ) (k l : ℤ) (N : ℕ) :
+    fullDensity u (cut v N) (cut w N) t s k l =
+      ∑ m ∈ window N, ((v.1 m-w.1 m : ℝ):ℂ)*
+        entry (U u ((1-s)*t)*bond m*U u (s*t)) k l := by
+  unfold fullDensity
+  rw [cut_difference_sum,mul_sum,Finset.sum_mul,← entryMap_apply,map_sum]
+  apply Finset.sum_congr rfl
+  intro m _
+  rw [mul_smul_comm,smul_mul_assoc,map_smul,entryMap_apply,smul_eq_mul]
+
+theorem density_term_bound (u v w : Bonds) (t s : ℝ) (hs : s ∈ Icc (0:ℝ) 1)
+    (k l m : ℤ) (N : ℕ) :
+    ‖((v.1 m-w.1 m : ℝ):ℂ)*entry (U u ((1-s)*t)*bond m*U u (s*t)) k l‖ ≤
+      (2*2^N*K N*(1+|t|)^N)/(1+|(k:ℝ)-m|)^N := by
+  rw [norm_mul]
+  calc
+    _ ≤ 1*‖entry (U u ((1-s)*t)*bond m*U u (s*t)) k l‖ :=
+      mul_le_mul_of_nonneg_right (bond_difference_bound v w m) (norm_nonneg _)
+    _ ≤ 2*2^N*K N*(1+|t|)^N/(1+|(k:ℝ)-m|+|(m:ℝ)-l|)^N := by
+      simpa using bond_density_bound u t s hs m k l N
+    _ ≤ _ := by
+      apply div_le_div_of_nonneg_left
+        (mul_nonneg (mul_nonneg (by positivity) (propagation_constant_nonneg N)) (by positivity))
+        (by positivity)
+      exact pow_le_pow_left₀ (by positivity) (by linarith [abs_nonneg ((m:ℝ)-l)]) N
+
+/-- The full density equals the absolutely convergent bilateral series,
+with no norm convergence of the operator truncation assumed. -/
+theorem density_hasSum (u v w : Bonds) (t s : ℝ) (hs : s ∈ Icc (0:ℝ) 1)
+    (k l : ℤ) :
+    HasSum (fun m : ℤ => ((v.1 m-w.1 m : ℝ):ℂ)*
+      entry (U u ((1-s)*t)*bond m*U u (s*t)) k l) (fullDensity u v w t s k l) := by
+  let F : ℤ → ℂ := fun m => ((v.1 m-w.1 m : ℝ):ℂ)*
+      entry (U u ((1-s)*t)*bond m*U u (s*t)) k l
+  have hb := (lattice_majorant_summable k 2 (by norm_num)).mul_left
+    (2*2^2*K 2*(1+|t|)^2)
+  have hf : Summable F := hb.of_norm_bounded (fun m => by
+    simpa only [mul_one_div] using density_term_bound u v w t s hs k l m 2)
+  have h := hf.hasSum
+  have hlim : Tendsto (fun N : ℕ => ∑ m ∈ window N, F m) atTop (𝓝 (∑' m, F m)) :=
+    h.comp window_exhaustion
+  have hlim' : Tendsto (fun N : ℕ => ∑ m ∈ window N, F m) atTop
+      (𝓝 (fullDensity u v w t s k l)) := by
+    simpa only [F,← density_cut_sum] using density_cut_tendsto u v w t s k l
+  rw [← tendsto_nhds_unique hlim hlim']
+  exact h
+
+theorem density_bond_continuous (u : Bonds) (t : ℝ) (m k l : ℤ) :
+    Continuous (fun s : ℝ => entry (U u ((1-s)*t)*bond m*U u (s*t)) k l) := by
+  exact (entryMap k l).continuous.comp
+    ((M12SmoothCompressions.density_joint_cont u m).comp
+      (continuous_const.prodMk continuous_id))
+
+theorem bondDuhamel_entry_integral (u : Bonds) (t : ℝ) (m k l : ℤ) :
+    entry (bondDuhamel u t m) k l =
+      ∫ s in (0:ℝ)..1, entry (U u ((1-s)*t)*bond m*U u (s*t)) k l := by
+  have hi : IntervalIntegrable (fun s : ℝ => U u ((1-s)*t)*bond m*U u (s*t)) volume 0 1 :=
+    ((M12SmoothCompressions.density_joint_cont u m).comp
+      (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1
+  unfold bondDuhamel
+  rw [← entryMap_apply,← (entryMap k l).intervalIntegral_comp_comm hi]
+  simp only [entryMap_apply]
+
+/-- Interchange the actual bilateral bond series with the Duhamel
+integral on the compact parameter interval. -/
+theorem duhamel_hasSum (u v w : Bonds) (t : ℝ) (k l : ℤ) :
+    HasSum (fun m : ℤ => ((v.1 m-w.1 m : ℝ):ℂ)*entry (bondDuhamel u t m) k l)
+      (fullDuhamelEntry u v w t k l) := by
+  let F : ℤ → ℝ → ℂ := fun m s => ((v.1 m-w.1 m : ℝ):ℂ)*
+    entry (U u ((1-s)*t)*bond m*U u (s*t)) k l
+  let b : ℤ → ℝ := fun m =>
+    2*2^2*K 2*(1+|t|)^2/(1+|(k:ℝ)-m|)^2
+  have hb : Summable b := by
+    simpa only [b,mul_one_div] using
+      (lattice_majorant_summable k 2 (by norm_num)).mul_left (2*2^2*K 2*(1+|t|)^2)
+  have h := hasSum_integral_of_dominated_convergence (μ := volume.restrict (Ioc (0:ℝ) 1))
+    (F := F) (f := fun s => fullDensity u v w t s k l) (fun m _ => b m)
+    (fun m => (continuous_const.mul (density_bond_continuous u t m k l)).aestronglyMeasurable)
+    (fun m => by
+      rw [ae_restrict_iff' measurableSet_Ioc]
+      exact Eventually.of_forall fun s hs =>
+        density_term_bound u v w t s ⟨hs.1.le,hs.2⟩ k l m 2)
+    (Eventually.of_forall fun _ => hb)
+    (integrable_const _)
+    (by
+      rw [ae_restrict_iff' measurableSet_Ioc]
+      exact Eventually.of_forall fun s hs => density_hasSum u v w t s ⟨hs.1.le,hs.2⟩ k l)
+  unfold fullDuhamelEntry
+  rw [intervalIntegral.integral_of_le zero_le_one]
+  convert h using 1
+  funext m
+  rw [bondDuhamel_entry_integral,← intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_of_le zero_le_one]
+
 end M12SummedSchwartzLocality
 #print axioms M12SummedSchwartzLocality.momentConstant_nonneg
 #print axioms M12SummedSchwartzLocality.bondDuhamel_continuous
@@ -136,3 +288,13 @@ end M12SummedSchwartzLocality
 #print axioms M12SummedSchwartzLocality.actual_summable_norm
 #print axioms M12SummedSchwartzLocality.actual_summable
 #print axioms M12SummedSchwartzLocality.summed_locality_bound
+
+#print axioms M12SummedSchwartzLocality.window_exhaustion
+#print axioms M12SummedSchwartzLocality.cut_difference_sum
+#print axioms M12SummedSchwartzLocality.density_cut_tendsto
+#print axioms M12SummedSchwartzLocality.density_cut_sum
+#print axioms M12SummedSchwartzLocality.density_term_bound
+#print axioms M12SummedSchwartzLocality.density_hasSum
+#print axioms M12SummedSchwartzLocality.density_bond_continuous
+#print axioms M12SummedSchwartzLocality.bondDuhamel_entry_integral
+#print axioms M12SummedSchwartzLocality.duhamel_hasSum
