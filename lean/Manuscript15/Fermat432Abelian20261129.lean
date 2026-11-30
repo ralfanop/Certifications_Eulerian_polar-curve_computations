@@ -81,14 +81,16 @@ theorem forward_ne_zero {p : H} (hp : p ≠ zeroH) : forward p ≠ zeroH := by
   intro h
   have hh := congrArg backward h
   rw [backward_forward] at hh
-  have hz : backward zeroH = zeroH := by decide
+  have hz : backward zeroH = zeroH := by
+    simp [backward, zeroH]
   exact scale_ne_zeroH (by norm_num : (72:ℚ) ≠ 0) hp (hh.trans hz)
 
 theorem backward_ne_zero {p : H} (hp : p ≠ zeroH) : backward p ≠ zeroH := by
   intro h
   have hh := congrArg forward h
   rw [forward_backward] at hh
-  have hz : forward zeroH = zeroH := by decide
+  have hz : forward zeroH = zeroH := by
+    simp [forward, zeroH]
   exact scale_ne_zeroH (by norm_num : (72:ℚ) ≠ 0) hp (hh.trans hz)
 
 def Rep (P : H → ℚ) := {p : H // p ≠ zeroH ∧ P p = 0}
@@ -160,7 +162,8 @@ def projectiveEquiv : FermatProjective ≃ WeierstrassProjective where
   left_inv := projective_left_inverse
   right_inv := projective_right_inverse
 
-theorem infinity_image : forward ⟨1,-1,0⟩ = scale (-72) ⟨0,1,0⟩ := by decide
+theorem infinity_image : forward ⟨1,-1,0⟩ = scale (-72) ⟨0,1,0⟩ := by
+  norm_num [forward, scale]
 
 theorem positive_arc_start : forward ⟨0,1,1⟩ = ⟨12,36,1⟩ := by decide
 
@@ -183,8 +186,8 @@ theorem minimal_model (x y : ℚ) (h : y^2+y=x^3-7) :
 
 theorem minimal_differential (y : ℚ) (hy : 2*y+1 ≠ 0) :
     (4:ℚ)/(2*(8*y+4)) = (1/2)*(1/(2*y+1)) := by
-  have h : 2*(8*y+4) ≠ 0 := by intro hh; apply hy; linarith
-  field_simp [hy,h] <;> ring
+  rw [show 2*(8*y+4) = 8*(2*y+1) by ring]
+  field_simp [hy] <;> ring
 
 def isoX (x : ℚ) : ℚ := (x^3-4*432)/(9*x^2)
 def isoY (x y : ℚ) : ℚ := y*(x^3+8*432)/(27*x^3)
