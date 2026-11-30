@@ -46,7 +46,7 @@ theorem amplitude_directional (e : ℝ) (he : e ≠ 0) (f : Field) (v x : Plane)
   have hp : 0 < (f x).re^2+(f x).im^2+e^2 := by
     nlinarith [sq_pos_of_ne_zero he,sq_nonneg (f x).re,sq_nonneg (f x).im]
   have h := (Real.hasDerivAt_sqrt hp.ne').comp_hasFDerivAt x hsq
-  change fderiv ℝ (Real.sqrt ∘ (fun y => ((f y).re^2+(f y).im^2+e^2))) x v = _
+  change fderiv ℝ (Real.sqrt ∘ (fun y => ((fun z => (Complex.reCLM ∘ f) z ^ 2) + fun z => (Complex.imCLM ∘ f) z ^ 2) y + e^2)) x v = _
   rw [h.fderiv]
   simp [radial,directional,amplitude,Function.comp_apply,smul_eq_mul]
   field_simp [(Real.sqrt_pos.2 hp).ne']
@@ -60,7 +60,7 @@ theorem momentum_norm_scaled (h a : ℝ) (hh : h ≠ 0) (z w : ℂ) :
       (-(h:ℂ)*Complex.I)*(w-Complex.I*((a/h:ℝ):ℂ)*z) := by
     push_cast
     field_simp [hc]
-    linear_combination (a:ℂ)*z*Complex.I_sq
+    linear_combination -(a:ℂ)*z*Complex.I_sq
   rw [he,norm_mul,norm_mul,norm_neg,Complex.norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs,mul_pow,sq_abs]
 
 theorem diamagnetic_directional_square (h e : ℝ) (hh : h ≠ 0) (he : e ≠ 0)
@@ -86,7 +86,7 @@ theorem diamagnetic_directional_square (h e : ℝ) (hh : h ≠ 0) (he : e ≠ 0)
     dsimp [z]
     linarith [sq_nonneg e]
   exact hcs.trans (by
-    rw [mul_comm ‖u‖^2]
+    rw [mul_comm (‖u‖^2)]
     exact mul_le_mul_of_nonneg_right hle (sq_nonneg _))
 
 def electricDensity (h e : ℝ) (f : Field) (x : Plane) :=
