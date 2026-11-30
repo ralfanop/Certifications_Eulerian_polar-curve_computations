@@ -22,8 +22,8 @@ theorem partial_contDiff (v : Plane) (f : Field) (hf : ContDiff ℝ 2 f) :
     ContDiff ℝ 1 (directional v f) := by
   have hh : ContDiff ℝ (1+1) f := by norm_num; exact hf
   have hd : ContDiff ℝ 1 (fderiv ℝ f) := hh.fderiv_right (by norm_num)
-  unfold directional
-  fun_prop
+  change ContDiff ℝ 1 (fun x => fderiv ℝ f x v)
+  exact hd.clm_apply contDiff_const
 
 theorem partial_partial (v w : Plane) (f : Field) (hf : ContDiff ℝ 2 f) (x : Plane) :
     directional v (directional w f) x = fderiv ℝ (fderiv ℝ f) x v w := by
@@ -44,7 +44,7 @@ theorem partial_product (v : Plane) (A f : Field) (x : Plane)
     (hA : DifferentiableAt ℝ A x) (hf : DifferentiableAt ℝ f x) :
     directional v (fun y => A y*f y) x =
       directional v A x*f x+A x*directional v f x := by
-  unfold directional
+  change fderiv ℝ (A * f) x v = fderiv ℝ A x v * f x + A x * fderiv ℝ f x v
   rw [(hA.hasFDerivAt.mul hf.hasFDerivAt).fderiv]
   simp [mul_comm,add_comm]
 
@@ -58,7 +58,7 @@ theorem partial_momentum (h : ℝ) (v w : Plane) (A f : Field)
   have hff := hf.differentiable (by norm_num) x
   have h₁ := hd.hasFDerivAt.const_mul (-(h:ℂ)*Complex.I)
   have h₂ := ha.hasFDerivAt.mul hff.hasFDerivAt
-  change fderiv ℝ (fun y => -(h:ℂ)*Complex.I*directional w f y-A y*f y) x v = _
+  change fderiv ℝ ((fun y => -(h:ℂ)*Complex.I*directional w f y) - A * f) x v = _
   rw [(h₁.sub h₂).fderiv]
   simp [directional, mul_comm, add_comm]
 
@@ -87,8 +87,8 @@ theorem real_momentum_commutator (h : ℝ) (a1 a2 : Plane → ℝ) (f : Field)
         Complex.I*(h:ℂ)*(directional e1 A2 x-directional e2 A1 x)*f x := by
   dsimp
   apply momentum_commutator h _ _ f
-  · fun_prop
-  · fun_prop
+  · exact Complex.ofRealCLM.contDiff.comp h1
+  · exact Complex.ofRealCLM.contDiff.comp h2
   · exact hf
 
 #print axioms partial_contDiff
