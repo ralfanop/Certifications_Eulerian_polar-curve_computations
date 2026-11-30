@@ -131,9 +131,9 @@ theorem period_whole (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
       ext x
       constructor
       · rintro ⟨y,hy,rfl⟩
-        exact neg_lt_zero.mpr hy
+        exact Set.mem_Iio.mpr (neg_lt_zero.mpr (Set.mem_Ioi.mp hy))
       · intro hx
-        exact ⟨-x,neg_pos.mpr hx,neg_neg x⟩
+        exact ⟨-x,Set.mem_Ioi.mpr (neg_pos.mpr (Set.mem_Iio.mp hx)),neg_neg x⟩
     have hsub := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hd hj (periodIntegrand a b)
     rw [him] at hsub
     simpa only [abs_neg,abs_one,one_smul,period_even] using hsub
