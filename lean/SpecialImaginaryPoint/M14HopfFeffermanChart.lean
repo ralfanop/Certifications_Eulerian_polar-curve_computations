@@ -19,7 +19,9 @@ theorem xi_derivative (t : ℝ) :
   have hi : HasDerivAt (fun u : ℝ => 2*u) 2 t := by
     simpa using (hasDerivAt_id t).const_mul 2
   have h := (Real.hasDerivAt_cos (2*t)).comp t hi
-  convert h using 1 <;> try rfl <;> ring
+  convert h using 1
+  · rfl
+  · ring
 
 theorem xi_second (t : ℝ) : deriv (deriv xi) t = -4*xi t := by
   have he : deriv xi = fun u => -2*Real.sin (2*u) :=
@@ -29,7 +31,10 @@ theorem xi_second (t : ℝ) : deriv (deriv xi) t = -4*xi t := by
     simpa using (hasDerivAt_id t).const_mul 2
   have h := ((Real.hasDerivAt_sin (2*t)).comp t hi).const_mul (-2)
   change deriv (fun u => -2*Real.sin (2*u)) t = -4*xi t
-  convert h.deriv using 1 <;> try rfl <;> simp [xi] <;> ring
+  convert h.deriv using 1
+  · rfl
+  · unfold xi
+    ring
 
 theorem density_derivative (t : ℝ) :
     HasDerivAt density (Real.cos t^2-Real.sin t^2) t := by
@@ -84,7 +89,10 @@ theorem axial_second (f : ℝ → ℝ) (hf : ContDiff ℝ 2 f) (t : ℝ) :
     have hi : HasDerivAt (fun u : ℝ => 2*u) 2 t := by
       simpa using (hasDerivAt_id t).const_mul 2
     have h := ((Real.hasDerivAt_sin (2*t)).comp t hi).const_mul (-2)
-    convert h using 1 <;> try rfl <;> simp [xi] <;> ring
+    convert h using 1
+    · rfl
+    · unfold xi
+      ring
   change deriv ((deriv f ∘ xi) * deriv xi) t = _
   rw [(hd.mul hx).deriv,(xi_derivative t).deriv]
   simp only [Function.comp_apply]
