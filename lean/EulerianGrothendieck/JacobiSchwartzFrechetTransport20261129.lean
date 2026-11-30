@@ -39,19 +39,33 @@ theorem integrand_continuous (w : ℝ → R) (hw : Continuous w) (A : skewSpace 
   simp only [generator_apply]
   exact continuous_id.smul continuous_const
 
-theorem integrandD_continuous (w : ℝ → R) (hw : Continuous w) (A : skewSpace R) :
-    Continuous (integrandD w A) := by
-  unfold integrandD
+/-- Compose in the ambient endomorphism algebra before restricting
+to the skew-adjoint subspace. -/
+def ambientD (w : ℝ → R) (A : skewSpace R) (t : ℝ) : R →L[ℝ] R :=
+  t • (ContinuousLinearMap.mulLeftRight ℝ R (w t) 1 *
+    D (generator t A) (generator t A))
+
+theorem ambientD_continuous (w : ℝ → R) (hw : Continuous w) (A : skewSpace R) :
+    Continuous (ambientD w A) := by
   have h₁ : Continuous (fun t : ℝ => ContinuousLinearMap.mulLeftRight ℝ R (w t) 1) :=
     ((ContinuousLinearMap.mulLeftRight ℝ R).continuous.comp hw).clm_apply continuous_const
-  have h₃ : Continuous (fun t : ℝ => (D (generator t A) (generator t A)).comp (generator t)) := by
-    have hh := continuous_id.smul ((diagonal_D_continuous A).clm_comp_const (skewSpace R).subtypeL)
-    simpa only [generator, ContinuousLinearMap.comp_smul] using hh
-  let comp := ContinuousLinearMap.compL ℝ (↥(skewSpace R)) R R
-  have hh : Continuous (fun t : ℝ => comp (ContinuousLinearMap.mulLeftRight ℝ R (w t) 1)
-      ((D (generator t A) (generator t A)).comp (generator t))) :=
-    (comp.continuous.comp h₁).clm_apply h₃
-  exact hh
+  have h₂ : Continuous (fun t : ℝ => ContinuousLinearMap.mulLeftRight ℝ R (w t) 1 *
+      D (generator t A) (generator t A)) := h₁.mul (diagonal_D_continuous A)
+  exact (continuous_id : Continuous (fun t : ℝ => t)).smul h₂
+
+theorem integrandD_factor (w : ℝ → R) (A : skewSpace R) (t : ℝ) :
+    integrandD w A t = (ambientD w A t).comp (skewSpace R).subtypeL := by
+  ext x
+  simp only [integrandD,ambientD,generator,ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.smul_apply,ContinuousLinearMap.mul_apply,map_smul]
+
+theorem integrandD_continuous (w : ℝ → R) (hw : Continuous w) (A : skewSpace R) :
+    Continuous (integrandD w A) := by
+  have he : integrandD w A =
+      (fun t => (ambientD w A t).comp (skewSpace R).subtypeL) :=
+    funext (integrandD_factor w A)
+  rw [he]
+  exact (ambientD_continuous w hw A).clm_comp_const (skewSpace R).subtypeL
 
 theorem continuous_fourier_hasFDerivAt (w : ℝ → R) (hw : Continuous w)
     (hwI : Integrable w) (hm : Integrable (fun t : ℝ => ‖w t‖ * |t|))
@@ -66,7 +80,13 @@ theorem continuous_fourier_hasFDerivAt (w : ℝ → R) (hw : Continuous w)
     calc
       _ ≤ ‖w t‖ * ‖exp (generator t A)‖ := norm_mul_le _ _
       _ = ‖w t‖ := by rw [skew_norm _ (generator_skew t A),mul_one]
-  · exact (integrandD_continuous w hw A).aestronglyMeasurable
+  · have he : integrandD w A =
+        (fun t => (ambientD w A t).comp (skewSpace R).subtypeL) :=
+      funext (integrandD_factor w A)
+    rw [he]
+    have hrest : Continuous (fun T : R →L[ℝ] R => T.comp (skewSpace R).subtypeL) :=
+      (continuous_id : Continuous (fun T : R →L[ℝ] R => T)).clm_comp_const (skewSpace R).subtypeL
+    exact hrest.comp_aestronglyMeasurable (ambientD_continuous w hw A).aestronglyMeasurable
   · exact hm
 end General
 
