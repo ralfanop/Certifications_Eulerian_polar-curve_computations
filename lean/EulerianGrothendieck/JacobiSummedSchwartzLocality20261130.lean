@@ -4,7 +4,7 @@ import EulerianGrothendieck.JacobiSmoothCompressions20261127
 import Mathlib.Analysis.PSeries
 
 noncomputable section
-open MeasureTheory Filter Set NormedSpace
+open MeasureTheory Filter Set NormedSpace Finset
 open scoped SchwartzMap ENNReal Topology
 namespace M12SummedSchwartzLocality
 open M12BilateralJacobi M12JacobiFrechet M12JacobiPropagation
@@ -180,7 +180,7 @@ theorem density_cut_tendsto (u v w : Bonds) (t s : ℝ) (k l : ℤ) :
   have h := (cutoff_strong v x).sub (cutoff_strong w x)
   have h' := (U u ((1-s)*t)).continuous.continuousAt.tendsto.comp h
   have he : Continuous (fun y : H => y k) :=
-    (lp.continuous_apply (p := (2:ℝ≥0∞)) k)
+    (lp.evalCLM ℂ (fun _ : ℤ => ℂ) 2 k).continuous
   exact he.continuousAt.tendsto.comp h'
 
 theorem density_cut_sum (u v w : Bonds) (t s : ℝ) (k l : ℤ) (N : ℕ) :
@@ -277,6 +277,66 @@ theorem duhamel_hasSum (u v w : Bonds) (t : ℝ) (k l : ℤ) :
   rw [bondDuhamel_entry_integral,← intervalIntegral.integral_const_mul,
     intervalIntegral.integral_of_le zero_le_one]
 
+/-- Integrate the full bilateral Duhamel series against the actual
+Schwartz Fourier density. No summation or integrability premise remains. -/
+theorem fullFourier_hasSum (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : ℤ) :
+    HasSum (term u v w g k l) (fullFourierEntry u v w g k l) := by
+  let F : ℤ → ℝ → ℂ := fun m t =>
+    ((v.1 m-w.1 m : ℝ):ℂ)*
+      (M12SchwartzFourier.weight g t*((t:ℂ)*Complex.I)*entry (bondDuhamel u t m) k l)
+  let b : ℤ → ℝ := fun m => 1/(1+|(k:ℝ)-m|)^2
+  let c : ℝ → ℝ := fun t => 2*2^2*K 2*(‖M12SchwartzFourier.weight g t‖*|t|*(1+|t|)^2)
+  have hb : Summable b := lattice_majorant_summable k 2 (by norm_num)
+  have hc : Integrable c := (weight_moment g 2).const_mul _
+  have h := hasSum_integral_of_dominated_convergence (F := F)
+    (f := fun t => M12SchwartzFourier.weight g t*((t:ℂ)*Complex.I)*fullDuhamelEntry u v w t k l)
+    (fun m t => c t*b m)
+    (fun m => (bondEntry_integrable u g m k l).aestronglyMeasurable.const_mul _)
+    (fun m => by
+      filter_upwards [] with t
+      dsimp [F,c,b]
+      rw [norm_mul,norm_mul,norm_mul,norm_mul,Complex.norm_real,Complex.norm_I,mul_one,Real.norm_eq_abs]
+      have h₁ := duhamel_entry_bound u t m k l 2
+      have h₂ : ‖entry (bondDuhamel u t m) k l‖ ≤
+          2*2^2*K 2*(1+|t|)^2/(1+|(k:ℝ)-m|)^2 := by
+        apply h₁.trans
+        apply div_le_div_of_nonneg_left
+          (mul_nonneg (mul_nonneg (by positivity) (propagation_constant_nonneg 2)) (by positivity))
+          (by positivity)
+        exact pow_le_pow_left₀ (by positivity) (by linarith [abs_nonneg ((m:ℝ)-l)]) 2
+      calc
+        _ ≤ 1*(‖M12SchwartzFourier.weight g t‖*|t|*‖entry (bondDuhamel u t m) k l‖) :=
+          mul_le_mul_of_nonneg_right (bond_difference_bound v w m) (by positivity)
+        _ ≤ 1*(‖M12SchwartzFourier.weight g t‖*|t|*
+            (2*2^2*K 2*(1+|t|)^2/(1+|(k:ℝ)-m|)^2)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h₂ (by positivity)) zero_le_one
+        _ = _ := by ring)
+    (Eventually.of_forall fun t => hb.mul_left (c t))
+    (by simp_rw [tsum_mul_left]; exact hc.mul_const _)
+    (Eventually.of_forall fun t => by
+      have ht := (duhamel_hasSum u v w t k l).mul_left
+        (M12SchwartzFourier.weight g t*((t:ℂ)*Complex.I))
+      convert ht using 1
+      funext m
+      dsimp [F]
+      ring)
+  unfold fullFourierEntry
+  convert h using 1
+  funext m
+  unfold term bondEntry
+  rw [← integral_const_mul]
+
+theorem fullFourier_eq_sum (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : ℤ) :
+    fullFourierEntry u v w g k l = ∑' m : ℤ, term u v w g k l m :=
+  (fullFourier_hasSum u v w g k l).tsum_eq.symm
+
+theorem fullFourier_locality (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : ℤ)
+    (N : ℕ) (hN : 1 < N) :
+    ‖fullFourierEntry u v w g k l‖ ≤
+      momentConstant g N * ∑' m : ℤ, 1/(1+|(k:ℝ)-m|)^N := by
+  rw [fullFourier_eq_sum]
+  exact summed_locality_bound u v w g k l N hN
+
 end M12SummedSchwartzLocality
 #print axioms M12SummedSchwartzLocality.momentConstant_nonneg
 #print axioms M12SummedSchwartzLocality.bondDuhamel_continuous
@@ -298,3 +358,7 @@ end M12SummedSchwartzLocality
 #print axioms M12SummedSchwartzLocality.density_bond_continuous
 #print axioms M12SummedSchwartzLocality.bondDuhamel_entry_integral
 #print axioms M12SummedSchwartzLocality.duhamel_hasSum
+
+#print axioms M12SummedSchwartzLocality.fullFourier_hasSum
+#print axioms M12SummedSchwartzLocality.fullFourier_eq_sum
+#print axioms M12SummedSchwartzLocality.fullFourier_locality
