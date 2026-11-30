@@ -185,7 +185,9 @@ theorem dnGreen_mode (n : ℕ) (x : ℝ) (hx : x ∈ Icc (0:ℝ) 1) :
     have hF : deriv f 1 = 0 := hm.2
     have hV : deriv v 1 = 0 := by
       change deriv (fun t => f t*l⁻¹) 1 = 0
-      rw [hder f (hf.differentiable (by norm_num)),hF,zero_mul]
+      rw [hder f (hf.differentiable (by norm_num))]
+      change deriv f 1*l⁻¹=0
+      rw [hF,zero_mul]
     rw [hU,hV,sub_self]
   have h := homogeneous_mixed_unique (u-v) (hu.sub hv) he h0 h1 x hx
   change u x-f x*l⁻¹=0 at h
