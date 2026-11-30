@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
-          lake build SpecialImaginaryPoint.Section67ScalarCertificate
+          lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/Section67ScalarCertificate.olean SpecialImaginaryPoint/Section67ScalarCertificate.lean
           lake env lean SpecialImaginaryPoint/M14RelativeZeta.lean 2>&1 | tee /tmp/relative-zeta.log
           python - <<'PY'
           import re
