@@ -13,7 +13,7 @@ theorem monomial_orthogonal (L : ℝ[X] →ₗ[ℝ] ℝ)
     L (X^j * family L n) = 0 := by
   have he : (X^j : ℝ[X]) = family L j +
       ∑ i : Fin j, (L (X^j*family L i.val)/L (family L i.val*family L i.val)) • family L i.val := by
-    rw [family L j]
+    conv_rhs => lhs; rw [family]
     abel
   rw [he,add_mul,map_add]
   have h0 : L (family L j*family L n) = 0 := by
@@ -132,8 +132,8 @@ theorem normalized_norm (M : ℕ) (hM : 4 ≤ M) (n : ℕ) :
 theorem normalized_offband (M : ℕ) (hM : 4 ≤ M) (i j : ℕ) (hij : i+1 < j) :
     momentFunctional M hM (X*normalized M hM i*normalized M hM j) = 0 := by
   unfold normalized P
-  rw [mul_smul_comm,smul_mul_assoc,mul_smul_comm,map_smul,map_smul,
-    multiplication_offband _ (moment_square_pos M hM) i j hij]
+  simp only [mul_smul_comm,smul_mul_assoc,map_smul]
+  rw [multiplication_offband _ (moment_square_pos M hM) i j hij]
   simp
 
 /-- The actual adjacent matrix element of multiplication by x is the
@@ -165,10 +165,10 @@ theorem normalized_adjacent (M : ℕ) (hM : 4 ≤ M) (n : ℕ) :
   have hnat : ((n:ℤ)+1).toNat = n+1 := by omega
   rw [actualBond,if_pos hi,hnat,hb]
   unfold normalized P
-  rw [mul_smul_comm,smul_mul_assoc,mul_smul_comm,map_smul,map_smul,
-    multiplication_adjacent _ (moment_square_pos M hM) n]
-  change (Real.sqrt (normSq M hM n))⁻¹ *
-      ((Real.sqrt (normSq M hM (n+1)))⁻¹ * normSq M hM (n+1)) = _
+  simp only [mul_smul_comm,smul_mul_assoc,map_smul]
+  rw [multiplication_adjacent _ (moment_square_pos M hM) n]
+  change (Real.sqrt (normSq M hM (n+1)))⁻¹ *
+      ((Real.sqrt (normSq M hM n))⁻¹ * normSq M hM (n+1)) = _
   rw [← hs1]
   field_simp
   <;> ring
