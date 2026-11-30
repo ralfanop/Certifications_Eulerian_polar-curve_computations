@@ -63,7 +63,7 @@ theorem phase_deriv (χ : ℝ → ℝ) (q t : ℝ) (hχ : DifferentiableAt ℝ �
     HasDerivAt (phase χ q) ((Complex.I * ((q*deriv χ t : ℝ) : ℂ)) * phase χ q t) t := by
   have hc := Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (hχ.hasDerivAt.const_mul q)
   have hd := hc.const_mul Complex.I
-  convert hd.cexp using 1 <;> first | (funext x; simp [phase,Complex.ofRealCLM_apply]; ring) | (simp [phase,Complex.ofRealCLM_apply,mul_comm]; ring)
+  convert hd.cexp using 1 <;> first | (funext x; simp [phase,Complex.ofRealCLM_apply] <;> ring) | (simp [phase,Complex.ofRealCLM_apply,mul_comm] <;> ring)
 
 def gauge (χ : ℝ → ℝ) (hχ : Continuous χ) (q : ℝ) : H volume →L[ℂ] H volume :=
   mulOperator (phase χ q) (by unfold phase; fun_prop) 1 zero_le_one
