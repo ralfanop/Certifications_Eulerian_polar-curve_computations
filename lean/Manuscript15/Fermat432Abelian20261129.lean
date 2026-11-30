@@ -165,9 +165,11 @@ def projectiveEquiv : FermatProjective ≃ WeierstrassProjective where
 theorem infinity_image : forward ⟨1,-1,0⟩ = scale (-72) ⟨0,1,0⟩ := by
   norm_num [forward, scale]
 
-theorem positive_arc_start : forward ⟨0,1,1⟩ = ⟨12,36,1⟩ := by decide
+theorem positive_arc_start : forward ⟨0,1,1⟩ = ⟨12,36,1⟩ := by
+  norm_num [forward]
 
-theorem positive_arc_end : forward ⟨1,0,1⟩ = ⟨12,-36,1⟩ := by decide
+theorem positive_arc_end : forward ⟨1,0,1⟩ = ⟨12,-36,1⟩ := by
+  norm_num [forward]
 
 theorem tangent_triple (x : ℚ) :
     x^3-432-(6*(x-12)+36)^2 = (x-12)^3 := by ring
