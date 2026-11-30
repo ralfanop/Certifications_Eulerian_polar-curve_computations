@@ -27,7 +27,10 @@ instance weightedFinite (M : ℕ) [hM : Fact (4 ≤ M)] :
   have hc : Continuous (fun x : supportInterval => gM M x) :=
     (actual_gM_continuous (by have := hM.out; omega : 3 ≤ M)).comp continuous_subtype_val
   letI : IsFiniteMeasure (Measure.comap (Subtype.val : supportInterval → ℝ) volume) := ⟨by
-    rw [Measure.comap_subtype_coe_apply (show MeasurableSet supportInterval from measurableSet_Icc),Subtype.image_univ]
+    rw [Measure.comap_subtype_coe_apply (show MeasurableSet supportInterval from measurableSet_Icc)]
+    have he : (Subtype.val : supportInterval → ℝ) '' (Set.univ : Set supportInterval) = supportInterval := by
+      rw [Set.image_univ,Subtype.range_coe]
+    rw [he]
     exact isCompact_Icc.measure_lt_top⟩
   unfold weightedMeasure
   letI := IsLocallyFiniteMeasure.withDensity_ofReal (μ := Measure.comap (Subtype.val : supportInterval → ℝ) volume) hc
@@ -58,7 +61,7 @@ theorem poly_inner (M : ℕ) [h : Fact (4 ≤ M)] (p q : ℝ[X]) :
       (by have := h.out; omega : 3 ≤ M)).comp continuous_subtype_val).measurable)
     (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
   simp only [ENNReal.toReal_ofReal (actual_gM_nonneg M _),smul_eq_mul]
-  change (∫ x : supportInterval, gM M x * (q.eval x * p.eval x)) = _
+  change (∫ x : supportInterval, gM M x * (q.eval x * p.eval x) ∂(Measure.comap (Subtype.val : supportInterval → ℝ) volume)) = _
   rw [integral_subtype_comap (show MeasurableSet supportInterval from measurableSet_Icc)
     (fun x : ℝ => gM M x * (q.eval x * p.eval x))]
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => by
