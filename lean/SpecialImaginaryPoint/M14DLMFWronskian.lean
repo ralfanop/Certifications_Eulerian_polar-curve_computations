@@ -49,6 +49,7 @@ theorem wronskian_derivative (c l : ℝ) (u v : ℝ → ℂ)
   have h := hp.mul ((hdu.mul hdv2).sub (hdu2.mul hdv))
   refine h.congr_deriv ?_
   unfold expr
+  simp only [Pi.sub_apply,Pi.mul_apply]
   push_cast
   ring
 
