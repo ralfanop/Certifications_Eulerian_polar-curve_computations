@@ -236,10 +236,16 @@ theorem density_hasSum (u v w : Bonds) (t s : ℝ) (hs : s ∈ Icc (0:ℝ) 1)
 
 theorem density_bond_continuous (u : Bonds) (t : ℝ) (m k l : ℤ) :
     Continuous (fun s : ℝ => entry (U u ((1-s)*t)*bond m*U u (s*t)) k l) := by
-  have hd : Continuous (fun s : ℝ => M12SmoothCompressions.density u t s m) :=
-    (M12SmoothCompressions.density_joint_cont u m).comp
-      (continuous_const.prodMk continuous_id)
-  change Continuous (fun s : ℝ => entryMap k l (M12SmoothCompressions.density u t s m))
+  have hc : Continuous (U u) := by
+    unfold U
+    apply (show Continuous (exp : Op → Op) from M12ExpFrechet.exp_cont).comp
+    exact (Complex.continuous_ofReal.mul (continuous_const : Continuous (fun _ : ℝ => Complex.I))).smul continuous_const
+  have hleft : Continuous (fun s : ℝ => (1-s)*t) :=
+    (continuous_const.sub continuous_id).mul continuous_const
+  have hright : Continuous (fun s : ℝ => s*t) := continuous_id.mul continuous_const
+  have hd : Continuous (fun s : ℝ => U u ((1-s)*t)*bond m*U u (s*t)) :=
+    ((hc.comp hleft).mul continuous_const).mul (hc.comp hright)
+  change Continuous (fun s : ℝ => entryMap k l (U u ((1-s)*t)*bond m*U u (s*t)))
   exact (entryMap k l).continuous.comp hd
 
 theorem bondDuhamel_entry_integral (u : Bonds) (t : ℝ) (m k l : ℤ) :
