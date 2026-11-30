@@ -118,9 +118,9 @@ theorem leading432 :
     norm_num
   rw [h]
 
-theorem crossing432 (D λ : ℝ) :
+theorem crossing432 (D lam : ℝ) :
     (π / √(8 : ℝ)) * √(D / 27) = π * √(2 * D / 432) ∧
-      216 * π * λ^2 - 15/2 = 432 * π * λ^2 / 2 - 15/2 := by
+      216 * π * lam^2 - 15/2 = 432 * π * lam^2 / 2 - 15/2 := by
   constructor
   · have hp := Real.pi_pos
     by_cases hD : 0 ≤ D
