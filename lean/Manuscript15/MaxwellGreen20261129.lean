@@ -28,10 +28,9 @@ theorem partial_compact (f : Point → Vec) (hc : HasCompactSupport f) (i j : Fi
     HasCompactSupport (partialComponent f i j) := by
   apply HasCompactSupport.of_support_subset_isCompact hc
   intro x hx
-  apply subset_tsupport
-  apply support_fderiv_subset ℝ
-  intro he
-  exact hx (by simp [partialComponent,he])
+  exact (support_fderiv_subset ℝ (f := f)) (show x ∈ Function.support (fderiv ℝ f) from by
+    intro he
+    exact hx (by simp [partialComponent,he]))
 
 theorem component_integrable_product (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hc : HasCompactSupport g) (i j k : Fin 3) :
@@ -48,6 +47,7 @@ theorem component_integrable_product_right (f g : Point → Vec) (hf : ContDiff 
   · exact ((conjComponent j).continuous.comp hf.continuous).mul (partial_cont g hg i k)
   · exact HasCompactSupport.mul_right (hc.comp_left (show conjComponent j 0 = 0 by simp))
 
+set_option maxHeartbeats 4000000 in
 theorem component_ibp (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hfc : HasCompactSupport f) (hgc : HasCompactSupport g)
     (i j k : Fin 3) :
@@ -71,6 +71,21 @@ theorem component_ibp (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (fun x _ => hF x) (fun x _ => hG x)
   exact h
 
+private theorem integral_three_differences
+    (a b c d e f : Point → ℂ) (ha : Integrable a) (hb : Integrable b)
+    (hc : Integrable c) (hd : Integrable d) (he : Integrable e) (hf : Integrable f) :
+    (∫ x, (a x - b x) + (c x - d x) + (e x - f x)) =
+      ((∫ x, a x) - (∫ x, b x)) + ((∫ x, c x) - (∫ x, d x)) +
+        ((∫ x, e x) - (∫ x, f x)) := by
+  have h₁ := integral_add ((ha.sub hb).add (hc.sub hd)) (he.sub hf)
+  have h₂ := integral_add (ha.sub hb) (hc.sub hd)
+  have h₃ := integral_sub ha hb
+  have h₄ := integral_sub hc hd
+  have h₅ := integral_sub he hf
+  simp only [Pi.add_apply, Pi.sub_apply] at h₁ h₂ h₃ h₄ h₅
+  rw [h₂, h₃, h₄, h₅] at h₁
+  exact h₁
+
 theorem curl_inner_integral (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hc : HasCompactSupport g) :
     (∫ x, inner ℂ (curl f x) (g x)) =
@@ -85,11 +100,8 @@ theorem curl_inner_integral (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     simp [PiLp.inner_apply,Fin.sum_univ_three,RCLike.inner_apply,curl,partialComponent,basis,map_sub]
     <;> ring
   simp_rw [hfun]
-  rw [integral_add (( (h 1 2 0).sub (h 2 1 0)).add ((h 2 0 1).sub (h 0 2 1)))
-      ((h 0 1 2).sub (h 1 0 2)),
-    integral_add ((h 1 2 0).sub (h 2 1 0)) ((h 2 0 1).sub (h 0 2 1))]
-  rw [integral_sub (h 1 2 0) (h 2 1 0),integral_sub (h 2 0 1) (h 0 2 1),
-    integral_sub (h 0 1 2) (h 1 0 2)]
+  exact integral_three_differences _ _ _ _ _ _ (h 1 2 0) (h 2 1 0)
+    (h 2 0 1) (h 0 2 1) (h 0 1 2) (h 1 0 2)
 
 theorem inner_curl_integral (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hc : HasCompactSupport f) :
@@ -105,11 +117,8 @@ theorem inner_curl_integral (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     simp [PiLp.inner_apply,Fin.sum_univ_three,RCLike.inner_apply,curl,partialComponent,basis]
     <;> ring
   simp_rw [hfun]
-  rw [integral_add (((h 1 0 2).sub (h 2 0 1)).add ((h 2 1 0).sub (h 0 1 2)))
-      ((h 0 2 1).sub (h 1 2 0)),
-    integral_add ((h 1 0 2).sub (h 2 0 1)) ((h 2 1 0).sub (h 0 1 2))]
-  rw [integral_sub (h 1 0 2) (h 2 0 1),integral_sub (h 2 1 0) (h 0 1 2),
-    integral_sub (h 0 2 1) (h 1 2 0)]
+  exact integral_three_differences _ _ _ _ _ _ (h 1 0 2) (h 2 0 1)
+    (h 2 1 0) (h 0 1 2) (h 0 2 1) (h 1 2 0)
 
 theorem smooth_curl_green (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hfc : HasCompactSupport f) (hgc : HasCompactSupport g) :
