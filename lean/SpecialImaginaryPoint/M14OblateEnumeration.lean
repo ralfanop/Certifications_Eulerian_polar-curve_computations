@@ -43,11 +43,12 @@ theorem oblate_eigenvalue_nonneg (c l : ℝ) (v : H)
   rw [hD,inner_add_left,inner_smul_left,inner_smul_left,
     inner_self_eq_norm_sq_to_K,hn] at hd
   have hd' : 0 ≤ l-c^2+c^2*(⟪M v,v⟫_ℂ).re := by
-    have hcast : (c:ℂ)^2 = ((c^2:ℝ):ℂ) := by push_cast
+    have hcast : (c:ℂ)^2 = ((c^2:ℝ):ℂ) := by push_cast <;> rfl
     rw [hcast] at hd
-    simpa only [Complex.conj_ofReal, Complex.ofReal_one, one_pow, mul_one,
+    norm_num [Complex.conj_ofReal, Complex.ofReal_one, one_pow, mul_one,
       RCLike.re_to_complex, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, sub_zero] using hd
+      Complex.ofReal_im, zero_mul, sub_zero] at hd
+    exact hd
   nlinarith [mul_nonneg (sq_nonneg c) (sub_nonneg.mpr hr)]
 
 theorem orthonormal_sep {κ : Type} (b : HilbertBasis κ ℂ H) {i j : κ}
@@ -96,7 +97,7 @@ theorem eigen_sublevel_finite (c : ℝ) {κ : Type} (b : HilbertBasis κ ℂ H)
     rw [Metric.mem_closedBall,dist_zero_right,norm_smul,b.orthonormal.norm_eq_one,
       mul_one,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by linarith)]
     change l i ≤ L at hi
-    exact add_le_add_right (le_trans hi (le_max_right _ _)) _
+    linarith [hi,le_max_right (0:ℝ) L]
   apply hsub
   refine ⟨_,hpre,?_⟩
   have h := hInv ⟨b i,hd i⟩
@@ -197,7 +198,6 @@ theorem oblateInput_exists (c : ℝ) (hc : 0 < c) : Nonempty (OblateInput c) := 
   obtain ⟨i,hi,_,_⟩ := hex a w hw hwe hwn
   obtain ⟨k,hk⟩ := E.surjective i
   refine ⟨k,by simpa [Function.comp_def,hk] using hi,?_⟩
-  rw [hi]
   obtain ⟨z,hz⟩ := regular_solution_proportional c (l i) (v i) w (hs i) hw
     (fun x hx => (expr_bridge c _ _ x).trans (ho i x hx))
     (fun x hx => (expr_bridge c _ _ x).trans (by rw [← hi]; exact hwe x hx)) (hne i)
