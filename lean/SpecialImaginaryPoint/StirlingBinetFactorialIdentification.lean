@@ -207,7 +207,7 @@ theorem binet_density_difference (x t : ℝ) (ht : 0 < t) :
   unfold Lval expDifference
   rw [he]
   field_simp [hs,ht.ne'] <;> ring_nf at htrig ⊢
-  all_goals linear_combination t*Real.exp (-x*t)*htrig
+  all_goals linear_combination t*htrig
 
 def expDifferenceDerivative (x t : ℝ) : ℝ :=
   ((-x)*Real.exp (-x*t)+(x+1)*Real.exp (-(x+1)*t))/t -
@@ -266,7 +266,7 @@ theorem expDifferenceDerivative_integral (x : ℝ) (hx : 0 < x) :
     intro t ht
     apply (expDifference_hasDerivAt x t ht).congr_of_eventuallyEq
     filter_upwards [Ioi_mem_nhds (show 0 < t from ht)] with y hy
-    exact (Function.update_of_ne (ne_of_gt (show 0 < y from hy)) _ _).symm
+    exact Function.update_of_ne (ne_of_gt (show 0 < y from hy)) _ _
   have hinfty : Tendsto f atTop (𝓝 0) := by
     apply (expDifference_infty_limit x hx).congr'
     filter_upwards [eventually_gt_atTop (0:ℝ)] with t ht
