@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.ArithmeticGeometricMean
 arithmetic-geometric iteration is Mathlib's NNReal.agm; the integral
 invariance is proved directly, rather than assumed. -/
 open MeasureTheory Set Filter
-open scoped Topology
+open scoped Topology NNReal
 namespace Manuscript13.CrossThroatAGM20261129
 noncomputable section
 
@@ -170,7 +170,7 @@ theorem period_antitone (a b c d : ℝ) (ha : 0 < a) (hb : 0 < b)
     (period_integrable a b ha hb).integrableOn
   intro t
   unfold periodIntegrand
-  apply one_div_le_one_div_of_le (Real.sqrt_pos.2 (by positivity))
+  apply one_div_le_one_div_of_le (Real.sqrt_pos.2 (show 0 < (t^2+a^2)*(t^2+b^2) by positivity))
   apply Real.sqrt_le_sqrt
   apply mul_le_mul
   · nlinarith [mul_nonneg (sub_nonneg.mpr hac) (show 0 ≤ c+a by positivity)]
