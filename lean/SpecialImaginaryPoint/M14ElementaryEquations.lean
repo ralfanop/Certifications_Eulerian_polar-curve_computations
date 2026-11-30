@@ -19,6 +19,10 @@ theorem outgoingGreen3_im (k r : ℝ) :
   unfold outgoingGreen3
   rw [div_eq_mul_inv, ← Complex.ofReal_inv, Complex.mul_im]
   simp [Complex.exp_im, Complex.mul_re, Complex.mul_im, div_eq_mul_inv, mul_comm]
+  left
+  by_cases hr : r = 0
+  · simp [hr]
+  · field_simp [hr]
 
 /-- Equation (53), for the positive real distance and wave number
 specified in Remark 3.7. This is not a holomorphic imaginary-part identity. -/
