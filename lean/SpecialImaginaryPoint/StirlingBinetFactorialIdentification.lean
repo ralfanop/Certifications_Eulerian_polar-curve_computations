@@ -36,7 +36,7 @@ theorem td_upper (x : ℝ) : TD x ≤ TD 0 := by
   apply (summable_tdTerm x).tsum_le_tsum _ (summable_tdTerm 0)
   intro n
   unfold tdTerm
-  exact inv_le_inv₀ (pos_TD 0 n) (by nlinarith [sq_nonneg x])
+  exact (inv_le_inv₀ (pos_TD x n) (pos_TD 0 n)).2 (by nlinarith [sq_nonneg x])
 
 theorem density_langevin (x t : ℝ) (ht : 0 < t) :
     binetDensity x t = Real.exp (-x*t)*Lval (t/2)/(2*t) := by
@@ -62,7 +62,7 @@ theorem exp_decay_integrable (x : ℝ) (hx : 0 < x) :
 theorem exp_decay_integral (x : ℝ) (hx : 0 < x) :
     (∫ t : ℝ in Ioi 0, Real.exp (-x*t)) = 1/x := by
   have h := integral_comp_mul_left_Ioi (fun t : ℝ => Real.exp (-t)) 0 hx
-  simpa [neg_mul,smul_eq_mul,integral_exp_neg_Ioi_zero,one_div] using h
+  simpa only [neg_mul, zero_div, smul_eq_mul, integral_exp_neg_Ioi_zero, mul_one, one_div] using h
 
 theorem density_nonnegative (x t : ℝ) : 0 ≤ binetDensity x t := by
   unfold binetDensity
@@ -126,7 +126,9 @@ theorem expDifference_bounds (x t : ℝ) (ht : 0 < t) :
 
 theorem expDifference_integrable (x : ℝ) (hx : 0 < x) :
     IntegrableOn (expDifference x) (Ioi 0) := by
-  refine (exp_decay_integrable x hx).mono_nonneg (by unfold expDifference; fun_prop) ?_ ?_
+  refine (exp_decay_integrable x hx).mono_nonneg (by
+    unfold expDifference
+    exact (Measurable.div (Measurable.sub (by fun_prop) (by fun_prop)) measurable_id).aestronglyMeasurable) ?_ ?_
   · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
     exact (expDifference_bounds x t ht).1
   · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
@@ -139,7 +141,16 @@ theorem expDifference_zero_limit (x : ℝ) :
   have hh := (h x).sub (h (x+1))
   have hd : HasDerivAt (fun t : ℝ => Real.exp (-x*t)-Real.exp (-(x+1)*t)) 1 0 := by
     convert hh using 1 <;> ring
-  simpa [expDifference,smul_eq_mul,div_eq_mul_inv,mul_comm] using hd.tendsto_slope_zero_right
+  have he : (fun t : ℝ => t⁻¹ * (Real.exp (-x*t)-Real.exp (t*(-1 + -x)))) = expDifference x := by
+    funext t
+    rw [show t*(-1 + -x) = -(x+1)*t by ring]
+    unfold expDifference
+    ring
+  have hlim := hd.tendsto_slope_zero_right
+  convert hlim using 1
+  funext t
+  simp [expDifference, slope, smul_eq_mul, div_eq_mul_inv]
+  <;> ring
 
 theorem expDifference_infty_limit (x : ℝ) (hx : 0 < x) :
     Tendsto (expDifference x) atTop (𝓝 0) := by
@@ -159,11 +170,14 @@ theorem expDifference_frullani (x : ℝ) (hx : 0 < x) :
     (integrableOn_exp_neg_Ioi 0).locallyIntegrableOn
   have hL : Tendsto (fun t : ℝ => Real.exp (-t)) (𝓝[>] 0) (𝓝 1) := by
     have h : ContinuousAt (fun t : ℝ => Real.exp (-t)) 0 := by fun_prop
-    simpa using h.continuousWithinAt (s:=Ioi 0)
+    have h' : Tendsto (fun t : ℝ => Real.exp (-t)) (𝓝[>] 0) (𝓝 (Real.exp (-(0:ℝ)))) := h.continuousWithinAt
+    simpa only [neg_zero, Real.exp_zero] using h'
   have he : (fun t : ℝ => t⁻¹ • (Real.exp (-(x*t))-Real.exp (-((x+1)*t)))) =
       expDifference x := by
     funext t
-    simp [expDifference,smul_eq_mul,div_eq_mul_inv,neg_mul,mul_comm]
+    unfold expDifference
+    rw [smul_eq_mul, div_eq_mul_inv, show -(x*t) = -x*t by ring, show -((x+1)*t) = -(x+1)*t by ring]
+    ring
   have h := Frullani.integral_Ioi_eq hf hx (by linarith : 0 < x+1) hL
     Real.tendsto_exp_neg_atTop_nhds_zero (by rw [he]; exact expDifference_integrable x hx)
   rw [he] at h
@@ -192,8 +206,8 @@ theorem binet_density_difference (x t : ℝ) (ht : 0 < t) :
   rw [density_langevin x t ht,density_langevin (x+1) t ht]
   unfold Lval expDifference
   rw [he]
-  field_simp [hs,ht.ne'] <;> ring_nf <;> linear_combination
-    Real.exp (-x*t)*t*htrig
+  field_simp [hs,ht.ne'] <;> ring_nf at htrig ⊢
+  all_goals linear_combination t*(1-Real.exp (-x*t))*htrig
 
 def expDifferenceDerivative (x t : ℝ) : ℝ :=
   ((-x)*Real.exp (-x*t)+(x+1)*Real.exp (-(x+1)*t))/t -
@@ -206,7 +220,9 @@ theorem expDifference_hasDerivAt (x t : ℝ) (ht : 0 < t) :
     convert ((hasDerivAt_id' (x := t)).const_mul (-c)).exp using 1 <;> ring
   have hd := ((h x).sub (h (x+1))).div (hasDerivAt_id' (x := t)) ht.ne'
   convert hd using 1
+  · rfl
   · unfold expDifferenceDerivative
+    simp only [Pi.sub_apply]
     field_simp [ht.ne'] <;> ring
 
 theorem expDifferenceDerivative_integrable (x : ℝ) (hx : 0 < x) :
@@ -230,14 +246,22 @@ theorem expDifferenceDerivative_integral (x : ℝ) (hx : 0 < x) :
     exact (Function.update_of_ne (ne_of_gt (show 0 < t from ht)) _ _).symm
   have hf0 : f 0 = 1 := by simp [f]
   have hc : ContinuousWithinAt f (Ici 0) 0 := by
-    rw [← Ici_sdiff_left] at hlim
+    have he : insert (0:ℝ) (Ioi 0) = Ici 0 := by ext t; simp only [mem_insert_iff, mem_Ioi, mem_Ici]; constructor
+      · rintro (rfl | h); · exact le_rfl; · exact h.le
+      · intro h
+        rcases eq_or_lt_of_le h with h | h
+        · exact Or.inl h.symm
+        · exact Or.inr h
+    rw [← he]
     apply continuousWithinAt_insert_self.mpr
-    simpa [ContinuousWithinAt,hf0] using hlim
+    change Tendsto f (𝓝[>] 0) (𝓝 (f 0))
+    rw [hf0]
+    exact hlim
   have hd : ∀ t ∈ Ioi (0:ℝ), HasDerivAt f (expDifferenceDerivative x t) t := by
     intro t ht
     apply (expDifference_hasDerivAt x t ht).congr_of_eventuallyEq
     filter_upwards [Ioi_mem_nhds (show 0 < t from ht)] with y hy
-    exact (Function.update_of_ne (ne_of_gt hy) _ _).symm
+    exact (Function.update_of_ne (ne_of_gt (show 0 < y from hy)) _ _).symm
   have hinfty : Tendsto f atTop (𝓝 0) := by
     apply (expDifference_infty_limit x hx).congr'
     filter_upwards [eventually_gt_atTop (0:ℝ)] with t ht
@@ -310,7 +334,10 @@ theorem factorialRemainder_eq_binet (n : ℕ) (hn : n ≠ 0) :
     | zero => rfl
     | succ k ih => rw [hd,ih]
   have hb : Tendsto (fun k : ℕ => binetRemainder ((k:ℝ)+1)) atTop (𝓝 0) :=
-    binet_tendsto.comp ((tendsto_natCast_atTop_atTop (R:=ℝ)).atTop_add_const_right 1)
+    binet_tendsto.comp (by
+      have h : Tendsto (fun k : ℕ => ((k+1:ℕ):ℝ)) atTop atTop :=
+        (tendsto_natCast_atTop_atTop (R:=ℝ)).comp (tendsto_add_atTop_nat 1)
+      simpa [Function.comp_def, Nat.cast_succ] using h)
   have h := factorialRemainder_tendsto.sub hb
   have h' : Tendsto d atTop (𝓝 0) := by simpa [d] using h
   have h0 : d 0 = 0 := tendsto_nhds_unique (tendsto_const_nhds.congr (fun k => (hc k).symm)) h'
@@ -335,11 +362,11 @@ theorem spectral_density_eq (n : ℕ) (hn : n ≠ 0) (t : ℝ) :
       calc
         _ ≤ (2/(n:ℝ))*Real.exp (-(n:ℝ)*t)/(4*Real.pi^2*(k:ℝ)^2) :=
           div_le_div_of_nonneg_left (by positivity) (by positivity) (by nlinarith [sq_nonneg t])
-        _ = _ := by field_simp [Real.pi_ne_zero,hk'.ne']; ring
+        _ = _ := by field_simp [Real.pi_ne_zero,hk'.ne'] <;> ring
   rw [← hs.sum_add_tsum_nat_add 1]
   simp only [Finset.sum_range_one,h0,zero_add]
   unfold binetDensity TD
-  rw [← tsum_mul_left,← tsum_div_const,← tsum_div_const]
+  rw [← tsum_div_const, ← tsum_mul_left, ← tsum_div_const]
   apply tsum_congr
   intro k
   rw [spectralIntegrand_formula n (k+1) hn (by omega) t]
