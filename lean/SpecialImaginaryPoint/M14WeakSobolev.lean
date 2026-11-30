@@ -140,7 +140,9 @@ theorem classical_boundary_formula (L : ℝ) (u : ℝ → ℂ) (hu : ContDiff �
     (fun x _ => by
       have hd := ((t.smooth.differentiable one_ne_zero x).hasDerivAt.ofReal_comp).mul
         (hu.differentiable one_ne_zero x).hasDerivAt
-      simpa only [Pi.mul_apply, add_comm, mul_comm] using hd)
+      change HasDerivAt ((fun y => (t.f y : ℂ)) * u)
+        (((deriv t.f x : ℝ) : ℂ)*u x+(t.f x : ℂ)*deriv u x) x
+      convert hd using 1 <;> ring)
     ((h1.add h2).intervalIntegrable 0 L)
   rw [← intervalIntegral.integral_add (h1.intervalIntegrable 0 L)
     (h2.intervalIntegrable 0 L)]
