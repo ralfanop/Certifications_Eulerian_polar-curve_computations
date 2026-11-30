@@ -19,9 +19,9 @@ def odeP (c l t : ℝ) : ℂ :=
 def odeQ (t : ℝ) : ℂ := ((2*t/(1-t^2):ℝ):ℂ)
 
 def odeField (c l t : ℝ) : (ℂ × ℂ) →L[ℂ] (ℂ × ℂ) :=
-  (ContinuousLinearMap.snd ℂ ℂ ℂ).prod
-    (odeP c l t • ContinuousLinearMap.fst ℂ ℂ ℂ +
-      odeQ t • ContinuousLinearMap.snd ℂ ℂ ℂ)
+  (ContinuousLinearMap.snd ℂ ℂ ℂ).prod (0 : (ℂ × ℂ) →L[ℂ] ℂ) +
+    odeP c l t • (0 : (ℂ × ℂ) →L[ℂ] ℂ).prod (ContinuousLinearMap.fst ℂ ℂ ℂ) +
+    odeQ t • (0 : (ℂ × ℂ) →L[ℂ] ℂ).prod (ContinuousLinearMap.snd ℂ ℂ ℂ)
 
 def odeState (w : ℝ → ℂ) (t : ℝ) : ℂ × ℂ := (w t,deriv w t)
 
@@ -49,12 +49,15 @@ theorem odeState_hasDerivAt (c l : ℝ) (w : ℝ → ℂ)
   have hz : deriv (deriv w) t = odeP c l t*w t+odeQ t*deriv w t := by
     unfold odeP odeQ
     push_cast
-    field_simp [hd]
+    have hd' : (1-(t:ℂ)^2) ≠ 0 := by simpa only [Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_pow] using hd
+    field_simp [hd']
     unfold expr at he
     push_cast at he
     linear_combination he
-  convert h1.prodMk h2 using 1
-  simp [odeField,odeState,hz,smul_eq_mul]
+  have hh : odeField c l t (odeState w t) = (deriv w t, deriv (deriv w) t) := by
+    simp [odeField, odeState, hz, smul_eq_mul]
+  rw [hh]
+  exact h1.prodMk h2
 
 theorem odeField_continuousOn (c l : ℝ) :
     ContinuousOn (odeField c l) (Ioo (-1:ℝ) 1) := by
@@ -67,11 +70,11 @@ theorem odeField_continuousOn (c l : ℝ) :
       ((by fun_prop : ContinuousOn (fun t : ℝ => 2*t) (Ioo (-1:ℝ) 1)).div
         (by fun_prop) (fun t ht => (interior_den_pos t ht).ne'))
   unfold odeField
-  fun_prop
+  exact (continuousOn_const.add (hp.smul continuousOn_const)).add (hq.smul continuousOn_const)
 
 theorem odeField_uniform_lipschitz (c l a b : ℝ)
     (hab : Icc a b ⊆ Ioo (-1:ℝ) 1) :
-    ∃ K : ℝ≥0, ∀ t ∈ Icc a b, LipschitzWith K (odeField c l t) := by
+    ∃ K : NNReal, ∀ t ∈ Icc a b, LipschitzWith K (odeField c l t) := by
   have h := isCompact_Icc.bddAbove_image
     ((continuous_norm.comp_continuousOn (odeField_continuousOn c l)).mono hab)
   obtain ⟨C,hC⟩ := h
@@ -209,6 +212,7 @@ theorem regular_spectrum_complete (c : ℝ) (hc : 0 < c) :
     exact cLp_zero
   refine ⟨κ,b,fun i => χ i+c^2,g,hg,?_,hbg,hode,hn,?_⟩
   · intro i j hij
+    change χ i+c^2 = χ j+c^2 at hij
     by_contra hne
     obtain ⟨a,ha⟩ := regular_solution_proportional c (χ i+c^2) (g i) (g j)
       (hg i) (hg j) (fun x hx => (expr_bridge c _ _ x).trans (hode i x hx))
