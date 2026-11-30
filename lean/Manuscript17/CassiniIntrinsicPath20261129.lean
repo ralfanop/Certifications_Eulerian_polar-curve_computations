@@ -3,7 +3,7 @@ import Manuscript17.CassiniCompactLobe20261128
 
 noncomputable section
 namespace Manuscript17.CassiniIntrinsicPath
-open Set Real intervalIntegral
+open Set Real intervalIntegral MeasureTheory
 open Manuscript17.CassiniPolynomialLift Manuscript17.CassiniMeridian
 
 abbrev Point := Fin 3 → ℝ
@@ -65,7 +65,7 @@ theorem meridian_arc (s q p : ℝ) (hs : 0 < s) (hq : 0 < q)
   have hI : (∫ u in s..q, meridianSpeed u) =
       arctan (cos s)-arctan (cos q) := by
     rw [integral_eq_sub_of_hasDerivAt (fun x _ => primitive_derivative x)
-      (hc.intervalIntegrable _ _)]
+      (hc.intervalIntegrable (μ := (volume : Measure ℝ)) _ _)]
     ring
   have h := ArcCost.curve (fun u => latitude u p) (fun u => meridianTangent u p) s q
     (by
@@ -75,7 +75,7 @@ theorem meridian_arc (s q p : ℝ) (hs : 0 < s) (hq : 0 < q)
         (lt_of_lt_of_le (lt_min hs hq) hu.1)
         (hu.2.trans (max_le hs' hq')))
     (fun u _ i => latitude_derivative u p i)
-    (by rw [he]; exact hc.intervalIntegrable _ _)
+    (by rw [he]; exact hc.intervalIntegrable (μ := (volume : Measure ℝ)) _ _)
   rw [he,hI] at h
   exact h
 
@@ -92,7 +92,7 @@ theorem parallel_arc (s p q : ℝ) (hs : 0 < s) (ht : s ≤ π/2) :
   have h := ArcCost.curve (fun u => latitude s u) (fun u => parallelTangent s u) p q
     (fun u _ => latitude_regular s u hs ht)
     (fun u _ i => longitude_derivative s u i)
-    (by rw [he]; exact continuous_const.intervalIntegrable _ _)
+    (by rw [he]; exact continuous_const.intervalIntegrable (μ := (volume : Measure ℝ)) _ _)
   rw [he,intervalIntegral.integral_const,smul_eq_mul,abs_mul] at h
   exact h
 
@@ -100,7 +100,7 @@ theorem parallel_arc (s p q : ℝ) (hs : 0 < s) (ht : s ≤ π/2) :
 theorem distance_le_meridian_parallel (s q p r : ℝ)
     (hs : 0 < s) (hq : 0 < q) (hs' : s ≤ π/2) (hq' : q ≤ π/2) :
     intrinsicDistance (latitude s p) (latitude q r) ≤
-      |arctan (cos s)-arctan (cos q)| + |r-p|*|parallelSpeed q| := by
+      |arctan (cos s)-arctan (cos q)| + |r-p| * |parallelSpeed q| := by
   apply distance_le_path
   have h := PathCost.cons (meridian_arc s q p hs hq hs' hq')
     (PathCost.cons (parallel_arc q p r hq hq') (PathCost.nil (latitude q r)))
@@ -114,16 +114,21 @@ theorem boundary_bound (s q p r : ℝ)
     intrinsicDistance (latitude s p) (latitude q r) ≤
       |arctan (cos s)-arctan (cos q)| + 2*π*|parallelSpeed q| := by
   exact (distance_le_meridian_parallel s q p r hs hq hs' hq').trans
-    (add_le_add_left (mul_le_mul_of_nonneg_right hangle (abs_nonneg _)) _)
+    (add_le_add_right (mul_le_mul_of_nonneg_right hangle (abs_nonneg (parallelSpeed q))) _)
 
 theorem boundary_bound_tendsto :
     Filter.Tendsto (fun a : ℝ × ℝ =>
       |arctan (cos a.1)-arctan (cos a.2)| + 2*π*|parallelSpeed a.2|)
       (nhds (0,0)) (nhds 0) := by
+  have hm : Continuous meridianSpeed := by
+    unfold meridianSpeed
+    exact continuous_sin.div (by fun_prop) (fun u => by positivity)
+  have hp : Continuous parallelSpeed := hm.mul continuous_cos
   have hc : Continuous (fun a : ℝ × ℝ =>
       |arctan (cos a.1)-arctan (cos a.2)| + 2*π*|parallelSpeed a.2|) := by
-    unfold parallelSpeed meridianSpeed
-    fun_prop
+    exact ((continuous_arctan.comp (continuous_cos.comp continuous_fst)).sub
+      (continuous_arctan.comp (continuous_cos.comp continuous_snd))).abs.add
+      (continuous_const.mul (hp.comp continuous_snd).abs)
   simpa [parallelSpeed,meridianSpeed] using hc.continuousAt (x := ((0,0) : ℝ × ℝ)).tendsto
 
 #print axioms arc_nonneg
