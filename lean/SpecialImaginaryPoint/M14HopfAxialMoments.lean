@@ -65,7 +65,7 @@ theorem rot_T (b : Bool) (t : ℝ) (q : Q) :
   cases b <;>
     simp [rot,T,cross,J,K,axisUnit,axisQuaternion,quaternionLeft_value,
       Quaternion.re_mul,Quaternion.imI_mul,Quaternion.imJ_mul,Quaternion.imK_mul] <;>
-    linear_combination -(Real.sin t)^2*(quaternion_unit_coordinates q)
+    linear_combination (Real.sin t)^2*(quaternion_unit_coordinates q)
 
 theorem rot_cross (b : Bool) (t : ℝ) (q : Q) :
     cross b (rot b t q)=(Real.cos t^2-Real.sin t^2)*cross b q+
@@ -217,6 +217,44 @@ theorem moment_recurrence (n : ℕ) :
   unfold moment
   linarith
 
+theorem moment_zero : moment 0=1 := by
+  simp [moment,Measure.real,quaternionHaar_mass]
+
+theorem moment_one : moment 1=1/2 := by
+  have h := integral_map (rot_cont false (Real.pi/2)).measurable.aemeasurable
+    (T_cont.measurable.aestronglyMeasurable : AEStronglyMeasurable T
+      (quaternionHaar.map (rot false (Real.pi/2))))
+  rw [rot_invariant] at h
+  have he : T ∘ rot false (Real.pi/2) = fun q => 1-T q := by
+    funext q
+    simp [Function.comp_apply,rot_T,Real.sin_pi_div_two,Real.cos_pi_div_two]
+  change (∫ q, T q ∂quaternionHaar) =
+    ∫ q, (T ∘ rot false (Real.pi/2)) q ∂quaternionHaar at h
+  rw [he,integral_sub (integrable_const _)
+    (T_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))] at h
+  simp [Measure.real,quaternionHaar_mass] at h
+  unfold moment
+  simp
+  linarith
+
+theorem moment_exact (n : ℕ) : moment n=1/((n:ℝ)+1) := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases n with _ | _ | n
+    · simpa using moment_zero
+    · simpa using moment_one
+    · have h := moment_recurrence n
+      rw [ih (n+1) (by omega)] at h
+      push_cast at h ⊢
+      have hn : (n:ℝ)+2 ≠ 0 := by positivity
+      have hn' : (n:ℝ)+3 ≠ 0 := by positivity
+      apply (eq_div_iff hn').2
+      field_simp [hn] at h
+      nlinarith
+
+#print axioms moment_zero
+#print axioms moment_one
+#print axioms moment_exact
 #print axioms T_range
 #print axioms cross_square
 #print axioms T_cont
