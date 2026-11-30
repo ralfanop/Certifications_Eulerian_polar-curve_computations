@@ -8,17 +8,23 @@ noncomputable section
 open MeasureTheory Filter Topology
 namespace M14.MagneticComparison
 
+private theorem norm_lipschitz_one {E : Type*} [NormedAddCommGroup E] :
+    LipschitzWith 1 (norm : E → ℝ) := by
+  apply LipschitzWith.of_dist_le_mul
+  intro x y
+  simpa [Real.dist_eq, dist_eq_norm] using abs_norm_sub_norm_le x y
+
 variable {X : Type*} [MeasurableSpace X] (μ : Measure X)
 
 def modulus (u : Lp ℂ 2 μ) : Lp ℝ 2 μ :=
-  (lipschitzWith_norm : LipschitzWith 1 (norm : ℂ → ℝ)).compLp norm_zero u
+  (norm_lipschitz_one : LipschitzWith 1 (norm : ℂ → ℝ)).compLp norm_zero u
 
 theorem modulus_ae (u : Lp ℂ 2 μ) :
     ∀ᵐ x ∂μ, modulus μ u x = ‖u x‖ :=
-  (lipschitzWith_norm : LipschitzWith 1 (norm : ℂ → ℝ)).coeFn_compLp norm_zero u
+  (norm_lipschitz_one : LipschitzWith 1 (norm : ℂ → ℝ)).coeFn_compLp norm_zero u
 
 theorem modulus_cont : Continuous (modulus μ) :=
-  (lipschitzWith_norm : LipschitzWith 1 (norm : ℂ → ℝ)).continuous_compLp norm_zero
+  (norm_lipschitz_one : LipschitzWith 1 (norm : ℂ → ℝ)).continuous_compLp norm_zero
 
 def dominates (u : Lp ℂ 2 μ) (v : Lp ℝ 2 μ) : Prop :=
   ∀ᵐ x ∂μ, ‖u x‖ ≤ v x
@@ -35,15 +41,15 @@ theorem dominates_iff (u : Lp ℂ 2 μ) (v : Lp ℝ 2 μ) :
     simpa [he] using hx
 
 def realMod (v : Lp ℝ 2 μ) : Lp ℝ 2 μ :=
-  (lipschitzWith_norm : LipschitzWith 1 (norm : ℝ → ℝ)).compLp norm_zero v
+  (norm_lipschitz_one : LipschitzWith 1 (norm : ℝ → ℝ)).compLp norm_zero v
 
 theorem realMod_ae (v : Lp ℝ 2 μ) :
     ∀ᵐ x ∂μ, realMod μ v x = |v x| := by
-  filter_upwards [(lipschitzWith_norm : LipschitzWith 1 (norm : ℝ → ℝ)).coeFn_compLp norm_zero v] with x hx
+  filter_upwards [(norm_lipschitz_one : LipschitzWith 1 (norm : ℝ → ℝ)).coeFn_compLp norm_zero v] with x hx
   simpa [realMod, Real.norm_eq_abs, Function.comp_def] using hx
 
 theorem realMod_cont : Continuous (realMod μ) :=
-  (lipschitzWith_norm : LipschitzWith 1 (norm : ℝ → ℝ)).continuous_compLp norm_zero
+  (norm_lipschitz_one : LipschitzWith 1 (norm : ℝ → ℝ)).continuous_compLp norm_zero
 
 theorem realMod_eq_iff (v : Lp ℝ 2 μ) :
     realMod μ v = v ↔ ∀ᵐ x ∂μ, 0 ≤ v x := by
