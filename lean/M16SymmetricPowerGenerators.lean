@@ -240,4 +240,178 @@ theorem monomial_lowering_top (n : ℕ) :
 #print axioms monomial_raising
 #print axioms monomial_lowering
 #print axioms monomial_lowering_top
+
+/-- Removing an individual weight is an explicit polynomial operation in H. -/
+def killWeight (n j : ℕ) (v : Seq) : Seq :=
+  weight n v - ((n:ℂ)-2*(j:ℂ)) • v
+
+theorem killWeight_apply (n j k : ℕ) (v : Seq) :
+    killWeight n j v k = (2*((j:ℂ)-(k:ℂ)))*v k := by
+  simp [killWeight,Pi.sub_apply,Pi.smul_apply,smul_eq_mul] <;> ring
+
+def isolateWeights (n : ℕ) : List ℕ → Seq → Seq
+  | [], v => v
+  | j::js, v => killWeight n j (isolateWeights n js v)
+
+theorem isolate_zero (n : ℕ) (js : List ℕ) (v : Seq) (k : ℕ)
+    (hk : k ∈ js) : isolateWeights n js v k = 0 := by
+  induction js with
+  | nil => simp at hk
+  | cons j js ih =>
+    rw [isolateWeights,killWeight_apply]
+    rcases List.mem_cons.mp hk with h | h
+    · subst j
+      simp
+    · rw [ih h,mul_zero]
+
+theorem isolate_nonzero (n : ℕ) (js : List ℕ) (v : Seq) (k : ℕ)
+    (hk : k ∉ js) (hv : v k ≠ 0) : isolateWeights n js v k ≠ 0 := by
+  induction js with
+  | nil => exact hv
+  | cons j js ih =>
+    rw [isolateWeights,killWeight_apply]
+    have hne : j ≠ k := by
+      intro h
+      subst j
+      exact hk (by simp)
+    have hcast : (j:ℂ) ≠ (k:ℂ) := by exact_mod_cast hne
+    exact mul_ne_zero (mul_ne_zero (by norm_num) (sub_ne_zero.mpr hcast))
+      (ih (fun h => hk (List.mem_cons_of_mem j h)))
+
+theorem isolate_mem (n : ℕ) (W : Submodule ℂ Seq)
+    (hW : ∀ v ∈ W, weight n v ∈ W) (js : List ℕ) (v : Seq) (hv : v ∈ W) :
+    isolateWeights n js v ∈ W := by
+  induction js with
+  | nil => exact hv
+  | cons j js ih =>
+    exact W.sub_mem (hW _ ih) (W.smul_mem _ ih)
+
+theorem isolate_monomial (n k : ℕ) (W : Submodule ℂ Seq)
+    (hsub : W ≤ degreeSpace n) (hW : ∀ v ∈ W, weight n v ∈ W)
+    (v : Seq) (hv : v ∈ W) (hk : k ≤ n) (hnz : v k ≠ 0) :
+    monomial k ∈ W := by
+  classical
+  let js := ((Finset.range (n+1)).erase k).toList
+  let u := isolateWeights n js v
+  have hu : u ∈ W := isolate_mem n W hW js v hv
+  have hkjs : k ∉ js := by simp [js]
+  have hn : u k ≠ 0 := isolate_nonzero n js v k hkjs hnz
+  have hu_eq : u = (u k) • monomial k := by
+    funext j
+    by_cases hj : j = k
+    · subst j
+      simp [monomial,Pi.smul_apply,smul_eq_mul]
+    · have hz : u j = 0 := by
+        by_cases h : j ≤ n
+        · have hm : j ∈ js := by
+            simp [js,hj,Finset.mem_range]
+            omega
+          exact isolate_zero n js v j hm
+        · exact hsub hu j (by omega)
+      simp [monomial,hj,hz,Pi.smul_apply,smul_eq_mul]
+  have hv' := W.smul_mem ((u k)⁻¹) hu
+  rw [hu_eq,smul_smul,inv_mul_cancel₀ hn,one_smul] at hv'
+  exact hv'
+
+theorem descend_monomial (W : Submodule ℂ Seq)
+    (hW : ∀ v ∈ W, raising v ∈ W) (k : ℕ) :
+    monomial k ∈ W → monomial 0 ∈ W := by
+  induction k with
+  | zero => exact id
+  | succ k ih =>
+    intro hk
+    have h := hW _ hk
+    rw [monomial_raising] at h
+    have hne : (k:ℂ)+1 ≠ 0 := by
+      have hr : (k:ℝ)+1 ≠ 0 := by positivity
+      exact_mod_cast hr
+    have h' := W.smul_mem (((k:ℂ)+1)⁻¹) h
+    rw [smul_smul,inv_mul_cancel₀ hne,one_smul] at h'
+    exact ih h'
+
+theorem ascend_monomial (n : ℕ) (W : Submodule ℂ Seq)
+    (hW : ∀ v ∈ W, lowering n v ∈ W) (h0 : monomial 0 ∈ W) :
+    ∀ k ≤ n, monomial k ∈ W := by
+  intro k
+  induction k with
+  | zero => intro _; exact h0
+  | succ k ih =>
+    intro hk
+    have h := hW _ (ih (by omega))
+    rw [monomial_lowering] at h
+    have hcast : (n:ℂ) ≠ (k:ℂ) := by
+      exact_mod_cast (show n ≠ k by omega)
+    have h' := W.smul_mem (((n:ℂ)-(k:ℂ))⁻¹) h
+    rw [smul_smul,inv_mul_cancel₀ (sub_ne_zero.mpr hcast),one_smul] at h'
+    exact h'
+
+theorem degree_expansion (n : ℕ) (v : Seq) (hv : v ∈ degreeSpace n) :
+    v = ∑ k ∈ Finset.range (n+1), v k • monomial k := by
+  classical
+  funext j
+  rw [Finset.sum_apply]
+  by_cases hj : j ≤ n
+  · have hm : j ∈ Finset.range (n+1) := Finset.mem_range.mpr (by omega)
+    rw [Finset.sum_eq_single j]
+    · simp [monomial,Pi.smul_apply,smul_eq_mul]
+    · intro k _ hne
+      have hne' : j ≠ k := Ne.symm hne
+      simp [monomial,hne',Pi.smul_apply,smul_eq_mul]
+    · exact fun h => (h hm).elim
+  · rw [hv j (by omega)]
+    symm
+    apply Finset.sum_eq_zero
+    intro k hk
+    have hne : j ≠ k := by
+      have h := Finset.mem_range.mp hk
+      omega
+    simp [monomial,hne,Pi.smul_apply,smul_eq_mul]
+
+/-- Irreducibility at the Lie algebra level: a nonzero invariant subspace
+of the finite degree module equals the entire module. The proof isolates
+a weight vector, lowers/raises along the weight chain and spans by the
+actual monomial basis. -/
+theorem degree_irreducible (n : ℕ) (W : Submodule ℂ Seq)
+    (hsub : W ≤ degreeSpace n) (hne : W ≠ ⊥)
+    (hH : ∀ v ∈ W, weight n v ∈ W)
+    (hE : ∀ v ∈ W, raising v ∈ W)
+    (hF : ∀ v ∈ W, lowering n v ∈ W) : W = degreeSpace n := by
+  classical
+  have hex : ∃ v ∈ W, v ≠ 0 := by
+    by_contra! h
+    apply hne
+    apply le_antisymm ?_ bot_le
+    intro v hv
+    rw [Submodule.mem_bot]
+    exact h v hv
+  obtain ⟨v,hv,hvne⟩ := hex
+  have hk : ∃ k : ℕ, v k ≠ 0 := by
+    by_contra! h
+    apply hvne
+    funext k
+    exact h k
+  obtain ⟨k,hk⟩ := hk
+  have hk' : k ≤ n := by
+    by_contra! h
+    exact hk (hsub hv k h)
+  have hm := isolate_monomial n k W hsub hH v hv hk' hk
+  have hz := descend_monomial W hE k hm
+  have hall := ascend_monomial n W hF hz
+  apply le_antisymm hsub
+  intro w hw
+  rw [degree_expansion n w hw]
+  exact W.sum_mem (fun i hi => W.smul_mem _ (hall i (by
+    have h := Finset.mem_range.mp hi
+    omega)))
+
+#print axioms killWeight_apply
+#print axioms isolate_zero
+#print axioms isolate_nonzero
+#print axioms isolate_mem
+#print axioms isolate_monomial
+#print axioms descend_monomial
+#print axioms ascend_monomial
+#print axioms degree_expansion
+#print axioms degree_irreducible
+
 end M16SymmetricPowerGenerators
