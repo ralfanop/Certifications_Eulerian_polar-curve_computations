@@ -1,0 +1,72 @@
+name: M14 Stirling factorial Binet identity and Mobius sine integral
+on:
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/StirlingBinetFactorialIdentification.lean'
+      - '.github/workflows/m14-binet-factorial-identification.yml'
+  push:
+    branches: [main, m14-binet-factorial-identification-20261130]
+    paths:
+      - 'lean/SpecialImaginaryPoint/StirlingBinetFactorialIdentification.lean'
+      - '.github/workflows/m14-binet-factorial-identification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Pinned Lean and Mathlib
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+      - name: Lean compilation and audit
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Manuscript15
+          git rev-parse HEAD | tee /tmp/kl-lean.log
+          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/KrapivskyLuckMobiusBridge.olean Manuscript15/KrapivskyLuckMobiusBridge.lean 2>&1 | tee -a /tmp/kl-lean.log
+          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/KrapivskyLuckLaplaceKernel.olean Manuscript15/KrapivskyLuckLaplaceKernel.lean 2>&1 | tee -a /tmp/kl-lean.log
+          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/KrapivskyLuckDampedTail.olean Manuscript15/KrapivskyLuckDampedTail.lean 2>&1 | tee -a /tmp/kl-lean.log
+          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/KrapivskyLuckSpectralIntegral.olean Manuscript15/KrapivskyLuckSpectralIntegral.lean 2>&1 | tee -a /tmp/kl-lean.log
+          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/KrapivskyLuckEnergyFubini.olean Manuscript15/KrapivskyLuckEnergyFubini.lean 2>&1 | tee -a /tmp/kl-lean.log
+          lake build EulerianCert.EulerianFourier EulerianCert.Energy 2>&1 | tee -a /tmp/kl-lean.log
+          lake env lean -M16768 -o .lake/build/lib/lean/EulerianCert/KrapivskyLuckEnergy.olean EulerianCert/KrapivskyLuckEnergy.lean 2>&1 | tee -a /tmp/kl-lean.log
+          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/KrapivskyLuckSincNormalization.olean Manuscript15/KrapivskyLuckSincNormalization.lean 2>&1 | tee -a /tmp/kl-lean.log
+          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/KrapivskyLuckSineIntegralBridge.olean Manuscript15/KrapivskyLuckSineIntegralBridge.lean 2>&1 | tee -a /tmp/kl-lean.log
+          mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
+          lake env lean -M16768 -o .lake/build/lib/lean/SpecialImaginaryPoint/Section67ScalarCertificate.olean SpecialImaginaryPoint/Section67ScalarCertificate.lean
+          lake env lean -M16768 SpecialImaginaryPoint/StirlingBinetFactorialIdentification.lean 2>&1 | tee /tmp/m14-binet.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          expected=re.findall(r'^#print axioms (\S+)$',Path('SpecialImaginaryPoint/StirlingBinetFactorialIdentification.lean').read_text(),re.M)
+          log=Path('/tmp/m14-binet.log').read_text()
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',log)
+          a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",log,re.M)
+          assert len(expected)==len(set(expected))==len(a)==28
+          assert {n for n,_ in a}==set(expected)
+          for n,ax in a:
+              assert set(v.strip() for v in ax.split(',') if v.strip()) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print('28/28 actual Stirling–Binet factorial identification declarations audited')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-binet-factorial-audit
+          path: /tmp/m14-binet.log
