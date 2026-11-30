@@ -17,10 +17,18 @@ third=arb(1)/3
 sixth=arb(1)/6
 half=arb(1)/2
 two_thirds=arb(2)/3
-args={"g1":third,"g2":two_thirds,"g6":sixth,"gh":half,"g56":arb(5)/6}
+args={"g1":fmpq(1,3),"g2":fmpq(2,3),"g6":fmpq(1,6),"gh":fmpq(1,2),"g56":fmpq(5,6)}
+def exact_rational_gamma(name):
+    # Pass the exact rational to FLINT, not an approximate real ball.
+    # The rational-specific kernel avoids the general Stirling path.
+    print("Gamma exact rational",name,str(args[name]),"at",BITS,"bits",flush=True)
+    x=arb.gamma_fmpq(args[name])
+    assert x.is_finite() and x.rel_accuracy_bits()>=3400000
+    print("Gamma enclosure computed",name,x.rel_accuracy_bits(),flush=True)
+    return x
 if len(sys.argv)==3 and sys.argv[1]=="gamma":
     name=sys.argv[2]
-    x=args[name].gamma()
+    x=exact_rational_gamma(name)
     assert x.is_finite() and x.rel_accuracy_bits()>=3400000
     (out/(name+".json")).write_text(json.dumps({"name":name,"bits":BITS,
         "lo":str(x.lower().fmpq()),"hi":str(x.upper().fmpq())}))
@@ -35,7 +43,7 @@ def gamma_value(name):
         x=arb((lo+hi)/2,(hi-lo)/2)
         assert x.lower().fmpq()<=lo and x.upper().fmpq()>=hi
         return x
-    return args[name].gamma()
+    return exact_rational_gamma(name)
 g1,g2,g6,gh,g56=(gamma_value(n) for n in args)
 print("Gamma evaluations complete",flush=True)
 S=g1**3/(2*pi)
