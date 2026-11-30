@@ -6,6 +6,8 @@ import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
+set_option maxHeartbeats 2000000
+
 noncomputable section
 open Polynomial MeasureTheory Set Finset
 open scoped ENNReal InnerProductSpace
@@ -59,7 +61,7 @@ theorem poly_inner (M : ℕ) [h : Fact (4 ≤ M)] (p q : ℝ[X]) :
   have hm : Measurable (fun x : supportInterval => ENNReal.ofReal (gM M x)) :=
     ENNReal.measurable_ofReal.comp ((actual_gM_continuous
       (by have := h.out; omega : 3 ≤ M)).comp continuous_subtype_val).measurable
-  have ht : ∀ᵐ x ∂(Measure.comap (Subtype.val : supportInterval → ℝ) volume),
+  have ht : ∀ᵐ (x : supportInterval) ∂(Measure.comap (Subtype.val : supportInterval → ℝ) volume),
       ENNReal.ofReal (gM M x) < ∞ := Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top
   rw [integral_withDensity_eq_integral_toReal_smul hm ht
     (fun x : supportInterval => q.eval (x:ℝ) * p.eval (x:ℝ))]
@@ -83,7 +85,7 @@ theorem polynomial_dense (M : ℕ) [Fact (4 ≤ M)] :
     DenseRange (polyLinear M) := by
   let T : C(supportInterval,ℝ) →L[ℝ] MeasureTheory.Lp ℝ 2 (weightedMeasure M) :=
     ContinuousMap.toLp 2 (weightedMeasure M) ℝ
-  have hd : DenseRange T := ContinuousMap.toLp_denseRange (p := 2) ℝ ℝ (weightedMeasure M) (by norm_num)
+  have hd : DenseRange T := ContinuousMap.toLp_denseRange (p := 2) (α := supportInterval) (weightedMeasure M) ℝ ℝ (by norm_num)
   have hp : Dense (polynomialFunctions supportInterval : Set C(supportInterval,ℝ)) := by
     rw [dense_iff_closure_eq,← Subalgebra.topologicalClosure_coe,
       polynomialFunctions.topologicalClosure]
