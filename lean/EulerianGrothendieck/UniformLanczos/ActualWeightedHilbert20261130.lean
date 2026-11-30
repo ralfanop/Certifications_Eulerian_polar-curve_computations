@@ -27,7 +27,7 @@ instance weightedFinite (M : ℕ) [hM : Fact (4 ≤ M)] :
   have hc : Continuous (fun x : supportInterval => gM M x) :=
     (actual_gM_continuous (by have := hM.out; omega : 3 ≤ M)).comp continuous_subtype_val
   letI : IsFiniteMeasure (Measure.comap (Subtype.val : supportInterval → ℝ) volume) := ⟨by
-    rw [Measure.comap_subtype_coe_apply (show MeasurableSet supportInterval from measurableSet_Icc)]
+    rw [comap_subtype_coe_apply (show MeasurableSet supportInterval from measurableSet_Icc)]
     have he : (Subtype.val : supportInterval → ℝ) '' (Set.univ : Set supportInterval) = supportInterval := by
       rw [Set.image_univ,Subtype.range_coe]
     rw [he]
@@ -53,7 +53,7 @@ theorem poly_inner (M : ℕ) [h : Fact (4 ≤ M)] (p q : ℝ[X]) :
     ⟪polyImage M p, polyImage M q⟫_ℝ = momentFunctional M h.out (p*q) := by
   unfold polyImage
   rw [ContinuousMap.inner_toLp]
-  change (∫ x : supportInterval, q.eval x * star (p.eval x) ∂weightedMeasure M) = _
+  change (∫ x : supportInterval, q.eval (x:ℝ) * star (p.eval (x:ℝ)) ∂weightedMeasure M) = _
   simp only [star_trivial]
   unfold weightedMeasure
   rw [integral_withDensity_eq_integral_toReal_smul
@@ -61,15 +61,15 @@ theorem poly_inner (M : ℕ) [h : Fact (4 ≤ M)] (p q : ℝ[X]) :
       (by have := h.out; omega : 3 ≤ M)).comp continuous_subtype_val).measurable)
     (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
   simp only [ENNReal.toReal_ofReal (actual_gM_nonneg M _),smul_eq_mul]
-  change (∫ x : supportInterval, gM M x * (q.eval x * p.eval x) ∂(Measure.comap (Subtype.val : supportInterval → ℝ) volume)) = _
+  change (∫ x : supportInterval, gM M x * (q.eval (x:ℝ) * p.eval (x:ℝ)) ∂(Measure.comap (Subtype.val : supportInterval → ℝ) volume)) = _
   rw [integral_subtype_comap (show MeasurableSet supportInterval from measurableSet_Icc)
-    (fun x : ℝ => gM M x * (q.eval x * p.eval x))]
+    (fun x : ℝ => gM M x * (q.eval (x:ℝ) * p.eval (x:ℝ)))]
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => by
     have hx' : (1/2:ℝ) ≤ |x| := by
       by_contra! hlt
       exact hx ⟨(abs_lt.mp hlt).1.le,(abs_lt.mp hlt).2.le⟩
     rw [actual_gM_zero_closed_outside (by have := h.out; omega : 3 ≤ M) hx',zero_mul])]
-  change (∫ x : ℝ, gM M x * (q.eval x * p.eval x)) =
+  change (∫ x : ℝ, gM M x * (q.eval (x:ℝ) * p.eval (x:ℝ))) =
     ∫ x : ℝ, (p*q).eval x*gM M x
   apply integral_congr_ae
   exact Filter.Eventually.of_forall (fun x => by simp only [Polynomial.eval_mul]; ring)
@@ -78,7 +78,8 @@ theorem poly_inner (M : ℕ) [h : Fact (4 ≤ M)] (p q : ℝ[X]) :
 density of continuous functions in the actual weighted L². -/
 theorem polynomial_dense (M : ℕ) [Fact (4 ≤ M)] :
     DenseRange (polyLinear M) := by
-  let T := ContinuousMap.toLp 2 (weightedMeasure M) ℝ
+  let T : C(supportInterval,ℝ) →L[ℝ] MeasureTheory.Lp ℝ 2 (weightedMeasure M) :=
+    ContinuousMap.toLp 2 (weightedMeasure M) ℝ
   have hd : DenseRange T := ContinuousMap.toLp_denseRange 2 (weightedMeasure M) ℝ (by norm_num)
   have hp : Dense (polynomialFunctions supportInterval : Set C(supportInterval,ℝ)) := by
     rw [dense_iff_closure_eq,← Subalgebra.topologicalClosure_coe,
@@ -192,9 +193,10 @@ theorem coordinate_bound (x : supportInterval) : ‖(x:ℝ)‖ ≤ 1/2 := by
 
 theorem coordinate_memLp (M : ℕ) (v : WeightedH M) :
     MemLp (fun x : supportInterval => (x:ℝ)*v x) 2 (weightedMeasure M) := by
-  apply (MeasureTheory.Lp.memLp v).of_le_mul
+  apply (MeasureTheory.Lp.memLp v).of_le_mul (c := (1/2:ℝ))
     (continuous_subtype_val.aestronglyMeasurable.mul (MeasureTheory.Lp.aestronglyMeasurable v))
   filter_upwards [] with x
+  change ‖(x:ℝ)*v x‖ ≤ (1/2:ℝ)*‖v x‖
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (coordinate_bound x) (norm_nonneg _)
 
@@ -231,6 +233,7 @@ def coordinateOperator (M : ℕ) : WeightedH M →L[ℝ] WeightedH M :=
           MeasureTheory.Lp.coeFn_smul a v,MeasureTheory.Lp.coeFn_smul a (coordinateVector M v)]
           with x h₁ h₂ h₃ h₄
         simp only [Pi.smul_apply,smul_eq_mul] at h₃ h₄
+        change coordinateVector M (a • v) x = (a • coordinateVector M v) x
         rw [h₁,h₃,h₄,h₂]
         ring }).mkContinuous (1/2) (coordinate_norm M)
 
@@ -242,11 +245,11 @@ theorem coordinate_poly (M : ℕ) [Fact (4 ≤ M)] (p : ℝ[X]) :
   change coordinateVector M (polyImage M p) = polyImage M (X*p)
   apply MeasureTheory.Lp.ext
   filter_upwards [coordinate_ae M (polyImage M p),
-    ContinuousMap.coeFn_toLp 2 (weightedMeasure M) ℝ (p.toContinuousMapOn supportInterval),
-    ContinuousMap.coeFn_toLp 2 (weightedMeasure M) ℝ ((X*p).toContinuousMapOn supportInterval)]
+    ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) (weightedMeasure M) (p.toContinuousMapOn supportInterval),
+    ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) (weightedMeasure M) ((X*p).toContinuousMapOn supportInterval)]
     with x h₁ h₂ h₃
-  change polyImage M p x = p.eval x at h₂
-  change polyImage M (X*p) x = (X*p).eval x at h₃
+  change polyImage M p x = p.eval (x:ℝ) at h₂
+  change polyImage M (X*p) x = (X*p).eval (x:ℝ) at h₃
   rw [h₁,h₂,h₃,Polynomial.eval_mul,Polynomial.eval_X]
 
 /-- Conjugation by the actual complete orthonormal basis. -/
