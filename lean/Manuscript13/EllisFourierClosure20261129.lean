@@ -290,7 +290,11 @@ theorem actual_sinc_complex_positive {ι : Type*} (s : Finset ι) (c : ι → �
     intro i hi
     apply Finset.sum_congr rfl
     intro j hj
-    exact congrArg (fun x : ℝ => star (c i)*c j*(x : ℂ)) (he (p i-p j))
+    have hc : (∫ u : ℝ, (potential a u : ℂ) * (sinc (u*(p i-p j)) : ℂ)) =
+        ((∫ u : ℝ, potential a u * sinc (u*(p i-p j))) : ℂ) := by
+      simp_rw [← Complex.ofReal_mul]
+      exact Complex.ofReal_integral.symm
+    rw [hc,he]
   rw [hs]
   exact ⟨complex_averaged_gram_real s c p a,complex_averaged_gram_re s c p a ha⟩
 
