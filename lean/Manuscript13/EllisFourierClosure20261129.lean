@@ -29,7 +29,9 @@ theorem multiplier_integrable (a : ℝ) (ha : 0 < a) :
     | exact (Measure.integrable_comp_mul_left_iff _ hc).2 h
     | exact (integrable_comp_mul_left_iff _ hc).2 h
     | exact?
-  simpa only [multiplier_cauchy] using hi
+  have he : multiplier a = fun x : ℝ => (cauchy a (2*Real.pi*x) : ℂ) := funext (multiplier_cauchy a)
+  rw [he]
+  exact hi
 
 theorem cauchy_fourier_unconditional (a q : ℝ) (ha : 0 < a) :
     cauchyTransform q a = Real.pi/a * Real.exp (-a*|q|) := by
@@ -70,6 +72,7 @@ theorem cauchy_fourier_unconditional (a q : ℝ) (ha : 0 < a) :
   rw [hrewrite,hscale] at hinv
   have hr := congrArg Complex.re hinv
   have hreal : (∫ u : ℝ, F u).re = cauchyTransform q a := by
+    change RCLike.re (K := ℂ) (∫ u : ℝ, F u) = _
     rw [← integral_re hF]
     unfold cauchyTransform
     apply integral_congr_ae
@@ -99,7 +102,7 @@ theorem potential_integrable (a : ℝ) (ha : 0 < a) : Integrable (potential a) :
     rw [← one_div]
     apply (le_div_iff₀ hd).2
     calc
-      a^2 / (u^2+a^2)^2 * (u^2+a^2) = a^2/(u^2+a^2) := by field_simp [hd.ne']; ring
+      a^2 / (u^2+a^2)^2 * (u^2+a^2) = a^2/(u^2+a^2) := by field_simp [hd.ne'] <;> ring
       _ ≤ 1 := (div_le_one hd).2 (by nlinarith [sq_nonneg u])
 
 theorem sinc_abs_le (x : ℝ) : |sinc x| ≤ 1 := by
@@ -278,7 +281,9 @@ theorem actual_sinc_complex_positive {ι : Type*} (s : Finset ι) (c : ι → �
     z.im = 0 ∧ 0 ≤ z.re := by
   change (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*((∫ u : ℝ, potential a u * sinc (u*(p i-p j))) : ℂ)).im = 0 ∧
     0 ≤ (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*((∫ u : ℝ, potential a u * sinc (u*(p i-p j))) : ℂ)).re
-  simp_rw [← averagedKernel_eq_sinc a _ ha]
+  have he (q : ℝ) : (∫ u : ℝ, potential a u * sinc (u*q)) = averagedKernel a q :=
+    (averagedKernel_eq_sinc a q ha).symm
+  simp_rw [he]
   exact ⟨complex_averaged_gram_real s c p a,complex_averaged_gram_re s c p a ha⟩
 
 end
