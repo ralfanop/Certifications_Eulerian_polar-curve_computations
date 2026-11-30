@@ -221,7 +221,8 @@ theorem relative_zero_derivative (a : ℕ → ℝ)
       refine h.congr (fun n => ?_)
       rw [abs_of_nonneg (by positivity : 0 ≤ (n:ℝ)+1),Real.rpow_two]
     have hm : Summable (fun n : ℕ => t/((n:ℝ)+1)^2) := by
-      simpa only [div_eq_mul_one_div] using hbase.mul_left t
+      refine (hbase.mul_left t).congr (fun n => ?_)
+      exact mul_one_div _ _
     exact Summable.of_nonneg_of_le (fun n => div_nonneg ht (ha0 n).le)
       (fun n => div_le_div_of_nonneg_left ht (by positivity) (ha n)) hm
   have hlog : Summable (fun n : ℕ => Real.log (1+t/a n)) :=
