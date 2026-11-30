@@ -197,6 +197,62 @@ theorem relative_holomorphic (a : ℕ → ℝ)
   intro s hs
   exact (relative_hasDerivAt a ha t ht s hs).differentiableAt.differentiableWithinAt
 
+/-- At zero the actual complex spectral difference has the logarithmic
+derivative, with no determinant or product definition. -/
+theorem dterm_at_zero (a t : ℝ) (ha : 0 < a) (ht : 0 ≤ t) :
+    dterm a t 0 = -(Real.log (1+t/a):ℂ) := by
+  have hp : 0 < a+t := by linarith
+  have he : 1+t/a=(a+t)/a := by field_simp [ha.ne'] <;> ring
+  rw [he,Real.log_div hp.ne' ha.ne']
+  simp only [dterm,cpower,neg_zero,zero_mul,Complex.exp_zero,mul_one,Complex.ofReal_sub]
+  ring
+
+theorem relative_zero_derivative (a : ℕ → ℝ)
+    (ha : ∀ n : ℕ, ((n:ℝ)+1)^2 ≤ a n) (t : ℝ) (ht : 0 ≤ t)
+    (p : ℝ) (hp : 0 < p) (hprod : HasProd (fun n => 1+t/a n) p) :
+    deriv (relative a t) 0 = -(Real.log p:ℂ) := by
+  have ha0 (n : ℕ) : 0 < a n :=
+    lt_of_lt_of_le (by positivity : (0:ℝ)<((n:ℝ)+1)^2) (ha n)
+  have hs : Summable (fun n : ℕ => t/a n) := by
+    have hbase : Summable (fun n : ℕ => 1/((n:ℝ)+1)^2) := by
+      have h := (Real.summable_one_div_nat_add_rpow 1 2).2 (by norm_num)
+      refine h.congr (fun n => ?_)
+      rw [Real.rpow_two,abs_of_nonneg (by positivity)]
+    have hm : Summable (fun n : ℕ => t/((n:ℝ)+1)^2) := by
+      simpa only [div_eq_mul_one_div] using hbase.mul_left t
+    exact Summable.of_nonneg_of_le (fun n => div_nonneg ht (ha0 n).le)
+      (fun n => div_le_div_of_nonneg_left ht (by positivity) (ha n)) hm
+  have hlog : Summable (fun n : ℕ => Real.log (1+t/a n)) :=
+    Real.summable_log_one_add_of_summable hs
+  have hpos (n : ℕ) : 0 < 1+t/a n := by positivity
+  have hsum : (∑' n, Real.log (1+t/a n)) = Real.log p :=
+    tendsto_nhds_unique hlog.hasSum.tendsto_sum_nat (log_sum_limit _ hpos p hp hprod)
+  rw [(relative_hasDerivAt a ha t ht 0 (by norm_num)).deriv]
+  simp_rw [dterm_at_zero _ _ (ha0 _) ht]
+  rw [tsum_neg,← Complex.ofReal_tsum,hsum]
+
+/-- Relative determinant is defined by the derivative of the actual
+holomorphic series, and only then identified with the Euler products. -/
+def relativeDet (a : ℕ → ℝ) (t : ℝ) : ℂ :=
+  Complex.exp (-deriv (relative a t) 0)
+
+theorem dirichlet_relativeDet (x : ℝ) (hx : 0 < x) :
+    relativeDet dirichletLambda (x^2) = (Real.sinh x/x:ℝ) := by
+  unfold relativeDet
+  rw [relative_zero_derivative dirichletLambda (fun n => (spectral_bound n).1)
+    (x^2) (sq_nonneg x) (Real.sinh x/x)
+    (div_pos (Real.sinh_pos_iff.mpr hx) hx)
+    (Manuscript14Section67.hasProd_sinh x hx.ne'),neg_neg,← Complex.ofReal_exp,
+    Real.exp_log (div_pos (Real.sinh_pos_iff.mpr hx) hx)]
+
+theorem mixed_relativeDet (x : ℝ) (hx : 0 < x) :
+    relativeDet mixedLambda (x^2) = (Real.cosh x:ℂ) := by
+  unfold relativeDet
+  rw [relative_zero_derivative mixedLambda (fun n => (spectral_bound n).2)
+    (x^2) (sq_nonneg x) (Real.cosh x) (Real.cosh_pos x)
+    (Manuscript14Section67.hasProd_cosh x hx.ne'),neg_neg,← Complex.ofReal_exp,
+    Real.exp_log (Real.cosh_pos x)]
+
 #print axioms term_hasDerivAt
 #print axioms term_zero
 #print axioms jet_hasDerivAt
@@ -208,4 +264,8 @@ theorem relative_holomorphic (a : ℕ → ℝ)
 #print axioms spectral_bound
 #print axioms relative_hasDerivAt
 #print axioms relative_holomorphic
+#print axioms dterm_at_zero
+#print axioms relative_zero_derivative
+#print axioms dirichlet_relativeDet
+#print axioms mixed_relativeDet
 end Manuscript14.RelativeZetaInfinite
