@@ -91,7 +91,8 @@ theorem spin_one_total_casimir (a b c j k l : R)
         _ = (-(j*j)-4*(a*a)-4*(a*j)) +
             (-((k+2*b)*(k+2*b))) + (-((l+2*c)*(l+2*c))) := by noncomm_ring
         _ = _ := by rw [hk,hl]; noncomm_ring
-    _ = _ := by rw [hspin]; noncomm_ring
+    _ = _ := by
+      rw [hspin, show (4:R) * (-2) = -8 by norm_num, sub_neg_eq_add]
 
 end Ring
 
