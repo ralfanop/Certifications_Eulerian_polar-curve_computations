@@ -169,9 +169,12 @@ theorem normalized_adjacent (M : ℕ) (hM : 4 ≤ M) (n : ℕ) :
   rw [multiplication_adjacent _ (moment_square_pos M hM) n]
   change (Real.sqrt (normSq M hM (n+1)))⁻¹ *
       ((Real.sqrt (normSq M hM n))⁻¹ * normSq M hM (n+1)) = _
-  rw [← hs1]
-  field_simp
-  <;> ring
+  calc
+    _ = (Real.sqrt (normSq M hM (n+1)))⁻¹ *
+        ((Real.sqrt (normSq M hM n))⁻¹ * (Real.sqrt (normSq M hM (n+1)))^2) := by
+      rw [hs1]
+    _ = _ := by
+      field_simp [hp0.ne',hp1.ne'] <;> ring
 
 end UniformLanczos.ActualOrthogonalJacobi20261130
 #print axioms UniformLanczos.ActualOrthogonalJacobi20261130.monomial_orthogonal
