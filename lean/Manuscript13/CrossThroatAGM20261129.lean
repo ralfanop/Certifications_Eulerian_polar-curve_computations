@@ -1,4 +1,5 @@
 import Mathlib
+import Manuscript13.EllisFourier20261124
 import Mathlib.Analysis.SpecialFunctions.ArithmeticGeometricMean
 
 /-! Real Landen substitution on the positive half-line. The
@@ -159,6 +160,103 @@ theorem landen_period_invariant (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
   rw [he] at h
   linarith
 
+/-- The positive half-line period decreases in both scale parameters. -/
+theorem period_antitone (a b c d : ℝ) (ha : 0 < a) (hb : 0 < b)
+    (hac : a ≤ c) (hbd : b ≤ d) : period c d ≤ period a b := by
+  have hc : 0 < c := ha.trans_le hac
+  have hd : 0 < d := hb.trans_le hbd
+  unfold period
+  apply integral_mono (period_integrable c d hc hd).integrableOn
+    (period_integrable a b ha hb).integrableOn
+  intro t
+  unfold periodIntegrand
+  apply one_div_le_one_div_of_le (Real.sqrt_pos.2 (by positivity))
+  apply Real.sqrt_le_sqrt
+  apply mul_le_mul
+  · nlinarith [mul_nonneg (sub_nonneg.mpr hac) (show 0 ≤ c+a by positivity)]
+  · nlinarith [mul_nonneg (sub_nonneg.mpr hbd) (show 0 ≤ d+b by positivity)]
+  · positivity
+  · positivity
+
+theorem period_symm (a b : ℝ) : period a b = period b a := by
+  unfold period
+  apply integral_congr_ae
+  filter_upwards [] with t
+  simp only [periodIntegrand,mul_comm (t^2+a^2) (t^2+b^2)]
+
+theorem period_diagonal (a : ℝ) (ha : 0 < a) :
+    period a a = Real.pi/(2*a) := by
+  have h := period_whole a a ha ha
+  have he : periodIntegrand a a = Manuscript13.EllisFourier20261124.cauchy a := by
+    funext t
+    unfold periodIntegrand Manuscript13.EllisFourier20261124.cauchy
+    rw [← pow_two,Real.sqrt_sq (by positivity : 0 ≤ t^2+a^2)]
+    ring
+  rw [he,Manuscript13.EllisFourier20261124.cauchy_mass a ha] at h
+  linarith only [h,show Real.pi/a = 2*(Real.pi/(2*a)) by ring]
+
+theorem agm_iter_positive (a b : ℝ≥0) (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
+    0 < (NNReal.agmSequences a b n).1 ∧ 0 < (NNReal.agmSequences a b n).2 := by
+  induction n with
+  | zero => rw [NNReal.agmSequences_zero]; constructor <;> positivity
+  | succ n ih =>
+    rw [NNReal.agmSequences_succ']
+    obtain ⟨h1,h2⟩ := ih
+    constructor <;> positivity
+
+theorem period_agm_iter (a b : ℝ≥0) (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
+    period (NNReal.agmSequences a b n).1 (NNReal.agmSequences a b n).2 =
+      period a b := by
+  induction n with
+  | zero =>
+    rw [NNReal.agmSequences_zero]
+    change period (↑(NNReal.sqrt (a*b))) (↑((a+b)/2)) = _
+    rw [period_symm]
+    push_cast
+    exact (landen_period_invariant a b (by exact_mod_cast ha) (by exact_mod_cast hb)).symm
+  | succ n ih =>
+    rw [NNReal.agmSequences_succ']
+    let x := (NNReal.agmSequences a b n).1
+    let y := (NNReal.agmSequences a b n).2
+    obtain ⟨hx,hy⟩ := agm_iter_positive a b ha hb n
+    change period (↑(NNReal.sqrt (x*y))) (↑((x+y)/2)) = _
+    rw [period_symm]
+    push_cast
+    exact (landen_period_invariant x y (by exact_mod_cast hx) (by exact_mod_cast hy)).symm.trans ih
+
+/-- Gauss's exact integral identity for arbitrary strictly positive
+arguments, using the certified Landen substitution and the two
+convergent AGM sequences; no special-function equality is assumed. -/
+theorem period_agm_exact (a b : ℝ≥0) (ha : 0 < a) (hb : 0 < b) :
+    period a b = Real.pi/(2*(NNReal.agm a b : ℝ)) := by
+  let x : ℕ → ℝ := fun n => (NNReal.agmSequences a b n).1
+  let y : ℕ → ℝ := fun n => (NNReal.agmSequences a b n).2
+  let m : ℝ := NNReal.agm a b
+  have hm : 0 < m := by exact_mod_cast NNReal.agm_pos ha hb
+  have hxy (n : ℕ) : x n ≤ y n := by
+    exact_mod_cast NNReal.agmSequences_fst_le_snd (x := a) (y := b) n n
+  have hp (n : ℕ) : 0 < x n ∧ 0 < y n := by
+    obtain ⟨h1,h2⟩ := agm_iter_positive a b ha hb n
+    exact ⟨by exact_mod_cast h1,by exact_mod_cast h2⟩
+  have hx : Tendsto x atTop (𝓝 m) :=
+    NNReal.continuous_coe.continuousAt.tendsto.comp NNReal.tendsto_agmSequences_fst_agm
+  have hy : Tendsto y atTop (𝓝 m) :=
+    NNReal.continuous_coe.continuousAt.tendsto.comp NNReal.tendsto_agmSequences_snd_agm
+  have hc : ContinuousAt (fun t : ℝ => Real.pi/(2*t)) m :=
+    continuousAt_const.div (continuousAt_const.mul continuousAt_id) (by positivity)
+  have hxt : Tendsto (fun n => Real.pi/(2*x n)) atTop (𝓝 (Real.pi/(2*m))) :=
+    hc.tendsto.comp hx
+  have hyt : Tendsto (fun n => Real.pi/(2*y n)) atTop (𝓝 (Real.pi/(2*m))) :=
+    hc.tendsto.comp hy
+  have hl (n : ℕ) : Real.pi/(2*y n) ≤ period a b := by
+    rw [← period_diagonal _ (hp n).2,← period_agm_iter a b ha hb n]
+    exact period_antitone (x n) (y n) (y n) (y n) (hp n).1 (hp n).2 (hxy n) le_rfl
+  have hu (n : ℕ) : period a b ≤ Real.pi/(2*x n) := by
+    rw [← period_diagonal _ (hp n).1,← period_agm_iter a b ha hb n]
+    exact period_antitone (x n) (x n) (x n) (y n) (hp n).1 (hp n).1 le_rfl (hxy n)
+  exact le_antisymm (le_of_tendsto hxt (Eventually.of_forall hu))
+    (ge_of_tendsto hyt (Eventually.of_forall hl))
+
 end
 end Manuscript13.CrossThroatAGM20261129
 #print axioms Manuscript13.CrossThroatAGM20261129.periodIntegrand
@@ -173,3 +271,9 @@ end Manuscript13.CrossThroatAGM20261129
 #print axioms Manuscript13.CrossThroatAGM20261129.period_integrable
 #print axioms Manuscript13.CrossThroatAGM20261129.period_whole
 #print axioms Manuscript13.CrossThroatAGM20261129.landen_period_invariant
+#print axioms Manuscript13.CrossThroatAGM20261129.period_antitone
+#print axioms Manuscript13.CrossThroatAGM20261129.period_symm
+#print axioms Manuscript13.CrossThroatAGM20261129.period_diagonal
+#print axioms Manuscript13.CrossThroatAGM20261129.agm_iter_positive
+#print axioms Manuscript13.CrossThroatAGM20261129.period_agm_iter
+#print axioms Manuscript13.CrossThroatAGM20261129.period_agm_exact
