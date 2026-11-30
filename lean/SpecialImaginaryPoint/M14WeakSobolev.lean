@@ -23,7 +23,7 @@ structure Test (L : ℝ) where
   f : ℝ → ℝ
   smooth : ContDiff ℝ 1 f
   fLp : MemLp (fun x => (f x : ℂ)) 2 (intervalMeasure L)
-  dLp : MemLp (fun x => (deriv f x : ℂ)) 2 (intervalMeasure L)
+  dLp : MemLp (fun x => ((deriv f x : ℝ) : ℂ)) 2 (intervalMeasure L)
 
 def value {L : ℝ} (t : Test L) : H L := t.fLp.toLp _
 def derivative {L : ℝ} (t : Test L) : H L := t.dLp.toLp _
@@ -75,19 +75,19 @@ theorem value_pairing {L : ℝ} (t : Test L) (u : H L) :
 
 theorem derivative_pairing {L : ℝ} (t : Test L) (u : H L) :
     ⟪derivative t,u⟫_ℂ =
-      ∫ x, (deriv t.f x : ℂ)*u x ∂intervalMeasure L := by
+      ∫ x, ((deriv t.f x : ℝ) : ℂ)*u x ∂intervalMeasure L := by
   rw [L2.inner_def]
   apply integral_congr_ae
   filter_upwards [t.dLp.coeFn_toLp] with x hx
   change inner ℂ ((derivative t) x) (u x) = _
-  change (derivative t) x = (deriv t.f x : ℂ) at hx
+  change (derivative t) x = ((deriv t.f x : ℝ) : ℂ) at hx
   rw [hx]
   simp [RCLike.inner_apply, mul_comm]
 
 theorem weakGraph_integral_iff (L : ℝ) (e : EndpointTest) (u v : H L) :
     (u,v) ∈ weakGraph L e ↔
       ∀ t : Test L, allowed e t →
-        (∫ x, (deriv t.f x : ℂ)*u x ∂intervalMeasure L) +
+        (∫ x, ((deriv t.f x : ℝ) : ℂ)*u x ∂intervalMeasure L) +
         (∫ x, (t.f x : ℂ)*v x ∂intervalMeasure L)=0 := by
   rw [mem_weakGraph]
   simp only [value_pairing,derivative_pairing]
@@ -121,7 +121,7 @@ theorem mixedGraph_closed : IsClosed mixedGraph := secondGraph_closed 1 _ _
 real tests. It exhibits exactly the endpoint term encoded in the graph. -/
 theorem classical_boundary_formula (L : ℝ) (u : ℝ → ℂ) (hu : ContDiff ℝ 1 u)
     (t : Test L) :
-    (∫ x in (0:ℝ)..L, (deriv t.f x : ℂ)*u x) +
+    (∫ x in (0:ℝ)..L, ((deriv t.f x : ℝ) : ℂ)*u x) +
     (∫ x in (0:ℝ)..L, (t.f x : ℂ)*deriv u x) =
       (t.f L : ℂ)*u L-(t.f 0 : ℂ)*u 0 := by
   have htd : Continuous (deriv t.f) := by
@@ -130,13 +130,13 @@ theorem classical_boundary_formula (L : ℝ) (u : ℝ → ℂ) (hu : ContDiff �
   have hud : Continuous (deriv u) := by
     have h := hu.deriv'
     simpa using h.continuous
-  have h1 : Continuous (fun x => (deriv t.f x : ℂ)*u x) :=
+  have h1 : Continuous (fun x => ((deriv t.f x : ℝ) : ℂ)*u x) :=
     (Complex.continuous_ofReal.comp htd).mul hu.continuous
   have h2 : Continuous (fun x => (t.f x : ℂ)*deriv u x) :=
     (Complex.continuous_ofReal.comp t.smooth.continuous).mul hud
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (a:=(0:ℝ)) (b:=L) (f:=fun x => (t.f x : ℂ)*u x)
-    (f':=fun x => (deriv t.f x : ℂ)*u x+(t.f x : ℂ)*deriv u x)
+    (f':=fun x => ((deriv t.f x : ℝ) : ℂ)*u x+(t.f x : ℂ)*deriv u x)
     (fun x _ => by
       have hd := ((t.smooth.differentiable one_ne_zero x).hasDerivAt.ofReal_comp).mul
         (hu.differentiable one_ne_zero x).hasDerivAt
@@ -150,21 +150,21 @@ theorem classical_boundary_formula (L : ℝ) (u : ℝ → ℂ) (hu : ContDiff �
 conditions needed by the printed second-order domains. -/
 theorem dirichlet_boundary_formula (L : ℝ) (u : ℝ → ℂ) (hu : ContDiff ℝ 1 u)
     (h0 : u 0=0) (hL : u L=0) (t : Test L) :
-    (∫ x in (0:ℝ)..L, (deriv t.f x : ℂ)*u x) +
+    (∫ x in (0:ℝ)..L, ((deriv t.f x : ℝ) : ℂ)*u x) +
     (∫ x in (0:ℝ)..L, (t.f x : ℂ)*deriv u x)=0 := by
   rw [classical_boundary_formula L u hu t,h0,hL]
   simp
 
 theorem mixed_left_boundary_formula (L : ℝ) (u : ℝ → ℂ) (hu : ContDiff ℝ 1 u)
     (h0 : u 0=0) (t : Test L) (ht : t.f L=0) :
-    (∫ x in (0:ℝ)..L, (deriv t.f x : ℂ)*u x) +
+    (∫ x in (0:ℝ)..L, ((deriv t.f x : ℝ) : ℂ)*u x) +
     (∫ x in (0:ℝ)..L, (t.f x : ℂ)*deriv u x)=0 := by
   rw [classical_boundary_formula L u hu t,h0,ht]
   simp
 
 theorem mixed_right_boundary_formula (L : ℝ) (u : ℝ → ℂ) (hu : ContDiff ℝ 1 u)
     (hL : u L=0) (t : Test L) (ht : t.f 0=0) :
-    (∫ x in (0:ℝ)..L, (deriv t.f x : ℂ)*u x) +
+    (∫ x in (0:ℝ)..L, ((deriv t.f x : ℝ) : ℂ)*u x) +
     (∫ x in (0:ℝ)..L, (t.f x : ℂ)*deriv u x)=0 := by
   rw [classical_boundary_formula L u hu t,hL,ht]
   simp
