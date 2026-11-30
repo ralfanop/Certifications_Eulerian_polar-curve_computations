@@ -51,7 +51,7 @@ number|label|status|anchor|boundary
 50|editorial-m14-449-2|partial|EulerianLegendreDuality:profile_zero|Exact scalar removable value; compare printed spatial statement.
 51|editorial-m14-449-3|partial|EulerianLegendreOrigin:profile_deriv_zero|Scalar derivative at zero; radial scaling and spatial derivative remain.
 52|eq:eulerian-ode|anchor|Corollary36Analytic:eulerianEvenAnalytic_differential_eq|Actual analytic profile differential equation.
-53|eq:green-real|missing|-|Printed outgoing 3D Green kernel imaginary-part identity for positive r,k. No matching declaration located; elementary complex exponential/cast calculation is a separate task.
+53|eq:green-real|anchor|M14ElementaryEquations:eq53_green_real;M14ElementaryEquations:outgoingGreen3_im|Actual outgoing kernel and printed sinc/imaginary-part identity for positive k,r; #834 merged, CI 46449997100 passed. Compared with later 14.125 PDF p.15; original TeX bytes not independently recovered.
 54|eq:partition|partial|BlochMeasureCertificate:partition_function|Normalised spherical partition integral in the chart; factor 4 pi and intrinsic area transport.
 55|eq:langevin-definition|partial|EulerianLegendreOrigin:profile_log_deriv_eq;Section67ScalarCertificate:hasDerivAt_Lval|Logarithmic derivative and Langevin function via profile; compare definitions and zero extension.
 56|eq:partition-special|anchor|Section67ScalarCertificate:rE_z0;BlochMeasureCertificate:partition_special|Exact value of the normalised partition at the special point; sphere chart normalisation recorded.
@@ -123,7 +123,7 @@ number|label|status|anchor|boundary
 122|eq:joint-gram-eigen|anchor|SpheroidalProposition54:spheroidal_joint_eigenbasis|Actual joint eigenbasis and spectral identification; retain theorem hypotheses.
 123|eq:joint-trace|partial|SpheroidalProposition54:spheroidal_joint_eigenbasis|Actual spectral summation; compare printed hypergeometric trace.
 124|eq:jacobi-u|missing|-|Printed normalized Legendre three-term multiplication recurrence. Existing normalized Hilbert basis is not itself a proof of this recurrence; explicit coefficient identity not located.
-125|editorial-m14-780-2|missing|-|Printed alpha_n=(n+1)/sqrt((2n+1)(2n+3))>0, with n natural. No exact standalone declaration located; elementary positivity and normalization rewrite needed.
+125|editorial-m14-780-2|anchor|M14ElementaryEquations:eq125_jacobi_positive|Actual coefficient definition and strict positivity for all natural n; #834 merged, CI 46449997100 passed. Compared with later 14.125 PDF p.39; original TeX bytes not independently recovered.
 126|eq:jacobi-recurrence|partial|GegenbauerSpectralRealisation:coeff_DClosed;SpheroidalProposition54:AClosed_inner_polyLp;SpheroidalProposition54:eigen_mom_vanish|Actual spectral coefficient action and eigenfunction inner-product/monomial recurrence used for simplicity; not the printed orthonormal Legendre tridiagonal recurrence. Need equations 124-125 and matrix coefficients.
 127|eq:m14-hopf-coordinate|partial|M14FeffermanGlobal:phase_axial_invariant;M14HopfAxialMoments:T_range|Actual axial coordinate properties; CP1 identification remains.
 128|eq:m14-hopf-unitary|partial|M14HopfAxialMoments:moment_exact|All moments of the squared axial coordinate established; measure uniqueness and surjectivity of L2 pullback onto phase-invariant space still open.
@@ -247,8 +247,8 @@ number|label|status|anchor|boundary
 246|eq:quartic-local|partial|V14119DominantPoleQuarticE6:local_factorization;V14119DominantPoleQuarticE6:parameterization_near_origin|Actual local factorization and parametrization; compare printed local geometric statement.
 247|eq:quartic-param-u|partial|V14119QuarticE6RealChart:reconstruct_of_curve;V14119QuarticE6RealChart:local_real_chart;V14119DominantPoleQuarticE6:parameterization|Actual real chart and parametrization; compare coordinates and domains.
 248|eq:quartic-param-v|partial|V14119QuarticE6RealChart:reconstruct_of_curve;V14119QuarticE6RealChart:local_real_chart;V14119DominantPoleQuarticE6:parameterization|Actual real chart; global classification remains.
-249|eq:quartic-limit-left|missing|-|Printed quartic tends to positive infinity at negative infinity. No exact limit declaration located; elementary polynomial growth proof needed.
-250|eq:quartic-limit-right|missing|-|Printed quartic tends to positive infinity at positive infinity. No exact limit declaration located; elementary polynomial growth proof needed.
+249|eq:quartic-limit-left|anchor|M14ElementaryEquations:eq249_quartic_left|Actual monic quartic x^4-x^2/2+1/32 tends to positive infinity at negative infinity; #834 merged, CI 46449997100 passed. Compared with later 14.125 PDF pp.65-66; original TeX bytes not independently recovered.
+250|eq:quartic-limit-right|anchor|M14ElementaryEquations:eq250_quartic_right|Actual monic quartic x^4-x^2/2+1/32 tends to positive infinity at positive infinity; #834 merged, CI 46449997100 passed. Compared with later 14.125 PDF pp.65-66; original TeX bytes not independently recovered.
 251|eq:quartic-morse-components|missing|-|Printed homeomorphism of twice-punctured compactified curve with disjoint union of two open rays. Local parametrisation does not prove global compactification or connected-component assertion.
 252|eq:green-count|partial|Section89Certificate:walk_count;Section89Certificate:arcsine_moment|Exact closed-walk coefficient combinatorics and arcsine moment; operator adjacency power identity remains to match.
 253|eq:green-hadamard|partial|Section89Certificate:walk_count|Exact coefficients; actual infinite-lattice resolvent series not established here.
