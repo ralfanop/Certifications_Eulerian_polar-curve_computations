@@ -45,7 +45,8 @@ theorem interior_nonroot (p : ℝ[X]) (hp : p ≠ 0) :
   have hev (i : Fin n) : p.eval (f i) = 0 := by
     apply h
     have hi : (i.val:ℝ) < (n:ℝ) := by exact_mod_cast i.isLt
-    refine ⟨lt_of_lt_of_le (by norm_num) (by dsimp [f]; positivity),?_⟩
+    have hf0 : 0 ≤ f i := by dsimp [f]; positivity
+    refine ⟨lt_of_lt_of_le (by norm_num : -(1/2:ℝ) < 0) hf0,?_⟩
     dsimp [f]
     apply (div_lt_iff₀ (by positivity : 0 < 2*(n:ℝ))).2
     linarith
@@ -59,6 +60,7 @@ theorem moment_square_pos (M : ℕ) (hM : 4 ≤ M) (p : ℝ[X]) (hp : p ≠ 0) :
     ((p*p).continuous.mul (actual_gM_continuous (by omega : 3 ≤ M)))
     (eval_weight_integrable M hM (p*p))
   · intro y
+    change 0 ≤ (p*p).eval y*gM M y
     rw [Polynomial.eval_mul]
     exact mul_nonneg (mul_self_nonneg _) (actual_gM_nonneg M y)
   · rw [Polynomial.eval_mul]
@@ -91,7 +93,7 @@ theorem family_degree_monic (L : ℝ[X] →ₗ[ℝ] ℝ) (n : ℕ) :
       omega
     rw [family]
     change (X^n-Q).natDegree = n ∧ (X^n-Q).Monic
-    exact ⟨(Polynomial.natDegree_sub_eq_left_of_natDegree_lt hlt).trans Polynomial.natDegree_X_pow,
+    exact ⟨(Polynomial.natDegree_sub_eq_left_of_natDegree_lt hlt).trans (Polynomial.natDegree_X_pow n),
       (Polynomial.monic_X_pow n).sub_of_left (Polynomial.degree_lt_degree hlt)⟩
 
 theorem family_orthogonal (L : ℝ[X] →ₗ[ℝ] ℝ)
@@ -125,7 +127,7 @@ theorem family_orthogonal (L : ℝ[X] →ₗ[ℝ] ℝ)
     change L (X^n*family L j) - ∑ i : Fin n, f i = 0
     rw [hsum]
     dsimp [f]
-    field_simp
+    field_simp <;> ring
 
 theorem actual_family_orthonormal_data (M : ℕ) (hM : 4 ≤ M) :
     ∃ P : ℕ → ℝ[X], (∀ i, (P i).natDegree = i) ∧
