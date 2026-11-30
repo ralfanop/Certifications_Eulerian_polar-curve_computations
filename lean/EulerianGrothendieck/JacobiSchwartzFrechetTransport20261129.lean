@@ -10,6 +10,7 @@ open MeasureTheory NormedSpace
 open scoped SchwartzMap ENNReal Topology InnerProductSpace
 namespace M12SchwartzFrechetTransport
 open M12BilateralJacobi M12JacobiFourier M12ExpFrechet
+set_option allowUnsafeReducibility true in
 attribute [local reducible] M12JacobiFourier.skewSpace
 section General
 variable {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
@@ -43,13 +44,14 @@ theorem integrandD_continuous (w : ℝ → R) (hw : Continuous w) (A : skewSpace
   unfold integrandD
   have h₁ : Continuous (fun t : ℝ => ContinuousLinearMap.mulLeftRight ℝ R (w t) 1) :=
     ((ContinuousLinearMap.mulLeftRight ℝ R).continuous.comp hw).clm_apply continuous_const
-  have h₂ : Continuous (fun t : ℝ => generator (R := R) t) := by
-    unfold generator
-    exact continuous_id.smul continuous_const
-  have h₃ : Continuous (fun t : ℝ => (D (generator t A) (generator t A)).comp (generator t)) :=
-    ((ContinuousLinearMap.compL ℝ (↥(skewSpace R)) R R).continuous.comp
-      (diagonal_D_continuous A)).clm_apply h₂
-  exact ((ContinuousLinearMap.compL ℝ (↥(skewSpace R)) R R).continuous.comp h₁).clm_apply h₃
+  have h₃ : Continuous (fun t : ℝ => (D (generator t A) (generator t A)).comp (generator t)) := by
+    have hh := continuous_id.smul ((diagonal_D_continuous A).clm_comp_const (skewSpace R).subtypeL)
+    simpa only [generator, ContinuousLinearMap.comp_smul] using hh
+  let comp := ContinuousLinearMap.compL ℝ (↥(skewSpace R)) R R
+  have hh : Continuous (fun t : ℝ => comp (ContinuousLinearMap.mulLeftRight ℝ R (w t) 1)
+      ((D (generator t A) (generator t A)).comp (generator t))) :=
+    (comp.continuous.comp h₁).clm_apply h₃
+  exact hh
 
 theorem continuous_fourier_hasFDerivAt (w : ℝ → R) (hw : Continuous w)
     (hwI : Integrable w) (hm : Integrable (fun t : ℝ => ‖w t‖ * |t|))
