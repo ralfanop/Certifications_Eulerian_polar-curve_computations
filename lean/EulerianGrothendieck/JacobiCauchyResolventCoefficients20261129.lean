@@ -19,7 +19,8 @@ theorem resolvent_perturbation (J V R0 R1 : Op) (z e : ℂ)
   calc
     R1 = (R0*(z • (1:Op)-J))*R1 := by rw [h0,one_mul]
     _ = R0*((z • (1:Op)-J)*R1) := by rw [mul_assoc]
-    _ = _ := by rw [h,mul_add,mul_one]
+    _ = _ := by
+      rw [h,mul_add,mul_one]
       simp only [smul_mul_assoc,mul_smul_comm,mul_assoc]
 
 theorem resolvent_entry_expansion (J V R0 R1 : Op) (z e : ℂ)
@@ -61,8 +62,9 @@ theorem actual_cauchy_expansion (J : Op) (V R0 R1 : ℝ → Op)
   have hsum : IntervalIntegrable (fun t => ∑ n ∈ range N, e^n*A n t)
       volume 0 1 := by
     simpa only [Finset.sum_apply] using
-      (IntervalIntegrable.sum (range N) (f := fun n t => e^n*A n t)
-        (fun n _ => (continuous_const.mul (hA n)).intervalIntegrable 0 1))
+      (IntervalIntegrable.sum (μ := volume) (a := (0:ℝ)) (b := 1)
+        (range N) (f := fun n t => e^n*A n t)
+        (fun n _ => (continuous_const.mul (hA n)).intervalIntegrable (μ := volume) 0 1))
   calc
     _ = ∫ t in (0:ℝ)..1, (∑ n ∈ range N, e^n*A n t)+e^N*E t := by
       apply intervalIntegral.integral_congr
