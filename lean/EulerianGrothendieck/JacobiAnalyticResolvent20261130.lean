@@ -142,8 +142,9 @@ theorem jetFamily_derivative_succ (A : Op) (jet : ℕ → ℕ → ℝ) (R N n : 
     · subst q
       simp
     · have h' : n+1 ≠ q+1 := by omega
-      rw [if_neg (Ne.symm h),if_neg h]
-      exact zero_smul ℂ _
+      rw [if_neg h',if_neg h]
+      change (0:ℂ) • jetOperator jet (q+1) R = (0:Op)
+      exact zero_smul ℂ (jetOperator jet (q+1) R)
   simp_rw [hq]
   simp [Finset.sum_ite_eq']
 
