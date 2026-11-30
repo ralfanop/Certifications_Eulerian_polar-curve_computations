@@ -122,7 +122,7 @@ theorem dterm_bound (a t R : ℝ) (ha : 1 ≤ a) (ht : 0 ≤ t) (hR0 : 0 ≤ R)
         rw [← Real.rpow_add ha0]
         norm_num
       field_simp [ha0.ne',Real.rpow_ne_zero _ ha0.ne']
-      nlinarith only [he]
+      linear_combination t*he
 
 def region (R : ℝ) : Set ℂ := {s | -(1/8:ℝ) < s.re} ∩ Metric.ball 0 R
 
@@ -151,7 +151,7 @@ theorem spectral_bound (n : ℕ) :
     mul_nonneg (show 0 ≤ Real.pi-3 by linarith) (show 0 ≤ (n:ℝ)+1 by positivity)]
 
 theorem relative_hasDerivAt (a : ℕ → ℝ)
-    (ha : ∀ n, ((n:ℝ)+1)^2 ≤ a n) (t : ℝ) (ht : 0 ≤ t)
+    (ha : ∀ n : ℕ, ((n:ℝ)+1)^2 ≤ a n) (t : ℝ) (ht : 0 ≤ t)
     (s : ℂ) (hs : -(1/8:ℝ) < s.re) :
     HasDerivAt (relative a t) (∑' n, dterm (a n) t s) s := by
   let R := ‖s‖+1
@@ -192,7 +192,7 @@ theorem relative_hasDerivAt (a : ℕ → ℝ)
     (fun n z _ => term_hasDerivAt (a n) t z) hb h0 hzero hS
 
 theorem relative_holomorphic (a : ℕ → ℝ)
-    (ha : ∀ n, ((n:ℝ)+1)^2 ≤ a n) (t : ℝ) (ht : 0 ≤ t) :
+    (ha : ∀ n : ℕ, ((n:ℝ)+1)^2 ≤ a n) (t : ℝ) (ht : 0 ≤ t) :
     DifferentiableOn ℂ (relative a t) {s : ℂ | -(1/8:ℝ) < s.re} := by
   intro s hs
   exact (relative_hasDerivAt a ha t ht s hs).differentiableAt.differentiableWithinAt
