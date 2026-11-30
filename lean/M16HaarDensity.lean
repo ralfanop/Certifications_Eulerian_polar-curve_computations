@@ -115,7 +115,7 @@ theorem haar_L2_coefficient_dense :
         (coefficientAlgebra : Set C(Sphere,ℂ))) := by
   let T : C(Sphere,ℂ) →L[ℂ] Lp ℂ 2 haarProbability :=
     ContinuousMap.toLp 2 haarProbability ℂ
-  have hd : DenseRange T := ContinuousMap.toLp_denseRange ℂ haarProbability (by norm_num)
+  have hd : DenseRange T := ContinuousMap.toLp_denseRange ℂ haarProbability ℂ (by norm_num)
   have hsub : Set.range T ⊆ closure (T '' (coefficientAlgebra : Set C(Sphere,ℂ))) := by
     rintro _ ⟨f,rfl⟩
     exact image_closure_subset_closure_image T.continuous
@@ -140,8 +140,8 @@ def matrixAverage {ι κ : Type*} (F : Sphere → Matrix ι κ ℂ) :
     Matrix ι κ ℂ :=
   fun i j => ∫ x, F x i j ∂haarProbability
 
-theorem matrixAverage_left {ι κ λ : Type*} [Fintype κ]
-    (A : Matrix ι κ ℂ) (F : Sphere → Matrix κ λ ℂ)
+theorem matrixAverage_left {ι κ τ : Type*} [Fintype κ]
+    (A : Matrix ι κ ℂ) (F : Sphere → Matrix κ τ ℂ)
     (hF : ∀ i j, Integrable (fun x => F x i j) haarProbability) :
     matrixAverage (fun x => A * F x) = A * matrixAverage F := by
   ext i j
@@ -151,8 +151,8 @@ theorem matrixAverage_left {ι κ λ : Type*} [Fintype κ]
   · intro k _
     exact (hF k j).const_mul _
 
-theorem matrixAverage_right {ι κ λ : Type*} [Fintype κ]
-    (F : Sphere → Matrix ι κ ℂ) (A : Matrix κ λ ℂ)
+theorem matrixAverage_right {ι κ τ : Type*} [Fintype κ]
+    (F : Sphere → Matrix ι κ ℂ) (A : Matrix κ τ ℂ)
     (hF : ∀ i j, Integrable (fun x => F x i j) haarProbability) :
     matrixAverage (fun x => F x * A) = matrixAverage F * A := by
   ext i j
