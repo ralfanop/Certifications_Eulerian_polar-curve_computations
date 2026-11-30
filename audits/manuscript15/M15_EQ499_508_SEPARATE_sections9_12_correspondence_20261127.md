@@ -63,3 +63,15 @@ Total 111 printed declarations in ten files. This is not a count of distinct mat
 - Related algebraic and analytic statements with different names have not been completely deduplicated semantically. The 111 is a module/name inventory only.
 - #674, #676 and #677 are separate candidate contributions (4 statements each); they must not be counted before exact-HEAD CI and axiom audit.
 - Priorities: actual uniform Taylor remainder (615)–(617); complex projective descent and genus; full continuous Maxwell functional analysis; outstanding numbered statements and every equation; independent combined main-snapshot compilation with exact dependency/axiom inventory and semantic matching. No conjecture or numerical modal result is promoted to a theorem.
+
+## Editorial baseline update — 2026-11-30
+
+The target is now Manuscript_15_20261130_PAGE142.zip (155 pages, 667 numbered equations), not the historical 146-page source above. Exact source SHA256: `3eb3b8ed3a31a94e0928f3cb1fed86bb6fb21a964a977fe5d3713f35adcde346` (15.tex); PDF SHA256: `d78e333a0bfb3941825b2ace6a9a94c9122202f23f75f1570c3d4264cd6aa147`. The current TeX was inspected for the numbered statement inventory: §§9–12 retain 5, 22, 1 and 3 entries respectively, including the conjecture. This confirms inventory continuity only, not unchanged statements or equation numbering. All historical equation-number mappings above require revalidation against this baseline.
+
+| Candidate PR | Exact HEAD | CI evidence | Scope / outstanding |
+|---|---|---|---|
+| #800 | 1c5cfb6cb56e98ecc73375cbe3a7957b686dd66f | 46438362163 success | Smooth curl Green formula and PEC inclusion; not full Maxwell compactness or scattering |
+| #801 | 71f2a61f53477b6d3d9f3ae93ef993aa5efa50fe | 46410786783 and 46410786823 success | Radical normalisation; semantic mapping and cumulative integration pending |
+| #802 | 7725fae26dd797894336154e53c0565699092580 | 46473709237 kernel success, gamma gh success, four gamma jobs running at inspection | Projective rational identities; analytic period identification and final Arb enclosure checks pending |
+
+No candidate is counted as integrated evidence. No new theorem closure is asserted. The historical inventory remains preserved for traceability; the 667-equation audit is still open. The current numerical target for #802 is unchanged (3,600,000 working bits, 1,000,001 decimal places); the final assembly must verify exact enclosure and rounding cells, not merely successful individual Gamma jobs.
