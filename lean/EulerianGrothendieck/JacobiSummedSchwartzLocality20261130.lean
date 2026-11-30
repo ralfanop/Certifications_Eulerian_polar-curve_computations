@@ -3,6 +3,9 @@ import EulerianGrothendieck.JacobiFourierLocality20261127
 import EulerianGrothendieck.JacobiSmoothCompressions20261127
 import Mathlib.Analysis.PSeries
 
+set_option maxHeartbeats 4000000
+set_option synthInstance.maxHeartbeats 1000000
+
 noncomputable section
 open MeasureTheory Filter Set NormedSpace Finset
 open scoped SchwartzMap ENNReal Topology
@@ -15,7 +18,7 @@ def bondEntry (u : Bonds) (g : 𝓢(ℝ,ℂ)) (m k l : ℤ) : ℂ :=
     entry (bondDuhamel u t m) k l
 
 def momentConstant (g : 𝓢(ℝ,ℂ)) (N : ℕ) : ℝ :=
-  2*2^N*K N*(∫ t : ℝ, ‖M12SchwartzFourier.weight g t‖*|t|*(1+|t|)^N)
+  2*2^N*K N*(∫ t : ℝ, ‖M12SchwartzFourier.weight g t‖*|t| * (1+|t|)^N)
 
 theorem momentConstant_nonneg (g : 𝓢(ℝ,ℂ)) (N : ℕ) : 0 ≤ momentConstant g N := by
   unfold momentConstant
@@ -75,6 +78,7 @@ theorem lattice_majorant_summable (k : ℤ) (N : ℕ) (hN : 1 < N) :
     change ((m + -k : ℤ):ℝ) = _
     push_cast
     ring
+  change 1/(1+|(k:ℝ)-m|)^N = 1/(1+|((translation (-k) m : ℤ):ℝ)|)^N
   rw [he,abs_sub_comm]
 
 /-- Arbitrary bounded bilateral differences, not just finite support. -/
@@ -285,7 +289,7 @@ theorem fullFourier_hasSum (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : ℤ) :
     ((v.1 m-w.1 m : ℝ):ℂ)*
       (M12SchwartzFourier.weight g t*((t:ℂ)*Complex.I)*entry (bondDuhamel u t m) k l)
   let b : ℤ → ℝ := fun m => 1/(1+|(k:ℝ)-m|)^2
-  let c : ℝ → ℝ := fun t => 2*2^2*K 2*(‖M12SchwartzFourier.weight g t‖*|t|*(1+|t|)^2)
+  let c : ℝ → ℝ := fun t => 2*2^2*K 2*(‖M12SchwartzFourier.weight g t‖*|t| * (1+|t|)^2)
   have hb : Summable b := lattice_majorant_summable k 2 (by norm_num)
   have hc : Integrable c := (weight_moment g 2).const_mul _
   have h := hasSum_integral_of_dominated_convergence (F := F)
@@ -305,9 +309,9 @@ theorem fullFourier_hasSum (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : ℤ) :
           (by positivity)
         exact pow_le_pow_left₀ (by positivity) (by linarith [abs_nonneg ((m:ℝ)-l)]) 2
       calc
-        _ ≤ 1*(‖M12SchwartzFourier.weight g t‖*|t|*‖entry (bondDuhamel u t m) k l‖) :=
+        _ ≤ 1*(‖M12SchwartzFourier.weight g t‖*|t| * ‖entry (bondDuhamel u t m) k l‖) :=
           mul_le_mul_of_nonneg_right (bond_difference_bound v w m) (by positivity)
-        _ ≤ 1*(‖M12SchwartzFourier.weight g t‖*|t|*
+        _ ≤ 1*(‖M12SchwartzFourier.weight g t‖*|t| * 
             (2*2^2*K 2*(1+|t|)^2/(1+|(k:ℝ)-m|)^2)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h₂ (by positivity)) zero_le_one
         _ = _ := by ring)
