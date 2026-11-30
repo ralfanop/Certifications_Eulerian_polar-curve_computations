@@ -15,27 +15,27 @@ def conjComponent (j : Fin 3) : Vec →L[ℝ] ℂ :=
 
 def basis (i : Fin 3) : Point := PiLp.single 2 i (1:ℝ)
 
-def partial (f : Point → Vec) (i j : Fin 3) (x : Point) : ℂ :=
+def partialComponent (f : Point → Vec) (i j : Fin 3) (x : Point) : ℂ :=
   (fderiv ℝ f x (basis i)) j
 
 theorem partial_cont (f : Point → Vec) (hf : ContDiff ℝ ∞ f) (i j : Fin 3) :
-    Continuous (partial f i j) := by
+    Continuous (partialComponent f i j) := by
   have h := hf.continuous_fderiv (by simp)
-  unfold partial
+  unfold partialComponent
   fun_prop
 
 theorem partial_compact (f : Point → Vec) (hc : HasCompactSupport f) (i j : Fin 3) :
-    HasCompactSupport (partial f i j) := by
+    HasCompactSupport (partialComponent f i j) := by
   apply HasCompactSupport.of_support_subset_isCompact hc
   intro x hx
   apply subset_tsupport
   apply support_fderiv_subset ℝ
   intro he
-  exact hx (by simp [partial,he])
+  exact hx (by simp [partialComponent,he])
 
 theorem component_integrable_product (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hc : HasCompactSupport g) (i j k : Fin 3) :
-    Integrable (fun x => conj (partial f i j x) * g x k) := by
+    Integrable (fun x => conj (partialComponent f i j x) * g x k) := by
   apply Continuous.integrable_of_hasCompactSupport
   · exact (Complex.conjCLE.continuous.comp (partial_cont f hf i j)).mul
       ((component k).continuous.comp hg.continuous)
@@ -43,7 +43,7 @@ theorem component_integrable_product (f g : Point → Vec) (hf : ContDiff ℝ �
 
 theorem component_integrable_product_right (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hc : HasCompactSupport f) (i j k : Fin 3) :
-    Integrable (fun x => conj (f x j) * partial g i k x) := by
+    Integrable (fun x => conj (f x j) * partialComponent g i k x) := by
   apply Continuous.integrable_of_hasCompactSupport
   · exact ((conjComponent j).continuous.comp hf.continuous).mul (partial_cont g hg i k)
   · exact HasCompactSupport.mul_right (hc.comp_left (show conjComponent j 0 = 0 by simp))
@@ -51,8 +51,8 @@ theorem component_integrable_product_right (f g : Point → Vec) (hf : ContDiff 
 theorem component_ibp (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hfc : HasCompactSupport f) (hgc : HasCompactSupport g)
     (i j k : Fin 3) :
-    (∫ x, conj (f x j)*partial g i k x) =
-      -(∫ x, conj (partial f i j x)*g x k) := by
+    (∫ x, conj (f x j)*partialComponent g i k x) =
+      -(∫ x, conj (partialComponent f i j x)*g x k) := by
   let F : Point → ℂ := fun x => conjComponent j (f x)
   let G : Point → ℂ := fun x => component k (g x)
   have hF (x : Point) : HasFDerivAt F ((conjComponent j).comp (fderiv ℝ f x)) x :=
@@ -74,15 +74,15 @@ theorem component_ibp (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
 theorem curl_inner_integral (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hc : HasCompactSupport g) :
     (∫ x, inner ℂ (curl f x) (g x)) =
-      ((∫ x, conj (partial f 1 2 x)*g x 0) - (∫ x, conj (partial f 2 1 x)*g x 0)) +
-      ((∫ x, conj (partial f 2 0 x)*g x 1) - (∫ x, conj (partial f 0 2 x)*g x 1)) +
-      ((∫ x, conj (partial f 0 1 x)*g x 2) - (∫ x, conj (partial f 1 0 x)*g x 2)) := by
+      ((∫ x, conj (partialComponent f 1 2 x)*g x 0) - (∫ x, conj (partialComponent f 2 1 x)*g x 0)) +
+      ((∫ x, conj (partialComponent f 2 0 x)*g x 1) - (∫ x, conj (partialComponent f 0 2 x)*g x 1)) +
+      ((∫ x, conj (partialComponent f 0 1 x)*g x 2) - (∫ x, conj (partialComponent f 1 0 x)*g x 2)) := by
   have h := component_integrable_product f g hf hg hc
   have hfun (x : Point) : inner ℂ (curl f x) (g x) =
-      (conj (partial f 1 2 x)*g x 0 - conj (partial f 2 1 x)*g x 0) +
-      (conj (partial f 2 0 x)*g x 1 - conj (partial f 0 2 x)*g x 1) +
-      (conj (partial f 0 1 x)*g x 2 - conj (partial f 1 0 x)*g x 2) := by
-    simp [PiLp.inner_apply,Fin.sum_univ_three,RCLike.inner_apply,curl,partial,basis,map_sub]
+      (conj (partialComponent f 1 2 x)*g x 0 - conj (partialComponent f 2 1 x)*g x 0) +
+      (conj (partialComponent f 2 0 x)*g x 1 - conj (partialComponent f 0 2 x)*g x 1) +
+      (conj (partialComponent f 0 1 x)*g x 2 - conj (partialComponent f 1 0 x)*g x 2) := by
+    simp [PiLp.inner_apply,Fin.sum_univ_three,RCLike.inner_apply,curl,partialComponent,basis,map_sub]
     <;> ring
   simp_rw [hfun]
   rw [integral_add (( (h 1 2 0).sub (h 2 1 0)).add ((h 2 0 1).sub (h 0 2 1)))
@@ -94,15 +94,15 @@ theorem curl_inner_integral (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
 theorem inner_curl_integral (f g : Point → Vec) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (hc : HasCompactSupport f) :
     (∫ x, inner ℂ (f x) (curl g x)) =
-      ((∫ x, conj (f x 0)*partial g 1 2 x) - (∫ x, conj (f x 0)*partial g 2 1 x)) +
-      ((∫ x, conj (f x 1)*partial g 2 0 x) - (∫ x, conj (f x 1)*partial g 0 2 x)) +
-      ((∫ x, conj (f x 2)*partial g 0 1 x) - (∫ x, conj (f x 2)*partial g 1 0 x)) := by
+      ((∫ x, conj (f x 0)*partialComponent g 1 2 x) - (∫ x, conj (f x 0)*partialComponent g 2 1 x)) +
+      ((∫ x, conj (f x 1)*partialComponent g 2 0 x) - (∫ x, conj (f x 1)*partialComponent g 0 2 x)) +
+      ((∫ x, conj (f x 2)*partialComponent g 0 1 x) - (∫ x, conj (f x 2)*partialComponent g 1 0 x)) := by
   have h := component_integrable_product_right f g hf hg hc
   have hfun (x : Point) : inner ℂ (f x) (curl g x) =
-      (conj (f x 0)*partial g 1 2 x - conj (f x 0)*partial g 2 1 x) +
-      (conj (f x 1)*partial g 2 0 x - conj (f x 1)*partial g 0 2 x) +
-      (conj (f x 2)*partial g 0 1 x - conj (f x 2)*partial g 1 0 x) := by
-    simp [PiLp.inner_apply,Fin.sum_univ_three,RCLike.inner_apply,curl,partial,basis]
+      (conj (f x 0)*partialComponent g 1 2 x - conj (f x 0)*partialComponent g 2 1 x) +
+      (conj (f x 1)*partialComponent g 2 0 x - conj (f x 1)*partialComponent g 0 2 x) +
+      (conj (f x 2)*partialComponent g 0 1 x - conj (f x 2)*partialComponent g 1 0 x) := by
+    simp [PiLp.inner_apply,Fin.sum_univ_three,RCLike.inner_apply,curl,partialComponent,basis]
     <;> ring
   simp_rw [hfun]
   rw [integral_add (((h 1 0 2).sub (h 2 0 1)).add ((h 2 1 0).sub (h 0 1 2)))
