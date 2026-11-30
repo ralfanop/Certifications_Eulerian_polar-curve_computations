@@ -50,7 +50,7 @@ jobs:
           import re, json, hashlib
           from pathlib import Path
           out = {}
-          for m,n in [('M16KreinSpatial',12),('M16KreinDomains',7),('M16KreinOperator',15),('M16KreinGraphGap',38),('M16KreinSpectralGraphClosure',2),('M16KreinGeometricRealization',11),('M16S3Geometry',17),('M16S3Frame',21),('M16ComplexHilbert',11),('M16IntrinsicBridge',17),('M16ComplexificationDensityCompact',9),('M16GeometricFibres',18),('M16SpectralClosureCompact',16),('M16HodgeDiracCoframe',18),('M16SU2Harmonic',13),('M16ClebschGordanCoupling',16),('M16PeterWeylDensity',8),('M16SymmetricPowerGenerators',20)]:
+          for m,n in [('M16KreinSpatial',12),('M16KreinDomains',7),('M16KreinOperator',15),('M16KreinGraphGap',38),('M16KreinSpectralGraphClosure',2),('M16KreinGeometricRealization',11),('M16S3Geometry',17),('M16S3Frame',21),('M16ComplexHilbert',11),('M16IntrinsicBridge',17),('M16ComplexificationDensityCompact',9),('M16GeometricFibres',18),('M16SpectralClosureCompact',16),('M16HodgeDiracCoframe',18),('M16SU2Harmonic',13),('M16ClebschGordanCoupling',16),('M16PeterWeylDensity',8),('M16SymmetricPowerGenerators',29)]:
               p = Path('lean') / (m+'.lean')
               src = p.read_text()
               log = Path('/tmp/m16-gap-'+m+'.log').read_text()
@@ -83,7 +83,7 @@ jobs:
               out[m]={'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'reports':len(actual)}
           out['head'] = Path('/tmp/m16-gap-head.log').read_text().strip()
           Path('/tmp/m16-gap-audit.json').write_text(json.dumps(out,indent=2)+'\n')
-          print('SUCCESS: 57 SU(2), spin coupling, uniform density and symmetric-power generator reports; cumulative geometric dependency audit')
+          print('SUCCESS: 66 SU(2), spin coupling, uniform density and symmetric-power generator reports; cumulative geometric dependency audit')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
