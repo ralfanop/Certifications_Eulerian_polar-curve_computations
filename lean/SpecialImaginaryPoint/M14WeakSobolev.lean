@@ -125,10 +125,10 @@ theorem classical_boundary_formula (L : ℝ) (u : ℝ → ℂ) (hu : ContDiff �
     (∫ x in (0:ℝ)..L, (t.f x : ℂ)*deriv u x) =
       (t.f L : ℂ)*u L-(t.f 0 : ℂ)*u 0 := by
   have htd : Continuous (deriv t.f) := by
-    have h := t.smooth.deriv'
+    have h := (show ContDiff ℝ (0 + 1) t.f from t.smooth).deriv'
     simpa using h.continuous
   have hud : Continuous (deriv u) := by
-    have h := hu.deriv'
+    have h := (show ContDiff ℝ (0 + 1) u from hu).deriv'
     simpa using h.continuous
   have h1 : Continuous (fun x => ((deriv t.f x : ℝ) : ℂ)*u x) :=
     (Complex.continuous_ofReal.comp htd).mul hu.continuous
@@ -140,7 +140,7 @@ theorem classical_boundary_formula (L : ℝ) (u : ℝ → ℂ) (hu : ContDiff �
     (fun x _ => by
       have hd := ((t.smooth.differentiable one_ne_zero x).hasDerivAt.ofReal_comp).mul
         (hu.differentiable one_ne_zero x).hasDerivAt
-      simpa only [add_comm, mul_comm] using hd)
+      simpa only [Pi.mul_apply, add_comm, mul_comm] using hd)
     ((h1.add h2).intervalIntegrable 0 L)
   rw [← intervalIntegral.integral_add (h1.intervalIntegrable 0 L)
     (h2.intervalIntegrable 0 L)]
