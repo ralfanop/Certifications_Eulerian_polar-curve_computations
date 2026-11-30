@@ -78,7 +78,8 @@ theorem cauchy_fourier_unconditional (a q : ℝ) (ha : 0 < a) :
     apply integral_congr_ae
     filter_upwards [] with u
     unfold F kernel
-    simp [Complex.exp_mul_I,Complex.mul_re,Complex.add_re,Complex.ofReal_re,Complex.ofReal_im]
+    change (Complex.exp ((↑(q*u) : ℂ)*Complex.I) * (cauchy a u : ℂ)).re = Real.cos (q*u)*cauchy a u
+    rw [Complex.mul_re,Complex.exp_ofReal_mul_I_re,Complex.ofReal_re,Complex.ofReal_im,mul_zero,sub_zero]
   change ((2*Real.pi)⁻¹ • (∫ u : ℝ, F u)).re = (green a q).re at hr
   rw [Complex.smul_re,hreal] at hr
   simp only [green,Complex.ofReal_re,smul_eq_mul] at hr
@@ -283,7 +284,14 @@ theorem actual_sinc_complex_positive {ι : Type*} (s : Finset ι) (c : ι → �
     0 ≤ (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*((∫ u : ℝ, potential a u * sinc (u*(p i-p j))) : ℂ)).re
   have he (q : ℝ) : (∫ u : ℝ, potential a u * sinc (u*q)) = averagedKernel a q :=
     (averagedKernel_eq_sinc a q ha).symm
-  simp_rw [he]
+  have hs : (∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*((∫ u : ℝ, potential a u * sinc (u*(p i-p j))) : ℂ)) =
+      ∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*(averagedKernel a (p i-p j) : ℂ) := by
+    apply Finset.sum_congr rfl
+    intro i hi
+    apply Finset.sum_congr rfl
+    intro j hj
+    exact congrArg (fun x : ℝ => star (c i)*c j*(x : ℂ)) (he (p i-p j))
+  rw [hs]
   exact ⟨complex_averaged_gram_real s c p a,complex_averaged_gram_re s c p a ha⟩
 
 end
