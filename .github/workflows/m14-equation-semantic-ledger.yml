@@ -1,7 +1,7 @@
 name: M14 exact equation inventory and anchor audit
 on:
   push:
-    branches: [m14-equation-semantic-ledger-20261130]
+    branches: [m14-equation-semantic-ledger-20261130, m14-125-equation-anchors-batch1-20261130]
   pull_request:
     paths:
       - 'docs/manuscript14/M14_125_EQUATION_LEDGER.psv'
@@ -29,15 +29,18 @@ jobs:
           for n,l in known.items():
               assert rows[n-1]['label']==l,(n,l)
           for row in rows:
-              assert row['status'] in {'unreviewed','partial','anchor'} and row['boundary']
-              if row['status']=='unreviewed':
+              assert row['status'] in {'unreviewed','partial','anchor','missing','definition'} and row['boundary']
+              if row['status'] in {'unreviewed','missing','definition'}:
                   assert row['anchor']=='-'
                   continue
               for item in row['anchor'].split(';'):
                   module,name=item.split(':')
-                  source=(Path('lean/SpecialImaginaryPoint')/(module+'.lean')).read_text()
+                  base=Path('lean') if '/' in module else Path('lean/SpecialImaginaryPoint')
+                  file=base/(module+'.lean')
+                  assert file.is_file(), (row['number'],item)
+                  source=file.read_text()
                   assert re.search(r'\b(?:theorem|lemma)\s+'+re.escape(name)+r'\b',source),(row['number'],item)
           print('337/337 equation labels inventoried; 15 editorial labels retained')
           print(dict(Counter(r['status'] for r in rows)))
-          print('Anchor existence only, not semantic equivalence. Unreviewed rows remain open.')
+          print('Anchor existence only, not semantic equivalence. Missing, definition and partial rows are not claimed complete.')
           PY
