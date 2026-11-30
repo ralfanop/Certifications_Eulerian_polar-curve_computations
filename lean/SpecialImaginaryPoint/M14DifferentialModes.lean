@@ -45,7 +45,7 @@ theorem green_contDiff (f : ℝ → ℝ) (hf : Continuous f) (a : ℝ) :
   have hp : Differentiable ℝ (primitive f) :=
     fun x => (primitive_hasDerivAt f hf x).differentiableAt
   have hpc : ContDiff ℝ 1 (primitive f) := by
-    rw [contDiff_succ_iff_deriv]
+    rw [show (1 : WithTop ℕ∞) = 0+1 by norm_num,contDiff_succ_iff_deriv]
     refine ⟨hp, ?_, ?_⟩
     · simp
     · have he : deriv (primitive f) = f :=
@@ -129,7 +129,7 @@ theorem dGreen_mode (n : ℕ) (x : ℝ) (hx : x ∈ Icc (0:ℝ) 1) :
         hder (deriv f) (hfd.deriv'.differentiable one_ne_zero)]
     rw [hV]
     field_simp [hl]
-    linarith
+    linear_combination -l*hG+hE
   have hb := dirichlet_boundary f
   have hm := dMode_boundary n
   have h0 : (u-v) 0=0 := by simp [u,v,hb.1,show f 0=0 from hm.1]
