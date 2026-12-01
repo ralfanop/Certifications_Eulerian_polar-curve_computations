@@ -88,3 +88,19 @@ GitHub PR metadata and historical exact-head workflow results rechecked. The can
 | #802 | 688aa2b52b8484c5606d625902e0d9ac8e7886e6 | 46488013257 (head 85461e8e050a0a48049732fba1a4b98576b48448) |
 
 These are merged PRs, not proof of cumulative compilation. #800 addresses smooth curl Green and minimal PEC inclusion, not physical trace equivalence or Maxwell compactness. #801 concerns the radical normalization and all-order slope/angle transfers; #802 concerns projective point quotient maps and period scale algebra, not scheme morphisms, genus or independent analytic Beta–Gamma/modularity identification. Numerical targets remain 3,600,000 working bits and 1,000,001 fractional decimal places where specified; workflow success alone does not constitute a fresh inspection of the enclosure artifacts. No new semantic closure or declaration count is claimed here. The 667-equation audit remains open.
+
+
+## Cumulative audit initiated — 2026-12-01
+
+The audit branch is synchronized with main snapshot `46bc9c8e716302e42ad7d4ba6ff4f0bbb544a889` without discarding the historical ledger. Six successful exact-HEAD candidate runs now exist:
+
+| PR | Candidate head | CI run | Scope |
+|---|---|---|---|
+| #858 | 2ca81a1f6af24a3faae79cc6e4bdeda7d90d08fd | 46622571317 | Beta integrals, not all geometric substitutions |
+| #863 | bc31055b2ced3f07f8338cb50c5cf1cd2f439e82 | 46623869684 | Closed minimal PEC curl |
+| #865 | 3a23224be33db80d4fc5ef662da4469c012de91f | 46626361313 | Conditional compactness criterion |
+| #866 | 3e255b47604713651a6b601a16215717ae28215a | 46626370938 | Arithmetic L-series coefficients, not central value |
+| #867 | 116052847756370b5788e226dfc16f0fbd768483 | 46626379348 | Projective point quotient and simple branch roots, not scheme genus |
+| #868 | 3bfd38110f12572b85f8180ae6c0c871977ef281 | 46626995061 | Uniform fourth-order kernel estimate |
+
+These candidates are not yet integrated. The cumulative workflow compiles the actual audit HEAD modules and, in a separate job, the six pinned candidates over that base. A manifest records file hashes and exact declaration names. This does not itself certify semantic correspondence to all 667 equations. The equation ledger begins with 667 explicitly unassessed rows; statuses can be advanced only by inspecting the frozen manuscript and recording the exact theorem, hypotheses, proof evidence and applicable numerical enclosure. No green CI is a substitute for this review. No numerical precision is reduced.
