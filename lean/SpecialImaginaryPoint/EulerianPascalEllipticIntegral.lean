@@ -5,7 +5,7 @@ the unit disk. The square root is the principal complex power 1/2.
 The integration/series interchange is justified by a geometric majorant
 in the compact-interval continuous-map norm. -/
 open scoped BigOperators
-open Polynomial MeasureTheory
+open Polynomial MeasureTheory TopologicalSpace
 noncomputable section
 namespace Manuscript14PascalComplexPeriod
 set_option maxHeartbeats 2000000
@@ -35,7 +35,7 @@ theorem halfPochhammer_smeval (n : ℕ) :
       2*(2*(n:ℂ)+1)*(Nat.centralBinom n:ℂ) := by
       exact_mod_cast Nat.succ_mul_centralBinom_succ n
     calc
-      _ = (2*(2*(n:ℂ)+1)*(Nat.centralBinom n:ℂ))*(n.factorial:ℂ)/(4^n*4) := by ring
+      _ = (2*(2*(n:ℂ)+1)*(Nat.centralBinom n:ℂ))*(n.factorial:ℂ)/(4^n*4) := by push_cast; ring
       _ = _ := by rw [← h]; ring
 
 theorem halfChoose (n : ℕ) :
@@ -52,7 +52,8 @@ theorem binomial_half_sum (w : ℂ) (hw : ‖w‖<1) :
     (∑' n : ℕ, halfCoeff n*w^n)=1/(1-w)^((1/2:ℂ)) := by
   have hb : w ∈ Metric.eball (0:ℂ) 1 := by
     rw [Metric.mem_eball,edist_eq_enorm_sub,sub_zero]
-    exact_mod_cast hw
+    rw [← ofReal_norm]
+    simpa using ENNReal.ofReal_lt_ofReal_iff (by norm_num : (0:ℝ)<1) |>.2 hw
   have h := (Complex.one_div_one_sub_cpow_hasFPowerSeriesOnBall_zero (1/2:ℂ)).hasSum hb
   simp only [FormalMultilinearSeries.ofScalars_apply_eq,halfChoose,smul_eq_mul,zero_add] at h
   exact h.tsum_eq
@@ -62,7 +63,7 @@ theorem half_sine_moment (n : ℕ) :
       (Nat.centralBinom n:ℝ)/4^n := by
   have hc : Continuous (fun x:ℝ => Real.sin x^(2*n)) := by fun_prop
   have hsplit := intervalIntegral.integral_add_adjacent_intervals
-    (hc.intervalIntegrable 0 (Real.pi/2)) (hc.intervalIntegrable (Real.pi/2) Real.pi)
+    (hc.intervalIntegrable (μ:=volume) 0 (Real.pi/2)) (hc.intervalIntegrable (μ:=volume) (Real.pi/2) Real.pi)
   have href := intervalIntegral.integral_comp_sub_left
     (f:=fun x:ℝ=>Real.sin x^(2*n)) (a:=0) (b:=Real.pi/2) Real.pi
   have hsym : (∫ x in Real.pi/2..Real.pi, Real.sin x^(2*n)) =
@@ -105,7 +106,9 @@ theorem ellipticTerm_integral (z : ℂ) (n : ℕ) :
   simp_rw [← Complex.ofReal_pow,intervalIntegral.integral_ofReal]
   have h : (2/(Real.pi:ℂ))*(↑(∫ x in (0:ℝ)..Real.pi/2,Real.sin x^(2*n)):ℂ) = halfCoeff n := by
     unfold halfCoeff
-    exact_mod_cast half_sine_moment n
+    have h := congrArg Complex.ofReal (half_sine_moment n)
+    push_cast at h
+    exact h
   rw [← halfCoeff_sq]
   calc
     _ = (halfCoeff n*z^n)*((2/(Real.pi:ℂ))*(↑(∫ x in (0:ℝ)..Real.pi/2,Real.sin x^(2*n)):ℂ)) := by ring
