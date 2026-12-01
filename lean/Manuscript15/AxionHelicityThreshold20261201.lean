@@ -61,7 +61,7 @@ theorem flux_strict_decrease (x y : ℝ) (hx : 2/3 < x) (hxy : x < y) :
 
 theorem threshold_parameter (g : ℝ) (hg : 2 < g^2) :
     flux (1-2/(3*g^2)) = 9/(2*g^2)*(1-2/(3*g^2))^2 := by
-  have h : g^2 ≠ 0 := by positivity
+  have h : g^2 ≠ 0 := ne_of_gt (by linarith)
   unfold flux
   field_simp [h] <;> ring
 
@@ -70,7 +70,7 @@ theorem flux_instability_threshold (g x : ℝ) (hg : 2 < g^2)
     6*g^2*(1-x) > 4 ↔
       flux x > 9/(2*g^2)*(1-2/(3*g^2))^2 := by
   let t := 1-2/(3*g^2)
-  have hpos : 0 < 3*g^2 := by positivity
+  have hpos : 0 < 3*g^2 := by linarith
   have hthird : 2/(3*g^2) < 1/3 := by
     apply (div_lt_iff₀ hpos).2
     nlinarith
@@ -111,7 +111,10 @@ theorem subcritical_coupling_bound (g x : ℝ)
   have hc : (|g|*Real.sqrt (6*(1-x)))^2 < 4 := by
     rw [hs]
     linarith
-  nlinarith [sq_nonneg (|g|*Real.sqrt (6*(1-x))-2)]
+  by_contra! hbad
+  have hprod := mul_nonneg (sub_nonneg.mpr hbad)
+    (show 0 ≤ |g|*Real.sqrt (6*(1-x))+2 by linarith)
+  nlinarith
 
 end Manuscript15.AxionHelicityThreshold20261201
 
