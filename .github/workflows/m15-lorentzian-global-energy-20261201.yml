@@ -1,4 +1,4 @@
-name: M15 §11.10: global monotonicity and amplitude estimates on the expanding branch
+name: "M15 §11.10: global monotonicity and amplitude estimates on the expanding branch"
 on:
   pull_request:
     paths:
