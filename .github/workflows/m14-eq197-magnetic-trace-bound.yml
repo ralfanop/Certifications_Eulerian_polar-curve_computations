@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
-          lake build SpecialImaginaryPoint.Section74MagneticHeat
+          lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/Section74MagneticHeat.olean SpecialImaginaryPoint/Section74MagneticHeat.lean
           lake env lean SpecialImaginaryPoint/M14MagneticUniformTrace.lean 2>&1 | tee /tmp/eq197-magnetic-trace-bound.log
           python - <<'PY'
           import re
