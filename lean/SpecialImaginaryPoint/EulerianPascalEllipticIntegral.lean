@@ -71,7 +71,7 @@ theorem half_sine_moment (n : ℕ) :
     simpa [Real.sin_pi_sub,show Real.pi-Real.pi/2=Real.pi/2 by ring] using href.symm
   rw [hsym] at hsplit
   have hm := Manuscript14Section89.arcsine_moment n
-  rw [← hsplit,← Nat.centralBinom_eq_two_mul_choose] at hm
+  rw [← hsplit] at hm
   linear_combination hm
 
 def ellipticTerm (z : ℂ) (n : ℕ) : C(ℝ,ℂ) where
