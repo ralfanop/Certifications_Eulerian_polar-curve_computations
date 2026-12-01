@@ -33,7 +33,8 @@ theorem taylor_const (A : Op) (n : ℕ) :
   | zero => simp [taylor,iteratedDeriv_const]
   | succ n =>
     simp only [taylor,iteratedDeriv_const,Nat.succ_ne_zero,if_false]
-    exact smul_zero ((↑(n+1).factorial : ℂ)⁻¹)
+    change ((↑(n+1).factorial : ℂ)⁻¹) • (0:Op) = (0:Op)
+    exact smul_zero _
 
 theorem taylor_congr (f g : ℂ → Op) (h : f =ᶠ[𝓝 0] g) (n : ℕ) :
     taylor f n = taylor g n := by
@@ -53,7 +54,9 @@ theorem taylor_product (f g : ℂ → Op) (n : ℕ)
   intro i hi
   have hi' : i ≤ n := by simpa using Finset.mem_range.mp hi
   have he : (n.choose i:Op) = (n.choose i:ℂ) • (1:Op) := by
-    rw [Algebra.smul_def,map_natCast,mul_one]
+    calc
+      (n.choose i:Op) = algebraMap ℂ Op (n.choose i:ℂ) := (map_natCast (algebraMap ℂ Op) _).symm
+      _ = _ := Algebra.algebraMap_eq_smul_one _
   rw [he,smul_mul_assoc,one_mul,smul_mul_assoc,smul_smul,
       mul_smul_comm,smul_mul_assoc,smul_smul]
   congr 1
