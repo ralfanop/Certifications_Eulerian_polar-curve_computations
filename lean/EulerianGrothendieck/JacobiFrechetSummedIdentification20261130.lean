@@ -46,16 +46,26 @@ theorem scaled_phase (u : Bonds) (t a : ℝ) :
     ring
   rw [he]
 
-theorem actual_integrandD_integrable (u : Bonds) (g : 𝓢(ℝ,ℂ)) :
-    Integrable (integrandD (actualWeight g) (actualGenerator u)) := by
-  have hW : Continuous (actualWeight g) := (weight_continuous g).smul continuous_const
-  have hm : Integrable (fun t : ℝ => ‖actualWeight g t‖ * |t|) := by
-    simpa [actualWeight,norm_smul] using weight_moment g 0
-  refine Integrable.mono' (g := fun t : ℝ => ‖actualWeight g t‖ * |t|) hm ?_ ?_
-  · exact (integrandD_continuous _ hW _).aestronglyMeasurable
-  ·
-    filter_upwards [] with t
-    exact integrandD_bound _ _ _
+section GeneralIntegration
+variable {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
+  [CompleteSpace R] [StarRing R] [ContinuousStar R] [CStarRing R] [Nontrivial R]
+  [StarModule ℝ R]
+
+theorem actual_integrandD_integrable (w : ℝ → R) (A : skewSpace R)
+    (hw : Continuous w) (hm : Integrable (fun t : ℝ => ‖w t‖ * |t|)) :
+    Integrable (integrandD w A) := by
+  apply hm.mono' (integrandD_continuous w hw A).aestronglyMeasurable
+  filter_upwards [] with t
+  exact integrandD_bound w A t
+
+private theorem integral_direction_apply (w : ℝ → R) (A X : skewSpace R)
+    (hw : Continuous w) (hm : Integrable (fun t : ℝ => ‖w t‖ * |t|)) :
+    ((∫ t, integrandD w A t) X = ∫ t, integrandD w A t X) ∧
+      Integrable (fun t => integrandD w A t X) := by
+  have hi := actual_integrandD_integrable w A hw hm
+  exact ⟨ContinuousLinearMap.integral_apply hi X,
+    (ContinuousLinearMap.apply ℝ R X).integrable_comp hi⟩
+end GeneralIntegration
 
 def fullOpDensity (u v w : Bonds) (t s : ℝ) : Op :=
   U u ((1-s)*t)*(J v-J w)*U u (s*t)
@@ -106,14 +116,12 @@ theorem actual_frechet_entry_eq_sum (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : �
       (actualGenerator v-actualGenerator w)) k l =
       ∑' m : ℤ, term u v w g k l m := by
   rw [(actual_fourier_hasFDerivAt g (actualGenerator u)).fderiv]
-  have hi := actual_integrandD_integrable u g
-  have he : (∫ t, integrandD (actualWeight g) (actualGenerator u) t) (actualGenerator v-actualGenerator w) =
-      ∫ t, integrandD (actualWeight g) (actualGenerator u) t (actualGenerator v-actualGenerator w) :=
-    ContinuousLinearMap.integral_apply hi (actualGenerator v-actualGenerator w)
+  have hW : Continuous (actualWeight g) := (weight_continuous g).smul continuous_const
+  have hm : Integrable (fun t : ℝ => ‖actualWeight g t‖ * |t|) := by
+    simpa [actualWeight,norm_smul] using weight_moment g 0
+  obtain ⟨he,hj⟩ := integral_direction_apply (actualWeight g) (actualGenerator u)
+    (actualGenerator v-actualGenerator w) hW hm
   rw [he]
-  have hj : Integrable (fun t => integrandD (actualWeight g) (actualGenerator u) t
-      (actualGenerator v-actualGenerator w)) :=
-    (ContinuousLinearMap.apply ℝ Op (actualGenerator v-actualGenerator w)).integrable_comp hi
   rw [← entryMap_apply,← (entryMap k l).integral_comp_comm hj]
   rw [← fullFourier_eq_sum]
   unfold fullFourierEntry
