@@ -1,0 +1,46 @@
+name: M14 exact equation inventory and anchor audit
+on:
+  push:
+    branches: [m14-equation-semantic-ledger-20261130, m14-125-equation-anchors-batch1-20261130]
+  pull_request:
+    paths:
+      - 'docs/manuscript14/M14_125_EQUATION_LEDGER.psv'
+      - '.github/workflows/m14-equation-semantic-ledger.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ledger:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify equation inventory and anchor identifiers
+        run: |
+          python - <<'PY'
+          import csv,re
+          from collections import Counter
+          from pathlib import Path
+          rows=list(csv.DictReader(open('docs/manuscript14/M14_125_EQUATION_LEDGER.psv'),delimiter='|'))
+          assert len(rows)==337
+          assert [int(r['number']) for r in rows]==list(range(1,338))
+          assert len({r['label'] for r in rows})==337
+          assert sum(r['label'].startswith('editorial-') for r in rows)==15
+          known={106:'eq:nvector',169:'eq:stirling-remainder',170:'eq:stirling-dirichlet',171:'eq:stirling-mobius-series',172:'eq:mobius-dirichlet-exact',315:'eq:catalan-asymptotic-limit',325:'eq:catalan-jacobi-inverse',326:'eq:catalan-jacobi-spectral',328:'eq:catalan-pade-poles',332:'eq:catalan-pisot-error',337:'eq:catalan-haar-recurrence'}
+          for n,l in known.items():
+              assert rows[n-1]['label']==l,(n,l)
+          for row in rows:
+              assert row['status'] in {'unreviewed','partial','anchor','missing','definition'} and row['boundary']
+              if row['status'] in {'unreviewed','missing','definition'}:
+                  assert row['anchor']=='-'
+                  continue
+              for item in row['anchor'].split(';'):
+                  module,name=item.split(':')
+                  base=Path('lean') if '/' in module else Path('lean/SpecialImaginaryPoint')
+                  file=base/(module+'.lean')
+                  assert file.is_file(), (row['number'],item)
+                  source=file.read_text()
+                  assert re.search(r'\b(?:theorem|lemma)\s+'+re.escape(name)+r'\b',source),(row['number'],item)
+          print('337/337 equation labels inventoried; 15 editorial labels retained')
+          print(dict(Counter(r['status'] for r in rows)))
+          print('Anchor existence only, not semantic equivalence. Missing, definition and partial rows are not claimed complete.')
+          PY

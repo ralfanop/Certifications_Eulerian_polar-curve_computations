@@ -1,0 +1,56 @@
+name: M14 analytic elliptic period identification
+on:
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/EulerianPascalEllipticPeriod.lean'
+      - '.github/workflows/m14-130-elliptic-period-analytic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and audit analytic period
+        working-directory: lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean SpecialImaginaryPoint/EulerianPascalEllipticPeriod.lean 2>&1 | tee /tmp/m14-elliptic-period.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          src=Path('SpecialImaginaryPoint/EulerianPascalEllipticPeriod.lean').read_text()
+          log=Path('/tmp/m14-elliptic-period.log').read_text()
+          assert not re.search(r'\b(sorry|admit|axiom|opaque|native_decide)\b',src)
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error',log)
+          names=re.findall(r'^#print axioms (\S+)$',src,re.M)
+          assert len(names)==len(set(names))==18
+          for name in names:
+              m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",log)
+              if m:
+                  assert {a.strip() for a in m.group(1).split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'},name
+              else:
+                  assert "'"+name+"' does not depend on any axioms" in log,name
+              print('AXIOM AUDIT SUCCESS',name)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-elliptic-period-audit
+          path: /tmp/m14-elliptic-period.log

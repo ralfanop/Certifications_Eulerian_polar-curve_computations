@@ -1,0 +1,88 @@
+name: M14 Haagerup — elliptic coefficients, Haar and million digits
+on:
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/EulerianHaagerup*.lean'
+      - 'certificates/manuscript14/haagerup_arb3600000.py'
+      - '.github/workflows/m14-haagerup-20261130.yml'
+  workflow_dispatch:
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Rebuild dependencies and audit
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python - <<'PY'
+          from pathlib import Path
+          import re,subprocess
+          seen=set()
+          def build(name):
+              if name in seen: return
+              src=Path(name.replace('.','/')+'.lean')
+              for line in src.read_text().splitlines():
+                  if line.startswith('import '):
+                      for dep in line[7:].split():
+                          if dep.startswith('SpecialImaginaryPoint.') and Path(dep.replace('.','/')+'.lean').is_file():
+                              build(dep)
+              dst=Path('.lake/build/lib/lean')/src.with_suffix('.olean')
+              dst.parent.mkdir(parents=True,exist_ok=True)
+              log=subprocess.run(['lake','env','lean','-o',str(dst),str(src)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+              print(log.stdout,flush=True)
+              if log.returncode: raise SystemExit(log.returncode)
+              if name.startswith('SpecialImaginaryPoint.EulerianHaagerup'):
+                  Path('/tmp/'+name.split('.')[-1]+'.log').write_text(log.stdout)
+              seen.add(name)
+          build('SpecialImaginaryPoint.EulerianHaagerupHaar')
+          logs=[Path('/tmp/'+m+'.log').read_text() for m in ['EulerianHaagerupCoefficients','EulerianHaagerupHaar']]
+          log='\n'.join(logs)
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',log)
+          reports=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",log,re.M)
+          expected={ 'M14.Haagerup.'+s for s in ('catalan_binomial cat_arc coeff_product coeff_division coeff_nonneg coeff_zero arc_recurrence hypergeometric_recurrence derivative_coefficient elliptic_integrand root_reticular candidate_gamma_algebra product_power product_support stieltjes_positive stieltjes_zero haar_power_moment arcsine_angular_moment actual_product_moment beta_half_interval haar_angular_stieltjes haar_angular_pade_pointwise').split()}
+          assert len(reports)==len(expected) and {n for n,_ in reports}==expected,reports
+          for n,axs in reports:
+              assert set(filter(None,(a.strip() for a in axs.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,axs)
+          print('AXIOM AUDIT SUCCESS',len(reports))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-haagerup-lean-audit
+          path: /tmp/EulerianHaagerup*.log
+  arb:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [gamma, root, eulerian]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install python-flint==0.9.0
+      - name: Strict scalar enclosures
+        run: |
+          set -euo pipefail
+          python certificates/manuscript14/haagerup_arb3600000.py --case ${{ matrix.case }} --bits 3600000 --digits 1000001 | tee arb.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-haagerup-${{ matrix.case }}-arb
+          path: |
+            m14-haagerup-*.json.gz
+            arb.log

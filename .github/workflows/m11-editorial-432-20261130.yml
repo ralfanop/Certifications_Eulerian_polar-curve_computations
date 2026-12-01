@@ -1,0 +1,58 @@
+name: M11 30 November editorial 432 equivalence audit
+on:
+  pull_request:
+    paths:
+      - 'lean/EulerianCert/M11Editorial432.lean'
+      - '.github/workflows/m11-editorial-432-20261130.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  editorial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: a32ea88fd0aa4569a9d65cdf9650c3edf944baf2
+          path: audited
+      - name: Install Lean and reproduce pinned baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan.sh
+          sh /tmp/elan.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Kernel check and axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp lean/EulerianCert/M11Editorial432.lean audited/lean/EulerianCert/
+          cd audited/lean
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 0272bbe1c093d038d7257ab15306abd58245f9ff
+          lake exe cache get
+          lake build EulerianCert.CentralSlope
+          lake env lean EulerianCert/M11Editorial432.lean 2>&1 | tee /tmp/m11-editorial-axioms.log
+          if grep -nE 'sorryAx|Lean\.ofReduceBool|declaration uses .sorry.' /tmp/m11-editorial-axioms.log; then
+            exit 1
+          fi
+          python - <<'PY'
+          import re
+          s=open('/tmp/m11-editorial-axioms.log').read()
+          expected=set('eq108 eq110_prefactor eq113_rhs arithmetic432 eq116_literal eq117_literal eq112_to_117 reciprocal432 correction432 leading432 crossing432 eq116_certified eq117_certified eq110_certified'.split())
+          allowed={'propext','Classical.choice','Quot.sound'}
+          seen=set()
+          for name, axioms in re.findall(r"'EulerianCert\.M11Editorial432\.(\w+)' depends on axioms: \[([^\]]*)\]",s):
+              assert set(filter(None,map(str.strip,axioms.split(',')))) <= allowed, (name,axioms)
+              seen.add(name)
+          for name in re.findall(r"'EulerianCert\.M11Editorial432\.(\w+)' does not depend on any axioms",s):
+              seen.add(name)
+          assert expected <= seen, expected-seen
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m11-editorial-432-axioms
+          path: /tmp/m11-editorial-axioms.log

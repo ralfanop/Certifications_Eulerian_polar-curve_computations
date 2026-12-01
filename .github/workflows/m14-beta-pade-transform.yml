@@ -1,0 +1,55 @@
+name: M14 independent Beta density and Pade limit
+on:
+  push:
+    branches: [m14-beta-pade-transform-20261129]
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/EulerianBetaPadeTransform.lean'
+      - '.github/workflows/m14-beta-pade-transform.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+        working-directory: lean
+      - name: Compile and audit Beta and Pade transform
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
+          for module in EulerianLegendreDuality EulerianLegendreOrigin EulerianLegendreSupport EulerianLangevinRange EulerianSpinLaw EulerianSpinThreshold EulerianSpinCompletion EulerianSpinSharpAsymptotics EulerianSpinCatalanRemainder EulerianCatalanMomentBridge EulerianStieltjesPade EulerianPisotPadeArithmetic; do
+            lake env lean -o ".lake/build/lib/lean/SpecialImaginaryPoint/$module.olean" "SpecialImaginaryPoint/$module.lean"
+          done
+          lake env lean SpecialImaginaryPoint/EulerianBetaPadeTransform.lean 2>&1 | tee /tmp/beta-pade.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          src=Path('SpecialImaginaryPoint/EulerianBetaPadeTransform.lean').read_text()
+          expected=re.findall(r'^#print axioms (\S+)$',src,re.M)
+          s=Path('/tmp/beta-pade.log').read_text()
+          a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
+          assert len(expected)==len(set(expected))==len(a)==12
+          assert {n.split('.')[-1] for n,_ in a}==set(expected)
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
+          for n,ax in a:
+              assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print('12/12 Beta density and Pade limit declarations audited')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beta-pade-audit
+          path: /tmp/beta-pade.log

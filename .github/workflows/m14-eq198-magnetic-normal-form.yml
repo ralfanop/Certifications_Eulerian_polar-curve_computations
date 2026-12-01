@@ -1,0 +1,51 @@
+name: M14.125 Eq 198 magnetic-normal-form
+on:
+  push:
+    branches: [m14-125-eq198-magnetic-normal-form-20261201]
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/M14MagneticSemiclassicalNormalForm.lean'
+      - '.github/workflows/m14-eq198-magnetic-normal-form.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+        working-directory: lean
+      - name: Compile magnetic semigroup comparison and audit
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
+          lake env lean SpecialImaginaryPoint/M14MagneticSemiclassicalNormalForm.lean 2>&1 | tee /tmp/eq198-magnetic-normal-form.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('/tmp/eq198-magnetic-normal-form.log').read_text()
+          expected=re.findall(r'^#print axioms (\S+)$',Path('SpecialImaginaryPoint/M14MagneticSemiclassicalNormalForm.lean').read_text(),re.M)
+          a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
+          assert len(expected)==len(set(expected))==len(a)==4
+          assert {n for n,_ in a}==set(expected)
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
+          for n,ax in a:
+              assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print('4/4 declarations audited')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eq198-magnetic-normal-form-audit
+          path: /tmp/eq198-magnetic-normal-form.log

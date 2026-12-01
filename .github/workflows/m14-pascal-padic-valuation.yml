@@ -1,0 +1,46 @@
+name: M14 Pascal p-adic valuation
+on:
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/EulerianPascalPadicValuation.lean'
+      - '.github/workflows/m14-pascal-padic-valuation.yml'
+  workflow_dispatch:
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Retrieve pinned Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Compile and audit scoped p-adic declarations
+        working-directory: lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lake env lean SpecialImaginaryPoint/EulerianPascalPadicValuation.lean 2>&1 | tee /tmp/m14-pascal-padic.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path('/tmp/m14-pascal-padic.log').read_text()
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:', log)
+          expected = {'valuation_eq_of_norm_eq','valuation_add_small','odd_prime_coprime_eight','valuation_neg_eight','leading_valuation','partial_sum_norm_le','tail_limit_norm_le','aCoeff_one','bCoeff_one','linear_error','exact_valuation_of_tail_bound'}
+          reports = re.findall(r"^'Manuscript14PascalPadic\.([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",log,re.M)
+          assert len(reports) == len(expected) and {x[0] for x in reports} == expected, reports
+          for name, axioms in reports:
+              assert {a.strip() for a in axioms.split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, (name, axioms)
+          print('11/11 scoped declarations audited; unconditional coefficient-tail bridge remains separate')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-pascal-padic-audit
+          path: /tmp/m14-pascal-padic.log

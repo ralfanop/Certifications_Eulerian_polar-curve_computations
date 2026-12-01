@@ -1,0 +1,52 @@
+name: M14 explicit SU2 quaternion Haar transport
+on:
+  push:
+    branches: [m14-quaternion-su2-20261129]
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/EulerianQuaternionSU2.lean'
+      - '.github/workflows/m14-quaternion-su2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+        working-directory: lean
+      - name: Compile quaternion Haar construction and audit
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
+          lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/EulerianQuaternionHaar.olean SpecialImaginaryPoint/EulerianQuaternionHaar.lean
+          lake env lean SpecialImaginaryPoint/EulerianQuaternionSU2.lean 2>&1 | tee /tmp/quaternion-su2.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('/tmp/quaternion-su2.log').read_text()
+          expected=re.findall(r'^#print axioms (\S+)$',Path('SpecialImaginaryPoint/EulerianQuaternionSU2.lean').read_text(),re.M)
+          a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
+          assert len(expected)==len(set(expected))==len(a)==19
+          assert {n.split('.')[-1] for n,_ in a}==set(expected)
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
+          for n,ax in a:
+              assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print('19/19 explicit SU2 declarations audited')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quaternion-haar-audit
+          path: /tmp/quaternion-su2.log
