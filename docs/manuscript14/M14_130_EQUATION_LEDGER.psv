@@ -253,24 +253,24 @@ number|label|status|anchor|boundary
 252|eq:green-count|partial|Section89Certificate:walk_count;Section89Certificate:arcsine_moment|Exact closed-walk coefficient combinatorics and arcsine moment; operator adjacency power identity remains to match.
 253|eq:green-hadamard|partial|Section89Certificate:walk_count|Exact coefficients; actual infinite-lattice resolvent series not established here.
 254|eq:green-hyper|partial|Section89Certificate:hyper_coeff|Exact hypergeometric coefficient identity; convergence and resolvent bridge separate.
-255|eq:pascal-period|partial|EulerianPascalPadicTail:greenR_summable|Actual p-adic Green series convergence only; complex hypergeometric identity and radius require audit.
-256|eq:pascal-elliptic|missing|-|Elliptic integral identification.
-257|eq:pascal-pf|missing|-|Actual Picard-Fuchs differential equation.
-258|eq:pascal-clausen|missing|-|Quadratic and Clausen identity for actual analytic functions.
-259|eq:pascal-convolution|missing|-|All-degree finite convolution.
+255|eq:pascal-period|partial|EulerianPascalPadicTail:greenR_summable;EulerianPascalComplexPeriod:gauss_coeff;EulerianPascalComplexPeriod:green_substitution;EulerianPascalComplexPeriod:period_summable|Complex and p-adic series and Gauss coefficients integrated; exact radius and original lattice operator identification still require audit.
+256|eq:pascal-elliptic|anchor|EulerianPascalEllipticIntegral:eq256_elliptic_green|Actual principal complex half-power integral on |q|<1/4; audited CI 46733039823; merged d0dd4ee.
+257|eq:pascal-pf|partial|EulerianPascalComplexPeriod:picard_fuchs_coeff;EulerianPascalComplexPeriod:euler_second_moment_summable|Exact coefficient recurrence and second moment summability integrated; analytic derivative identification pending.
+258|eq:pascal-clausen|partial|EulerianPascalClausenConvolution:lattice_square_coeff_antidiagonal;EulerianPascalClausenConvolution:clausen_right_coeff|Both finite coefficient extractions integrated; formal equality and analytic transfer pending.
+259|eq:pascal-convolution|partial|EulerianPascalClausenConvolution:lattice_square_coeff_antidiagonal;EulerianPascalClausenConvolution:clausen_right_coeff|Exact coefficients of both sides; equality for arbitrary degree pending.
 260|eq:pascal-trunc|definition|-|Finite-field truncation as printed; formalize the actual ZMod expression.
 261|eq:pascal-trace|missing|-|Actual Legendre curve point counting and Frobenius trace.
 262|eq:pascal-factor-a|partial|EulerianPascalPadicValuation:aCoeff_one|Terminating factor defined by actual product; hypergeometric identification not complete.
 263|eq:pascal-factor-d|partial|EulerianPascalPadicValuation:bCoeff_one|Terminating factor defined by actual product; hypergeometric identification not complete.
-264|eq:pascal-congruence|partial|EulerianPascalPadicValuation:linear_error|Exact leading term in q variable; strict residual estimate missing.
-265|eq:pascal-val-z|missing|-|Unconditional exact valuation in z variable.
-266|eq:pascal-val-q|partial|EulerianPascalPadicValuation:exact_valuation_of_tail_bound|Conditional terminal theorem only.
-267|eq:pascal-coeff-a|partial|EulerianPascalPadicTail:pfaff_ratio_a_bound|Factor norm bound; exact full product candidate PR 850 not yet audited.
-268|eq:pascal-coeff-d|partial|EulerianPascalPadicTail:pfaff_ratio_b_bound|Factor norm bound; exact full product candidate PR 850 not yet audited.
-269|eq:pascal-est-a|partial|EulerianPascalPadicTail:product_error_norm_le;EulerianPascalPadicTail:odd_denominator_valuation|Uniform product and index bound, actual coefficient valuation not yet complete.
-270|eq:pascal-est-d|partial|EulerianPascalPadicTail:product_error_norm_le;EulerianPascalPadicTail:consecutive_denominator_valuation|Uniform product and index bound, actual coefficient valuation not yet complete.
-271|eq:pascal-a-linear|partial|EulerianPascalPadicValuation:aCoeff_one;EulerianPascalPadicTail:greenR_remainder_norm_le|Linear term and infinite tail; finite polynomial residual open.
-272|eq:pascal-d-linear|partial|EulerianPascalPadicValuation:bCoeff_one;EulerianPascalPadicTail:greenR_remainder_norm_le|Linear term and infinite tail; finite polynomial residual open.
+264|eq:pascal-congruence|partial|EulerianPascalPadicExactOrder:composition_residual|Actual unconditional norm estimate p^(-(n+v_p(z)+1)) integrated; exact printed congruence notation to be checked separately.
+265|eq:pascal-val-z|anchor|EulerianPascalPadicExactOrder:theorem812_z|Unconditional valuation n+v_p(z) for odd p, n>=1, z nonzero, v_p(z)>=2; audited CI 46623748127.
+266|eq:pascal-val-q|anchor|EulerianPascalPadicExactOrder:theorem812_q|Unconditional valuation n+2v_p(q) for odd p, n>=1, q nonzero, v_p(q)>=1; audited CI 46623748127; merged 1575355.
+267|eq:pascal-coeff-a|anchor|EulerianPascalPadicCoefficients:eq267_coefficient_ratio;EulerianPascalPadicExactOrder:coeff_error_bound|Actual coefficient ratio product plus nonzero denominators at the terminating parameters; CI 46623748127.
+268|eq:pascal-coeff-d|anchor|EulerianPascalPadicCoefficients:eq268_coefficient_ratio;EulerianPascalPadicExactOrder:coeff_error_bound|Actual coefficient ratio product plus nonzero denominators at the terminating parameters; CI 46623748127.
+269|eq:pascal-est-a|partial|EulerianPascalPadicExactOrder:coeff_error_bound;EulerianPascalPadicExactOrder:coeff_error_valuation|Unconditional coefficient norm bound including zero and corresponding valuation bound for nonzero difference. Exact printed valuation convention to be checked.
+270|eq:pascal-est-d|partial|EulerianPascalPadicExactOrder:coeff_error_bound;EulerianPascalPadicExactOrder:coeff_error_valuation|Unconditional coefficient norm bound including zero and corresponding valuation bound for nonzero difference. Exact printed valuation convention to be checked.
+271|eq:pascal-a-linear|partial|EulerianPascalPadicExactOrder:linear_residuals|Actual finite A polynomial remainder controlled unconditionally; printed equation and hypotheses to be rechecked.
+272|eq:pascal-d-linear|partial|EulerianPascalPadicExactOrder:linear_residuals|Actual finite D polynomial remainder controlled unconditionally; printed equation and hypotheses to be rechecked.
 273|eq:krein-boost|partial|V14122Krein:boost_preserves|Explicit boost matrix defined in source; Krein preservation proved, matrix exponential identification separate.
 274|eq:krein-geodesic|anchor|V14122Krein:symmetry_conjugation|Exact conjugation with c=cosh t and s=sinh t, using double-angle identities.
 275|eq:krein-product|partial|V14122Krein:symmetry_product|Exact matrix product S(c,s)J; exponential identification separate.

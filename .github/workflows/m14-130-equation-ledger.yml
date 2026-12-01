@@ -1,7 +1,7 @@
 name: M14.130 exact equation inventory and anchor audit
 on:
   push:
-    branches: [m14-130-equation-ledger-20261201]
+    branches: [main, m14-130-equation-ledger-20261201, m14-130-certified-pascal-ledger-20261201]
   pull_request:
     paths:
       - 'docs/manuscript14/M14_130_EQUATION_LEDGER.psv'

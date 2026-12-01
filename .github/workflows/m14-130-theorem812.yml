@@ -1,7 +1,7 @@
 name: M14.130 Theorem 8.12 unconditional composition
 on:
   push:
-    branches: [m14-130-theorem812-unconditional-20261201]
+    branches: [main, m14-130-theorem812-unconditional-20261201, m14-130-certified-pascal-ledger-20261201]
   pull_request:
     paths:
       - 'lean/SpecialImaginaryPoint/EulerianPascalPadicValuation.lean'
