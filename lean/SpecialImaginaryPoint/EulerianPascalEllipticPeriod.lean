@@ -42,7 +42,7 @@ theorem halfCoeff_binomial (K : Type*) [Field K] [CharZero K] (n : ℕ) :
     Ring.choose ((1/2:K)+n-1) n=halfCoeff K n := by
   rw [← Ring.multichoose_eq]
   have h := Ring.factorial_nsmul_multichoose_eq_ascPochhammer (1/2:K) n
-  rw [ascPochhammer_smeval_eq_eval,halfCoeff_ascPochhammer,← Nat.cast_smul_eq_nsmul K,smul_eq_mul] at h
+  rw [Ring.ascPochhammer_smeval_eq_eval,halfCoeff_ascPochhammer,← Nat.cast_smul_eq_nsmul K,smul_eq_mul] at h
   exact mul_left_cancel₀ (by exact_mod_cast Nat.factorial_ne_zero n) h
 
 theorem halfCoeff_nonneg (n : ℕ) : 0≤halfCoeff ℝ n := by
@@ -70,8 +70,7 @@ theorem sine_even_moment (n : ℕ) :
     rw [show 2*(n+1)=2*n+2 by omega,integral_sin_pow,ih,halfCoeff_succ]
     simp [Real.sin_zero,Real.cos_pi_div_two,zero_pow (show 2*n+1≠0 by omega)]
     have h : (n:ℝ)+1≠0 := by positivity
-    field_simp [h]
-    ring
+    field_simp [h] <;> ring
 
 def kernel (z : ℂ) (t : ℝ) : ℂ :=
   1/(1-z*(Real.sin t:ℂ)^2)^(1/2:ℂ)
@@ -125,7 +124,7 @@ theorem kernelTerm_integral (z : ℂ) (n : ℕ) :
     (Real.continuous_sin.pow _).intervalIntegrable _ _
   have h := Complex.ofRealCLM.intervalIntegral_comp_comm hi
   have h' : (∫ t in (0:ℝ)..(Real.pi/2), (Real.sin t:ℂ)^(2*n)) =
-      ((∫ t in (0:ℝ)..(Real.pi/2), Real.sin t^(2*n)):ℂ) := by
+      Complex.ofReal (∫ t in (0:ℝ)..(Real.pi/2), Real.sin t^(2*n)) := by
     simpa only [Complex.ofRealCLM_apply,Complex.ofReal_pow] using h
   rw [h',sine_even_moment]
   push_cast
@@ -178,8 +177,7 @@ theorem normalizedPeriod_eq_gaussSeries (z : ℂ) (hz : ‖z‖<1) :
   simp_rw [mul_assoc]
   rw [tsum_mul_left]
   have hp : (Real.pi:ℂ)≠0 := by exact_mod_cast Real.pi_ne_zero
-  field_simp [hp]
-  ring
+  field_simp [hp] <;> ring
 
 def latticeSeries (q : ℂ) : ℂ := ∑' n : ℕ, (Nat.centralBinom n:ℂ)^2*q^(2*n)
 
