@@ -31,7 +31,7 @@ theorem scalarWeight_derivative (m L H t : ℝ) (a : ℝ → ℝ)
     (hasDerivAt_const t (6/L^2))
   convert hq using 1
   · rfl
-  · simp only [Nat.cast_ofNat, pow_one, zero_mul, sub_zero, add_zero]
+  · simp only [Pi.pow_apply, Nat.cast_ofNat, pow_one, zero_mul, sub_zero, add_zero]
     field_simp [ha] <;> ring
 
 theorem scalar_energy_derivative (m L H t : ℝ) (a f v : ℝ → ℝ)
@@ -43,7 +43,7 @@ theorem scalar_energy_derivative (m L H t : ℝ) (a f v : ℝ → ℝ)
   have h := (hv.pow 2).add ((scalarWeight_derivative m L H t a ha hd).mul (hf.pow 2))
   convert h using 1
   · rfl
-  · simp only [Nat.cast_ofNat, pow_one]
+  · simp only [Pi.pow_apply, Nat.cast_ofNat, pow_one]
     ring
 
 theorem tensor_energy_derivative (m H t : ℝ) (a f v : ℝ → ℝ)
@@ -54,7 +54,7 @@ theorem tensor_energy_derivative (m H t : ℝ) (a f v : ℝ → ℝ)
   have h := ((hd.pow 2).mul (hv.pow 2)).add ((hf.pow 2).const_mul m)
   convert h using 1
   · rfl
-  · simp only [Nat.cast_ofNat, pow_one]
+  · simp only [Pi.pow_apply, Nat.cast_ofNat, pow_one]
     field_simp [ha] <;> ring
 
 theorem scalar_dissipation (m H a f v : ℝ) (hm : 8 ≤ m) (hH : 0 ≤ H) :
