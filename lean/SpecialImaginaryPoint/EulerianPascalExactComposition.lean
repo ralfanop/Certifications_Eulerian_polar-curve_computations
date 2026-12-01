@@ -235,6 +235,275 @@ theorem terminating_degree_ge (hpodd : 2<p) (n : ℕ) : n≤(p^n-1)/2 := by
       exact (show 2*(n+1)+1≤(2*n+1)*p by nlinarith).trans (Nat.mul_le_mul_right p ih)
   omega
 
+theorem cCoeff_zero : cCoeff (p:=p) 0=1 := by simp [cCoeff,greenCoeff]
+theorem cCoeff_one : cCoeff (p:=p) 1=1/4 := by norm_num [cCoeff,greenCoeff,Nat.choose]
+
+/-- The finite coefficient remainder is derived by separating degrees 0 and 1. -/
+theorem finite_linear_remainder (f g : ℕ → ℚ_[p]) (N : ℕ) (hN : 2≤N)
+    (z : ℚ_[p]) (h0 : f 0=g 0) (δ : ℝ) (hδ : 0≤δ)
+    (h : ∀ k, 2≤k → k<N → ‖(f k-g k)*z^k‖≤δ) :
+    ‖(∑ k ∈ Finset.range N, f k*z^k)-(∑ k ∈ Finset.range N, g k*z^k)-
+       (f 1-g 1)*z‖≤δ := by
+  let d : ℕ → ℚ_[p] := fun k => (f k-g k)*z^k
+  have he : (∑ k ∈ Finset.range N, f k*z^k)-(∑ k ∈ Finset.range N, g k*z^k) =
+      ∑ k ∈ Finset.range N, d k := by
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro k _
+    exact (sub_mul _ _ _).symm
+  have hs := Finset.sum_range_add d 2 (N-2)
+  rw [show 2+(N-2)=N by omega] at hs
+  rw [he,hs]
+  have hfirst : (∑ k ∈ Finset.range 2, d k) = (f 1-g 1)*z := by
+    norm_num [Finset.sum_range_succ,d,h0]
+  rw [hfirst,add_sub_cancel_left]
+  have hmask : (∑ k ∈ Finset.range (N-2), d (2+k)) =
+      ∑ k ∈ Finset.range (N-2), (if k<N-2 then d (2+k) else 0) := by
+    apply Finset.sum_congr rfl
+    intro k hk
+    rw [if_pos (Finset.mem_range.mp hk)]
+  rw [hmask]
+  apply partial_sum_norm_le _ hδ
+  intro k
+  split
+  · exact h (2+k) (by omega) (by omega)
+  · simpa using hδ
+
+def aPoly (n : ℕ) (z : ℚ_[p]) : ℚ_[p] :=
+  ∑ k ∈ Finset.range ((p^n-1)/2+1), aCoeff ((p:ℚ_[p])^n) k*z^k
+
+def dPoly (n : ℕ) (z : ℚ_[p]) : ℚ_[p] :=
+  ∑ k ∈ Finset.range ((p^n-1)/2+1), bCoeff ((p:ℚ_[p])^n) k*z^k
+
+theorem padic_radius_pos : 0<‖(p:ℚ_[p])‖ := by
+  have hp : p.Prime := Fact.out
+  exact norm_pos_iff.mpr (by exact_mod_cast hp.ne_zero)
+
+theorem small_disk_norm_lt_one (z : ℚ_[p]) (hz : ‖z‖≤‖(p:ℚ_[p])‖^2) : ‖z‖<1 :=
+  hz.trans_lt (pow_lt_one₀ (norm_nonneg _) Padic.norm_p_lt_one (by decide : 2≠0))
+
+theorem small_disk_norm_le_radius (z : ℚ_[p]) (hz : ‖z‖≤‖(p:ℚ_[p])‖^2) :
+    ‖z‖≤‖(p:ℚ_[p])‖ := by
+  have hr := Padic.norm_p_lt_one (p:=p)
+  exact hz.trans (by nlinarith [norm_nonneg (p:ℚ_[p])])
+
+theorem truncation_tail_bound (hpodd : 2<p) (n : ℕ) (hn : 0<n)
+    (z : ℚ_[p]) (hz : ‖z‖≤‖(p:ℚ_[p])‖^2) :
+    ‖z‖^((p^n-1)/2+1)≤‖(p:ℚ_[p])‖^(n+1)*‖z‖ := by
+  let m := (p^n-1)/2
+  let r := ‖(p:ℚ_[p])‖
+  have hm : n≤m := terminating_degree_ge hpodd n
+  have hr : 0≤r := norm_nonneg _
+  have h1 : r≤1 := Padic.norm_p_lt_one.le
+  have hpow : ‖z‖^m≤r^(2*m) := by
+    rw [pow_mul]
+    exact pow_le_pow_left₀ (norm_nonneg _) hz _
+  have hpow' : r^(2*m)≤r^(n+1) :=
+    pow_le_pow_right_of_le_one₀ hr h1 (by omega)
+  rw [pow_succ]
+  exact mul_le_mul_of_nonneg_right (hpow.trans hpow') (norm_nonneg _)
+
+theorem a_linear_bound (hpodd : 2<p) (n : ℕ) (hn : 0<n)
+    (z : ℚ_[p]) (hz : ‖z‖≤‖(p:ℚ_[p])‖^2) :
+    ‖aPoly n z-gaussF z-(p:ℚ_[p])^n*z/4‖≤‖(p:ℚ_[p])‖^(n+1)*‖z‖ := by
+  let N := (p^n-1)/2+1
+  let P : ℚ_[p] := (p:ℚ_[p])^n
+  let δ := ‖(p:ℚ_[p])‖^(n+1)*‖z‖
+  have hN : 2≤N := by have := terminating_degree_ge hpodd n; dsimp [N]; omega
+  have hP : P≠1 := by
+    intro h
+    have hh : p^n=1 := by exact_mod_cast h
+    have hh' := terminating_degree_ge hpodd n
+    omega
+  have hlin : (aCoeff P 1-cCoeff 1)*z=P*z/4 := by
+    rw [aCoeff_one P hP,cCoeff_one]
+    ring
+  have hf := finite_linear_remainder (aCoeff P) (cCoeff (p:=p)) N hN z
+    (by simp [aCoeff,cCoeff_zero]) δ (by positivity)
+    (fun k hk hkN => (higher_term_error hpodd n k hn hk (by dsimp [N] at hkN; omega) z hz).1)
+  rw [hlin] at hf
+  have ht := (gaussF_tail hpodd z (small_disk_norm_lt_one z hz) N).trans
+    (truncation_tail_bound hpodd n hn z hz)
+  let S : ℚ_[p] := ∑ k ∈ Finset.range N, cCoeff k*z^k
+  have he : aPoly n z-gaussF z-P*z/4 =
+      (aPoly n z-S-P*z/4)+(-(gaussF z-S)) := by ring
+  rw [he]
+  exact (Padic.nonarchimedean _ _).trans (max_le hf (by simpa only [norm_neg] using ht))
+
+theorem d_linear_bound (hpodd : 2<p) (n : ℕ) (hn : 0<n)
+    (z : ℚ_[p]) (hz : ‖z‖≤‖(p:ℚ_[p])‖^2) :
+    ‖dPoly n z-gaussF z-(-3*(p:ℚ_[p])^n*z/4)‖≤‖(p:ℚ_[p])‖^(n+1)*‖z‖ := by
+  let N := (p^n-1)/2+1
+  let P : ℚ_[p] := (p:ℚ_[p])^n
+  let δ := ‖(p:ℚ_[p])‖^(n+1)*‖z‖
+  have hN : 2≤N := by have := terminating_degree_ge hpodd n; dsimp [N]; omega
+  have hP : P≠1 := by
+    intro h
+    have hh : p^n=1 := by exact_mod_cast h
+    have hh' := terminating_degree_ge hpodd n
+    omega
+  have hlin : (bCoeff P 1-cCoeff 1)*z= -3*P*z/4 := by
+    rw [bCoeff_one P hP,cCoeff_one]
+    ring
+  have hf := finite_linear_remainder (bCoeff P) (cCoeff (p:=p)) N hN z
+    (by simp [bCoeff,cCoeff_zero]) δ (by positivity)
+    (fun k hk hkN => (higher_term_error hpodd n k hn hk (by dsimp [N] at hkN; omega) z hz).2)
+  rw [hlin] at hf
+  have ht := (gaussF_tail hpodd z (small_disk_norm_lt_one z hz) N).trans
+    (truncation_tail_bound hpodd n hn z hz)
+  let S : ℚ_[p] := ∑ k ∈ Finset.range N, cCoeff k*z^k
+  have he : dPoly n z-gaussF z-(-3*P*z/4) =
+      (dPoly n z-S-(-3*P*z/4))+(-(gaussF z-S)) := by ring
+  rw [he]
+  exact (Padic.nonarchimedean _ _).trans (max_le hf (by simpa only [norm_neg] using ht))
+
+theorem gaussF_near_one (hpodd : 2<p) (z : ℚ_[p]) (hz : ‖z‖<1) :
+    ‖gaussF z-1‖≤‖z‖ := by
+  simpa [Finset.sum_range_succ,cCoeff_zero] using gaussF_tail hpodd z hz 1
+
+theorem dPoly_near_one (hpodd : 2<p) (n : ℕ) (hn : 0<n) (z : ℚ_[p])
+    (hz : ‖z‖<1) : ‖dPoly n z-1‖≤‖z‖ := by
+  let m := (p^n-1)/2
+  let f : ℕ → ℚ_[p] := fun k => bCoeff ((p:ℚ_[p])^n) k*z^k
+  have he : dPoly n z-1=∑ k ∈ Finset.range m, f (1+k) := by
+    unfold dPoly
+    change (∑ k ∈ Finset.range (m+1), f k)-1=_
+    rw [Nat.add_comm m 1,Finset.sum_range_add]
+    simp [f,bCoeff]
+  rw [he]
+  have hm : (∑ k ∈ Finset.range m, f (1+k)) =
+      ∑ k ∈ Finset.range m, if k<m then f (1+k) else 0 := by
+    apply Finset.sum_congr rfl
+    intro k hk
+    rw [if_pos (Finset.mem_range.mp hk)]
+  rw [hm]
+  apply partial_sum_norm_le _ (norm_nonneg z)
+  intro k
+  split
+  next hk =>
+    unfold f
+    rw [norm_mul,norm_pow]
+    refine (mul_le_mul_of_nonneg_right
+      (terminating_coeff_integral hpodd n (1+k) hn (by omega)).2 (by positivity)).trans ?_
+    rw [one_mul,pow_add,pow_one]
+    simpa using mul_le_mul_of_nonneg_left
+      (pow_le_one₀ (norm_nonneg z) hz.le : ‖z‖^k≤1) (norm_nonneg z)
+  next _ => simp
+
+/-- The strict tail bound is established from the literal coefficient products,
+the actual convergent infinite series and the finite polynomial sums. -/
+theorem exact_pascal_error_bound (hpodd : 2<p) (n : ℕ) (hn : 0<n)
+    (z : ℚ_[p]) (hz : ‖z‖≤‖(p:ℚ_[p])‖^2) :
+    ‖casperU n z-gaussF z^2-(-((p:ℚ_[p])^n)*z/2)‖≤
+      ‖(p:ℚ_[p])‖^(n+1)*‖z‖ := by
+  let P : ℚ_[p] := (p:ℚ_[p])^n
+  let A := aPoly n z
+  let D := dPoly n z
+  let F := gaussF z
+  let L := P*z/4
+  let M := -3*P*z/4
+  let r := ‖(p:ℚ_[p])‖
+  let δ := r^(n+1)*‖z‖
+  have hz1 := small_disk_norm_lt_one z hz
+  have hzr := small_disk_norm_le_radius z hz
+  have hF := gaussF_near_one hpodd z hz1
+  have hD := dPoly_near_one hpodd n hn z hz1
+  have hAerr : ‖A-F-L‖≤δ := a_linear_bound hpodd n hn z hz
+  have hDerr : ‖D-F-M‖≤δ := d_linear_bound hpodd n hn z hz
+  have hFnorm : ‖F‖≤1 := by
+    have h := Padic.nonarchimedean (F-1) (1:ℚ_[p])
+    rw [sub_add_cancel,norm_one] at h
+    exact h.trans (max_le (hF.trans hz1.le) le_rfl)
+  have hDnorm : ‖D‖≤1 := by
+    have h := Padic.nonarchimedean (D-1) (1:ℚ_[p])
+    rw [sub_add_cancel,norm_one] at h
+    exact h.trans (max_le (hD.trans hz1.le) le_rfl)
+  have h4 : ‖(4:ℚ_[p])‖=1 := by
+    rw [show (4:ℚ_[p])=(2:ℚ_[p])^2 by norm_num,norm_pow,norm_two_unit hpodd,one_pow]
+  have hL : ‖L‖=r^n*‖z‖ := by
+    unfold L P r
+    rw [norm_div,norm_mul,norm_pow,h4,div_one]
+  have hM : ‖M‖≤r^n*‖z‖ := by
+    unfold M P r
+    rw [norm_div,h4,div_one,norm_mul,norm_mul,norm_neg,norm_pow]
+    have h3 : ‖(3:ℚ_[p])‖≤1 := by simpa using natural_norm_le_one (p:=p) 3
+    exact mul_le_mul_of_nonneg_right
+      (by simpa using mul_le_mul_of_nonneg_right h3 (pow_nonneg (norm_nonneg (p:ℚ_[p])) n))
+      (norm_nonneg z)
+  have hsmall : (r^n*‖z‖)*‖z‖≤δ := by
+    calc
+      _ ≤ (r^n*r)*‖z‖ := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hzr (by positivity)) (norm_nonneg _)
+      _ = δ := by rw [← pow_succ]; rfl
+  have h1 : ‖(A-F-L)*D‖≤δ := by
+    rw [norm_mul]
+    exact (mul_le_mul hAerr hDnorm (norm_nonneg _) (by positivity)).trans (by simp)
+  have h2 : ‖F*(D-F-M)‖≤δ := by
+    rw [norm_mul]
+    exact (mul_le_mul hFnorm hDerr (norm_nonneg _) zero_le_one).trans (by simp)
+  have h3 : ‖L*(D-1)‖≤δ := by
+    rw [norm_mul,hL]
+    exact (mul_le_mul_of_nonneg_left hD (by positivity)).trans hsmall
+  have h4' : ‖F*M-M‖≤δ := by
+    rw [← sub_one_mul,norm_mul]
+    exact (mul_le_mul hF hM (norm_nonneg _) (norm_nonneg _)).trans
+      (by simpa only [mul_comm] using hsmall)
+  have hEq : casperU n z-gaussF z^2-(-P*z/2) =
+      ((A-F-L)*D+F*(D-F-M))+(L*(D-1)+(F*M-M)) := by
+    unfold casperU A D aPoly dPoly F L M
+    ring
+  rw [hEq]
+  exact (Padic.nonarchimedean _ _).trans (max_le
+    ((Padic.nonarchimedean _ _).trans (max_le h1 h2))
+    ((Padic.nonarchimedean _ _).trans (max_le h3 h4')))
+
+/-- Unconditional exact valuation for every nonzero z in the smaller disk.
+No tail estimate is an assumption of this final declaration. -/
+theorem exact_pascal_valuation_z (hpodd : 2<p) (n : ℕ) (hn : 0<n)
+    (z : ℚ_[p]) (hz0 : z≠0) (hz : ‖z‖≤‖(p:ℚ_[p])‖^2) :
+    (casperU n z-gaussF z^2).valuation=(n:ℤ)+z.valuation := by
+  let P : ℚ_[p] := (p:ℚ_[p])^n
+  let a : ℚ_[p] := -P*z/2
+  let e := casperU n z-gaussF z^2-a
+  have hp : p.Prime := Fact.out
+  have hp0 : (p:ℚ_[p])≠0 := by exact_mod_cast hp.ne_zero
+  have hP0 : P≠0 := pow_ne_zero _ hp0
+  have ha0 : a≠0 := div_ne_zero (mul_ne_zero (neg_ne_zero.mpr hP0) hz0) (by norm_num)
+  have ha : ‖a‖=‖(p:ℚ_[p])‖^n*‖z‖ := by
+    unfold a P
+    rw [norm_div,norm_mul,norm_neg,norm_pow,norm_two_unit hpodd,div_one]
+  have hs : ‖e‖<‖a‖ := by
+    rw [ha]
+    refine (exact_pascal_error_bound hpodd n hn z hz).trans_lt ?_
+    rw [pow_succ]
+    have hpos : 0<‖(p:ℚ_[p])‖^n := pow_pos padic_radius_pos _
+    exact mul_lt_mul_of_pos_right
+      (by simpa using mul_lt_mul_of_pos_left (Padic.norm_p_lt_one (p:=p)) hpos) (norm_pos_iff.mpr hz0)
+  have h := valuation_add_small ha0 hs
+  have he : a+e=casperU n z-gaussF z^2 := by dsimp [e]; ring
+  rw [he] at h
+  have hv : a.valuation=(P*z).valuation := by
+    apply valuation_eq_of_norm_eq ha0 (mul_ne_zero hP0 hz0)
+    rw [ha,norm_mul]
+    simp [P,norm_pow]
+  rw [h,hv,Padic.valuation_mul hP0 hz0]
+  unfold P
+  rw [Padic.valuation_pow,Padic.valuation_p,mul_one]
+
+theorem exact_pascal_valuation_q (hpodd : 2<p) (n : ℕ) (hn : 0<n)
+    (q : ℚ_[p]) (hq0 : q≠0) (hq : ‖q‖≤‖(p:ℚ_[p])‖) :
+    (casperU n (16*q^2)-greenR q^2).valuation=(n:ℤ)+2*q.valuation := by
+  have hz0 : (16:ℚ_[p])*q^2≠0 := mul_ne_zero (by norm_num) (pow_ne_zero _ hq0)
+  have hz : ‖(16:ℚ_[p])*q^2‖≤‖(p:ℚ_[p])‖^2 := by
+    rw [norm_mul,norm_sixteen_unit hpodd,one_mul,norm_pow]
+    exact pow_le_pow_left₀ (norm_nonneg q) hq _
+  have hv : ((16:ℚ_[p])*q^2).valuation=(q^2).valuation := by
+    apply valuation_eq_of_norm_eq hz0 (pow_ne_zero _ hq0)
+    rw [norm_mul,norm_sixteen_unit hpodd,one_mul]
+  have h := exact_pascal_valuation_z hpodd n hn (16*q^2) hz0 hz
+  rw [gaussF_green_substitution,hv,Padic.valuation_pow] at h
+  simpa [mul_comm] using h
+
 end Manuscript14PascalPadic
 #print axioms Manuscript14PascalPadic.cCoeff_succ
 #print axioms Manuscript14PascalPadic.coeff_product_A
@@ -251,3 +520,18 @@ end Manuscript14PascalPadic
 #print axioms Manuscript14PascalPadic.gaussF_tail
 #print axioms Manuscript14PascalPadic.gaussF_green_substitution
 #print axioms Manuscript14PascalPadic.terminating_degree_ge
+
+#print axioms Manuscript14PascalPadic.cCoeff_zero
+#print axioms Manuscript14PascalPadic.cCoeff_one
+#print axioms Manuscript14PascalPadic.finite_linear_remainder
+#print axioms Manuscript14PascalPadic.padic_radius_pos
+#print axioms Manuscript14PascalPadic.small_disk_norm_lt_one
+#print axioms Manuscript14PascalPadic.small_disk_norm_le_radius
+#print axioms Manuscript14PascalPadic.truncation_tail_bound
+#print axioms Manuscript14PascalPadic.a_linear_bound
+#print axioms Manuscript14PascalPadic.d_linear_bound
+#print axioms Manuscript14PascalPadic.gaussF_near_one
+#print axioms Manuscript14PascalPadic.dPoly_near_one
+#print axioms Manuscript14PascalPadic.exact_pascal_error_bound
+#print axioms Manuscript14PascalPadic.exact_pascal_valuation_z
+#print axioms Manuscript14PascalPadic.exact_pascal_valuation_q
