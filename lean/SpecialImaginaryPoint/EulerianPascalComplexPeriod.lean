@@ -57,7 +57,7 @@ theorem green_substitution (q : ℂ) : period (16*q^2) = green q := by
   apply tsum_congr
   intro n
   rw [coeff_complex_formula,mul_pow,← pow_mul]
-  have hn : (16:ℂ)^n ≠ 0 := by positivity
+  have hn : (16:ℂ)^n ≠ 0 := pow_ne_zero _ (by norm_num)
   field_simp [hn] <;> ring
 
 /-- Exact complex coefficient identity of the Gauss differential equation. -/
@@ -67,9 +67,8 @@ theorem picard_fuchs_coeff (n : ℕ) :
       2*(2*(n:ℂ)+1)*(Nat.centralBinom n:ℂ) := by
     exact_mod_cast Nat.succ_mul_centralBinom_succ n
   have hsq := congrArg (fun x : ℂ => x^2) h
-  simp only at hsq
   rw [coeff_complex_formula,coeff_complex_formula,pow_succ]
-  have hd : (16:ℂ)^n ≠ 0 := by positivity
+  have hd : (16:ℂ)^n ≠ 0 := pow_ne_zero _ (by norm_num)
   field_simp [hd]
   linear_combination hsq
 
