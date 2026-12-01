@@ -50,7 +50,7 @@ theorem cCoeff_step (k : ℕ) :
     apply (eq_div_iff hk).2
     exact h
   unfold cCoeff greenCoeff
-  rw [hchoose,pow_succ]
+  rw [hchoose,show (16 : ℚ_[p])^(k+1) = 16^k*16 by rw [pow_succ]]
   field_simp [hk] <;> ring
 
 theorem a_factor_exact (P : ℚ_[p]) (j : ℕ)
@@ -65,7 +65,7 @@ theorem a_factor_exact (P : ℚ_[p]) (j : ℕ)
     intro h
     apply hj
     have he := (eq_div_iff h1).1 (sub_eq_zero.mp h)
-    simpa using he
+    exact sub_eq_zero.mpr (by simpa using he)
   unfold ratioA
   field_simp [h1,h2,h3,hj] <;> ring
 
@@ -81,7 +81,7 @@ theorem d_factor_exact (P : ℚ_[p]) (j : ℕ)
     intro h
     apply hj
     have he := (eq_div_iff h1).1 (sub_eq_zero.mp h)
-    simpa using he
+    exact sub_eq_zero.mpr (by simpa using he)
   unfold ratioD
   field_simp [h1,h2,h3,hj] <;> ring
 
