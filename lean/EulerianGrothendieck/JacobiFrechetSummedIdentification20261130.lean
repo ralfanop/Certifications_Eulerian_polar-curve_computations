@@ -1,5 +1,6 @@
 import EulerianGrothendieck.JacobiSummedSchwartzLocality20261130
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Analysis.Normed.Operator.NormedSpace
 
 set_option maxHeartbeats 3000000
 set_option synthInstance.maxHeartbeats 1000000
@@ -50,6 +51,12 @@ section GeneralIntegration
 variable {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
   [CompleteSpace R] [StarRing R] [ContinuousStar R] [CStarRing R] [Nontrivial R]
   [StarModule ℝ R]
+
+local instance skewCLMSeminormed : SeminormedAddCommGroup (skewSpace R →L[ℝ] R) :=
+  ContinuousLinearMap.toSeminormedAddCommGroup
+
+local instance skewCLMContinuousENorm : ContinuousENorm (skewSpace R →L[ℝ] R) :=
+  SeminormedAddGroup.toContinuousENorm
 
 theorem actual_integrandD_integrable (w : ℝ → R) (A : skewSpace R)
     (hw : Continuous w) (hm : Integrable (fun t : ℝ => ‖w t‖ * |t|)) :
