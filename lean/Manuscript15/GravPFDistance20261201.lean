@@ -4,7 +4,7 @@ namespace Manuscript15.GravPFDistance20261201
 
 -- Canonical PVI at (alpha,beta,gamma,delta)=(0,0,0,1/2).
 -- Substitution lambda=q^2, q'=1/(2q), q''=-1/(4q^3).
-theorem picard_pvi (q : ℝ) (hq : 0<q) (hq1 : q<1) :
+theorem picard_pvi (q : ℝ) (hq : 0 < q) (hq1 : q < 1) :
     -(1/(4*q^3)) =
       (1/q+1/(q-1)+1/(q-q^2))/2*(1/(2*q))^2 -
       (1/q^2+1/(q^2-1)+1/(q-q^2))*(1/(2*q)) +
@@ -13,12 +13,12 @@ theorem picard_pvi (q : ℝ) (hq : 0<q) (hq1 : q<1) :
   have h0 : q ≠ 0 := hq.ne'
   have h1 : q-1 ≠ 0 := by linarith
   have h2 : q^2-1 ≠ 0 := by
-    have h := mul_neg_of_neg_of_pos (show q-1<0 by linarith) (show 0<q+1 by linarith)
+    have h := mul_neg_of_neg_of_pos (show q-1 < 0 by linarith) (show 0 < q+1 by linarith)
     nlinarith
   have h3 : q-q^2 ≠ 0 := by
-    have h := mul_pos hq (show 0<1-q by linarith)
+    have h := mul_pos hq (show 0 < 1-q by linarith)
     nlinarith
-  field_simp [h0,h1,h2,h3] <;> ring
+  field_simp [h0,h1,h2,h3] < ;> ring
 
 -- Indicial equation for the two exponents at infinity.
 theorem indicial_infinity (a : ℝ) :
@@ -41,41 +41,42 @@ theorem charge_derivative (h : ℝ) :
   have H := (hn.const_mul 4).div hd hd0
   convert H using 1
   · rfl
-  · field_simp [hh] <;> ring
+  · field_simp [hh] < ;> ring
 
-theorem charge_derivative_negative (h : ℝ) (h0 : 0<h) (h1 : h<1) :
-    -8*h*(1-h^2)*(9-h^2)/(3+h^2)^4<0 := by
-  have hp := mul_pos h0 (show 0<1-h by linarith)
-  have hsq : h^2<1 := by
-    have hh := mul_pos (show 0<1-h by linarith) (show 0<1+h by linarith)
+theorem charge_derivative_negative (h : ℝ) (h0 : 0 < h) (h1 : h < 1) :
+    -8*h*(1-h^2)*(9-h^2)/(3+h^2)^4 < 0 := by
+  have hp := mul_pos h0 (show 0 < 1-h by linarith)
+  have hsq : h^2 < 1 := by
+    have hh := mul_pos (show 0 < 1-h by linarith) (show 0 < 1+h by linarith)
     nlinarith
-  have hA : 0<1-h^2 := by linarith
-  have hB : 0<9-h^2 := by linarith
-  exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by linarith : -8*h<0) hA) hB) (by positivity)
+  have hA : 0 < 1-h^2 := by linarith
+  have hB : 0 < 9-h^2 := by linarith
+  exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by linarith : -8*h < 0) hA) hB) (by positivity)
 
 theorem charge_endpoints : charge 0=4/27 ∧ charge 1=0 := by norm_num [charge]
 
-theorem charge_positive (h : ℝ) (h0 : 0<h) (h1 : h<1) : 0<charge h := by
-  have hh := mul_pos (show 0<1-h by linarith) (show 0<1+h by linarith)
-  have hp : 0<1-h^2 := by nlinarith
+theorem charge_positive (h : ℝ) (h0 : 0 < h) (h1 : h < 1) : 0 < charge h := by
+  have hh := mul_pos (show 0 < 1-h by linarith) (show 0 < 1+h by linarith)
+  have hp : 0 < 1-h^2 := by nlinarith
   unfold charge
   positivity
 
 -- Actual square-root derivative on the interior of the Euclidean integral.
 def integrand (z : ℝ) := Real.sqrt ((1+z)/(3+z))
 
-theorem integrand_positive (z : ℝ) (hz : -1<z) : 0<integrand z := by
+theorem integrand_positive (z : ℝ) (hz : -1 < z) : 0 < integrand z := by
   unfold integrand
   exact Real.sqrt_pos.2 (div_pos (by linarith) (by linarith))
 
-theorem integrand_square (z : ℝ) (hz : -1<z) :
+theorem integrand_square (z : ℝ) (hz : -1 < z) :
     (integrand z)^2=(1+z)/(3+z) := by
   unfold integrand
   exact Real.sq_sqrt (div_nonneg (by linarith) (by linarith))
 
 theorem integrand_endpoint : integrand 0=1/Real.sqrt 3 := by
   unfold integrand
-  rw [Real.sqrt_div (by norm_num : (0:ℝ)≤1),Real.sqrt_one]
+  change Real.sqrt (1/3)=1/Real.sqrt 3
+  rw [Real.sqrt_div (by norm_num : (0:ℝ) ≤ 1),Real.sqrt_one]
 
 end Manuscript15.GravPFDistance20261201
 
