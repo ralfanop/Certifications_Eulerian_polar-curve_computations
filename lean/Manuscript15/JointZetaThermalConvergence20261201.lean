@@ -116,7 +116,11 @@ theorem absolute_thermal_series (P b d2 d0 : ℝ) (hP : 0 < P)
     summable_pow_mul_geometric_of_norm_lt_one 2 hn
   let C : ℝ := (|d2| + |d0|)/(1-q)
   have hsShift : Summable (fun n : ℕ => ((n+3:ℕ):ℝ)^2*q^(n+3)) :=
-    hs.comp_nat_add 3
+    by
+      first
+      | exact (summable_nat_add_iff 3).2 hs
+      | exact hs.comp_injective (fun a b h => Nat.add_right_cancel h)
+      | exact (summable_nat_add_iff (f := fun n : ℕ => (n:ℝ)^2*q^n) 3).mpr hs
   have hsMajor : Summable (fun n : ℕ => C*((n+3:ℕ):ℝ)^2*q^(n+3)) := by
     have hscaled : Summable (fun n : ℕ => C*(((n+3:ℕ):ℝ)^2*q^(n+3))) :=
       hsShift.mul_left C
