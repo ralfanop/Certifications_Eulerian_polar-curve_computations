@@ -79,7 +79,8 @@ theorem modular_minimum_iff (s : ℝ) (hs : 0 < s) (hs' : s < 1) :
   · intro h
     have he := (div_eq_iff (mul_ne_zero hs.ne' (by linarith : 1-s ≠ 0))).1 h
     have hsq : (s-1/2)^2=0 := by nlinarith
-    exact sub_eq_zero.mp (pow_eq_zero hsq)
+    have hz : s-1/2=0 := by nlinarith
+    exact sub_eq_zero.mp hz
   · rintro rfl
     norm_num
 
@@ -119,7 +120,7 @@ theorem contact_minimum_unique (u : ℝ) :
     have hp : 0 < (2*u-1)^4+15*(2*u-1)^2+15 := by positivity
     have hz : (2*u-1)^2*((2*u-1)^4+15*(2*u-1)^2+15)=0 := by linarith
     have hs := (mul_eq_zero.mp hz).resolve_right hp.ne'
-    have ht : 2*u-1=0 := pow_eq_zero hs
+    have ht : 2*u-1=0 := by nlinarith
     linarith
   · rintro rfl
     norm_num
