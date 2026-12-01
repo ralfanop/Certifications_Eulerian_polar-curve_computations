@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -25,6 +26,35 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 state = {}
 records = []
 bad = []
+disk_root = root / "EulerianGrothendieck"
+disk_modules = {"DiskFamily20261127", "DiskFamilyExtremizers20261127",
+                "DiskFamilyCassiniTaylor20261127", "DiskFamilyDifferential20261127"}
+disk_prepared = False
+
+def prepare_disk():
+    global disk_prepared
+    if disk_prepared:
+        return
+    assert (disk_root / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.24.0"
+    steps = [
+        ["lake", "update"],
+        ["lake", "exe", "cache", "get"],
+        ["lake", "build", "EulerianGrothendieck.ComplexArcsineDisk", "Bridge.AppendixAGd"],
+    ]
+    with (out / "disk-environment.log").open("w") as f:
+        for command in steps:
+            proc = subprocess.run(command, cwd=disk_root, stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT, text=True)
+            f.write(proc.stdout)
+            f.flush()
+            if proc.returncode or re.search(r"(?m)^error:|declaration uses .sorry.|sorryAx|Lean\.ofReduceBool", proc.stdout):
+                raise RuntimeError("disk environment preparation failed: " + str(command))
+        revision = subprocess.check_output(
+            ["git", "-C", str(disk_root / ".lake/packages/mathlib"), "rev-parse", "HEAD"], text=True).strip()
+        assert revision == "f897ebcf72cd16f89ab4577d0c826cd14afaafc7", revision
+        f.write("Pinned disk mathlib: " + revision + "\n")
+    disk_prepared = True
+
 def compile_module(p):
     p = p.resolve()
     if p in state:
@@ -51,10 +81,21 @@ def compile_module(p):
         bad.append(name)
         state[p] = "failed"
         return False
-    target = build / rel.with_suffix(".olean")
+    work = root
+    if rel.parent == Path("Manuscript15") and p.stem in disk_modules:
+        prepare_disk()
+        work = disk_root
+        destination = work / rel
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(p, destination)
+        assert destination.read_bytes() == p.read_bytes()
+        rec["environment"] = "nested Lean v4.24.0, mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7"
+    else:
+        rec["environment"] = "root Lean v4.35.0-rc3"
+    target = work / ".lake/build/lib/lean" / rel.with_suffix(".olean")
     target.parent.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(["lake", "env", "lean", "-M16768", "-o", str(target), str(rel)],
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                          cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     log = proc.stdout
     (out / (name + ".log")).write_text(log)
     names = re.findall(r"^#print axioms\s+(\S+)\s*$", src, re.M)
