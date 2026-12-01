@@ -4,6 +4,8 @@ import Mathlib
 grav-antipodal-reldet. Actual absolute convergence of the logarithmic
 thermal series, including signed angular multiplicities. No claim of
 meromorphic continuation or equality with a zeta determinant. -/
+set_option maxHeartbeats 1000000
+
 noncomputable section
 namespace Manuscript15.JointZetaThermalConvergence20261201
 
@@ -61,9 +63,23 @@ theorem thermal_bound (P b d2 d0 : ℝ) (hP : 0 < P)
     dsimp [c] at *
     nlinarith
   have hqn : q^n ≤ q := by
-    calc
-      q^n ≤ q^1 := pow_le_pow_right_of_le_one hq.le hq1.le (by omega)
-      _ = _ := pow_one _
+    have hpow : ∀ k : ℕ, q^k ≤ 1 := by
+      intro k
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        rw [pow_succ]
+        calc
+          q^k*q ≤ 1*q := mul_le_mul_of_nonneg_right ih hq.le
+          _ = q := one_mul _
+          _ ≤ 1 := hq1.le
+    cases n with
+    | zero => omega
+    | succ k =>
+      rw [pow_succ]
+      calc
+        q^k*q ≤ 1*q := mul_le_mul_of_nonneg_right (hpow k) hq.le
+        _ = q := one_mul _
   have huq := hle.trans hqn
   have hu1 := huq.trans_lt hq1
   have hlog : |Real.log (1-u)| ≤ q^n/(1-q) := by
@@ -77,8 +93,8 @@ theorem thermal_bound (P b d2 d0 : ℝ) (hP : 0 < P)
           _ ≤ q^n*(1-u) := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
   have hm : |d2*(n:ℝ)^2+d0| ≤ (|d2| + |d0|)*(n:ℝ)^2 := by
     calc
-      _ ≤ |d2*(n:ℝ)^2|+|d0| := abs_add_le _ _
-      _ = |d2|*(n:ℝ)^2+|d0| := by rw [abs_mul,abs_of_nonneg (sq_nonneg (n:ℝ))]
+      _ ≤ |d2*(n:ℝ)^2| + |d0| := abs_add_le _ _
+      _ = |d2| * (n:ℝ)^2+|d0| := by rw [abs_mul,abs_of_nonneg (sq_nonneg (n:ℝ))]
       _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left hn1 (abs_nonneg d0)]
   change |(d2*(n:ℝ)^2+d0)*Real.log (1-u)| ≤ _
   rw [abs_mul]
@@ -92,8 +108,8 @@ theorem absolute_thermal_series (P b d2 d0 : ℝ) (hP : 0 < P)
     Summable (fun n : ℕ => |thermal P b d2 d0 (n+3)|) := by
   let q := Real.exp (-P*Real.sqrt (1-b/9))
   have hq : 0 < q := Real.exp_pos _
-  have hq1 : q < 1 := Real.exp_lt_one_iff.mpr
-    (neg_neg_of_pos (mul_pos hP (Real.sqrt_pos.2 (by linarith))))
+  have hc : 0 < Real.sqrt (1-b/9) := Real.sqrt_pos.2 (by linarith)
+  have hq1 : q < 1 := Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (neg_neg_of_pos hP) hc)
   have hn : ‖q‖ < 1 := by rw [Real.norm_eq_abs,abs_of_pos hq]; exact hq1
   have hs : Summable (fun n : ℕ => (n:ℝ)^2*q^n) :=
     summable_pow_mul_geometric_of_norm_lt_one 2 hn
