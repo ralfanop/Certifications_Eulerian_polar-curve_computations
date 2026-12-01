@@ -85,7 +85,7 @@ theorem polynomial_dense (M : ℕ) [Fact (4 ≤ M)] :
     DenseRange (polyLinear M) := by
   let T : C(supportInterval,ℝ) →L[ℝ] MeasureTheory.Lp ℝ 2 (weightedMeasure M) :=
     ContinuousMap.toLp 2 (weightedMeasure M) ℝ
-  have hd : DenseRange T := ContinuousMap.toLp_denseRange (p := 2) (α := supportInterval) (weightedMeasure M) ℝ ℝ (by norm_num)
+  have hd : DenseRange T := ContinuousMap.toLp_denseRange (p := 2) (α := supportInterval) (𝕜 := ℝ) (E := ℝ) (μ := weightedMeasure M) (by norm_num)
   have hp : Dense (polynomialFunctions supportInterval : Set C(supportInterval,ℝ)) := by
     rw [dense_iff_closure_eq,← Subalgebra.topologicalClosure_coe,
       polynomialFunctions.topologicalClosure]
