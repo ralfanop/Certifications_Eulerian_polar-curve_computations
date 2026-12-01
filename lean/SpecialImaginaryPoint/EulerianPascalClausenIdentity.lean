@@ -9,6 +9,14 @@ set_option maxHeartbeats 4000000
 
 abbrev PS := PowerSeries ℂ
 
+@[local simp] theorem derivative_ofNat (n : ℕ) [n.AtLeastTwo] :
+    derivative (ofNat(n) : PS) = 0 := by
+  change derivative (n : PS) = 0
+  exact Derivation.map_natCast _ _
+
+@[local simp] theorem derivative_neg32 : derivative (-32 : PS) = 0 := by
+  rw [map_neg, derivative_ofNat, neg_zero]
+
 def latticeCoeff (n : ℕ) : ℂ := (Nat.centralBinom n:ℂ)^2
 def cubeCoeff (n : ℕ) : ℂ := (Nat.centralBinom n:ℂ)^3
 def F : PS := PowerSeries.mk latticeCoeff
@@ -68,6 +76,10 @@ theorem coeff_Eul (f : PS) (n : ℕ) :
   | zero => simp
   | succ n => simp [coeff_derivative,Nat.cast_succ,mul_comm]
 
+@[local simp] theorem constantCoeff_Eul (f : PS) : constantCoeff (Eul f) = 0 := by
+  unfold Eul
+  simp
+
 theorem legTheta_eq (f : PS) : legTheta f=X*legOp f := by
   unfold legTheta legOp Eul D0 D1
   simp only [Derivation.leibniz,derivative_X,smul_eq_mul]
@@ -75,12 +87,12 @@ theorem legTheta_eq (f : PS) : legTheta f=X*legOp f := by
 
 theorem cubeTheta_eq (f : PS) : cubeTheta f=X*cubeOp f := by
   unfold cubeTheta cubeOp Eul
-  simp only [Derivation.leibniz,Derivation.map_add,derivative_X,smul_eq_mul]
+  simp only [Derivation.leibniz,Derivation.map_add,derivative_X,Derivation.map_one_eq_zero,smul_eq_mul,zero_mul,mul_zero,add_zero,zero_add]
   ring
 
 theorem symTheta_eq (f : PS) : symTheta f=X*symOp f := by
   unfold symTheta symOp Eul D0 D1
-  simp only [Derivation.leibniz,Derivation.map_add,derivative_X,smul_eq_mul]
+  simp only [Derivation.leibniz,Derivation.map_add,derivative_X,Derivation.map_one_eq_zero,smul_eq_mul,zero_mul,mul_zero,add_zero,zero_add]
   ring
 
 theorem lattice_legTheta : legTheta F=0 := by
@@ -152,7 +164,7 @@ theorem quadratic_pullback (f : PS) :
     symOp (subD f)=D1*subD (cubeOp f) := by
   unfold symOp cubeOp
   simp only [map_sub,map_add,map_mul,map_pow,map_ofNat,map_one,subD_X,
-    subD_derivative,Derivation.leibniz,smul_eq_mul,derivative_D1]
+    subD_derivative,Derivation.leibniz,smul_eq_mul,derivative_D1,derivative_neg32,mul_zero,zero_mul,add_zero,zero_add]
   unfold D0 D1
   ring
 
@@ -200,7 +212,10 @@ theorem lattice_square_constant : coeff 0 (F^2)=1 := by
 theorem transformed_cube_constant : coeff 0 (subD H)=1 := by
   rw [coeff_zero_eq_constantCoeff_apply]
   unfold subD
-  rw [PowerSeries.coe_substAlgHom,PowerSeries.constantCoeff_subst_of_constantCoeff_zero D0_constant]
+  rw [PowerSeries.coe_substAlgHom]
+  change MvPowerSeries.constantCoeff (PowerSeries.subst D0 H) = 1
+  rw [PowerSeries.constantCoeff_subst_of_constantCoeff_zero D0_constant]
+  change algebraMap ℂ ℂ (constantCoeff H) = 1
   simp [← coeff_zero_eq_constantCoeff_apply,H,cubeCoeff]
 
 /-- The all-degree Clausen identity in the ring of formal complex power
@@ -215,15 +230,15 @@ theorem clausen_formal_identity : F^2=subD H := by
 /-- Exact coefficient of the transformed factor, for all k and j. -/
 theorem D0_power_coeff (k j : ℕ) :
     coeff j (D0^k)=if k≤j then (-16:ℂ)^(j-k)*(k.choose (j-k):ℂ) else 0 := by
-  have he : D0=(Polynomial.X*(1-Polynomial.C (16:ℂ)*Polynomial.X):ℂ[X]) := by
+  have he : D0=((Polynomial.X*(1-Polynomial.C (16:ℂ)*Polynomial.X):Polynomial ℂ):PS) := by
     simp [D0]
   rw [he,← Polynomial.coe_pow,coeff_coe]
   rw [mul_pow,Polynomial.coeff_X_pow_mul']
   split
   next h =>
-    have hl : (1-Polynomial.C (16:ℂ)*Polynomial.X:ℂ[X])^k =
+    have hl : (1-Polynomial.C (16:ℂ)*Polynomial.X:Polynomial ℂ)^k =
         ∑ i ∈ Finset.range (k+1), Polynomial.C ((-16:ℂ)^i*(k.choose i:ℂ))*Polynomial.X^i := by
-      rw [show (1-Polynomial.C (16:ℂ)*Polynomial.X:ℂ[X])=
+      rw [show (1-Polynomial.C (16:ℂ)*Polynomial.X:Polynomial ℂ)=
         Polynomial.C (-16)*Polynomial.X+1 by simp [sub_eq_add_neg,neg_mul,add_comm]]
       rw [add_pow]
       apply Finset.sum_congr rfl
@@ -273,7 +288,7 @@ theorem clausen_convolution (j : ℕ) :
       ∑ k ∈ Finset.range (j+1), (-16:ℂ)^(j-k)*(k.choose (j-k):ℂ)*cubeCoeff k := by
   have h := congrArg (fun a : PS => coeff j a) clausen_formal_identity
   rw [transformed_cube_coeff,pow_two,coeff_mul] at h
-  simpa [F,Nat.sum_antidiagonal_eq_sum_range_succ] using h
+  simpa [F,Finset.Nat.sum_antidiagonal_eq_sum_range_succ] using h
 
 
 def latticeValue (z : ℂ) : ℂ := ∑' n, latticeCoeff n*z^n
