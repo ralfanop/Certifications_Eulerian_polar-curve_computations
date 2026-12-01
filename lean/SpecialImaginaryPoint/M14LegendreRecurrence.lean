@@ -2,6 +2,7 @@ import GegenbauerFock.UltrasphericalSturmLiouvilleMonicDegree
 import SpecialImaginaryPoint.M14ElementaryEquations
 import GegenbauerFock.UltrasphericalSturmLiouvilleMonicPolynomialSpan
 import GegenbauerFock.UltrasphericalSturmLiouvilleMonicRealOrthogonality
+import GegenbauerFock.UltrasphericalSturmLiouvilleMonicRealL2HilbertBasis
 
 /-! M14.125 Eq. (124), first coefficient-level step on the EXISTING
 monic Gegenbauer polynomials. This is not yet the L² recurrence.
@@ -171,4 +172,180 @@ theorem multiplication_off_band_below (lam : ℝ) (hlam : 0 < lam)
 #print axioms Manuscript14.LegendreRecurrence.multiplication_off_band
 #print axioms Manuscript14.LegendreRecurrence.multiplication_off_band_below
 
+
+open MeasureTheory
+open Manuscript14.ElementaryEquations
+open scoped InnerProductSpace
+
+abbrev P (n : ℕ) := sturmMonicEigenCandidate (1/2) n
+abbrev L := sturmRealPolynomialLinear (1/2) (by norm_num)
+abbrev v (n : ℕ) := sturmRealPolynomialLp (1/2) (by norm_num) (P n)
+def beta (n : ℕ) : ℝ := (jacobiAlpha n)^2
+
+theorem P_zero : P 0 = 1 := by
+  simp [sturmMonicEigenCandidate,sturmMonicCoeff_zero]
+
+theorem P_one : P 1 = X := by
+  simp [sturmMonicEigenCandidate,sturmMonicCoeff_zero]
+
+theorem P_two : P 2 = X^2-C (beta 0) := by
+  ext i
+  have h : beta 0=1/3 := by
+    rw [beta,jacobi_square]
+    norm_num
+  rcases i with _|i
+  · rw [h]
+    norm_num [sturmMonicEigenCandidate,Finset.sum_range_succ,first_lower_coeff,
+      sturmMonicCoeff_zero]
+  · rcases i with _|i
+    · simp [coeff_wrong_parity (1/2) 2 1 (by decide)]
+    · rcases i with _|i
+      · simp [sturmMonicEigenCandidate_coeff_top]
+      · simp [sturmMonicEigenCandidate_coeff_above (1/2) 2 (i+3) (by omega),
+          coeff_X_pow,show i+3≠2 by omega]
+
+def residual (n : ℕ) : ℝ[X] := X*P (n+1)-P (n+2)-beta n • P n
+
+/-- Leading, next-to-leading and third coefficients vanish identically
+in the actual residual, from parity and the certified coefficient difference. -/
+theorem residual_degree (n : ℕ) (hn : 0<n) : (residual n).natDegree < n := by
+  have h : (residual n).natDegree ≤ n-1 := by
+    apply natDegree_le_iff_coeff_eq_zero.mpr
+    intro i hi
+    have hni : n≤i := by omega
+    unfold residual
+    rw [coeff_sub,coeff_sub,coeff_smul,smul_eq_mul]
+    have hx : (X*P (n+1)).coeff i = (P (n+1)).coeff (i-1) := by
+      obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i≠0)
+      simp [coeff_X_mul]
+    rw [hx]
+    rcases eq_or_lt_of_le hni with rfl|hgt
+    · have hprev : (P (n+1)).coeff (n-1) = sturmMonicCoeff (1/2) (n+1) 1 := by
+        obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n≠0)
+        simpa [Nat.add_assoc] using coeff_next_to_top j
+      rw [hprev,coeff_next_to_top,sturmMonicEigenCandidate_coeff_top,← actual_coefficient_difference,beta]
+      ring
+    · rcases eq_or_lt_of_le (show n+1≤i by omega) with rfl|hgt'
+      · rw [coeff_wrong_parity (1/2) (n+1) n (by omega),
+          coeff_wrong_parity (1/2) (n+2) (n+1) (by omega),
+          sturmMonicEigenCandidate_coeff_above (1/2) n _ (by omega)]
+        ring
+      · rcases eq_or_lt_of_le (show n+2≤i by omega) with rfl|hgt''
+        · simp [sturmMonicEigenCandidate_coeff_top,
+            sturmMonicEigenCandidate_coeff_above (1/2) n _ (by omega)]
+        · rw [sturmMonicEigenCandidate_coeff_above (1/2) (n+1) _ (by omega),
+            sturmMonicEigenCandidate_coeff_above (1/2) (n+2) _ hgt'',
+            sturmMonicEigenCandidate_coeff_above (1/2) n _ (by omega)]
+          ring
+  omega
+
+theorem residual_orthogonal (n j : ℕ) (hj : j<n) :
+    ⟪v j, L (residual n)⟫_ℝ = 0 := by
+  unfold residual
+  rw [map_sub,map_sub,map_smul,inner_sub_right,inner_sub_right,inner_smul_right]
+  change ⟪v j,sturmRealPolynomialLp (1/2) (by norm_num) (X*P (n+1))⟫_ℝ-
+      ⟪v j,v (n+2)⟫_ℝ-beta n*⟪v j,v n⟫_ℝ=0
+  rw [multiplication_off_band_below (1/2) (by norm_num) (n+1) j (by omega),
+    sturmMonicEigenCandidate_realL2_orthogonal (1/2) (by norm_num) j (n+2) (by omega),
+    sturmMonicEigenCandidate_realL2_orthogonal (1/2) (by norm_num) j n (by omega)]
+  ring
+
+/-- Complete three-term recurrence on the actual monic polynomials. -/
+theorem monic_recurrence (n : ℕ) : X*P (n+1)=P (n+2)+beta n • P n := by
+  by_cases hn : n=0
+  · subst n
+    rw [P_zero,P_one,P_two]
+    simp [smul_eq_C_mul,pow_two]
+  · have hdeg := residual_degree n (Nat.pos_of_ne_zero hn)
+    let F : ℝ[X] →ₗ[ℝ] ℝ := (innerSL ℝ (L (residual n))).toLinearMap.comp L
+    have hspan : boundedSpan (1/2) (residual n).natDegree ≤ LinearMap.ker F := by
+      apply Submodule.span_le.mpr
+      rintro q ⟨j,hj,rfl⟩
+      apply LinearMap.mem_ker.mpr
+      change ⟪L (residual n),v j⟫_ℝ = 0
+      rw [real_inner_comm]
+      exact residual_orthogonal n j (by omega)
+    have hm := hspan (polynomial_mem_boundedSpan (1/2) (residual n).natDegree
+      (residual n) le_rfl)
+    have hzero : ⟪L (residual n),L (residual n)⟫_ℝ=0 := LinearMap.mem_ker.mp hm
+    have hv := inner_self_eq_zero.mp hzero
+    have hp : residual n=0 := by
+      by_contra he
+      exact sturmRealPolynomialLp_ne_zero (1/2) (by norm_num) _ he hv
+    unfold residual at hp
+    exact sub_eq_zero.mp (by linear_combination hp : X*P (n+1)-(P (n+2)+beta n • P n)=0)
+
+theorem monic_L2_recurrence (n : ℕ) :
+    L (X*P (n+1))=v (n+2)+beta n • v n := by
+  rw [monic_recurrence,map_add,map_smul]
+  rfl
+
+theorem norm_square_ratio (n : ℕ) :
+    ‖v (n+1)‖^2=beta n*‖v n‖^2 := by
+  have hr : L (X*P n) = (if n=0 then v 1 else v (n+1)+beta (n-1) • v (n-1)) := by
+    cases n with
+    | zero => simp [P_zero,P_one]; rfl
+    | succ n => simpa using monic_L2_recurrence n
+  have h := multiply_X_inner_symm (1/2) (by norm_num) (P n) (P (n+1))
+  change ⟪L (X*P n),v (n+1)⟫_ℝ=⟪v n,L (X*P (n+1))⟫_ℝ at h
+  rw [hr,monic_L2_recurrence,inner_add_right,inner_smul_right,
+    sturmMonicEigenCandidate_realL2_orthogonal (1/2) (by norm_num) n (n+2) (by omega),
+    zero_add,real_inner_self_eq_norm_sq] at h
+  split at h
+  · next hn =>
+    subst n
+    simpa [real_inner_self_eq_norm_sq] using h
+  · next hn =>
+    rw [inner_add_left,inner_smul_left,
+      sturmMonicEigenCandidate_realL2_orthogonal (1/2) (by norm_num) (n-1) (n+1) (by omega)] at h
+    simpa [real_inner_self_eq_norm_sq] using h
+
+theorem norm_ratio (n : ℕ) :
+    ‖v (n+1)‖=jacobiAlpha n*‖v n‖ := by
+  have h := norm_square_ratio n
+  unfold beta at h
+  have ha := eq125_jacobi_positive n
+  have hv := sturmMonicEigenCandidate_realL2_norm_pos (1/2) (by norm_num) n
+  have hv' := sturmMonicEigenCandidate_realL2_norm_pos (1/2) (by norm_num) (n+1)
+  have he : ‖v (n+1)‖^2=(jacobiAlpha n*‖v n‖)^2 := by
+    rw [mul_pow]
+    exact h
+  exact (sq_eq_sq_iff_eq_or_eq_neg.mp he).resolve_right (by
+    intro hneg
+    linarith [mul_pos ha hv])
+
+/-- Polynomial evaluation of the normalized three-term recurrence,
+in the genuine complete real L² basis. -/
+theorem normalized_L2_recurrence (n : ℕ) :
+    (‖v (n+1)‖)⁻¹ • L (X*P (n+1)) =
+      jacobiAlpha (n+1) • sturmMonicEigenCandidate_realL2_normalized (1/2) (by norm_num) (n+2) +
+      jacobiAlpha n • sturmMonicEigenCandidate_realL2_normalized (1/2) (by norm_num) n := by
+  have h0 := (sturmMonicEigenCandidate_realL2_norm_pos (1/2) (by norm_num) n).ne'
+  have h1 := (sturmMonicEigenCandidate_realL2_norm_pos (1/2) (by norm_num) (n+1)).ne'
+  have h2 := (sturmMonicEigenCandidate_realL2_norm_pos (1/2) (by norm_num) (n+2)).ne'
+  have ha := (eq125_jacobi_positive n).ne'
+  have ha' := (eq125_jacobi_positive (n+1)).ne'
+  rw [monic_L2_recurrence,smul_add,smul_smul]
+  change (‖v (n+1)‖)⁻¹ • v (n+2) + ((‖v (n+1)‖)⁻¹*beta n) • v n =
+      jacobiAlpha (n+1) • ((‖v (n+2)‖)⁻¹ • v (n+2))+
+      jacobiAlpha n • ((‖v n‖)⁻¹ • v n)
+  rw [smul_smul,smul_smul]
+  have he1 : (‖v (n+1)‖)⁻¹=jacobiAlpha (n+1)*(‖v (n+2)‖)⁻¹ := by
+    rw [norm_ratio (n+1)]
+    field_simp
+  have he2 : (‖v (n+1)‖)⁻¹*beta n=jacobiAlpha n*(‖v n‖)⁻¹ := by
+    rw [norm_ratio n,beta]
+    field_simp
+  rw [he1,he2]
+
+#print axioms Manuscript14.LegendreRecurrence.P_zero
+#print axioms Manuscript14.LegendreRecurrence.P_one
+#print axioms Manuscript14.LegendreRecurrence.P_two
+#print axioms Manuscript14.LegendreRecurrence.residual_degree
+#print axioms Manuscript14.LegendreRecurrence.residual_orthogonal
+#print axioms Manuscript14.LegendreRecurrence.monic_recurrence
+#print axioms Manuscript14.LegendreRecurrence.monic_L2_recurrence
+#print axioms Manuscript14.LegendreRecurrence.norm_square_ratio
+#print axioms Manuscript14.LegendreRecurrence.norm_ratio
+#print axioms Manuscript14.LegendreRecurrence.normalized_L2_recurrence
 end Manuscript14.LegendreRecurrence
