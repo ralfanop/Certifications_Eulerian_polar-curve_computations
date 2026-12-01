@@ -15,7 +15,10 @@ def isogY (u v : ℝ) := v*(u^3-8)/u^3
 theorem isogeny_affine (u v : ℝ) (hu : u ≠ 0) (hv : v^2=u^3+1) :
     (isogY u v)^2=(isogX u)^3-27 := by
   unfold isogX isogY
-  field_simp [hu] <;> nlinarith [congrArg (fun w : ℝ => w*(u^3-8)^2) hv]
+  have he : v^2*(u^3-8)^2=(u^3+4)^3-27*u^6 := by
+    rw [hv]
+    ring
+  field_simp [hu] <;> linear_combination he
 
 theorem isogeny_marked_image : isogX 2=3 ∧ isogY 2 3=0 := by
   norm_num [isogX,isogY]
@@ -39,12 +42,15 @@ theorem modular_parameter_product (m n : ℝ) (hm : 0<m) (hn : 0<n) :
   have hs : Real.sqrt ((Q m n)^3) ≠ 0 := (Real.sqrt_pos.2 hq3).ne'
   have he := Real.sq_sqrt hq3.le
   have hd : 4*(Q m n)^3-(U m n)^2=27*D m n := by unfold Q U D; ring
-  unfold S
-  field_simp [hs]
-  nlinarith [congrArg (fun t : ℝ => t*(Q m n)^3) he,
-    congrArg (fun t : ℝ => t*(U m n)^2) he,
-    congrArg (fun t : ℝ => t*(D m n)) he,
-    congrArg (fun t : ℝ => t*(Q m n)^3) hd]
+  set t := Real.sqrt ((Q m n)^3) at hs he ⊢
+  change (Q m n)^3*(1/2+U m n/(4*t))*(1-(1/2+U m n/(4*t)))=27*D m n/16
+  calc
+    _ = (Q m n)^3*(4*t^2-(U m n)^2)/(16*t^2) := by
+      field_simp [hs] <;> ring
+    _ = (4*(Q m n)^3-(U m n)^2)/16 := by
+      rw [he]
+      field_simp [hq.ne'] <;> ring
+    _ = _ := by rw [hd]
 
 theorem modular_parameter_range (m n : ℝ) (hm : 0<m) (hn : 0<n) :
     0<S m n ∧ S m n<1 := by
@@ -84,8 +90,11 @@ theorem picard_fuchs_coefficient (k : ℕ) :
   have h : (k:ℝ)+1 ≠ 0 := by positivity
   field_simp [h] <;> ring
 
+def distanceCoeff (k : ℕ) := (6*(k:ℝ)+1)*coeff k/(2*(k:ℝ)+1)
+
 theorem distance_coefficient (k : ℕ) :
-    (2*(k:ℝ)+1)*(2*(k:ℝ)+1/3)/(2*(k:ℝ)+1)=2*(k:ℝ)+1/3 := by
+    (2*(k:ℝ)+1)*distanceCoeff k=(6*(k:ℝ)+1)*coeff k := by
+  unfold distanceCoeff
   have h : 2*(k:ℝ)+1 ≠ 0 := by positivity
   field_simp [h]
 
@@ -112,12 +121,14 @@ theorem euclidean_charge (u v c : ℝ) (hu : 0<u) (hv : 0<v)
     c=4*(1-((v-u)/(v+u))^2)^2/(3+((v-u)/(v+u))^2)^3 := by
   have hsum : v+u ≠ 0 := by positivity
   have hden : 3+((v-u)/(v+u))^2 ≠ 0 := by positivity
-  apply (eq_div_iff (pow_ne_zero 3 hden)).2
-  rw [h2]
-  field_simp [hsum]
-  have hcube : (u^2+u*v+v^2)^3=1 := by rw [h1]; norm_num
-  ring_nf at hcube ⊢
-  linear_combination 64*u^2*v^2*hcube
+  have hA : 1-((v-u)/(v+u))^2=4*u*v/(v+u)^2 := by
+    field_simp [hsum] <;> ring
+  have hB : 3+((v-u)/(v+u))^2=4/(v+u)^2 := by
+    calc
+      _ = 4*(u^2+u*v+v^2)/(v+u)^2 := by field_simp [hsum] <;> ring
+      _ = _ := by rw [h1]; ring
+  rw [hA,hB,h2]
+  field_simp [hsum] <;> ring
 
 -- (724–727): exact acceleration derivative at the critical radius.
 def acceleration (L C a : ℝ) := a/L^2-2*C/a^5
@@ -166,16 +177,19 @@ theorem spectrum_negative_zero_positive :
   simp only [spectrum_two_pi]
   refine ⟨by norm_num,by norm_num,by norm_num,by norm_num,by norm_num,?_,?_⟩
   · intro n hn
-    nlinarith [sq_nonneg ((n:ℝ)-2)]
+    have h := mul_pos (show 0 < (n:ℝ)-2 by linarith) (show 0 < (n:ℝ)+2 by linarith)
+    nlinarith [h]
   · intro n hn
-    nlinarith [sq_nonneg ((n:ℝ)+2)]
+    have h := mul_pos (show 0 < -(n:ℝ)-2 by linarith) (show 0 < -(n:ℝ)+2 by linarith)
+    nlinarith [h]
 
 -- (743): strict numerical factor in the Eulerian deficit bound.
 theorem eulerian_deficit_strict (d : ℝ) (hd : d^2≤1+Real.pi^2/64) :
     d^2<2 := by
   have hp := Real.pi_lt_four
   have hpos := Real.pi_pos
-  nlinarith [sq_nonneg (Real.pi-4)]
+  have h := mul_pos (sub_pos.mpr hp) (show 0 < 4+Real.pi by linarith)
+  nlinarith [h]
 
 end Manuscript15.GravSectionsSixThirteen20261201
 
