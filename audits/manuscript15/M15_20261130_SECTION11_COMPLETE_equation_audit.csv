@@ -1,0 +1,759 @@
+equation,latex_label,page,semantic_status,lean_module,lean_declaration,assumptions,ci_run,arb_certificate,review_note
+1,,8,unassessed,,,,,,PDF number and page identified; semantic proof pending
+2,,8,unassessed,,,,,,PDF number and page identified; semantic proof pending
+3,,8,unassessed,,,,,,PDF number and page identified; semantic proof pending
+4,,8,unassessed,,,,,,PDF number and page identified; semantic proof pending
+5,,8,unassessed,,,,,,PDF number and page identified; semantic proof pending
+6,,9,unassessed,,,,,,PDF number and page identified; semantic proof pending
+7,,9,unassessed,,,,,,PDF number and page identified; semantic proof pending
+8,,9,unassessed,,,,,,PDF number and page identified; semantic proof pending
+9,,9,unassessed,,,,,,PDF number and page identified; semantic proof pending
+10,,9,unassessed,,,,,,PDF number and page identified; semantic proof pending
+11,,9,unassessed,,,,,,PDF number and page identified; semantic proof pending
+12,,10,unassessed,,,,,,PDF number and page identified; semantic proof pending
+13,,10,unassessed,,,,,,PDF number and page identified; semantic proof pending
+14,,10,unassessed,,,,,,PDF number and page identified; semantic proof pending
+15,,10,unassessed,,,,,,PDF number and page identified; semantic proof pending
+16,,10,unassessed,,,,,,PDF number and page identified; semantic proof pending
+17,,10,unassessed,,,,,,PDF number and page identified; semantic proof pending
+18,,10,unassessed,,,,,,PDF number and page identified; semantic proof pending
+19,,10,unassessed,,,,,,PDF number and page identified; semantic proof pending
+20,,11,unassessed,,,,,,PDF number and page identified; semantic proof pending
+21,,11,unassessed,,,,,,PDF number and page identified; semantic proof pending
+22,,11,unassessed,,,,,,PDF number and page identified; semantic proof pending
+23,,11,unassessed,,,,,,PDF number and page identified; semantic proof pending
+24,,11,unassessed,,,,,,PDF number and page identified; semantic proof pending
+25,,11,unassessed,,,,,,PDF number and page identified; semantic proof pending
+26,,14,unassessed,,,,,,PDF number and page identified; semantic proof pending
+27,,14,unassessed,,,,,,PDF number and page identified; semantic proof pending
+28,,14,unassessed,,,,,,PDF number and page identified; semantic proof pending
+29,,14,unassessed,,,,,,PDF number and page identified; semantic proof pending
+30,,14,unassessed,,,,,,PDF number and page identified; semantic proof pending
+31,,14,unassessed,,,,,,PDF number and page identified; semantic proof pending
+32,,15,unassessed,,,,,,PDF number and page identified; semantic proof pending
+33,,15,unassessed,,,,,,PDF number and page identified; semantic proof pending
+34,,15,unassessed,,,,,,PDF number and page identified; semantic proof pending
+35,,15,unassessed,,,,,,PDF number and page identified; semantic proof pending
+36,,15,unassessed,,,,,,PDF number and page identified; semantic proof pending
+37,,15,unassessed,,,,,,PDF number and page identified; semantic proof pending
+38,,15,unassessed,,,,,,PDF number and page identified; semantic proof pending
+39,,16,unassessed,,,,,,PDF number and page identified; semantic proof pending
+40,,16,unassessed,,,,,,PDF number and page identified; semantic proof pending
+41,,16,unassessed,,,,,,PDF number and page identified; semantic proof pending
+42,,16,unassessed,,,,,,PDF number and page identified; semantic proof pending
+43,,16,unassessed,,,,,,PDF number and page identified; semantic proof pending
+44,,16,unassessed,,,,,,PDF number and page identified; semantic proof pending
+45,,17,unassessed,,,,,,PDF number and page identified; semantic proof pending
+46,,17,unassessed,,,,,,PDF number and page identified; semantic proof pending
+47,,17,unassessed,,,,,,PDF number and page identified; semantic proof pending
+48,,17,unassessed,,,,,,PDF number and page identified; semantic proof pending
+49,,18,unassessed,,,,,,PDF number and page identified; semantic proof pending
+50,,18,unassessed,,,,,,PDF number and page identified; semantic proof pending
+51,,18,unassessed,,,,,,PDF number and page identified; semantic proof pending
+52,,18,unassessed,,,,,,PDF number and page identified; semantic proof pending
+53,,18,unassessed,,,,,,PDF number and page identified; semantic proof pending
+54,,18,unassessed,,,,,,PDF number and page identified; semantic proof pending
+55,,18,unassessed,,,,,,PDF number and page identified; semantic proof pending
+56,,18,unassessed,,,,,,PDF number and page identified; semantic proof pending
+57,,19,unassessed,,,,,,PDF number and page identified; semantic proof pending
+58,,19,unassessed,,,,,,PDF number and page identified; semantic proof pending
+59,,19,unassessed,,,,,,PDF number and page identified; semantic proof pending
+60,,19,unassessed,,,,,,PDF number and page identified; semantic proof pending
+61,,20,unassessed,,,,,,PDF number and page identified; semantic proof pending
+62,,20,unassessed,,,,,,PDF number and page identified; semantic proof pending
+63,,20,unassessed,,,,,,PDF number and page identified; semantic proof pending
+64,,20,unassessed,,,,,,PDF number and page identified; semantic proof pending
+65,,20,unassessed,,,,,,PDF number and page identified; semantic proof pending
+66,,20,unassessed,,,,,,PDF number and page identified; semantic proof pending
+67,,21,unassessed,,,,,,PDF number and page identified; semantic proof pending
+68,,21,unassessed,,,,,,PDF number and page identified; semantic proof pending
+69,,21,unassessed,,,,,,PDF number and page identified; semantic proof pending
+70,,21,unassessed,,,,,,PDF number and page identified; semantic proof pending
+71,,21,unassessed,,,,,,PDF number and page identified; semantic proof pending
+72,,21,unassessed,,,,,,PDF number and page identified; semantic proof pending
+73,,22,unassessed,,,,,,PDF number and page identified; semantic proof pending
+74,,22,unassessed,,,,,,PDF number and page identified; semantic proof pending
+75,,22,unassessed,,,,,,PDF number and page identified; semantic proof pending
+76,,22,unassessed,,,,,,PDF number and page identified; semantic proof pending
+77,,22,unassessed,,,,,,PDF number and page identified; semantic proof pending
+78,,22,unassessed,,,,,,PDF number and page identified; semantic proof pending
+79,,23,unassessed,,,,,,PDF number and page identified; semantic proof pending
+80,,23,unassessed,,,,,,PDF number and page identified; semantic proof pending
+81,,23,unassessed,,,,,,PDF number and page identified; semantic proof pending
+82,,24,unassessed,,,,,,PDF number and page identified; semantic proof pending
+83,,24,unassessed,,,,,,PDF number and page identified; semantic proof pending
+84,,24,unassessed,,,,,,PDF number and page identified; semantic proof pending
+85,,24,unassessed,,,,,,PDF number and page identified; semantic proof pending
+86,,24,unassessed,,,,,,PDF number and page identified; semantic proof pending
+87,,24,unassessed,,,,,,PDF number and page identified; semantic proof pending
+88,,24,unassessed,,,,,,PDF number and page identified; semantic proof pending
+89,,24,unassessed,,,,,,PDF number and page identified; semantic proof pending
+90,,25,unassessed,,,,,,PDF number and page identified; semantic proof pending
+91,,25,unassessed,,,,,,PDF number and page identified; semantic proof pending
+92,,26,unassessed,,,,,,PDF number and page identified; semantic proof pending
+93,,26,unassessed,,,,,,PDF number and page identified; semantic proof pending
+94,,26,unassessed,,,,,,PDF number and page identified; semantic proof pending
+95,,26,unassessed,,,,,,PDF number and page identified; semantic proof pending
+96,,26,unassessed,,,,,,PDF number and page identified; semantic proof pending
+97,,26,unassessed,,,,,,PDF number and page identified; semantic proof pending
+98,,27,unassessed,,,,,,PDF number and page identified; semantic proof pending
+99,,27,unassessed,,,,,,PDF number and page identified; semantic proof pending
+100,,27,unassessed,,,,,,PDF number and page identified; semantic proof pending
+101,,27,unassessed,,,,,,PDF number and page identified; semantic proof pending
+102,,27,unassessed,,,,,,PDF number and page identified; semantic proof pending
+103,,27,unassessed,,,,,,PDF number and page identified; semantic proof pending
+104,,28,unassessed,,,,,,PDF number and page identified; semantic proof pending
+105,,28,unassessed,,,,,,PDF number and page identified; semantic proof pending
+106,,28,unassessed,,,,,,PDF number and page identified; semantic proof pending
+107,,28,unassessed,,,,,,PDF number and page identified; semantic proof pending
+108,,29,unassessed,,,,,,PDF number and page identified; semantic proof pending
+109,,29,unassessed,,,,,,PDF number and page identified; semantic proof pending
+110,,29,unassessed,,,,,,PDF number and page identified; semantic proof pending
+111,,29,unassessed,,,,,,PDF number and page identified; semantic proof pending
+112,,29,unassessed,,,,,,PDF number and page identified; semantic proof pending
+113,,29,unassessed,,,,,,PDF number and page identified; semantic proof pending
+114,,30,unassessed,,,,,,PDF number and page identified; semantic proof pending
+115,,30,unassessed,,,,,,PDF number and page identified; semantic proof pending
+116,,30,unassessed,,,,,,PDF number and page identified; semantic proof pending
+117,,30,unassessed,,,,,,PDF number and page identified; semantic proof pending
+118,,30,unassessed,,,,,,PDF number and page identified; semantic proof pending
+119,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+120,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+121,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+122,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+123,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+124,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+125,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+126,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+127,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+128,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+129,,31,unassessed,,,,,,PDF number and page identified; semantic proof pending
+130,,32,unassessed,,,,,,PDF number and page identified; semantic proof pending
+131,,32,unassessed,,,,,,PDF number and page identified; semantic proof pending
+132,,32,unassessed,,,,,,PDF number and page identified; semantic proof pending
+133,,32,unassessed,,,,,,PDF number and page identified; semantic proof pending
+134,,33,unassessed,,,,,,PDF number and page identified; semantic proof pending
+135,,33,unassessed,,,,,,PDF number and page identified; semantic proof pending
+136,,33,unassessed,,,,,,PDF number and page identified; semantic proof pending
+137,,33,unassessed,,,,,,PDF number and page identified; semantic proof pending
+138,,33,unassessed,,,,,,PDF number and page identified; semantic proof pending
+139,,33,unassessed,,,,,,PDF number and page identified; semantic proof pending
+140,,33,unassessed,,,,,,PDF number and page identified; semantic proof pending
+141,,34,unassessed,,,,,,PDF number and page identified; semantic proof pending
+142,,34,unassessed,,,,,,PDF number and page identified; semantic proof pending
+143,,34,unassessed,,,,,,PDF number and page identified; semantic proof pending
+144,,34,unassessed,,,,,,PDF number and page identified; semantic proof pending
+145,,34,unassessed,,,,,,PDF number and page identified; semantic proof pending
+146,,35,unassessed,,,,,,PDF number and page identified; semantic proof pending
+147,,35,unassessed,,,,,,PDF number and page identified; semantic proof pending
+148,,35,unassessed,,,,,,PDF number and page identified; semantic proof pending
+149,,35,unassessed,,,,,,PDF number and page identified; semantic proof pending
+150,,35,unassessed,,,,,,PDF number and page identified; semantic proof pending
+151,,35,unassessed,,,,,,PDF number and page identified; semantic proof pending
+152,,35,unassessed,,,,,,PDF number and page identified; semantic proof pending
+153,,36,unassessed,,,,,,PDF number and page identified; semantic proof pending
+154,,36,unassessed,,,,,,PDF number and page identified; semantic proof pending
+155,,36,unassessed,,,,,,PDF number and page identified; semantic proof pending
+156,,37,unassessed,,,,,,PDF number and page identified; semantic proof pending
+157,,37,unassessed,,,,,,PDF number and page identified; semantic proof pending
+158,,37,unassessed,,,,,,PDF number and page identified; semantic proof pending
+159,,37,unassessed,,,,,,PDF number and page identified; semantic proof pending
+160,,37,unassessed,,,,,,PDF number and page identified; semantic proof pending
+161,,37,unassessed,,,,,,PDF number and page identified; semantic proof pending
+162,,37,unassessed,,,,,,PDF number and page identified; semantic proof pending
+163,,37,unassessed,,,,,,PDF number and page identified; semantic proof pending
+164,,38,unassessed,,,,,,PDF number and page identified; semantic proof pending
+165,,38,unassessed,,,,,,PDF number and page identified; semantic proof pending
+166,,38,unassessed,,,,,,PDF number and page identified; semantic proof pending
+167,,38,unassessed,,,,,,PDF number and page identified; semantic proof pending
+168,,38,unassessed,,,,,,PDF number and page identified; semantic proof pending
+169,,38,unassessed,,,,,,PDF number and page identified; semantic proof pending
+170,,38,unassessed,,,,,,PDF number and page identified; semantic proof pending
+171,,38,unassessed,,,,,,PDF number and page identified; semantic proof pending
+172,,38,unassessed,,,,,,PDF number and page identified; semantic proof pending
+173,,39,unassessed,,,,,,PDF number and page identified; semantic proof pending
+174,,39,unassessed,,,,,,PDF number and page identified; semantic proof pending
+175,,39,unassessed,,,,,,PDF number and page identified; semantic proof pending
+176,,39,unassessed,,,,,,PDF number and page identified; semantic proof pending
+177,,39,unassessed,,,,,,PDF number and page identified; semantic proof pending
+178,,40,unassessed,,,,,,PDF number and page identified; semantic proof pending
+179,,40,unassessed,,,,,,PDF number and page identified; semantic proof pending
+180,,40,unassessed,,,,,,PDF number and page identified; semantic proof pending
+181,,40,unassessed,,,,,,PDF number and page identified; semantic proof pending
+182,,41,unassessed,,,,,,PDF number and page identified; semantic proof pending
+183,,41,unassessed,,,,,,PDF number and page identified; semantic proof pending
+184,,41,unassessed,,,,,,PDF number and page identified; semantic proof pending
+185,,41,unassessed,,,,,,PDF number and page identified; semantic proof pending
+186,,42,unassessed,,,,,,PDF number and page identified; semantic proof pending
+187,,42,unassessed,,,,,,PDF number and page identified; semantic proof pending
+188,,42,unassessed,,,,,,PDF number and page identified; semantic proof pending
+189,,42,unassessed,,,,,,PDF number and page identified; semantic proof pending
+190,,42,unassessed,,,,,,PDF number and page identified; semantic proof pending
+191,,43,unassessed,,,,,,PDF number and page identified; semantic proof pending
+192,,43,unassessed,,,,,,PDF number and page identified; semantic proof pending
+193,,43,unassessed,,,,,,PDF number and page identified; semantic proof pending
+194,,43,unassessed,,,,,,PDF number and page identified; semantic proof pending
+195,,43,unassessed,,,,,,PDF number and page identified; semantic proof pending
+196,,43,unassessed,,,,,,PDF number and page identified; semantic proof pending
+197,,44,unassessed,,,,,,PDF number and page identified; semantic proof pending
+198,,44,unassessed,,,,,,PDF number and page identified; semantic proof pending
+199,,44,unassessed,,,,,,PDF number and page identified; semantic proof pending
+200,,44,unassessed,,,,,,PDF number and page identified; semantic proof pending
+201,,44,unassessed,,,,,,PDF number and page identified; semantic proof pending
+202,,44,unassessed,,,,,,PDF number and page identified; semantic proof pending
+203,,44,unassessed,,,,,,PDF number and page identified; semantic proof pending
+204,,45,unassessed,,,,,,PDF number and page identified; semantic proof pending
+205,,45,unassessed,,,,,,PDF number and page identified; semantic proof pending
+206,,45,unassessed,,,,,,PDF number and page identified; semantic proof pending
+207,,45,unassessed,,,,,,PDF number and page identified; semantic proof pending
+208,,45,unassessed,,,,,,PDF number and page identified; semantic proof pending
+209,,46,unassessed,,,,,,PDF number and page identified; semantic proof pending
+210,,46,unassessed,,,,,,PDF number and page identified; semantic proof pending
+211,,46,unassessed,,,,,,PDF number and page identified; semantic proof pending
+212,,46,unassessed,,,,,,PDF number and page identified; semantic proof pending
+213,,47,unassessed,,,,,,PDF number and page identified; semantic proof pending
+214,,47,unassessed,,,,,,PDF number and page identified; semantic proof pending
+215,,47,unassessed,,,,,,PDF number and page identified; semantic proof pending
+216,,48,unassessed,,,,,,PDF number and page identified; semantic proof pending
+217,,48,unassessed,,,,,,PDF number and page identified; semantic proof pending
+218,,48,unassessed,,,,,,PDF number and page identified; semantic proof pending
+219,,48,unassessed,,,,,,PDF number and page identified; semantic proof pending
+220,,48,unassessed,,,,,,PDF number and page identified; semantic proof pending
+221,,48,unassessed,,,,,,PDF number and page identified; semantic proof pending
+222,,49,unassessed,,,,,,PDF number and page identified; semantic proof pending
+223,,49,unassessed,,,,,,PDF number and page identified; semantic proof pending
+224,,49,unassessed,,,,,,PDF number and page identified; semantic proof pending
+225,,49,unassessed,,,,,,PDF number and page identified; semantic proof pending
+226,,49,unassessed,,,,,,PDF number and page identified; semantic proof pending
+227,,49,unassessed,,,,,,PDF number and page identified; semantic proof pending
+228,,50,unassessed,,,,,,PDF number and page identified; semantic proof pending
+229,,50,unassessed,,,,,,PDF number and page identified; semantic proof pending
+230,,50,unassessed,,,,,,PDF number and page identified; semantic proof pending
+231,,50,unassessed,,,,,,PDF number and page identified; semantic proof pending
+232,,50,unassessed,,,,,,PDF number and page identified; semantic proof pending
+233,,50,unassessed,,,,,,PDF number and page identified; semantic proof pending
+234,,50,unassessed,,,,,,PDF number and page identified; semantic proof pending
+235,,51,unassessed,,,,,,PDF number and page identified; semantic proof pending
+236,,51,unassessed,,,,,,PDF number and page identified; semantic proof pending
+237,,51,unassessed,,,,,,PDF number and page identified; semantic proof pending
+238,,52,unassessed,,,,,,PDF number and page identified; semantic proof pending
+239,,52,unassessed,,,,,,PDF number and page identified; semantic proof pending
+240,,52,unassessed,,,,,,PDF number and page identified; semantic proof pending
+241,,52,unassessed,,,,,,PDF number and page identified; semantic proof pending
+242,,52,unassessed,,,,,,PDF number and page identified; semantic proof pending
+243,,53,unassessed,,,,,,PDF number and page identified; semantic proof pending
+244,,53,unassessed,,,,,,PDF number and page identified; semantic proof pending
+245,,53,unassessed,,,,,,PDF number and page identified; semantic proof pending
+246,,53,unassessed,,,,,,PDF number and page identified; semantic proof pending
+247,,53,unassessed,,,,,,PDF number and page identified; semantic proof pending
+248,,53,unassessed,,,,,,PDF number and page identified; semantic proof pending
+249,,53,unassessed,,,,,,PDF number and page identified; semantic proof pending
+250,,53,unassessed,,,,,,PDF number and page identified; semantic proof pending
+251,,53,unassessed,,,,,,PDF number and page identified; semantic proof pending
+252,,54,unassessed,,,,,,PDF number and page identified; semantic proof pending
+253,,55,unassessed,,,,,,PDF number and page identified; semantic proof pending
+254,,55,unassessed,,,,,,PDF number and page identified; semantic proof pending
+255,,55,unassessed,,,,,,PDF number and page identified; semantic proof pending
+256,,55,unassessed,,,,,,PDF number and page identified; semantic proof pending
+257,,55,unassessed,,,,,,PDF number and page identified; semantic proof pending
+258,,55,unassessed,,,,,,PDF number and page identified; semantic proof pending
+259,,55,unassessed,,,,,,PDF number and page identified; semantic proof pending
+260,,55,unassessed,,,,,,PDF number and page identified; semantic proof pending
+261,,55,unassessed,,,,,,PDF number and page identified; semantic proof pending
+262,,55,unassessed,,,,,,PDF number and page identified; semantic proof pending
+263,,56,unassessed,,,,,,PDF number and page identified; semantic proof pending
+264,,56,unassessed,,,,,,PDF number and page identified; semantic proof pending
+265,,56,unassessed,,,,,,PDF number and page identified; semantic proof pending
+266,,56,unassessed,,,,,,PDF number and page identified; semantic proof pending
+267,,56,unassessed,,,,,,PDF number and page identified; semantic proof pending
+268,,57,unassessed,,,,,,PDF number and page identified; semantic proof pending
+269,,57,unassessed,,,,,,PDF number and page identified; semantic proof pending
+270,,57,unassessed,,,,,,PDF number and page identified; semantic proof pending
+271,,57,unassessed,,,,,,PDF number and page identified; semantic proof pending
+272,,57,unassessed,,,,,,PDF number and page identified; semantic proof pending
+273,,60,unassessed,,,,,,PDF number and page identified; semantic proof pending
+274,,60,unassessed,,,,,,PDF number and page identified; semantic proof pending
+275,,60,unassessed,,,,,,PDF number and page identified; semantic proof pending
+276,,60,unassessed,,,,,,PDF number and page identified; semantic proof pending
+277,,60,unassessed,,,,,,PDF number and page identified; semantic proof pending
+278,,61,unassessed,,,,,,PDF number and page identified; semantic proof pending
+279,,61,unassessed,,,,,,PDF number and page identified; semantic proof pending
+280,,61,unassessed,,,,,,PDF number and page identified; semantic proof pending
+281,,61,unassessed,,,,,,PDF number and page identified; semantic proof pending
+282,,61,unassessed,,,,,,PDF number and page identified; semantic proof pending
+283,,62,unassessed,,,,,,PDF number and page identified; semantic proof pending
+284,,62,unassessed,,,,,,PDF number and page identified; semantic proof pending
+285,,63,unassessed,,,,,,PDF number and page identified; semantic proof pending
+286,,63,unassessed,,,,,,PDF number and page identified; semantic proof pending
+287,,63,unassessed,,,,,,PDF number and page identified; semantic proof pending
+288,,64,unassessed,,,,,,PDF number and page identified; semantic proof pending
+289,,64,unassessed,,,,,,PDF number and page identified; semantic proof pending
+290,,64,unassessed,,,,,,PDF number and page identified; semantic proof pending
+291,,65,unassessed,,,,,,PDF number and page identified; semantic proof pending
+292,,65,unassessed,,,,,,PDF number and page identified; semantic proof pending
+293,,65,unassessed,,,,,,PDF number and page identified; semantic proof pending
+294,,65,unassessed,,,,,,PDF number and page identified; semantic proof pending
+295,,65,unassessed,,,,,,PDF number and page identified; semantic proof pending
+296,,65,unassessed,,,,,,PDF number and page identified; semantic proof pending
+297,,65,unassessed,,,,,,PDF number and page identified; semantic proof pending
+298,,65,unassessed,,,,,,PDF number and page identified; semantic proof pending
+299,,65,unassessed,,,,,,PDF number and page identified; semantic proof pending
+300,,66,unassessed,,,,,,PDF number and page identified; semantic proof pending
+301,,66,unassessed,,,,,,PDF number and page identified; semantic proof pending
+302,,66,unassessed,,,,,,PDF number and page identified; semantic proof pending
+303,,66,unassessed,,,,,,PDF number and page identified; semantic proof pending
+304,,66,unassessed,,,,,,PDF number and page identified; semantic proof pending
+305,,66,unassessed,,,,,,PDF number and page identified; semantic proof pending
+306,,66,unassessed,,,,,,PDF number and page identified; semantic proof pending
+307,,67,unassessed,,,,,,PDF number and page identified; semantic proof pending
+308,,67,unassessed,,,,,,PDF number and page identified; semantic proof pending
+309,,67,unassessed,,,,,,PDF number and page identified; semantic proof pending
+310,,67,unassessed,,,,,,PDF number and page identified; semantic proof pending
+311,,67,unassessed,,,,,,PDF number and page identified; semantic proof pending
+312,,67,unassessed,,,,,,PDF number and page identified; semantic proof pending
+313,,67,unassessed,,,,,,PDF number and page identified; semantic proof pending
+314,,68,unassessed,,,,,,PDF number and page identified; semantic proof pending
+315,,68,unassessed,,,,,,PDF number and page identified; semantic proof pending
+316,,68,unassessed,,,,,,PDF number and page identified; semantic proof pending
+317,,69,unassessed,,,,,,PDF number and page identified; semantic proof pending
+318,,69,unassessed,,,,,,PDF number and page identified; semantic proof pending
+319,,69,unassessed,,,,,,PDF number and page identified; semantic proof pending
+320,,69,unassessed,,,,,,PDF number and page identified; semantic proof pending
+321,,70,unassessed,,,,,,PDF number and page identified; semantic proof pending
+322,,70,unassessed,,,,,,PDF number and page identified; semantic proof pending
+323,,70,unassessed,,,,,,PDF number and page identified; semantic proof pending
+324,,70,unassessed,,,,,,PDF number and page identified; semantic proof pending
+325,,70,unassessed,,,,,,PDF number and page identified; semantic proof pending
+326,,70,unassessed,,,,,,PDF number and page identified; semantic proof pending
+327,,70,unassessed,,,,,,PDF number and page identified; semantic proof pending
+328,,70,unassessed,,,,,,PDF number and page identified; semantic proof pending
+329,,71,unassessed,,,,,,PDF number and page identified; semantic proof pending
+330,,71,unassessed,,,,,,PDF number and page identified; semantic proof pending
+331,,71,unassessed,,,,,,PDF number and page identified; semantic proof pending
+332,,71,unassessed,,,,,,PDF number and page identified; semantic proof pending
+333,,73,unassessed,,,,,,PDF number and page identified; semantic proof pending
+334,,73,unassessed,,,,,,PDF number and page identified; semantic proof pending
+335,,73,unassessed,,,,,,PDF number and page identified; semantic proof pending
+336,,74,unassessed,,,,,,PDF number and page identified; semantic proof pending
+337,,74,unassessed,,,,,,PDF number and page identified; semantic proof pending
+338,,74,unassessed,,,,,,PDF number and page identified; semantic proof pending
+339,,74,unassessed,,,,,,PDF number and page identified; semantic proof pending
+340,,74,unassessed,,,,,,PDF number and page identified; semantic proof pending
+341,,74,unassessed,,,,,,PDF number and page identified; semantic proof pending
+342,,74,unassessed,,,,,,PDF number and page identified; semantic proof pending
+343,,75,unassessed,,,,,,PDF number and page identified; semantic proof pending
+344,,75,unassessed,,,,,,PDF number and page identified; semantic proof pending
+345,,75,unassessed,,,,,,PDF number and page identified; semantic proof pending
+346,,75,unassessed,,,,,,PDF number and page identified; semantic proof pending
+347,,75,unassessed,,,,,,PDF number and page identified; semantic proof pending
+348,,76,unassessed,,,,,,PDF number and page identified; semantic proof pending
+349,,77,unassessed,,,,,,PDF number and page identified; semantic proof pending
+350,,77,unassessed,,,,,,PDF number and page identified; semantic proof pending
+351,,77,unassessed,,,,,,PDF number and page identified; semantic proof pending
+352,,77,unassessed,,,,,,PDF number and page identified; semantic proof pending
+353,,77,unassessed,,,,,,PDF number and page identified; semantic proof pending
+354,,77,unassessed,,,,,,PDF number and page identified; semantic proof pending
+355,,77,unassessed,,,,,,PDF number and page identified; semantic proof pending
+356,,78,unassessed,,,,,,PDF number and page identified; semantic proof pending
+357,,78,unassessed,,,,,,PDF number and page identified; semantic proof pending
+358,,79,unassessed,,,,,,PDF number and page identified; semantic proof pending
+359,,79,unassessed,,,,,,PDF number and page identified; semantic proof pending
+360,,79,unassessed,,,,,,PDF number and page identified; semantic proof pending
+361,,79,unassessed,,,,,,PDF number and page identified; semantic proof pending
+362,,79,unassessed,,,,,,PDF number and page identified; semantic proof pending
+363,,79,unassessed,,,,,,PDF number and page identified; semantic proof pending
+364,,79,unassessed,,,,,,PDF number and page identified; semantic proof pending
+365,,80,unassessed,,,,,,PDF number and page identified; semantic proof pending
+366,,81,unassessed,,,,,,PDF number and page identified; semantic proof pending
+367,,81,unassessed,,,,,,PDF number and page identified; semantic proof pending
+368,,81,unassessed,,,,,,PDF number and page identified; semantic proof pending
+369,,81,unassessed,,,,,,PDF number and page identified; semantic proof pending
+370,,81,unassessed,,,,,,PDF number and page identified; semantic proof pending
+371,,81,unassessed,,,,,,PDF number and page identified; semantic proof pending
+372,,81,unassessed,,,,,,PDF number and page identified; semantic proof pending
+373,,82,unassessed,,,,,,PDF number and page identified; semantic proof pending
+374,,82,unassessed,,,,,,PDF number and page identified; semantic proof pending
+375,,82,unassessed,,,,,,PDF number and page identified; semantic proof pending
+376,,82,unassessed,,,,,,PDF number and page identified; semantic proof pending
+377,,82,unassessed,,,,,,PDF number and page identified; semantic proof pending
+378,,82,unassessed,,,,,,PDF number and page identified; semantic proof pending
+379,,82,unassessed,,,,,,PDF number and page identified; semantic proof pending
+380,,83,unassessed,,,,,,PDF number and page identified; semantic proof pending
+381,,83,unassessed,,,,,,PDF number and page identified; semantic proof pending
+382,,83,unassessed,,,,,,PDF number and page identified; semantic proof pending
+383,,83,unassessed,,,,,,PDF number and page identified; semantic proof pending
+384,,83,unassessed,,,,,,PDF number and page identified; semantic proof pending
+385,,84,unassessed,,,,,,PDF number and page identified; semantic proof pending
+386,,84,unassessed,,,,,,PDF number and page identified; semantic proof pending
+387,,84,unassessed,,,,,,PDF number and page identified; semantic proof pending
+388,,84,unassessed,,,,,,PDF number and page identified; semantic proof pending
+389,,84,unassessed,,,,,,PDF number and page identified; semantic proof pending
+390,,85,unassessed,,,,,,PDF number and page identified; semantic proof pending
+391,,85,unassessed,,,,,,PDF number and page identified; semantic proof pending
+392,,85,unassessed,,,,,,PDF number and page identified; semantic proof pending
+393,,85,unassessed,,,,,,PDF number and page identified; semantic proof pending
+394,,85,unassessed,,,,,,PDF number and page identified; semantic proof pending
+395,,86,unassessed,,,,,,PDF number and page identified; semantic proof pending
+396,,86,unassessed,,,,,,PDF number and page identified; semantic proof pending
+397,,86,unassessed,,,,,,PDF number and page identified; semantic proof pending
+398,,86,unassessed,,,,,,PDF number and page identified; semantic proof pending
+399,,87,unassessed,,,,,,PDF number and page identified; semantic proof pending
+400,,89,unassessed,,,,,,PDF number and page identified; semantic proof pending
+401,,89,unassessed,,,,,,PDF number and page identified; semantic proof pending
+402,,90,unassessed,,,,,,PDF number and page identified; semantic proof pending
+403,,90,unassessed,,,,,,PDF number and page identified; semantic proof pending
+404,,90,unassessed,,,,,,PDF number and page identified; semantic proof pending
+405,,90,unassessed,,,,,,PDF number and page identified; semantic proof pending
+406,,90,unassessed,,,,,,PDF number and page identified; semantic proof pending
+407,,90,unassessed,,,,,,PDF number and page identified; semantic proof pending
+408,,90,unassessed,,,,,,PDF number and page identified; semantic proof pending
+409,,91,unassessed,,,,,,PDF number and page identified; semantic proof pending
+410,,91,unassessed,,,,,,PDF number and page identified; semantic proof pending
+411,,91,unassessed,,,,,,PDF number and page identified; semantic proof pending
+412,,91,unassessed,,,,,,PDF number and page identified; semantic proof pending
+413,,91,unassessed,,,,,,PDF number and page identified; semantic proof pending
+414,,91,unassessed,,,,,,PDF number and page identified; semantic proof pending
+415,,92,unassessed,,,,,,PDF number and page identified; semantic proof pending
+416,,92,unassessed,,,,,,PDF number and page identified; semantic proof pending
+417,,92,unassessed,,,,,,PDF number and page identified; semantic proof pending
+418,,92,unassessed,,,,,,PDF number and page identified; semantic proof pending
+419,,92,unassessed,,,,,,PDF number and page identified; semantic proof pending
+420,,92,unassessed,,,,,,PDF number and page identified; semantic proof pending
+421,,92,unassessed,,,,,,PDF number and page identified; semantic proof pending
+422,,93,unassessed,,,,,,PDF number and page identified; semantic proof pending
+423,,93,unassessed,,,,,,PDF number and page identified; semantic proof pending
+424,,93,unassessed,,,,,,PDF number and page identified; semantic proof pending
+425,,93,unassessed,,,,,,PDF number and page identified; semantic proof pending
+426,,93,unassessed,,,,,,PDF number and page identified; semantic proof pending
+427,,93,unassessed,,,,,,PDF number and page identified; semantic proof pending
+428,,94,unassessed,,,,,,PDF number and page identified; semantic proof pending
+429,,94,unassessed,,,,,,PDF number and page identified; semantic proof pending
+430,,94,unassessed,,,,,,PDF number and page identified; semantic proof pending
+431,,94,unassessed,,,,,,PDF number and page identified; semantic proof pending
+432,,94,unassessed,,,,,,PDF number and page identified; semantic proof pending
+433,,94,unassessed,,,,,,PDF number and page identified; semantic proof pending
+434,,95,unassessed,,,,,,PDF number and page identified; semantic proof pending
+435,,95,unassessed,,,,,,PDF number and page identified; semantic proof pending
+436,,95,unassessed,,,,,,PDF number and page identified; semantic proof pending
+437,,95,unassessed,,,,,,PDF number and page identified; semantic proof pending
+438,,95,unassessed,,,,,,PDF number and page identified; semantic proof pending
+439,,96,unassessed,,,,,,PDF number and page identified; semantic proof pending
+440,,96,unassessed,,,,,,PDF number and page identified; semantic proof pending
+441,,96,unassessed,,,,,,PDF number and page identified; semantic proof pending
+442,,96,unassessed,,,,,,PDF number and page identified; semantic proof pending
+443,,96,unassessed,,,,,,PDF number and page identified; semantic proof pending
+444,,96,unassessed,,,,,,PDF number and page identified; semantic proof pending
+445,,97,unassessed,,,,,,PDF number and page identified; semantic proof pending
+446,,97,unassessed,,,,,,PDF number and page identified; semantic proof pending
+447,,97,unassessed,,,,,,PDF number and page identified; semantic proof pending
+448,,97,unassessed,,,,,,PDF number and page identified; semantic proof pending
+449,,97,unassessed,,,,,,PDF number and page identified; semantic proof pending
+450,,97,unassessed,,,,,,PDF number and page identified; semantic proof pending
+451,,97,unassessed,,,,,,PDF number and page identified; semantic proof pending
+452,,97,unassessed,,,,,,PDF number and page identified; semantic proof pending
+453,,97,unassessed,,,,,,PDF number and page identified; semantic proof pending
+454,,97,unassessed,,,,,,PDF number and page identified; semantic proof pending
+455,,98,unassessed,,,,,,PDF number and page identified; semantic proof pending
+456,,98,unassessed,,,,,,PDF number and page identified; semantic proof pending
+457,,98,unassessed,,,,,,PDF number and page identified; semantic proof pending
+458,,98,unassessed,,,,,,PDF number and page identified; semantic proof pending
+459,,98,unassessed,,,,,,PDF number and page identified; semantic proof pending
+460,,98,unassessed,,,,,,PDF number and page identified; semantic proof pending
+461,,98,unassessed,,,,,,PDF number and page identified; semantic proof pending
+462,,98,unassessed,,,,,,PDF number and page identified; semantic proof pending
+463,,98,unassessed,,,,,,PDF number and page identified; semantic proof pending
+464,,99,unassessed,,,,,,PDF number and page identified; semantic proof pending
+465,,99,unassessed,,,,,,PDF number and page identified; semantic proof pending
+466,,99,unassessed,,,,,,PDF number and page identified; semantic proof pending
+467,,99,unassessed,,,,,,PDF number and page identified; semantic proof pending
+468,,99,unassessed,,,,,,PDF number and page identified; semantic proof pending
+469,,99,unassessed,,,,,,PDF number and page identified; semantic proof pending
+470,,99,unassessed,,,,,,PDF number and page identified; semantic proof pending
+471,,99,unassessed,,,,,,PDF number and page identified; semantic proof pending
+472,,99,unassessed,,,,,,PDF number and page identified; semantic proof pending
+473,,99,unassessed,,,,,,PDF number and page identified; semantic proof pending
+474,,100,unassessed,,,,,,PDF number and page identified; semantic proof pending
+475,,100,unassessed,,,,,,PDF number and page identified; semantic proof pending
+476,,100,unassessed,,,,,,PDF number and page identified; semantic proof pending
+477,,100,unassessed,,,,,,PDF number and page identified; semantic proof pending
+478,,100,unassessed,,,,,,PDF number and page identified; semantic proof pending
+479,,100,unassessed,,,,,,PDF number and page identified; semantic proof pending
+480,,101,unassessed,,,,,,PDF number and page identified; semantic proof pending
+481,,101,unassessed,,,,,,PDF number and page identified; semantic proof pending
+482,,101,unassessed,,,,,,PDF number and page identified; semantic proof pending
+483,,101,unassessed,,,,,,PDF number and page identified; semantic proof pending
+484,,101,unassessed,,,,,,PDF number and page identified; semantic proof pending
+485,,101,unassessed,,,,,,PDF number and page identified; semantic proof pending
+486,,101,unassessed,,,,,,PDF number and page identified; semantic proof pending
+487,,101,unassessed,,,,,,PDF number and page identified; semantic proof pending
+488,,102,unassessed,,,,,,PDF number and page identified; semantic proof pending
+489,,102,unassessed,,,,,,PDF number and page identified; semantic proof pending
+490,,102,unassessed,,,,,,PDF number and page identified; semantic proof pending
+491,,102,unassessed,,,,,,PDF number and page identified; semantic proof pending
+492,,102,unassessed,,,,,,PDF number and page identified; semantic proof pending
+493,,103,unassessed,,,,,,PDF number and page identified; semantic proof pending
+494,,103,unassessed,,,,,,PDF number and page identified; semantic proof pending
+495,,103,unassessed,,,,,,PDF number and page identified; semantic proof pending
+496,,103,unassessed,,,,,,PDF number and page identified; semantic proof pending
+497,,104,unassessed,,,,,,PDF number and page identified; semantic proof pending
+498,,104,unassessed,,,,,,PDF number and page identified; semantic proof pending
+499,,104,unassessed,,,,,,PDF number and page identified; semantic proof pending
+500,,104,unassessed,,,,,,PDF number and page identified; semantic proof pending
+501,,104,unassessed,,,,,,PDF number and page identified; semantic proof pending
+502,,104,unassessed,,,,,,PDF number and page identified; semantic proof pending
+503,,105,unassessed,,,,,,PDF number and page identified; semantic proof pending
+504,,105,unassessed,,,,,,PDF number and page identified; semantic proof pending
+505,,105,unassessed,,,,,,PDF number and page identified; semantic proof pending
+506,,105,unassessed,,,,,,PDF number and page identified; semantic proof pending
+507,,106,unassessed,,,,,,PDF number and page identified; semantic proof pending
+508,,106,unassessed,,,,,,PDF number and page identified; semantic proof pending
+509,,106,unassessed,,,,,,PDF number and page identified; semantic proof pending
+510,,106,unassessed,,,,,,PDF number and page identified; semantic proof pending
+511,,106,unassessed,,,,,,PDF number and page identified; semantic proof pending
+512,,106,unassessed,,,,,,PDF number and page identified; semantic proof pending
+513,,107,unassessed,,,,,,PDF number and page identified; semantic proof pending
+514,,107,unassessed,,,,,,PDF number and page identified; semantic proof pending
+515,,107,unassessed,,,,,,PDF number and page identified; semantic proof pending
+516,,107,unassessed,,,,,,PDF number and page identified; semantic proof pending
+517,,107,unassessed,,,,,,PDF number and page identified; semantic proof pending
+518,,107,unassessed,,,,,,PDF number and page identified; semantic proof pending
+519,,107,unassessed,,,,,,PDF number and page identified; semantic proof pending
+520,,108,unassessed,,,,,,PDF number and page identified; semantic proof pending
+521,,108,unassessed,,,,,,PDF number and page identified; semantic proof pending
+522,,108,unassessed,,,,,,PDF number and page identified; semantic proof pending
+523,,108,unassessed,,,,,,PDF number and page identified; semantic proof pending
+524,,108,unassessed,,,,,,PDF number and page identified; semantic proof pending
+525,,108,unassessed,,,,,,PDF number and page identified; semantic proof pending
+526,,109,unassessed,,,,,,PDF number and page identified; semantic proof pending
+527,,109,unassessed,,,,,,PDF number and page identified; semantic proof pending
+528,,109,unassessed,,,,,,PDF number and page identified; semantic proof pending
+529,,109,unassessed,,,,,,PDF number and page identified; semantic proof pending
+530,,109,unassessed,,,,,,PDF number and page identified; semantic proof pending
+531,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+532,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+533,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+534,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+535,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+536,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+537,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+538,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+539,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+540,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+541,,110,unassessed,,,,,,PDF number and page identified; semantic proof pending
+542,,111,unassessed,,,,,,PDF number and page identified; semantic proof pending
+543,,111,unassessed,,,,,,PDF number and page identified; semantic proof pending
+544,,111,unassessed,,,,,,PDF number and page identified; semantic proof pending
+545,,111,unassessed,,,,,,PDF number and page identified; semantic proof pending
+546,,112,unassessed,,,,,,PDF number and page identified; semantic proof pending
+547,,112,unassessed,,,,,,PDF number and page identified; semantic proof pending
+548,,112,unassessed,,,,,,PDF number and page identified; semantic proof pending
+549,,113,unassessed,,,,,,PDF number and page identified; semantic proof pending
+550,,113,unassessed,,,,,,PDF number and page identified; semantic proof pending
+551,,113,unassessed,,,,,,PDF number and page identified; semantic proof pending
+552,,113,unassessed,,,,,,PDF number and page identified; semantic proof pending
+553,,113,unassessed,,,,,,PDF number and page identified; semantic proof pending
+554,,113,unassessed,,,,,,PDF number and page identified; semantic proof pending
+555,,114,unassessed,,,,,,PDF number and page identified; semantic proof pending
+556,,114,unassessed,,,,,,PDF number and page identified; semantic proof pending
+557,,115,unassessed,,,,,,PDF number and page identified; semantic proof pending
+558,,115,unassessed,,,,,,PDF number and page identified; semantic proof pending
+559,,115,unassessed,,,,,,PDF number and page identified; semantic proof pending
+560,,115,unassessed,,,,,,PDF number and page identified; semantic proof pending
+561,,115,unassessed,,,,,,PDF number and page identified; semantic proof pending
+562,,115,unassessed,,,,,,PDF number and page identified; semantic proof pending
+563,,115,unassessed,,,,,,PDF number and page identified; semantic proof pending
+564,,116,unassessed,,,,,,PDF number and page identified; semantic proof pending
+565,,116,unassessed,,,,,,PDF number and page identified; semantic proof pending
+566,,116,unassessed,,,,,,PDF number and page identified; semantic proof pending
+567,,116,unassessed,,,,,,PDF number and page identified; semantic proof pending
+568,,116,unassessed,,,,,,PDF number and page identified; semantic proof pending
+569,,116,unassessed,,,,,,PDF number and page identified; semantic proof pending
+570,,117,unassessed,,,,,,PDF number and page identified; semantic proof pending
+571,,117,unassessed,,,,,,PDF number and page identified; semantic proof pending
+572,,117,unassessed,,,,,,PDF number and page identified; semantic proof pending
+573,,118,unassessed,,,,,,PDF number and page identified; semantic proof pending
+574,,118,unassessed,,,,,,PDF number and page identified; semantic proof pending
+575,,118,unassessed,,,,,,PDF number and page identified; semantic proof pending
+576,,118,unassessed,,,,,,PDF number and page identified; semantic proof pending
+577,,118,unassessed,,,,,,PDF number and page identified; semantic proof pending
+578,,119,unassessed,,,,,,PDF number and page identified; semantic proof pending
+579,,119,unassessed,,,,,,PDF number and page identified; semantic proof pending
+580,,120,unassessed,,,,,,PDF number and page identified; semantic proof pending
+581,,120,unassessed,,,,,,PDF number and page identified; semantic proof pending
+582,,120,unassessed,,,,,,PDF number and page identified; semantic proof pending
+583,,120,unassessed,,,,,,PDF number and page identified; semantic proof pending
+584,,121,unassessed,,,,,,PDF number and page identified; semantic proof pending
+585,,121,unassessed,,,,,,PDF number and page identified; semantic proof pending
+586,,121,unassessed,,,,,,PDF number and page identified; semantic proof pending
+587,,121,unassessed,,,,,,PDF number and page identified; semantic proof pending
+588,,121,unassessed,,,,,,PDF number and page identified; semantic proof pending
+589,,122,unassessed,,,,,,PDF number and page identified; semantic proof pending
+590,,122,unassessed,,,,,,PDF number and page identified; semantic proof pending
+591,,122,unassessed,,,,,,PDF number and page identified; semantic proof pending
+592,,122,unassessed,,,,,,PDF number and page identified; semantic proof pending
+593,,122,unassessed,,,,,,PDF number and page identified; semantic proof pending
+594,,122,unassessed,,,,,,PDF number and page identified; semantic proof pending
+595,,122,unassessed,,,,,,PDF number and page identified; semantic proof pending
+596,,124,unassessed,,,,,,PDF number and page identified; semantic proof pending
+597,,124,unassessed,,,,,,PDF number and page identified; semantic proof pending
+598,,125,unassessed,,,,,,PDF number and page identified; semantic proof pending
+599,,125,unassessed,,,,,,PDF number and page identified; semantic proof pending
+600,,125,unassessed,,,,,,PDF number and page identified; semantic proof pending
+601,,125,unassessed,,,,,,PDF number and page identified; semantic proof pending
+602,,125,unassessed,,,,,,PDF number and page identified; semantic proof pending
+603,,126,unassessed,,,,,,PDF number and page identified; semantic proof pending
+604,,126,unassessed,,,,,,PDF number and page identified; semantic proof pending
+605,,126,unassessed,,,,,,PDF number and page identified; semantic proof pending
+606,,126,unassessed,,,,,,PDF number and page identified; semantic proof pending
+607,,126,unassessed,,,,,,PDF number and page identified; semantic proof pending
+608,,126,unassessed,,,,,,PDF number and page identified; semantic proof pending
+609,,127,unassessed,,,,,,PDF number and page identified; semantic proof pending
+610,,127,unassessed,,,,,,PDF number and page identified; semantic proof pending
+611,,127,unassessed,,,,,,PDF number and page identified; semantic proof pending
+612,,128,unassessed,,,,,,PDF number and page identified; semantic proof pending
+613,,128,unassessed,,,,,,PDF number and page identified; semantic proof pending
+614,,129,unassessed,,,,,,PDF number and page identified; semantic proof pending
+615,,129,unassessed,,,,,,PDF number and page identified; semantic proof pending
+616,,129,unassessed,,,,,,PDF number and page identified; semantic proof pending
+617,,129,unassessed,,,,,,PDF number and page identified; semantic proof pending
+618,,129,unassessed,,,,,,PDF number and page identified; semantic proof pending
+619,,130,unassessed,,,,,,PDF number and page identified; semantic proof pending
+620,,130,unassessed,,,,,,PDF number and page identified; semantic proof pending
+621,,130,unassessed,,,,,,PDF number and page identified; semantic proof pending
+622,,130,unassessed,,,,,,PDF number and page identified; semantic proof pending
+623,,131,unassessed,,,,,,PDF number and page identified; semantic proof pending
+624,,131,unassessed,,,,,,PDF number and page identified; semantic proof pending
+625,,131,unassessed,,,,,,PDF number and page identified; semantic proof pending
+626,,131,unassessed,,,,,,PDF number and page identified; semantic proof pending
+627,,132,unassessed,,,,,,PDF number and page identified; semantic proof pending
+628,,132,unassessed,,,,,,PDF number and page identified; semantic proof pending
+629,,132,unassessed,,,,,,PDF number and page identified; semantic proof pending
+630,,132,unassessed,,,,,,PDF number and page identified; semantic proof pending
+631,,132,unassessed,,,,,,PDF number and page identified; semantic proof pending
+632,,133,unassessed,,,,,,PDF number and page identified; semantic proof pending
+633,,133,unassessed,,,,,,PDF number and page identified; semantic proof pending
+634,,134,unassessed,,,,,,PDF number and page identified; semantic proof pending
+635,,134,unassessed,,,,,,PDF number and page identified; semantic proof pending
+636,,134,unassessed,,,,,,PDF number and page identified; semantic proof pending
+637,,134,unassessed,,,,,,PDF number and page identified; semantic proof pending
+638,,134,unassessed,,,,,,PDF number and page identified; semantic proof pending
+639,,134,unassessed,,,,,,PDF number and page identified; semantic proof pending
+640,,135,unassessed,,,,,,PDF number and page identified; semantic proof pending
+641,,135,unassessed,,,,,,PDF number and page identified; semantic proof pending
+642,,135,unassessed,,,,,,PDF number and page identified; semantic proof pending
+643,,136,unassessed,,,,,,PDF number and page identified; semantic proof pending
+644,,136,unassessed,,,,,,PDF number and page identified; semantic proof pending
+645,,136,unassessed,,,,,,PDF number and page identified; semantic proof pending
+646,eq:grav-chronometric-factor,137,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+647,eq:grav-action,138,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+648,eq:grav-lorentz-metric,138,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+649,eq:grav-charge,138,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+650,eq:grav-lorentz-constraint,138,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+651,eq:grav-lorentz-evolution,138,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+652,eq:grav-euclid-metric,138,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+653,eq:grav-euclid-constraint,138,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+654,eq:grav-polynomial,139,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+655,eq:grav-conformal-ode,139,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+656,eq:grav-weierstrass,139,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+657,eq:grav-g2,139,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+658,eq:grav-g3,139,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+659,eq:grav-discriminant,139,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+660,eq:grav-j,139,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+661,eq:grav-TL,139,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+662,eq:grav-TE,140,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+663,eq:grav-KL,140,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+664,eq:grav-KE,140,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+665,eq:grav-lem-halfperiod,140,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+666,eq:grav-lem-period,140,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+667,eq:grav-eq-scaled,140,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+668,eq:grav-eq-halfperiod,141,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+669,eq:grav-eq-limit,141,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+670,eq:grav-eq-r-limit,141,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+671,eq:grav-mordell-mapX,141,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+672,eq:grav-mordell-mapY,141,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+673,eq:grav-mordell-model,141,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+674,eq:grav-kramer-area,142,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+675,eq:grav-fermat-area,142,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+676,eq:grav-area-ratio,142,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+677,eq:grav-contact-jet,142,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+678,eq:grav-cm-kernel,142,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+679,eq:grav-division3-eq,143,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+680,eq:grav-division3-marked,143,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+681,eq:grav-isogenyX,143,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+682,eq:grav-isogenyY,143,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+683,eq:grav-kramer-triangle,143,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+684,eq:grav-mt-primitive,143,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+685,eq:grav-mt-value,143,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+686,eq:grav-mt-norm,144,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+687,eq:grav-mt-U,144,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+688,eq:grav-mt-disc,144,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+689,eq:grav-mt-identity,144,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+690,eq:grav-mt-j,144,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+691,eq:grav-mt-s,144,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+692,eq:grav-mt-area-j,144,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+693,eq:grav-mt-sum-j,144,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+694,eq:grav-mt-sum-s,144,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+695,eq:grav-witten-zeta,145,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+696,eq:grav-pf,145,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+697,eq:grav-hypL,145,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+698,eq:grav-hypE,145,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+699,eq:grav-pf-polynomial,145,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+700,eq:grav-pf-exact,145,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+701,eq:grav-period-j-asymptotic,146,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+702,eq:grav-wronskian,146,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+703,eq:grav-chronometric-threshold,146,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+704,eq:grav-hyp-connection,146,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+705,eq:grav-conn-A1,146,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+706,eq:grav-conn-A2,146,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+707,eq:grav-conn-product,146,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+708,eq:grav-legendre-j,147,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+709,eq:grav-marked-q,147,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+710,eq:grav-distance,147,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+711,eq:grav-distance-deriv,147,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+712,eq:grav-distance-int,147,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+713,eq:grav-distance-hyp,147,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+714,eq:grav-distance-crit,148,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+715,eq:grav-distance-exact,148,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+716,eq:grav-distance-deriv-hyp,148,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+717,eq:grav-distance-crit-constant,148,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+718,eq:grav-period-asymp2,148,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+719,eq:grav-distance-asymp2,148,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+720,eq:grav-E-distance,149,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+721,eq:grav-E-distance-c,149,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+722,eq:grav-E-distance-theta,149,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+723,eq:grav-E-distance-bound,149,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+724,eq:grav-static-radius,149,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+725,eq:grav-static-scalar,149,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+726,eq:grav-static-linear,150,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+727,eq:grav-static-linear-eta,150,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+728,eq:grav-homogeneous-operator,150,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+729,eq:grav-homogeneous-spectrum,150,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+730,eq:grav-fredholm-product,150,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+731,eq:grav-massive-det,150,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+732,eq:grav-signed-det,151,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+733,eq:grav-primed-det,151,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+734,eq:grav-cylinder,151,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+735,eq:grav-massive-velocity,152,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+736,eq:grav-tidal,152,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+737,eq:grav-hyd-deltoid,152,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+738,eq:grav-hyd-manning,154,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+739,eq:grav-hyd-isoperimetry,154,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+740,eq:grav-hyd-perimE,154,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+741,eq:grav-hyd-euler-vel,154,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+742,eq:grav-hyd-deltoid-vel,154,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+743,eq:grav-hyd-deficit-bound,155,unassessed,,,,,,Section 11 label mapped from ordered TeX equations; semantic proof pending
+744,,155,unassessed,,,,,,PDF number and page identified; semantic proof pending
+745,,155,unassessed,,,,,,PDF number and page identified; semantic proof pending
+746,,155,unassessed,,,,,,PDF number and page identified; semantic proof pending
+747,,155,unassessed,,,,,,PDF number and page identified; semantic proof pending
+748,,156,unassessed,,,,,,PDF number and page identified; semantic proof pending
+749,,156,unassessed,,,,,,PDF number and page identified; semantic proof pending
+750,,156,unassessed,,,,,,PDF number and page identified; semantic proof pending
+751,,156,unassessed,,,,,,PDF number and page identified; semantic proof pending
+752,,156,unassessed,,,,,,PDF number and page identified; semantic proof pending
+753,,156,unassessed,,,,,,PDF number and page identified; semantic proof pending
+754,,156,unassessed,,,,,,PDF number and page identified; semantic proof pending
+755,,156,unassessed,,,,,,PDF number and page identified; semantic proof pending
+756,,157,unassessed,,,,,,PDF number and page identified; semantic proof pending
+757,,158,unassessed,,,,,,PDF number and page identified; semantic proof pending
+758,,158,unassessed,,,,,,PDF number and page identified; semantic proof pending
