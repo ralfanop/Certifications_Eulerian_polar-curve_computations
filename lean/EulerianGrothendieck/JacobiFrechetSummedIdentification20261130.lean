@@ -64,8 +64,8 @@ theorem actual_integrandD_integrable (w : ℝ → R) (A : skewSpace R)
   refine Integrable.mono_enorm (f := integrandD w A) hm
     (integrandD_continuous w hw A).aestronglyMeasurable ?_
   filter_upwards [] with t
-  change ENNReal.ofReal ‖integrandD w A t‖ ≤ ENNReal.ofReal ‖‖w t‖ * |t|‖
-  rw [Real.norm_eq_abs,abs_of_nonneg (mul_nonneg (norm_nonneg _) (abs_nonneg _))]
+  rw [← ofReal_norm, ← ofReal_norm, Real.norm_eq_abs,
+    abs_of_nonneg (mul_nonneg (norm_nonneg _) (abs_nonneg _))]
   exact ENNReal.ofReal_le_ofReal (integrandD_bound w A t)
 
 private theorem integral_direction_apply (w : ℝ → R) (A X : skewSpace R)
