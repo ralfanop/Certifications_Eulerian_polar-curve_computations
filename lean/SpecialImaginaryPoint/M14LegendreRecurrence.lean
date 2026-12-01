@@ -96,7 +96,7 @@ theorem monomial_mem_boundedSpan (lam : ℝ) (N n : ℕ) (hn : n ≤ N) :
     have hq : q ∈ S := by
       rw [← sturmPolynomial_true_monomial_expansion q]
       exact Submodule.sum_mem S (fun k hk =>
-        Submodule.smul_mem S _ (ih k (hsmall k hk) (by omega)))
+        Submodule.smul_mem S _ (ih k (hsmall k hk) (Nat.le_trans (Nat.le_of_lt (hsmall k hk)) hn)))
     have he : (X : ℝ[X])^n = sturmMonicEigenCandidate lam n - q := by
       dsimp [q]
       abel
@@ -107,7 +107,7 @@ theorem polynomial_mem_boundedSpan (lam : ℝ) (N : ℕ) (p : ℝ[X])
     (hp : p.natDegree ≤ N) : p ∈ boundedSpan lam N := by
   rw [← sturmPolynomial_true_monomial_expansion p]
   exact Submodule.sum_mem _ (fun k hk => Submodule.smul_mem _ _
-    (monomial_mem_boundedSpan lam N k ((le_natDegree_of_mem_supp hk).trans hp)))
+    (monomial_mem_boundedSpan lam N k ((le_natDegree_of_mem_supp k hk).trans hp)))
 
 /-- Orthogonality against every polynomial of strictly smaller degree
 in the actual weighted L², not an abstract scalar family. -/
