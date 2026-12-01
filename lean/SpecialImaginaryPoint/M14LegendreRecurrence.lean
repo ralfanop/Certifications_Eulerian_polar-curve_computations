@@ -212,7 +212,7 @@ theorem residual_degree (n : ℕ) (hn : 0<n) : (residual n).natDegree < n := by
   have h : (residual n).natDegree ≤ n-1 := by
     apply natDegree_le_iff_coeff_eq_zero.mpr
     intro i hi
-    have hni : n≤i := by omega
+    have hni : n ≤ i := by omega
     unfold residual
     rw [coeff_sub,coeff_sub,coeff_smul,smul_eq_mul]
     have hx : (X*P (n+1)).coeff i = (P (n+1)).coeff (i-1) := by
@@ -223,14 +223,15 @@ theorem residual_degree (n : ℕ) (hn : 0<n) : (residual n).natDegree < n := by
     · have hprev : (P (n+1)).coeff (n-1) = sturmMonicCoeff (1/2) (n+1) 1 := by
         obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n≠0)
         simpa [Nat.add_assoc] using coeff_next_to_top j
-      rw [hprev,coeff_next_to_top,sturmMonicEigenCandidate_coeff_top,← actual_coefficient_difference,beta]
+      rw [hprev,coeff_next_to_top,sturmMonicEigenCandidate_coeff_top,mul_one,beta,
+        actual_coefficient_difference]
       ring
-    · rcases eq_or_lt_of_le (show n+1≤i by omega) with rfl|hgt'
+    · rcases eq_or_lt_of_le (show n+1 ≤ i by omega) with rfl|hgt'
       · rw [coeff_wrong_parity (1/2) (n+1) n (by omega),
           coeff_wrong_parity (1/2) (n+2) (n+1) (by omega),
           sturmMonicEigenCandidate_coeff_above (1/2) n _ (by omega)]
         ring
-      · rcases eq_or_lt_of_le (show n+2≤i by omega) with rfl|hgt''
+      · rcases eq_or_lt_of_le (show n+2 ≤ i by omega) with rfl|hgt''
         · simp [sturmMonicEigenCandidate_coeff_top,
             sturmMonicEigenCandidate_coeff_above (1/2) n _ (by omega)]
         · rw [sturmMonicEigenCandidate_coeff_above (1/2) (n+1) _ (by omega),
@@ -284,7 +285,10 @@ theorem norm_square_ratio (n : ℕ) :
     ‖v (n+1)‖^2=beta n*‖v n‖^2 := by
   have hr : L (X*P n) = (if n=0 then v 1 else v (n+1)+beta (n-1) • v (n-1)) := by
     cases n with
-    | zero => simp [P_zero,P_one]; rfl
+    | zero =>
+      simp only [P_zero,mul_one,if_pos rfl]
+      change L X = L (P 1)
+      rw [P_one]
     | succ n => simpa using monic_L2_recurrence n
   have h := multiply_X_inner_symm (1/2) (by norm_num) (P n) (P (n+1))
   change ⟪L (X*P n),v (n+1)⟫_ℝ=⟪v n,L (X*P (n+1))⟫_ℝ at h
@@ -336,7 +340,7 @@ theorem normalized_L2_recurrence (n : ℕ) :
   have he2 : (‖v (n+1)‖)⁻¹*beta n=jacobiAlpha n*(‖v n‖)⁻¹ := by
     rw [norm_ratio n,beta]
     field_simp
-  rw [he1,he2]
+  rw [he2,he1]
 
 #print axioms Manuscript14.LegendreRecurrence.P_zero
 #print axioms Manuscript14.LegendreRecurrence.P_one
