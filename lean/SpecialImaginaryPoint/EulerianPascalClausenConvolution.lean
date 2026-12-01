@@ -27,12 +27,12 @@ theorem latticeTrunc_coeff (N j : ℕ) (hj : j≤N) :
 
 theorem lattice_square_coeff_antidiagonal (N j : ℕ) (hj : j≤N) :
     (latticeTrunc N^2).coeff j =
-      ∑ a ∈ Finset.antidiagonal j,
+      ∑ a ∈ Finset.Nat.antidiagonal j,
         (Nat.centralBinom a.1:ℤ)^2*(Nat.centralBinom a.2:ℤ)^2 := by
   rw [pow_two,coeff_mul]
   apply Finset.sum_congr rfl
   intro a ha
-  have he := Finset.mem_antidiagonal.mp ha
+  have he := Finset.Nat.mem_antidiagonal.mp ha
   rw [latticeTrunc_coeff N a.1 (by omega),
     latticeTrunc_coeff N a.2 (by omega)]
 
