@@ -40,7 +40,7 @@ theorem eisenstein_inversion (k : ℕ) (z : ℂ) (hz : z ≠ 0) :
         rw [lattice_inversion z hz, mul_pow, inv_pow, mul_inv_rev, inv_inv]
         ring
     _ = ∑' p : ℤ × ℤ, z^k * (lattice z p^k)⁻¹ :=
-      rot.tsum_eq _
+      rot.tsum_eq (fun p : ℤ × ℤ => z^k * (lattice z p^k)⁻¹)
 
 theorem j_inversion (z : ℂ) (hz : z ≠ 0) :
     latticeJ (-1/z) = latticeJ z := by
@@ -67,8 +67,7 @@ theorem companion_j :
   have h : -(1:ℂ)/(Complex.I/(Real.sqrt 2 : ℂ)) =
       Complex.I*(Real.sqrt 2 : ℂ) := by
     field_simp [hi,hs]
-    rw [Complex.I_mul_I]
-    ring
+    rw [pow_two, Complex.I_mul_I]
   rw [← h]
   exact j_inversion _ (div_ne_zero hi hs)
 
