@@ -106,7 +106,11 @@ theorem lattice_eq_normalized (k : ℕ) (hk : 3 ≤ k) (z : ℍ) :
 
 theorem zeta_six : riemannZeta 6 = (Real.pi:ℂ)^6/945 := by
   have h := riemannZeta_two_mul_nat (k:=3) (by decide)
-  norm_num [bernoulli] at h ⊢
+  have h5 : bernoulli' 5 = 0 := bernoulli'_eq_zero_of_odd (by decide) (by decide)
+  have h6 : bernoulli' 6 = 1/42 := by
+    rw [bernoulli'_def]
+    norm_num [Finset.sum_range_succ,h5,Nat.choose]
+  norm_num [bernoulli,h6] at h ⊢
   linear_combination h
 
 theorem actual_g2 (z : ℍ) :
@@ -119,7 +123,9 @@ theorem actual_g2 (z : ℍ) :
 theorem actual_g3 (z : ℍ) :
     g3 z = (8/27:ℂ)*(Real.pi:ℂ)^6*E₆ z := by
   unfold g3
-  rw [lattice_eq_normalized 6 (by decide) z,zeta_six]
+  rw [lattice_eq_normalized 6 (by decide) z]
+  norm_num only [Nat.cast_ofNat]
+  rw [zeta_six]
   ring
 
 theorem actual_discriminant (z : ℍ) :
