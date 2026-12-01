@@ -28,7 +28,7 @@ theorem hessian_positive_quadratic (a b d x y : ℝ)
   rw [he]
   have hc : 0 < hessianDet a b d/a := div_pos hd ha
   by_cases hy : y = 0
-  · have hx : x ≠ 0 := hp.resolve_right hy
+  · have hx : x ≠ 0 := hp.resolve_right (fun h => h hy)
     simp [hy]
     exact mul_pos ha (sq_pos_of_ne_zero hx)
   · exact add_pos_of_nonneg_of_pos (by positivity)
