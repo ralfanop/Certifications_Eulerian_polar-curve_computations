@@ -127,7 +127,7 @@ theorem integrated_mag_commutator (h : ℝ) (a1 a2 : Plane → ℝ) (f : Field)
     mag h e2 a2 (mag h e1 a1 f) x) = _
   rw [mag_commutator_real h a1 a2 f ha1 ha2 hf x]
   have hnorm : star (f x)*f x = ((‖f x‖^2:ℝ):ℂ) := by
-    exact Complex.conj_mul' _
+    simpa only [Complex.star_def, Complex.ofReal_pow] using Complex.conj_mul' (f x)
   rw [← hnorm]
   ring
 
@@ -145,6 +145,7 @@ theorem magneticField_continuous (a1 a2 : Plane → ℝ)
   exact ((ha2.continuous_fderiv (by norm_num)).clm_apply continuous_const).sub
     ((ha1.continuous_fderiv (by norm_num)).clm_apply continuous_const)
 
+set_option maxHeartbeats 20000000 in
 theorem core_field_energy_lower (h : ℝ) (a1 a2 : Plane → ℝ) (f : Field)
     (ha1 : ContDiff ℝ 1 a1) (ha2 : ContDiff ℝ 1 a2) (hf : ContDiff ℝ 2 f)
     (hc : HasCompactSupport f) :
@@ -206,7 +207,7 @@ theorem half_time_trace_term {H : Type*} [NormedAddCommGroup H]
     (⟪v,(T.comp T) v⟫_ℂ).re=‖T v‖^2 := by
   have ha := ContinuousLinearMap.isSelfAdjoint_iff'.mp hT
   change (⟪v,T (T v)⟫_ℂ).re=_
-  rw [← ha, T.adjoint_inner_right]
+  rw [← ha, T.adjoint_inner_right, ha]
   exact inner_self_eq_norm_sq (𝕜:=ℂ) (T v)
 
 theorem half_time_trace_sum {H : Type*} [NormedAddCommGroup H]
