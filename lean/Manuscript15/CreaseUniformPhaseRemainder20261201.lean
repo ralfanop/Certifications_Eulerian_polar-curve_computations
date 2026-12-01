@@ -14,7 +14,7 @@ theorem cosh_uniform_bound (R x : ℝ) (hx : |x| ≤ R) :
     |Real.cosh x| ≤ Real.exp R := by
   have h1 : Real.exp x ≤ Real.exp R := Real.exp_le_exp.mpr ((le_abs_self x).trans hx)
   have h2 : Real.exp (-x) ≤ Real.exp R := Real.exp_le_exp.mpr ((neg_le_abs x).trans hx)
-  rw [abs_of_nonneg (Real.cosh_pos x).le,Real.cosh]
+  rw [abs_of_nonneg (Real.cosh_pos x).le,Real.cosh_eq]
   linarith
 
 theorem sinh_uniform_linear (R u : ℝ) (hu : |u| ≤ R) :
@@ -33,7 +33,7 @@ theorem sinh_uniform_linear (R u : ℝ) (hu : |u| ≤ R) :
 theorem cosh_uniform_quadratic (R u : ℝ) (hu : |u| ≤ R) :
     |Real.cosh u - 1| ≤ Real.exp R * |u|^2 := by
   let s : Set ℝ := Icc (-|u|) |u|
-  have hz : (0:ℝ) ∈ s := ⟨by positivity,abs_nonneg u⟩
+  have hz : (0:ℝ) ∈ s := ⟨neg_nonpos.mpr (abs_nonneg u),abs_nonneg u⟩
   have hx : u ∈ s := ⟨neg_abs_le u,le_abs_self u⟩
   have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
     (f := Real.cosh) (f' := Real.sinh) (s := s) (C := Real.exp R * |u|)
@@ -49,7 +49,7 @@ theorem cosh_uniform_quadratic (R u : ℝ) (hu : |u| ≤ R) :
 theorem sinh_uniform_cubic (R u : ℝ) (hu : |u| ≤ R) :
     |Real.sinh u-u| ≤ Real.exp R * |u|^3 := by
   let s : Set ℝ := Icc (-|u|) |u|
-  have hz : (0:ℝ) ∈ s := ⟨by positivity,abs_nonneg u⟩
+  have hz : (0:ℝ) ∈ s := ⟨neg_nonpos.mpr (abs_nonneg u),abs_nonneg u⟩
   have hx : u ∈ s := ⟨neg_abs_le u,le_abs_self u⟩
   have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
     (f := fun x : ℝ => Real.sinh x-x) (f' := fun x => Real.cosh x-1)
