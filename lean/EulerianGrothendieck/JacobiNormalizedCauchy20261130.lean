@@ -34,7 +34,9 @@ theorem taylor_const (A : Op) (n : ℕ) :
   | succ n =>
     simp only [taylor,iteratedDeriv_const,Nat.succ_ne_zero,if_false]
     change ((↑(n+1).factorial : ℂ)⁻¹) • (0:Op) = (0:Op)
-    exact smul_zero (M := Op) (((n+1).factorial:ℂ)⁻¹)
+    ext x k
+    change ((n+1).factorial:ℂ)⁻¹ * (0:ℂ) = 0
+    exact mul_zero _
 
 theorem taylor_congr (f g : ℂ → Op) (h : f =ᶠ[𝓝 0] g) (n : ℕ) :
     taylor f n = taylor g n := by
