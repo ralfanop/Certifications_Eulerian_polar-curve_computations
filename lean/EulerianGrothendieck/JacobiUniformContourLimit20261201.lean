@@ -364,7 +364,7 @@ theorem actual_coefficient_locally_uniform (u : Bonds) (jet : ℕ → ℕ → �
   rw [tendstoLocallyUniformlyOn_iff_forall_isCompact (spectrum.isOpen_resolventSet (J u))]
   intro K hK hc
   have hcont : ContinuousOn (fun z => ‖resolvent (J u) z‖) K :=
-    (fun z hz => (actual_resolvent_holomorphic (J u) z (hK hz)).continuousAt.continuousWithinAt).norm
+    fun z hz => (actual_resolvent_holomorphic (J u) z (hK hz)).continuousAt.norm.continuousWithinAt
   obtain ⟨C,hC⟩ := (hc.image_of_continuousOn hcont).bddAbove
   apply actual_coefficient_uniform_on u jet n k l K (max C 0) (le_max_right _ _) hK
   intro z hz
@@ -373,7 +373,7 @@ theorem actual_coefficient_locally_uniform (u : Bonds) (jet : ℕ → ℕ → �
 theorem full_coefficient_holomorphic (u : Bonds) (jet : ℕ → ℕ → ℝ) (n : ℕ) (k l : ℤ) :
     AnalyticOnNhd ℂ (fun z => fullCoefficient (resolvent (J u) z) jet l n k)
       (resolventSet ℂ (J u)) := by
-  have hS := spectrum.isOpen_resolventSet (J u)
+  have hS : IsOpen (resolventSet ℂ (J u)) := spectrum.isOpen_resolventSet (J u)
   apply DifferentiableOn.analyticOnNhd _ hS
   apply (actual_coefficient_locally_uniform u jet n k l).differentiableOn _ hS
   exact Eventually.of_forall (fun R z hz =>
