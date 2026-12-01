@@ -37,12 +37,12 @@ jobs:
           s=Path('/tmp/eq35-modular-invariance.log').read_text()
           expected=re.findall(r'^#print axioms (\S+)$',Path('SpecialImaginaryPoint/M14ModularInvariance.lean').read_text(),re.M)
           a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
-          assert len(expected)==len(set(expected))==len(a)==4
+          assert len(expected)==len(set(expected))==len(a)==13
           assert {n for n,_ in a}==set(expected)
           assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
           for n,ax in a:
               assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
-          print('4/4 declarations audited')
+          print('13/13 declarations audited')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
