@@ -68,7 +68,7 @@ theorem cutBond_pair_bound (u : Bonds) (jet : ℕ → ℕ → ℝ) (N q R d : �
       (cap jet N*radius m (d+1))^q := by
   by_cases hz : q=0
   · subst q
-    simp only [cutBond,if_pos rfl,pow_zero]
+    change |u.1 m| + |u.1 (m+1)| ≤ 1
     rw [abs_of_nonneg (u.2 m).1,abs_of_nonneg (u.2 (m+1)).1]
     linarith [(u.2 m).2,(u.2 (m+1)).2]
   have h1 : 1+ |(m:ℝ)| ≤ radius m (d+1) := by unfold radius; linarith [(Nat.cast_nonneg (d+1) : (0:ℝ) ≤ (d+1:ℕ))]
@@ -205,7 +205,10 @@ theorem cutoffTerm_bound (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n : ℕ) (x 
       mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) ha _) h (norm_nonneg _) (by positivity)
     _  ≤  a^(d+1)*((cap jet n*(1+ |(m:ℝ)|)*((d:ℝ)+1))^n*((d:ℝ)+1)^n*‖x‖) := by
       gcongr
-    _ = _ := by push_cast; rw [mul_pow, pow_mul]; ring
+    _ = _ := by
+      push_cast
+      rw [show 2*n=n+n by omega, pow_add, mul_pow]
+      ring
 
 theorem cutoffTerm_tendsto (u : Bonds) (jet : ℕ → ℕ → ℝ) (n : ℕ) (x : H) (m : ℤ) (z : ℂ) (d : ℕ) :
     Tendsto (fun R : ℕ => cutoffTerm u jet R n x m z d) atTop
@@ -271,7 +274,9 @@ theorem operator_coeff_bound (u : Bonds) (jet : ℕ → ℕ → ℝ) (R N d n : 
   | zero =>
     by_cases h : n=0
     · subst n
-      simpa [cutoffPowerCoeff] using (norm_one_le : ‖(1:Op)‖ ≤ 1)
+      simp only [cutoffPowerCoeff,if_pos rfl,pow_zero,mul_one]
+      change ‖(ContinuousLinearMap.id ℂ H : Op)‖ ≤ 1
+      exact ContinuousLinearMap.opNorm_le_bound _ (by norm_num) (by intro x; simp)
     · simp [cutoffPowerCoeff,h,zero_pow h]
   | succ d ih =>
     let C := opCap u jet R N
@@ -334,6 +339,7 @@ theorem opTerm_zero (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n : ℕ) (z : ℂ
   by_cases h : n=0
   · simp [opTerm,cutoffPowerCoeff,h]
   · simp only [opTerm,cutoffPowerCoeff,h,if_false,pow_one]
+    change (z⁻¹ : ℂ) • (0 : Op) = 0
     exact smul_zero _
 
 theorem opTerm_succ (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n d : ℕ) (z : ℂ) :
@@ -359,22 +365,23 @@ theorem operatorSeries_equation (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n : �
   rw [← he]
   congr 1
   simp_rw [opTerm_succ]
-  have hsum : Summable (fun d : ℕ => ∑ q ∈ range (n+1),
+  have hsum (q : ℕ) : Summable (fun d : ℕ =>
       cutoffStep u jet q R * opTerm u jet R (n-q) z d) :=
-    summable_finsetSum _ (fun q _ => (opTerm_summable u jet R (n-q) z hz).mul_left (cutoffStep u jet q R))
-  have hsmul : (∑' d : ℕ, z⁻¹ • ∑ q ∈ range (n+1),
-      cutoffStep u jet q R * opTerm u jet R (n-q) z d) =
-      z⁻¹ • (∑' d : ℕ, ∑ q ∈ range (n+1),
-      cutoffStep u jet q R * opTerm u jet R (n-q) z d) := by
-    first | exact tsum_const_smul _ _ | exact tsum_const_smul _ | exact?
-  rw [hsmul]
+    (opTerm_summable u jet R (n-q) z hz).mul_left _
+  have hfinite (F : Finset ℕ) :
+      HasSum (fun d : ℕ => ∑ q ∈ F,
+        cutoffStep u jet q R * opTerm u jet R (n-q) z d)
+      (∑ q ∈ F, cutoffStep u jet q R * ∑' d, opTerm u jet R (n-q) z d) := by
+    induction F using Finset.induction_on with
+    | empty => simp
+    | @insert q F hq ih =>
+      simp only [Finset.sum_insert hq]
+      have hqsum := (hsum q).hasSum
+      rw [(opTerm_summable u jet R (n-q) z hz).tsum_mul_left] at hqsum
+      exact hqsum.add ih
+  rw [tsum_const_smul'' z⁻¹]
   congr 1
-  rw [tsum_finsetSum]
-  · apply Finset.sum_congr rfl
-    intro q hq
-    exact (opTerm_summable u jet R (n-q) z hz).tsum_mul_left _
-  · intro q hq
-    exact (opTerm_summable u jet R (n-q) z hz).mul_left _
+  exact (hfinite (range (n+1))).tsum_eq
 
 theorem operatorSeries_zero (u : Bonds) (jet : ℕ → ℕ → ℝ) (R : ℕ) (z : ℂ)
     (hz : 1<‖z‖) :
