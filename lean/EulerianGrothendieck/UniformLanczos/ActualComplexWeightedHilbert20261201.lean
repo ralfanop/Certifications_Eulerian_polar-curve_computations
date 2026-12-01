@@ -212,12 +212,12 @@ theorem complex_matrix_column (M : ℕ) [Fact (4 ≤ M)] (i j : ℕ) :
   · subst i
     rw [complex_matrix_adjacent]
     push_cast
-    simp
+    simp [show j ≠ j+1+1 by omega]
   by_cases h2 : j=i+1
   · subst j
     rw [complex_matrix_symmetric,complex_matrix_adjacent]
     push_cast
-    simp
+    simp [show ¬ (j = j+1+1) from by omega, show ¬ (i = i+1+1) from by omega]
   rw [if_neg h1,if_neg h2,add_zero]
   rcases lt_trichotomy i j with h|h|h
   · rw [complex_matrix_symmetric]
@@ -235,7 +235,13 @@ theorem complex_jacobi_apply (M : ℕ) [Fact (4 ≤ M)]
         (actualBond M ((i:ℤ)+1):ℂ)*x (i+1) := by
   have hx := lp.hasSum_single (by norm_num : (2:ENNReal) ≠ ⊤) x
   have hT := hx.mapL (complexJacobi M)
-  have he := hT.mapL (lp.evalCLM ℂ (fun _ : ℕ => ℂ) 2 i)
+  let ev : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] ℂ :=
+    LinearMap.mkContinuous
+      { toFun := fun y => y i
+        map_add' := by intro a b; rfl
+        map_smul' := by intro c y; rfl } 1
+      (by intro y; simpa using lp.norm_apply_le_norm (by norm_num : (2:ENNReal) ≠ 0) y i)
+  have he := hT.mapL ev
   have hsingle (j : ℕ) :
       complexJacobi M (lp.single 2 j (x j)) i =
         x j * ((if i=j+1 then (actualBond M (i:ℤ):ℂ) else 0) +
@@ -255,13 +261,13 @@ theorem complex_jacobi_apply (M : ℕ) [Fact (4 ≤ M)]
   by_cases hi : i=0
   · subst i
     simp [actualBond, mul_add, tsum_ite_eq', eq_comm]
-  · have hi' : 0<i := Nat.pos_of_ne_zero hi
+  · have hi' : 0 < i := Nat.pos_of_ne_zero hi
     have heq : ∀ j : ℕ, (if i=j+1 then (actualBond M (i:ℤ):ℂ) else 0) =
         (if j=i-1 then (actualBond M (i:ℤ):ℂ) else 0) := by
       intro j
       by_cases h : i=j+1
       · simp [h]
-      · rw [if_neg h,if_neg (by omega : j≠i-1)]
+      · rw [if_neg h,if_neg (by omega : j ≠ i-1)]
     simp_rw [heq,mul_add,mul_ite,mul_zero]
     rw [tsum_add]
     · simp [tsum_ite_eq',mul_comm]
