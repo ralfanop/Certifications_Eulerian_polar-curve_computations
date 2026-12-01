@@ -44,7 +44,11 @@ theorem complex_decomposition (M : ℕ) (v : ComplexH M) :
 
 theorem complex_inner_real (M : ℕ) (v w : WeightedH M) :
     ⟪realEmbed M v, realEmbed M w⟫_ℂ = (⟪v,w⟫_ℝ:ℂ) := by
-  rw [MeasureTheory.L2.inner_def,MeasureTheory.L2.inner_def,← integral_ofReal]
+  rw [MeasureTheory.L2.inner_def,MeasureTheory.L2.inner_def]
+  have he : (∫ x : supportInterval, ((⟪v x,w x⟫_ℝ):ℂ) ∂weightedMeasure M) =
+      ((∫ x : supportInterval, ⟪v x,w x⟫_ℝ ∂weightedMeasure M):ℂ) :=
+    integral_ofReal
+  rw [← he]
   apply integral_congr_ae
   filter_upwards [realEmbed_ae M v,realEmbed_ae M w] with x h1 h2
   rw [h1,h2]
