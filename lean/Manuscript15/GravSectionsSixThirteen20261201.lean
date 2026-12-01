@@ -18,7 +18,11 @@ theorem isogeny_affine (u v : ℝ) (hu : u ≠ 0) (hv : v^2=u^3+1) :
   have he : v^2*(u^3-8)^2=(u^3+4)^3-27*u^6 := by
     rw [hv]
     ring
-  field_simp [hu] <;> linear_combination he
+  calc
+    (v*(u^3-8)/u^3)^2 = (v^2*(u^3-8)^2)/u^6 := by
+      field_simp [hu] <;> ring
+    _ = ((u^3+4)^3-27*u^6)/u^6 := by rw [he]
+    _ = ((u^3+4)/u^2)^3-27 := by field_simp [hu] <;> ring
 
 theorem isogeny_marked_image : isogX 2=3 ∧ isogY 2 3=0 := by
   norm_num [isogX,isogY]
