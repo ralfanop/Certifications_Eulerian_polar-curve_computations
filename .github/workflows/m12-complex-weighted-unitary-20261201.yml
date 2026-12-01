@@ -47,7 +47,7 @@ jobs:
           assert 'sorryAx' not in log and 'Lean.ofReduceBool' not in log
           assert not re.search(r'\.lean:\d+:\d+: error',log)
           names=re.findall(r'^#print axioms (\S+)$',src,re.M)
-          assert len(names)==19 and len(set(names))==19
+          assert len(names)==22 and len(set(names))==22
           for name in names:
               m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",log)
               if m:
