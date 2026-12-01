@@ -6,7 +6,7 @@ def zeta3 : ℂ := (-1 + Complex.I * (Real.sqrt 3 : ℂ))/2
 
 theorem cm_norm : (1-zeta3)*star (1-zeta3)=3 := by
   have hs : (Real.sqrt 3)^2 = 3 := Real.sq_sqrt (by norm_num)
-  apply Complex.ext < ;> simp [zeta3, Complex.mul_re, Complex.mul_im] < ;> nlinarith
+  apply Complex.ext <;> simp [zeta3, Complex.mul_re, Complex.mul_im] <;> nlinarith
 
 theorem cm_kernel_coordinate (w : ℂ) :
     (1-zeta3)*(2*w*((3+Complex.I*(Real.sqrt 3 : ℂ))/6))=2*w := by
@@ -42,14 +42,14 @@ theorem primitive_scaling (k m n : ℝ) (hk : k ≠ 0) (hm : 0 < m) (hn : 0 < n)
   unfold D
   have h : k*m+k*n=k*(m+n) := by ring
   rw [h]
-  field_simp [hk,hm.ne',hn.ne',hs] < ;> ring
+  field_simp [hk,hm.ne',hn.ne',hs] <;> ring
 
 theorem area_modular (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
     j m n/(512*(Q m n)^3)=1/(2*D m n) := by
   have hq : Q m n ≠ 0 := by unfold Q; positivity
   have hd : D m n ≠ 0 := by unfold D; positivity
   unfold j
-  field_simp [hq,hd] < ;> ring
+  field_simp [hq,hd] <;> ring
 
 theorem summand_bound (m n : ℝ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
     1/D m n ≤ 1/(m^2*n^2) := by
@@ -66,7 +66,7 @@ theorem su3_dimension_inverse_square (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
     1/(m*n*(m+n)/2)^2=4/D m n := by
   have hs : m+n ≠ 0 := by positivity
   unfold D
-  field_simp [hm.ne',hn.ne',hs] < ;> ring
+  field_simp [hm.ne',hn.ne',hs] <;> ring
 end Manuscript15.GravCMandMT20261201
 
 #print axioms Manuscript15.GravCMandMT20261201.cm_norm
