@@ -19,7 +19,7 @@ theorem coeff_next_to_top (n : ℕ) :
     apply Finset.mem_range.mpr
     omega)]
   · have he : n = n+2-2*1 := by omega
-    simp [he]
+    simp only [if_pos he, if_pos he.symm]
   · intro k hk hk1
     have hk' := Finset.mem_range.mp hk
     have hn : n ≠ n+2-2*k := by omega
@@ -29,6 +29,7 @@ theorem first_lower_coeff (n : ℕ) :
     sturmMonicCoeff (1/2) (n+1) 1 =
       -((n:ℝ)+1)*(n:ℝ)/(2*(2*(n:ℝ)+1)) := by
   unfold sturmMonicCoeff
+  simp only [sturmMonicCoeff_zero]
   push_cast
   have hd : (2*(n:ℝ)+1) ≠ 0 := by positivity
   field_simp [hd] <;> ring
