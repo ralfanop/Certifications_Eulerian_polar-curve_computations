@@ -44,7 +44,7 @@ theorem sinh_cubic_fifth (R u : ℝ) (hu : |u| ≤ R) :
   intro x
   convert (Real.hasDerivAt_sinh x).sub
     ((hasDerivAt_id x).add ((hasDerivAt_pow 3 x).div_const 6)) using 1 <;>
-    norm_num <;> ring
+    (try funext y) <;> simp only [Pi.sub_apply, id_eq] <;> norm_num <;> ring
 
 theorem cosh_quartic_sixth (R u : ℝ) (hu : |u| ≤ R) :
     |Real.cosh u-(1+u^2/2+u^4/24)| ≤ Real.exp R*|u|^6 := by
@@ -113,15 +113,15 @@ theorem actual_phase_cos_comparison (K k u : ℝ)
     (mul_le_mul_of_nonneg_right hkK (abs_nonneg u))
   have hp5 : |u|^5 ≤ |u| := by
     calc
-      _ = |u|*|u|^4 := by ring
-      _ ≤ |u|*(1:ℝ)^4 := by gcongr
+      _ = |u| * |u|^4 := by ring
+      _ ≤ |u| * (1:ℝ)^4 := by gcongr
       _ = _ := by ring
   have hp : |p| ≤ (K+c)*|u| := by
     calc
       |p| = |phase k u-(phase k u-p)| := by congr 1 <;> ring
-      _ ≤ |phase k u|+|phase k u-p| := abs_sub _ _
-      _ ≤ K*|u|+c*|u|^5 := add_le_add hq hE
-      _ ≤ K*|u|+c*|u| := add_le_add_left (mul_le_mul_of_nonneg_left hp5 hc) _
+      _ ≤ |phase k u| + |phase k u-p| := abs_sub _ _
+      _ ≤ K*|u| + c*|u|^5 := add_le_add hq hE
+      _ ≤ K*|u| + c*|u| := add_le_add_left (mul_le_mul_of_nonneg_left hp5 hc) _
       _ = _ := by ring
   have hq' : |phase k u| ≤ (K+c)*|u| :=
     hq.trans (mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg u))
