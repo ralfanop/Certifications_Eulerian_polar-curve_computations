@@ -238,7 +238,13 @@ theorem square_ode_unique (f g : PS) (hf : squareOp f=0) (hg : squareOp g=0)
 theorem formal_clausen : fSeries^2=T hSeries := by
   apply square_ode_unique _ _ (square_ode fSeries f_ode) pulled_square_ode
   simp only [pow_two,PowerSeries.coeff_zero_eq_constantCoeff_apply,map_mul,T,coe_substAlgHom]
-  rw [PowerSeries.constantCoeff_subst_of_constantCoeff_zero (by simp [substArg,A])]
+  have hsub : PowerSeries.constantCoeff (hSeries.subst substArg) = PowerSeries.constantCoeff hSeries := by
+    change MvPowerSeries.constantCoeff (hSeries.subst substArg) = PowerSeries.constantCoeff hSeries
+    rw [PowerSeries.constantCoeff_subst_of_constantCoeff_zero (by
+      change PowerSeries.constantCoeff substArg = 0
+      simp [substArg,A])]
+    simp
+  rw [hsub]
   simp [← PowerSeries.coeff_zero_eq_constantCoeff_apply,fSeries,hSeries,cubeCoeff,
     Manuscript14PascalComplexPeriod.coeff_complex_formula,Nat.centralBinom]
 
