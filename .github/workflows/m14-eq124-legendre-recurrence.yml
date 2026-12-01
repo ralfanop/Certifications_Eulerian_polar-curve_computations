@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
-          lake build +GegenbauerFock.UltrasphericalSturmLiouvilleMonicPolynomialSpan +GegenbauerFock.UltrasphericalSturmLiouvilleMonicRealOrthogonality
+          lake build +GegenbauerFock.UltrasphericalSturmLiouvilleMonicPolynomialSpan +GegenbauerFock.UltrasphericalSturmLiouvilleMonicRealOrthogonality +GegenbauerFock.UltrasphericalSturmLiouvilleMonicRealL2HilbertBasis
           lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/M14ElementaryEquations.olean SpecialImaginaryPoint/M14ElementaryEquations.lean
           lake env lean SpecialImaginaryPoint/M14LegendreRecurrence.lean 2>&1 | tee /tmp/eq124-legendre.log
           python - <<'PY'
@@ -39,12 +39,12 @@ jobs:
           s=Path('/tmp/eq124-legendre.log').read_text()
           expected=re.findall(r'^#print axioms (\S+)$',Path('SpecialImaginaryPoint/M14LegendreRecurrence.lean').read_text(),re.M)
           a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
-          assert len(expected)==len(set(expected))==len(a)==11
+          assert len(expected)==len(set(expected))==len(a)==21
           assert {n for n,_ in a}==set(expected)
           assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
           for n,ax in a:
               assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
-          print('11/11 Legendre coefficient and degree-bound declarations audited')
+          print('21/21 Legendre coefficient and degree-bound declarations audited')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
