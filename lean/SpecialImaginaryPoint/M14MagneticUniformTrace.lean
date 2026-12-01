@@ -25,9 +25,16 @@ theorem oscillator_uniform_scalar (t k h b : ℝ)
   have hle : t*Real.sqrt (k/2) ≤ t*Real.sqrt ((1-h)*k) :=
     mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hrad) ht.le
   have hs : 0 < Real.sinh (t*Real.sqrt (k/2)) := Real.sinh_pos_iff.mpr hx
-  have hsle := Real.strictMono_sinh.monotone hle
+  have hsle : Real.sinh (t*Real.sqrt (k/2)) ≤
+      Real.sinh (t*Real.sqrt ((1-h)*k)) := by
+    rw [Real.sinh_eq, Real.sinh_eq]
+    have hplus := Real.exp_le_exp.mpr hle
+    have hminus := Real.exp_le_exp.mpr (neg_le_neg hle)
+    linarith
   have hd : 4*(Real.sinh (t*Real.sqrt (k/2)))^2 ≤
-      4*(Real.sinh (t*Real.sqrt ((1-h)*k)))^2 := by nlinarith
+      4*(Real.sinh (t*Real.sqrt ((1-h)*k)))^2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hsle)
+      (show 0 ≤ Real.sinh (t*Real.sqrt ((1-h)*k)) + Real.sinh (t*Real.sqrt (k/2)) by linarith)]
   exact div_le_div_of_nonneg_left (Real.exp_pos _).le (by positivity) hd
 
 theorem oscillator_shifted_uniform (t k h b : ℝ)
