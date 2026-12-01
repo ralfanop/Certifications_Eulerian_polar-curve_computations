@@ -104,3 +104,27 @@ The audit branch is synchronized with main snapshot `46bc9c8e716302e42ad7d4ba6ff
 | #868 | 3bfd38110f12572b85f8180ae6c0c871977ef281 | 46626995061 | Uniform fourth-order kernel estimate |
 
 These candidates are not yet integrated. The cumulative workflow compiles the actual audit HEAD modules and, in a separate job, the six pinned candidates over that base. A manifest records file hashes and exact declaration names. This does not itself certify semantic correspondence to all 667 equations. The equation ledger begins with 667 explicitly unassessed rows; statuses can be advanced only by inspecting the frozen manuscript and recording the exact theorem, hypotheses, proof evidence and applicable numerical enclosure. No green CI is a substitute for this review. No numerical precision is reduced.
+
+
+## Superseding editorial baseline — SECTION11_COMPLETE (30 November 2026)
+
+Direct inspection of the supplied archive `Manuscript_15_20261130_SECTION11_COMPLETE(1).zip` establishes 171 PDF pages and consecutive numbered equations (1)–(758), with every number appearing once as a displayed equation number in the extracted PDF text. SHA-256: TeX `2ca042ee6614d302562282a82315aa99070e45ff578c5db19a09918108730a20`; PDF `e50991620a07e4ca3b9f4fb70ceafb6bdcba7624269ba923577a0de44b0f862b`; ZIP `0d335dfde3ef79afa2ba51c20f985eba1434f8993d95be90628222be86fa6975`. The old 667-equation ledger remains historical. The active ledger is `M15_20261130_SECTION11_COMPLETE_equation_audit.csv`, with all PDF equation pages and the 98 exact labels of Section 11 (646–743); the remaining labels and semantic mappings are not yet established. The six successful candidate CI results remain useful but not sufficient for closure.
+
+| Section | Equations | Formalization targets |
+|---|---|---|
+| 11.1 | 646 | Conformal factor and local metric identity |
+| 11.2 | 647–653 | Einstein–scalar variation and homogeneous Lorentzian/Euclidean reduction |
+| 11.3 | 654–664 | Cubic reduction, discriminant, j-invariant, root and elliptic-integral identification |
+| 11.4 | 665–670 | Lemniscatic/equianharmonic integrals, Gamma values, dominated scaling limits |
+| 11.5 | 671–677 | Mordell transformation, exact area integrals and contact jet |
+| 11.6 | 678–682 | CM kernel, division polynomials, 3-isogeny |
+| 11.7 | 683–695 | Primitive Mordell–Tornheim sums, modular identity, Witten zeta |
+| 11.8 | 696–709 | Picard–Fuchs exact derivative, hypergeometric periods and connection, Wronskian and asymptotic thresholds; separate Painleve VI comparison |
+| 11.9 | 710–723 | Third-kind periods, derivative identities, asymptotic constants and Euclidean excursion bounds |
+| 11.10 | 724–727 | Static solution and homogeneous instability; full gravitational Hessian not claimed |
+| 11.11 | 728–733 | Periodic Sobolev scalar operator and relative/zeta determinants, including negative and null modes; not the full one-loop gravitational determinant |
+| 11.12 | 734–736 | Conformal strip, timelike geodesics, tidal coefficient |
+| 11.13 | 737–743 | Hydraulic comparison, revalidate previous work |
+| 12 | 744–758 | Revalidate renumbered quartic results |
+
+First cumulative run 46627858317 failed in both jobs before Lean compilation owing to shell heredoc syntax; the workflow is corrected in this revision. All equation-level statuses remain unassessed until proof and assumptions are matched to this exact source. No manuscript file is modified, and no precision target is reduced.
