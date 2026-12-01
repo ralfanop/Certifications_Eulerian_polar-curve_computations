@@ -24,7 +24,8 @@ theorem sum_dist_le (L : ℕ) (j : ℤ) :
     have habs : |k - j| ≤ (L:ℤ) := abs_le.mpr ⟨by linarith, by linarith⟩
     have hnn : (0:ℤ) ≤ (L:ℤ) + 1 - |k - j| := by linarith
     simp only [g, Dist]
-    rw [Int.cast_nonneg.mpr hnn |> abs_of_nonneg]
+    have hreal : 0 ≤ (((L:ℤ) + 1 - |k-j| : ℤ):ℝ) := by exact_mod_cast hnn
+    rw [abs_of_nonneg hreal]
     push_cast
     ring_nf
   rw [Finset.sum_congr rfl hφ, ← Finset.sum_filter_add_sum_filter_not W (fun k => j ≤ k)]
@@ -33,16 +34,16 @@ theorem sum_dist_le (L : ℕ) (j : ℤ) :
     intro x hx y hy hxy
     have hx' := (Finset.mem_filter.mp hx).2
     have hy' := (Finset.mem_filter.mp hy).2
-    simp only at hxy
-    rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)] at hxy
+    change (L:ℤ)+1-|x-j| = (L:ℤ)+1-|y-j| at hxy
+    rw [abs_of_nonneg (show 0 ≤ x-j by omega), abs_of_nonneg (show 0 ≤ y-j by omega)] at hxy
     linarith
   have h2 : ∑ k ∈ W.filter (fun k => ¬ j ≤ k), g ((L:ℤ) + 1 - |k - j|) ≤ Z2 := by
     apply sum_le_tsum_of_injOn (fun k => (L:ℤ) + 1 - |k - j|) _ hg0 hgs
     intro x hx y hy hxy
     have hx' := (Finset.mem_filter.mp hx).2
     have hy' := (Finset.mem_filter.mp hy).2
-    simp only at hxy
-    rw [abs_of_neg (by linarith), abs_of_neg (by linarith)] at hxy
+    change (L:ℤ)+1-|x-j| = (L:ℤ)+1-|y-j| at hxy
+    rw [abs_of_neg (show x-j < 0 by omega), abs_of_neg (show y-j < 0 by omega)] at hxy
     linarith
   linarith
 
@@ -106,8 +107,9 @@ theorem weighted_boundary_term (N : ℕ) (hN : 1 ≤ N) (j : ℤ) (L : ℕ)
       dsimp [y,Dist,a]
       nlinarith
     exact h1.trans (h3.trans h2)
-  have hp := pow_le_pow_left₀ hA.le hxy (2*N)
-  rw [mul_pow] at hp
+  have hp : A^(2*N) ≤ x^(2*N)*y^(2*N) := by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ hA.le hxy (2*N)
   have hden : A^(2*N)*y^2 ≤ x^(2*(N+1))*y^(3*N*2) := by
     calc
       _ ≤ (x^(2*N)*y^(2*N))*y^2 := mul_le_mul_of_nonneg_right hp (sq_nonneg _)
@@ -120,7 +122,7 @@ theorem weighted_boundary_term (N : ℕ) (hN : 1 ≤ N) (j : ℤ) (L : ℕ)
   have h := inv_anti₀ (by positivity : 0 < A^(2*N)*y^2) hden
   calc
     _ ≤ (A^(2*N)*y^2)⁻¹ := h
-    _ = _ := by unfold A; rw [mul_pow, mul_inv, mul_inv]; ring
+    _ = _ := by unfold A; rw [mul_pow, mul_inv, mul_inv] <;> ring
 
 /-- The exact weighted residual estimate needed after the last line of
 equation (201), with exponent P-2=3N and proportional window width. -/
