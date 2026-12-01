@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
-          lake build SpecialImaginaryPoint.M14ElementaryEquations
+          lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/M14ElementaryEquations.olean SpecialImaginaryPoint/M14ElementaryEquations.lean
           lake env lean SpecialImaginaryPoint/M14QuarticTopology.lean 2>&1 | tee /tmp/eq251-quartic-topology.log
           python - <<'PY'
           import re
