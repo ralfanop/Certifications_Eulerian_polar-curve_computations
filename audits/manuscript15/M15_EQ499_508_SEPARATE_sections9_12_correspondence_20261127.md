@@ -75,3 +75,16 @@ The target is now Manuscript_15_20261130_PAGE142.zip (155 pages, 667 numbered eq
 | #802 | 7725fae26dd797894336154e53c0565699092580 | 46473709237 kernel success, gamma gh success, four gamma jobs running at inspection | Projective rational identities; analytic period identification and final Arb enclosure checks pending |
 
 No candidate is counted as integrated evidence. No new theorem closure is asserted. The historical inventory remains preserved for traceability; the 667-equation audit is still open. The current numerical target for #802 is unchanged (3,600,000 working bits, 1,000,001 decimal places); the final assembly must verify exact enclosure and rounding cells, not merely successful individual Gamma jobs.
+
+
+## Post-merge reconciliation — 2026-12-01
+
+GitHub PR metadata and historical exact-head workflow results rechecked. The candidate table above is retained as historical evidence, not current status.
+
+| PR | Integrated commit | Successful historical workflow runs |
+|---|---|---|
+| #800 | 4b1bb90bbf92c5e5982b99bc7b3dd365568e582c | 46438362163 |
+| #801 | 0fffa54fe19b563294ae6b1bec74523c1e0f05f6 | 46410786783, 46410786823 |
+| #802 | 688aa2b52b8484c5606d625902e0d9ac8e7886e6 | 46488013257 (head 85461e8e050a0a48049732fba1a4b98576b48448) |
+
+These are merged PRs, not proof of cumulative compilation. #800 addresses smooth curl Green and minimal PEC inclusion, not physical trace equivalence or Maxwell compactness. #801 concerns the radical normalization and all-order slope/angle transfers; #802 concerns projective point quotient maps and period scale algebra, not scheme morphisms, genus or independent analytic Beta–Gamma/modularity identification. Numerical targets remain 3,600,000 working bits and 1,000,001 fractional decimal places where specified; workflow success alone does not constitute a fresh inspection of the enclosure artifacts. No new semantic closure or declaration count is claimed here. The 667-equation audit remains open.
