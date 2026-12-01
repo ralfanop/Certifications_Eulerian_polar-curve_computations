@@ -39,10 +39,10 @@ theorem eisenstein_norm (m n : ℝ) :
   unfold Q
   nlinarith [congrArg (fun t : ℝ => n^2*t) h]
 
-theorem modular_parameter_product (m n : ℝ) (hm : 0<m) (hn : 0<n) :
+theorem modular_parameter_product (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
     (Q m n)^3*S m n*(1-S m n)=27*D m n/16 := by
-  have hq : 0<Q m n := by unfold Q; positivity
-  have hq3 : 0<(Q m n)^3 := pow_pos hq _
+  have hq : 0 < Q m n := by unfold Q; positivity
+  have hq3 : 0 < (Q m n)^3 := pow_pos hq _
   have hs : Real.sqrt ((Q m n)^3) ≠ 0 := (Real.sqrt_pos.2 hq3).ne'
   have he := Real.sq_sqrt hq3.le
   have hd : 4*(Q m n)^3-(U m n)^2=27*D m n := by unfold Q U D; ring
@@ -56,12 +56,12 @@ theorem modular_parameter_product (m n : ℝ) (hm : 0<m) (hn : 0<n) :
       field_simp [hq.ne'] <;> ring
     _ = _ := by rw [hd]
 
-theorem modular_parameter_range (m n : ℝ) (hm : 0<m) (hn : 0<n) :
-    0<S m n ∧ S m n<1 := by
-  have hq : 0<Q m n := by unfold Q; positivity
-  have hd : 0<D m n := by unfold D; positivity
+theorem modular_parameter_range (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
+    0 < S m n ∧ S m n < 1 := by
+  have hq : 0 < Q m n := by unfold Q; positivity
+  have hd : 0 < D m n := by unfold D; positivity
   have he := modular_parameter_product m n hm hn
-  have hp : 0<(Q m n)^3*S m n*(1-S m n) := by rw [he]; positivity
+  have hp : 0 < (Q m n)^3*S m n*(1-S m n) := by rw [he]; positivity
   constructor
   · by_contra! h
     have h' : (Q m n)^3*S m n ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (pow_nonneg hq.le _) h
@@ -70,7 +70,7 @@ theorem modular_parameter_range (m n : ℝ) (hm : 0<m) (hn : 0<n) :
     have h' : 0 ≤ (Q m n)^3*S m n := mul_nonneg (pow_nonneg hq.le _) (by linarith)
     exact (not_lt_of_ge (mul_nonpos_of_nonneg_of_nonpos h' (by linarith))) hp
 
-theorem modular_reciprocal (m n : ℝ) (hm : 0<m) (hn : 0<n) :
+theorem modular_reciprocal (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
     1/((Q m n)^3*S m n*(1-S m n))=16/(27*D m n) := by
   rw [modular_parameter_product m n hm hn]
   have hd : D m n ≠ 0 := by unfold D; positivity
@@ -81,7 +81,7 @@ def coeff : ℕ → ℝ
   | 0 => 1
   | k+1 => coeff k * ((k:ℝ)+1/6)*((k:ℝ)+5/6)/((k:ℝ)+1)^2
 
-theorem coefficient_positive (k : ℕ) : 0<coeff k := by
+theorem coefficient_positive (k : ℕ) : 0 < coeff k := by
   induction k with
   | zero => norm_num [coeff]
   | succ k ih =>
@@ -120,7 +120,7 @@ theorem wronskian_equation (s f g fp gp fpp gpp : ℝ)
   linear_combination g*hf-f*hg
 
 -- (721): coefficient comparison of the actual positive roots.
-theorem euclidean_charge (u v c : ℝ) (hu : 0<u) (hv : 0<v)
+theorem euclidean_charge (u v c : ℝ) (hu : 0 < u) (hv : 0 < v)
     (h1 : u^2+u*v+v^2=1) (h2 : c=(u*v*(u+v))^2) :
     c=4*(1-((v-u)/(v+u))^2)^2/(3+((v-u)/(v+u))^2)^3 := by
   have hsum : v+u ≠ 0 := by positivity
@@ -143,23 +143,27 @@ theorem acceleration_derivative (L C a : ℝ) (ha : a ≠ 0) :
     ((hasDerivAt_const a (2*C)).div ((hasDerivAt_id a).pow 5) (pow_ne_zero 5 ha))
   convert h using 1
   · rfl
-  · field_simp [ha] <;> ring
+  · simp only [Pi.pow_apply, id_eq]
+    field_simp [ha] <;> ring
 
-theorem critical_acceleration (L a C : ℝ) (hL : 0<L) (ha : 0<a)
+theorem critical_acceleration (L a C : ℝ) (hL : 0 < L) (ha : 0 < a)
     (hr : a^2=2*L^2/3) (hc : C=a^6/(2*L^2)) :
     acceleration L C a=0 := by
   unfold acceleration
   rw [hc]
   field_simp [hL.ne',ha.ne'] <;> ring
 
-theorem critical_linear_derivative (L C a : ℝ) (hL : 0<L) (ha : 0<a)
+theorem critical_linear_derivative (L C a : ℝ) (hL : 0 < L) (ha : 0 < a)
     (hc : C=a^6/(2*L^2)) :
     HasDerivAt (acceleration L C) (6/L^2) a := by
   have h := acceleration_derivative L C a ha.ne'
-  rw [hc] at h
-  convert h using 1 <;> field_simp [hL.ne',ha.ne'] <;> ring
+  have he : 1/L^2+10*C/a^6=6/L^2 := by
+    rw [hc]
+    field_simp [hL.ne',ha.ne'] <;> ring
+  rw [he] at h
+  exact h
 
-theorem conformal_growth_rate (L a : ℝ) (hL : 0<L)
+theorem conformal_growth_rate (L a : ℝ) (hL : 0 < L)
     (hr : a^2=2*L^2/3) : a^2*(6/L^2)=4 := by
   rw [hr]
   field_simp [hL.ne'] <;> ring
@@ -176,8 +180,8 @@ theorem spectrum_negative_zero_positive :
     eigenvalue (2*Real.pi) 0<0 ∧ eigenvalue (2*Real.pi) 1<0 ∧
     eigenvalue (2*Real.pi) (-1)<0 ∧ eigenvalue (2*Real.pi) 2=0 ∧
     eigenvalue (2*Real.pi) (-2)=0 ∧
-    (∀ n : ℤ, 2<(n:ℝ) → 0<eigenvalue (2*Real.pi) n) ∧
-    (∀ n : ℤ, (n:ℝ)< -2 → 0<eigenvalue (2*Real.pi) n) := by
+    (∀ n : ℤ, 2 < (n:ℝ) → 0<eigenvalue (2*Real.pi) n) ∧
+    (∀ n : ℤ, (n:ℝ) < -2 → 0<eigenvalue (2*Real.pi) n) := by
   simp only [spectrum_two_pi]
   refine ⟨by norm_num,by norm_num,by norm_num,by norm_num,by norm_num,?_,?_⟩
   · intro n hn
