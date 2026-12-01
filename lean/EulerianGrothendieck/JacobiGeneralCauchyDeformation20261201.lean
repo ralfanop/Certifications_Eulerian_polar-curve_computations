@@ -194,7 +194,7 @@ theorem rectangle_deform_right (f : ℂ → ℂ) (a b e c d : ℝ)
   have hs := Complex.integral_boundary_rect_eq_zero_of_differentiableOn f
     (⟨b,c⟩:ℂ) (⟨e,d⟩:ℂ) (by
       intro z hz
-      exact hstrip (by simpa using hz))
+      exact hstrip z (by simpa using hz))
   change rectangleIntegral f b e c d = 0 at hs
   have ha := intervalIntegral.integral_add_adjacent_intervals hc1 hc2
   have hb := intervalIntegral.integral_add_adjacent_intervals hd1 hd2
@@ -214,7 +214,7 @@ theorem rectangle_deform_top (f : ℂ → ℂ) (a b c d e : ℝ)
   have hs := Complex.integral_boundary_rect_eq_zero_of_differentiableOn f
     (⟨a,d⟩:ℂ) (⟨b,e⟩:ℂ) (by
       intro z hz
-      exact hstrip (by simpa using hz))
+      exact hstrip z (by simpa using hz))
   change rectangleIntegral f a b d e = 0 at hs
   have ha := intervalIntegral.integral_add_adjacent_intervals ha1 ha2
   have hb := intervalIntegral.integral_add_adjacent_intervals hb1 hb2
