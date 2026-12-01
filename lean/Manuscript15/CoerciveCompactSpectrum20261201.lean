@@ -46,15 +46,15 @@ theorem inverse_eigen_to_graph (J : E →L[ℂ] H) (μ : ℂ) (hμ : μ ≠ 0)
   change u = inverse J (μ⁻¹ • u)
   rw [map_smul, hu, smul_smul, inv_mul_cancel₀ hμ, one_smul]
 
-theorem graph_eigen_to_inverse (J : E →L[ℂ] H) (λ : ℂ) (hλ : λ ≠ 0)
-    (u : H) (hu : graph J u (λ • u)) :
-    inverse J u = λ⁻¹ • u := by
-  change u = inverse J (λ • u) at hu
+theorem graph_eigen_to_inverse (J : E →L[ℂ] H) (lam : ℂ) (hlam : lam ≠ 0)
+    (u : H) (hu : graph J u (lam • u)) :
+    inverse J u = lam⁻¹ • u := by
+  change u = inverse J (lam • u) at hu
   rw [map_smul] at hu
   calc
-    inverse J u = λ⁻¹ • (λ • inverse J u) := by
-      rw [smul_smul, inv_mul_cancel₀ hλ, one_smul]
-    _ = λ⁻¹ • u := by rw [← hu]
+    inverse J u = lam⁻¹ • (lam • inverse J u) := by
+      rw [smul_smul, inv_mul_cancel₀ hlam, one_smul]
+    _ = lam⁻¹ • u := by rw [← hu]
 
 theorem zero_graph_eigenvector (J : E →L[ℂ] H) (u : H)
     (hu : graph J u 0) : u=0 := by
