@@ -61,17 +61,25 @@ local instance skewCLMContinuousENorm : ContinuousENorm (skewSpace R →L[ℝ] R
 theorem actual_integrandD_integrable (w : ℝ → R) (A : skewSpace R)
     (hw : Continuous w) (hm : Integrable (fun t : ℝ => ‖w t‖ * |t|)) :
     Integrable (integrandD w A) := by
-  apply hm.mono' (integrandD_continuous w hw A).aestronglyMeasurable
+  refine Integrable.mono_enorm (f := integrandD w A) hm
+    (integrandD_continuous w hw A).aestronglyMeasurable ?_
   filter_upwards [] with t
-  exact integrandD_bound w A t
+  change ENNReal.ofReal ‖integrandD w A t‖ ≤ ENNReal.ofReal ‖‖w t‖ * |t|‖
+  rw [Real.norm_eq_abs,abs_of_nonneg (mul_nonneg (norm_nonneg _) (abs_nonneg _))]
+  exact ENNReal.ofReal_le_ofReal (integrandD_bound w A t)
 
 private theorem integral_direction_apply (w : ℝ → R) (A X : skewSpace R)
     (hw : Continuous w) (hm : Integrable (fun t : ℝ => ‖w t‖ * |t|)) :
     ((∫ t, integrandD w A t) X = ∫ t, integrandD w A t X) ∧
       Integrable (fun t => integrandD w A t X) := by
   have hi := actual_integrandD_integrable w A hw hm
-  exact ⟨ContinuousLinearMap.integral_apply hi X,
-    (ContinuousLinearMap.apply ℝ R X).integrable_comp hi⟩
+  refine ⟨ContinuousLinearMap.integral_apply hi X, ?_⟩
+  have hcont : Continuous (fun t => integrandD w A t X) :=
+    (integrandD_continuous w hw A).clm_apply continuous_const
+  apply (hm.mul_const ‖X‖).mono' hcont.aestronglyMeasurable
+  filter_upwards [] with t
+  exact ((integrandD w A t).le_opNorm X).trans
+    (mul_le_mul_of_nonneg_right (integrandD_bound w A t) (norm_nonneg X))
 end GeneralIntegration
 
 def fullOpDensity (u v w : Bonds) (t s : ℝ) : Op :=
