@@ -67,10 +67,13 @@ theorem picard_fuchs_coeff (n : ℕ) :
       2*(2*(n:ℂ)+1)*(Nat.centralBinom n:ℂ) := by
     exact_mod_cast Nat.succ_mul_centralBinom_succ n
   have hsq := congrArg (fun x : ℂ => x^2) h
+  have he : ((n:ℂ)+1)^2*(Nat.centralBinom (n+1):ℂ)^2 =
+      16*((n:ℂ)+1/2)^2*(Nat.centralBinom n:ℂ)^2 := by
+    linear_combination hsq
   rw [coeff_complex_formula,coeff_complex_formula,pow_succ]
-  have hd : (16:ℂ)^n ≠ 0 := pow_ne_zero _ (by norm_num)
-  field_simp [hd]
-  linear_combination hsq
+  calc
+    _ = (((n:ℂ)+1)^2*(Nat.centralBinom (n+1):ℂ)^2)/(16^n*16) := by ring
+    _ = _ := by rw [he]; ring
 
 /-- A genuinely summable second Euler-moment series, as required for
 termwise analytic differentiation inside the unit disk. -/
