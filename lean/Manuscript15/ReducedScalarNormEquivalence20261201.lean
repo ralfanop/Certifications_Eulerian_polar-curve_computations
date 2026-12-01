@@ -32,13 +32,13 @@ theorem K_bounds (m a amin amax z : ℝ) (hm : 8 ≤ m) (hmin : 0 < amin)
     (ha : amin ≤ a) (hA : a ≤ amax) (hz : 0 ≤ z) (hz1 : z ≤ 1) :
     K m amax 1 ≤ K m a z ∧ K m a z ≤ K m amin 0 :=
   ⟨K_antitone m a amax z 1 hm (hmin.trans_le ha) hA hz hz1,
-   K_antitone m amin a 0 z hm hmin ha zero_le_rfl hz⟩
+   K_antitone m amin a 0 z hm hmin ha (le_refl 0) hz⟩
 
 theorem R_upper (m z : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) :
     R m z ≤ m := by
   have h0 : m-3 ≠ 0 := by linarith
   calc
-    _ ≤ R m 0 := R_decreasing m 0 z hm zero_le_rfl hz
+    _ ≤ R m 0 := R_decreasing m 0 z hm (le_refl 0) hz
     _ = m := by
       unfold R
       simp only [mul_zero,sub_zero,add_zero]
@@ -69,7 +69,7 @@ theorem density_equiv (m a amin amax z : ℝ) (F Fp : ℂ)
     K m a z*‖Fp‖^2+V m a z*‖F‖^2 ≤ m*K m amin 0*(‖Fp‖^2+‖F‖^2) := by
   have hb := K_bounds m a amin amax z hm hmin ha hA hz hz1
   have hv := V_bounds m a amin amax z hm hmin ha hA hz hz1
-  have hK0 := (K_pos m amin 0 hm hmin zero_le_rfl).le
+  have hK0 := (K_pos m amin 0 hm hmin (le_refl 0)).le
   have hm1 : 1 ≤ m := by linarith
   have hku : K m a z ≤ m*K m amin 0 := by
     calc
@@ -114,7 +114,7 @@ theorem equivalence_constants_positive (m amin amax : ℝ)
     0 < K m amax 1 ∧ 0 < m*K m amin 0 := by
   have hm0 : 0 < m := by linarith
   exact ⟨K_pos m amax 1 hm (hmin.trans_le hA) zero_le_one,
-    mul_pos hm0 (K_pos m amin 0 hm hmin zero_le_rfl)⟩
+    mul_pos hm0 (K_pos m amin 0 hm hmin (le_refl 0))⟩
 
 end Manuscript15.ReducedScalarNormEquivalence20261201
 
