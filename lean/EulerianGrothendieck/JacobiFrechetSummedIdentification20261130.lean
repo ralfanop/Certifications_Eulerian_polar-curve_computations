@@ -14,8 +14,7 @@ open M12SchwartzFrechetTransport M12SchwartzFourier M12FourierLocality M12Summed
 set_option allowUnsafeReducibility true in
 attribute [local reducible] M12JacobiFourier.skewSpace
 
-local instance : NormedAddCommGroup (skewSpace Op) := Submodule.toNormedAddCommGroup _
-local instance : NormedSpace ℝ (skewSpace Op) := Submodule.normedSpace _
+
 
 local instance : Nontrivial Op := by
   refine ⟨⟨0,1,?_⟩⟩
@@ -52,9 +51,11 @@ theorem actual_integrandD_integrable (u : Bonds) (g : 𝓢(ℝ,ℂ)) :
   have hW : Continuous (actualWeight g) := (weight_continuous g).smul continuous_const
   have hm : Integrable (fun t : ℝ => ‖actualWeight g t‖ * |t|) := by
     simpa [actualWeight,norm_smul] using weight_moment g 0
-  apply hm.mono' (integrandD_continuous _ hW _).aestronglyMeasurable
-  filter_upwards [] with t
-  exact integrandD_bound _ _ _
+  refine Integrable.mono' (g := fun t : ℝ => ‖actualWeight g t‖ * |t|) hm ?_ ?_
+  · exact (integrandD_continuous _ hW _).aestronglyMeasurable
+  ·
+    filter_upwards [] with t
+    exact integrandD_bound _ _ _
 
 def fullOpDensity (u v w : Bonds) (t s : ℝ) : Op :=
   U u ((1-s)*t)*(J v-J w)*U u (s*t)
@@ -106,7 +107,10 @@ theorem actual_frechet_entry_eq_sum (u v w : Bonds) (g : 𝓢(ℝ,ℂ)) (k l : �
       ∑' m : ℤ, term u v w g k l m := by
   rw [(actual_fourier_hasFDerivAt g (actualGenerator u)).fderiv]
   have hi := actual_integrandD_integrable u g
-  rw [ContinuousLinearMap.integral_apply hi]
+  have he : (∫ t, integrandD (actualWeight g) (actualGenerator u) t) (actualGenerator v-actualGenerator w) =
+      ∫ t, integrandD (actualWeight g) (actualGenerator u) t (actualGenerator v-actualGenerator w) :=
+    ContinuousLinearMap.integral_apply hi (actualGenerator v-actualGenerator w)
+  rw [he]
   have hj : Integrable (fun t => integrandD (actualWeight g) (actualGenerator u) t
       (actualGenerator v-actualGenerator w)) :=
     (ContinuousLinearMap.apply ℝ Op (actualGenerator v-actualGenerator w)).integrable_comp hi
