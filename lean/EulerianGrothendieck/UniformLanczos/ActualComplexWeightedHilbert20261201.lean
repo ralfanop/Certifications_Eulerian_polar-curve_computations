@@ -74,7 +74,7 @@ theorem complex_dense_span (M : ℕ) [Fact (4 ≤ M)] :
       change complexBasisVector M n ∈ S
       exact Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨n,rfl⟩)
     have hc : IsClosed {v : WeightedH M | realEmbed M v ∈ S} :=
-      S.isClosed_topologicalClosure.preimage (realEmbed M).continuous
+      (Submodule.span ℂ (Set.range (complexBasisVector M))).isClosed_topologicalClosure.preimage (realEmbed M).continuous
     intro v
     have hv : v ∈ closure (Submodule.span ℝ (Set.range (basisVector M)) : Set (WeightedH M)) :=
       actual_dense_span M (Submodule.mem_top)
@@ -191,6 +191,13 @@ theorem complex_matrix_offband (M : ℕ) [Fact (4 ≤ M)] (i j : ℕ) (h : j+1 <
   rw [complex_matrix_real,actual_matrix_offband M i j h]
   simp
 
+theorem complex_matrix_symmetric (M : ℕ) [h : Fact (4 ≤ M)] (i j : ℕ) :
+    complexJacobi M (lp.single 2 j (1:ℂ)) i = complexJacobi M (lp.single 2 i (1:ℂ)) j := by
+  rw [complex_matrix_real,complex_matrix_real,actual_matrix_entry,actual_matrix_entry]
+  congr 1
+  congr 1
+  ring
+
 end UniformLanczos.ActualComplexWeightedHilbert20261201
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.realEmbed_ae
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_decomposition
@@ -210,3 +217,5 @@ end UniformLanczos.ActualComplexWeightedHilbert20261201
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_matrix_diagonal
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_matrix_adjacent
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_matrix_offband
+
+#print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_matrix_symmetric
