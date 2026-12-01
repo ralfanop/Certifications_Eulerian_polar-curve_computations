@@ -44,13 +44,18 @@ theorem cf_E (f : PS) (n : ℕ) : cf n (E f) = (n:ℂ)*cf n f := by
 theorem D_mul (f g : PS) : D (f*g)=f*D g+g*D f := by
   simpa [smul_eq_mul] using D.leibniz f g
 
+private theorem D_nat (k : ℕ) : D (k:PS)=0 := by
+  induction k with
+  | zero => simp
+  | succ k ih => rw [Nat.cast_succ,map_add,ih,PowerSeries.derivative_one,add_zero]
+
 theorem D_A : D A=B := by
   unfold A B
   simp [D_mul] <;> ring
 
 theorem D_B : D B= -2 := by
   have h2 : D (2:PS)=0 := by
-    rw [show (2:PS)=PowerSeries.C (2:ℂ) by norm_num,PowerSeries.derivative_C]
+    exact D_nat 2
   unfold B
   simp [D_mul,PowerSeries.derivative_one,h2] <;> ring
 
@@ -62,7 +67,7 @@ theorem E3 (f : PS) :
     E (E (E f))=x^3*D (D (D f))+3*x^2*D (D f)+x*D f := by
   rw [E2]
   unfold E
-  simp only [map_add,D_mul,PowerSeries.derivative_X,PowerSeries.derivative_pow]
+  simp only [map_add,D_mul,PowerSeries.derivative_X,PowerSeries.derivative_pow,PowerSeries.derivative_one]
   ring
 
 theorem cube_recurrence (n : ℕ) :
@@ -83,7 +88,7 @@ theorem cube_recurrence (n : ℕ) :
 theorem f_euler : 4*E (E fSeries)-x*(4*E (E fSeries)+4*E fSeries+fSeries)=0 := by
   ext n
   cases n with
-  | zero => simp [cf_E,cf_x_zero]
+  | zero => simp only [map_sub,map_add,map_zero,PowerSeries.coeff_ofNat_mul,cf_x_zero,cf_E,Nat.cast_zero,zero_mul,mul_zero,sub_zero]
   | succ n =>
     simp only [map_sub,map_add,map_zero,PowerSeries.coeff_ofNat_mul,cf_E,cf_x_succ,fSeries,PowerSeries.coeff_mk,Nat.cast_succ]
     have h := Manuscript14PascalComplexPeriod.picard_fuchs_coeff n
@@ -93,7 +98,7 @@ theorem h_euler :
     8*E (E (E hSeries))-x*(8*E (E (E hSeries))+12*E (E hSeries)+6*E hSeries+hSeries)=0 := by
   ext n
   cases n with
-  | zero => simp [cf_E,cf_x_zero]
+  | zero => simp only [map_sub,map_add,map_zero,PowerSeries.coeff_ofNat_mul,cf_x_zero,cf_E,Nat.cast_zero,zero_mul,mul_zero,sub_zero]
   | succ n =>
     simp only [map_sub,map_add,map_zero,PowerSeries.coeff_ofNat_mul,cf_E,cf_x_succ,hSeries,PowerSeries.coeff_mk,Nat.cast_succ]
     have h := cube_recurrence n
@@ -130,7 +135,7 @@ theorem square_ode (f : PS) (hf : fOp f=0) : squareOp (f^2)=0 := by
   have hd := congrArg (fun v:PS=>D v) hf
   have h1 : 4*A*D (D (D f))+8*B*D (D f)-9*D f=0 := by
     simp only [fOp,map_sub,map_add,map_zero,D_mul,D_A,D_B] at hd
-    have h4 : D (4:PS)=0 := by rw [show (4:PS)=PowerSeries.C (4:ℂ) by norm_num,PowerSeries.derivative_C]
+    have h4 : D (4:PS)=0 := D_nat 4
     rw [h4] at hd
     linear_combination hd
   unfold squareOp
@@ -151,20 +156,20 @@ theorem D_T (f : PS) : D (T f)=T (D f)*(4*B) := by
   rw [coe_substAlgHom,derivative_subst substArg_hasSubst]
   have he : D substArg=4*B := by
     unfold substArg
-    simp [D_mul,D_A] <;> ring
+    simp [D_mul,D_A,show D (4:PS)=0 from D_nat 4] <;> ring
   rw [he]
-  rfl
+  simp only [T,coe_substAlgHom]
 
 theorem D_T2 (f : PS) : D (D (T f))=16*B^2*T (D (D f))-8*T (D f) := by
   rw [D_T,D_mul,D_T]
-  simp [D_mul,D_B] <;> ring
+  simp [D_mul,D_B,show D (4:PS)=0 from D_nat 4] <;> ring
 
 theorem D_T3 (f : PS) :
     D (D (D (T f)))=64*B^3*T (D (D (D f)))-96*B*T (D (D f)) := by
   rw [D_T2]
   simp only [map_sub,D_mul,D_T,PowerSeries.derivative_pow,D_B]
-  have h16 : D (16:PS)=0 := by rw [show (16:PS)=PowerSeries.C (16:ℂ) by norm_num,PowerSeries.derivative_C]
-  have h8 : D (8:PS)=0 := by rw [show (8:PS)=PowerSeries.C (8:ℂ) by norm_num,PowerSeries.derivative_C]
+  have h16 : D (16:PS)=0 := D_nat 16
+  have h8 : D (8:PS)=0 := D_nat 8
   rw [h16,h8]
   ring
 
@@ -193,7 +198,7 @@ theorem recOp_eq (g : PS) : recOp g=x*squareOp g := by
   ring
 
 theorem rec_coeff_zero (g : PS) : cf 1 (recOp g)=2*cf 1 g-cf 0 g := by
-  simp [recOp,cf_E,cf_x_zero,cf_x_succ] <;> ring
+  simp only [recOp,map_add,map_sub,PowerSeries.coeff_ofNat_mul,cf_x_succ,cf_x_zero,cf_E,Nat.cast_zero,Nat.cast_one,zero_mul,mul_zero,one_mul,add_zero,sub_zero] <;> ring
 
 theorem rec_coeff_succ (g : PS) (n : ℕ) :
     cf (n+2) (recOp g)=
@@ -232,8 +237,7 @@ theorem square_ode_unique (f g : PS) (hf : squareOp f=0) (hg : squareOp g=0)
 
 theorem formal_clausen : fSeries^2=T hSeries := by
   apply square_ode_unique _ _ (square_ode fSeries f_ode) pulled_square_ode
-  rw [pow_two,PowerSeries.coeff_zero_eq_constantCoeff_apply,map_mul]
-  change (constantCoeff fSeries)*(constantCoeff fSeries)=constantCoeff (hSeries.subst substArg)
+  simp only [pow_two,PowerSeries.coeff_zero_eq_constantCoeff_apply,map_mul,T,coe_substAlgHom]
   rw [PowerSeries.constantCoeff_subst_of_constantCoeff_zero (by simp [substArg,A])]
   simp [← PowerSeries.coeff_zero_eq_constantCoeff_apply,fSeries,hSeries,cubeCoeff,
     Manuscript14PascalComplexPeriod.coeff_complex_formula,Nat.centralBinom]
