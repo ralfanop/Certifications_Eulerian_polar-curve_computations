@@ -38,27 +38,27 @@ theorem cubic_bound (K k u : ℝ) (hk : 0 ≤ k) (hkK : k ≤ K) (hu : |u| ≤ 1
     |cubic k u| ≤ (K+coeff K 1)*|u| := by
   have hK : 0 ≤ K := hk.trans hkK
   have hc : 0 ≤ coeff K 1 := by unfold coeff; positivity
-  have he : |phase k u-cubic k u| ≤ coeff K 1*|u|^5 :=
+  have he : |phase k u-cubic k u| ≤ coeff K 1*|u| ^5 :=
     integrated_uniform_fifth K 1 k u hk hkK hu
   have hp : |phase k u| ≤ K*|u| :=
     (phase_linear_bound k u hk).trans (mul_le_mul_of_nonneg_right hkK (abs_nonneg u))
-  have hu5 : |u|^5 ≤ |u| := by
+  have hu5 : |u| ^5 ≤ |u| := by
     calc
-      _ = |u|*|u|^4 := by ring
-      _ ≤ |u|*(1:ℝ)^4 := by gcongr
+      _ = |u| * |u| ^4 := by ring
+      _ ≤ |u| * (1:ℝ)^4 := by gcongr
       _ = _ := by ring
   calc
     |cubic k u| = |phase k u-(phase k u-cubic k u)| := by congr 1 <;> ring
-    _ ≤ |phase k u|+|phase k u-cubic k u| := abs_sub _ _
-    _ ≤ K*|u|+coeff K 1*|u|^5 := add_le_add hp he
-    _ ≤ K*|u|+coeff K 1*|u| :=
+    _ ≤ |phase k u| + |phase k u-cubic k u| := abs_sub _ _
+    _ ≤ K*|u| + coeff K 1*|u| ^5 := add_le_add hp he
+    _ ≤ K*|u| + coeff K 1*|u| :=
       add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hu5 hc)
     _ = _ := by ring
 
 theorem terminal_uniform_sixth (K : ℝ) (hK : 0 ≤ K) :
     ∃ δ C : ℝ, 0 < δ ∧ 0 ≤ C ∧
       ∀ k u : ℝ, 0 ≤ k → k ≤ K → |u| ≤ δ →
-        |D k u-target k u| ≤ C*|u|^6 := by
+        |D k u-target k u| ≤ C*|u| ^6 := by
   obtain ⟨B,hB,hTail⟩ := tail_uniform K
   let c := coeff K 1
   let A := K+c
@@ -76,22 +76,22 @@ theorem terminal_uniform_sixth (K : ℝ) (hK : 0 ≤ K) :
   let p := cubic k u
   have hp : |p| ≤ A*|u| := cubic_bound K k u hk hkK hu1
   have hp1 : |p| ≤ 1 := hp.trans hprod
-  have hcos1 : |Real.cos (phase k u)-Real.cos p| ≤ A*c*|u|^6 :=
+  have hcos1 : |Real.cos (phase k u)-Real.cos p| ≤ A*c*|u| ^6 :=
     actual_phase_cos_comparison K k u hk hkK hu1
-  have hcos2 : |Real.cos p-Q p| ≤ (1/100)*|p|^6 :=
+  have hcos2 : |Real.cos p-Q p| ≤ (1/100)*|p| ^6 :=
     cos_quartic_sixth p hp1
-  have hp6 : |p|^6 ≤ A^6*|u|^6 := by
+  have hp6 : |p| ^6 ≤ A^6*|u| ^6 := by
     rw [← mul_pow]
     gcongr
-  have hcos : |Real.cos (phase k u)-Q p| ≤ (A*c+(1/100)*A^6)*|u|^6 := by
+  have hcos : |Real.cos (phase k u)-Q p| ≤ (A*c+(1/100)*A^6)*|u| ^6 := by
     calc
       _ = |(Real.cos (phase k u)-Real.cos p)+(Real.cos p-Q p)| := by congr 1 <;> ring
-      _ ≤ |Real.cos (phase k u)-Real.cos p|+|Real.cos p-Q p| := abs_add_le _ _
-      _ ≤ A*c*|u|^6+(1/100)*|p|^6 := add_le_add hcos1 hcos2
-      _ ≤ A*c*|u|^6+(1/100)*(A^6*|u|^6) :=
+      _ ≤ |Real.cos (phase k u)-Real.cos p| + |Real.cos p-Q p| := abs_add_le _ _
+      _ ≤ A*c*|u| ^6+(1/100)*|p| ^6 := add_le_add hcos1 hcos2
+      _ ≤ A*c*|u| ^6+(1/100)*(A^6*|u| ^6) :=
         add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hp6 (by norm_num))
       _ = _ := by ring
-  have hh : |Real.cosh u-H u| ≤ Real.exp 1*|u|^6 :=
+  have hh : |Real.cosh u-H u| ≤ Real.exp 1*|u| ^6 :=
     cosh_quartic_sixth 1 u hu1
   have hH : |H u| ≤ 2 := by
     have hu2 : u^2 ≤ 1 := by
@@ -102,13 +102,13 @@ theorem terminal_uniform_sixth (K : ℝ) (hK : 0 ≤ K) :
     rw [abs_of_nonneg (by positivity)]
     linarith
   have hmul : |Real.cosh u*Real.cos (phase k u)-H u*Q p| ≤
-      (Real.exp 1+2*(A*c+(1/100)*A^6))*|u|^6 := by
+      (Real.exp 1+2*(A*c+(1/100)*A^6))*|u| ^6 := by
     calc
       _ = |(Real.cosh u-H u)*Real.cos (phase k u)+
           H u*(Real.cos (phase k u)-Q p)| := by congr 1 <;> ring
-      _ ≤ |(Real.cosh u-H u)*Real.cos (phase k u)|+
+      _ ≤ |(Real.cosh u-H u)*Real.cos (phase k u)| + 
           |H u*(Real.cos (phase k u)-Q p)| := abs_add_le _ _
-      _ ≤ (Real.exp 1*|u|^6)*1+2*((A*c+(1/100)*A^6)*|u|^6) := by
+      _ ≤ (Real.exp 1*|u| ^6)*1+2*((A*c+(1/100)*A^6)*|u| ^6) := by
         simp only [abs_mul]
         exact add_le_add (mul_le_mul hh (Real.abs_cos_le_one _) (abs_nonneg _) (by positivity))
           (mul_le_mul hH hcos (abs_nonneg _) (by norm_num))
@@ -117,24 +117,24 @@ theorem terminal_uniform_sixth (K : ℝ) (hK : 0 ≤ K) :
     have h := exact_composed_polynomial_tail k u
     dsimp [H,Q,p,cubic,target,tail] at *
     linarith
-  have hpoly' : |H u*Q p-1-target k u| ≤ B*|u|^6 := by
+  have hpoly' : |H u*Q p-1-target k u| ≤ B*|u| ^6 := by
     rw [hpoly,abs_mul,abs_pow]
     calc
-      _ ≤ |u|^6*B := mul_le_mul_of_nonneg_left (hTail k u hk hkK hu1) (by positivity)
+      _ ≤ |u| ^6*B := mul_le_mul_of_nonneg_left (hTail k u hk hkK hu1) (by positivity)
       _ = _ := by ring
   calc
     |D k u-target k u| =
       |(Real.cosh u*Real.cos (phase k u)-H u*Q p)+(H u*Q p-1-target k u)| := by
         unfold D
         congr 1 <;> ring
-    _ ≤ |Real.cosh u*Real.cos (phase k u)-H u*Q p|+|H u*Q p-1-target k u| := abs_add_le _ _
+    _ ≤ |Real.cosh u*Real.cos (phase k u)-H u*Q p| + |H u*Q p-1-target k u| := abs_add_le _ _
     _ ≤ _ := by
       have h := add_le_add hmul hpoly'
       convert h using 1 <;> ring
 
 theorem self_dual_uniform_sixth :
     ∃ δ C : ℝ, 0 < δ ∧ 0 ≤ C ∧ ∀ u : ℝ, |u| ≤ δ →
-      |D 1 u-u^4/6| ≤ C*|u|^6 := by
+      |D 1 u-u^4/6| ≤ C*|u| ^6 := by
   obtain ⟨δ,C,hδ,hC,h⟩ := terminal_uniform_sixth 1 (by norm_num)
   refine ⟨δ,C,hδ,hC,?_⟩
   intro u hu
