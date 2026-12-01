@@ -21,7 +21,7 @@ theorem bounded_product_mem (a : ℤ → ℂ) (C : ℝ) (hC : 0 ≤ C)
     (ha : ∀ n, ‖a n‖ ≤ C) (f : Seq) :
     Memℓp (fun n => a n*f n) 2 := by
   apply (memℓp_gen_iff (by norm_num : 0 < (2:ℝ≥0∞).toReal)).2
-  simp only [ENNReal.toReal_ofNat, Real.rpow_natCast]
+  simp only [ENNReal.toReal_ofNat, Real.rpow_two]
   have hs := (sq_summable f).mul_left (C^2)
   apply Summable.of_nonneg_of_le (fun n => sq_nonneg _) _ hs
   intro n
@@ -73,7 +73,7 @@ theorem diagonal_difference_bound (a b : ℤ → ℂ) (C D ε : ℝ)
     change a n*f n-b n*f n=(a n-b n)*f n
     ring
   rw [h]
-  exact ContinuousLinearMap.opNorm_le_bound _ he (diagonal_norm _ _ _ _)
+  exact ContinuousLinearMap.opNorm_le_bound _ he (diagonal_norm (fun n => a n-b n) ε he hab)
 
 def cutoff (a : ℤ → ℂ) (s : Finset ℤ) (n : ℤ) : ℂ :=
   if n ∈ s then a n else 0
@@ -95,8 +95,8 @@ theorem cutoff_compact (a : ℤ → ℂ) (C : ℝ) (hC : 0 ≤ C)
     rw [h]
     exact isCompactOperator_zero
   | @insert i s hi ih =>
-    let ev : Seq →L[ℂ] ℂ := lp.evalCLM (fun _ : ℤ => ℂ) 2 i
-    let inc : ℂ →L[ℂ] Seq := lp.singleContinuousLinearMap 2 i
+    let ev : Seq →L[ℂ] ℂ := lp.evalCLM ℂ (fun _ : ℤ => ℂ) 2 i
+    let inc : ℂ →L[ℂ] Seq := lp.singleContinuousLinearMap ℂ (fun _ : ℤ => ℂ) 2 i
     let R : Seq →L[ℂ] Seq := inc.comp (a i • ev)
     have hR : IsCompactOperator R := by
       change IsCompactOperator (inc ∘ (a i • ev))
@@ -132,7 +132,7 @@ theorem compact_diagonal (a : ℤ → ℂ) (C : ℝ) (hC : 0 ≤ C)
         (cutoff_bound a C hC ha s)
       intro n
       by_cases hn : n ∈ s
-      · simp [cutoff,hn,he.le]
+      · simp [cutoff,hn] <;> linarith
       · simpa [cutoff,hn] using hs n hn
     linarith
   rwa [hclosed.closure_eq] at hmem
