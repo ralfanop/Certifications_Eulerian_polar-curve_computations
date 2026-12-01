@@ -29,7 +29,11 @@ theorem taylor_zero (f : ℂ → Op) : taylor f 0 = f 0 := by
 
 theorem taylor_const (A : Op) (n : ℕ) :
     taylor (fun _ : ℂ => A) n = if n=0 then A else 0 := by
-  cases n <;> simp [taylor,iteratedDeriv_const]
+  cases n with
+  | zero => simp [taylor,iteratedDeriv_const]
+  | succ n =>
+    simp only [taylor,iteratedDeriv_const,Nat.succ_ne_zero,if_false]
+    exact smul_zero ((↑(n+1).factorial : ℂ)⁻¹)
 
 theorem taylor_congr (f g : ℂ → Op) (h : f =ᶠ[𝓝 0] g) (n : ℕ) :
     taylor f n = taylor g n := by
@@ -43,6 +47,7 @@ theorem taylor_product (f g : ℂ → Op) (n : ℕ)
     taylor (fun e => f e*g e) n =
       ∑ i ∈ range (n+1), taylor f i*taylor g (n-i) := by
   unfold taylor
+  change ((n.factorial:ℂ)⁻¹) • iteratedDeriv n (f*g) 0 = _
   rw [iteratedDeriv_mul hf.contDiffAt hg.contDiffAt,Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro i hi
@@ -93,8 +98,9 @@ theorem inverse_product_coeff (u : Bonds) (jet : ℕ → ℕ → ℝ) (R N n : �
   have hg : AnalyticAt ℂ (inverseFamily u jet R N z) 0 :=
     cutoff_jet_resolvent_analytic u jet R N z hz
   rw [← taylor_product _ _ n hf hg]
-  rw [taylor_congr _ (fun _ => (1:Op)) (jetFamily_inverse_near_zero u jet R N z hz),
-      taylor_const]
+  have he : (fun e => inverseFactor u jet R N z e * inverseFamily u jet R N z e) =ᶠ[𝓝 (0:ℂ)] (fun _ => (1:Op)) :=
+    jetFamily_inverse_near_zero u jet R N z hz
+  rw [taylor_congr _ _ he,taylor_const]
 
 theorem inverse_taylor_recursion (u : Bonds) (jet : ℕ → ℕ → ℝ) (R N n : ℕ)
     (z : ℂ) (hz : 1 < ‖z‖) (hn : n < N) :
@@ -114,7 +120,8 @@ theorem inverse_taylor_recursion (u : Bonds) (jet : ℕ → ℕ → ℝ) (R N n 
     intro i hi
     have hil : i < N := by have := Finset.mem_range.mp hi; omega
     rw [show taylor F (i+1) = -jetOperator jet (i+1) R from factor_taylor_succ u jet R N i z hil,
-        neg_mul,show n+1-(i+1)=n-i by omega]
+        show n+1-(i+1)=n-i by omega]
+    exact neg_mul (jetOperator jet (i+1) R) (taylor G (n-i))
   rw [hsum,show taylor F 0 = z • (1:Op)-J u from factor_taylor_zero u jet R N z] at h
   have he : (z • (1:Op)-J u)*taylor G (n+1) =
       ∑ i ∈ range (n+1), jetOperator jet (i+1) R*taylor G (n-i) := by
@@ -122,7 +129,9 @@ theorem inverse_taylor_recursion (u : Bonds) (jet : ℕ → ℕ → ℝ) (R N n 
   have hinv := (resolvent_inverse_equations (J u) z (exterior_resolvent u z hz)).2
   have hh := congrArg (fun T : Op => resolvent (J u) z * T) he
   rw [← mul_assoc,hinv,one_mul] at hh
-  simpa only [Fin.sum_univ_eq_sum_range] using hh
+  change taylor G (n+1) = resolvent (J u) z * ∑ k : Fin (n+1), jetOperator jet (k.val+1) R * taylor G (n-k.val)
+  rw [Fin.sum_univ_eq_sum_range (fun i : ℕ => jetOperator jet (i+1) R * taylor G (n-i))]
+  exact hh
 
 /-- Identification with the manuscript's existing coefficient recursion
 at every order not exceeding the polynomial jet truncation. -/
