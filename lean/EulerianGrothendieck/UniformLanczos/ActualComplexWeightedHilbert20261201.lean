@@ -217,7 +217,7 @@ theorem complex_matrix_column (M : ℕ) [Fact (4 ≤ M)] (i j : ℕ) :
   · subst j
     rw [complex_matrix_symmetric,complex_matrix_adjacent]
     push_cast
-    simp [show ¬ (j = j+1+1) from by omega, show ¬ (i = i+1+1) from by omega]
+    simp [show ¬ (i = i+1+1) from by omega]
   rw [if_neg h1,if_neg h2,add_zero]
   rcases lt_trichotomy i j with h|h|h
   · rw [complex_matrix_symmetric]
@@ -246,7 +246,8 @@ theorem complex_jacobi_apply (M : ℕ) [Fact (4 ≤ M)]
       complexJacobi M (lp.single 2 j (x j)) i =
         x j * ((if i=j+1 then (actualBond M (i:ℤ):ℂ) else 0) +
           (if j=i+1 then (actualBond M (j:ℤ):ℂ) else 0)) := by
-    have hvec : lp.single 2 j (x j) = x j • lp.single 2 j (1:ℂ) := by
+    have hvec : (lp.single 2 j (x j) : lp (fun _ : ℕ => ℂ) 2) =
+        (x j : ℂ) • (lp.single 2 j (1:ℂ) : lp (fun _ : ℕ => ℂ) 2) := by
       ext k
       by_cases h : j=k <;> simp [lp.single_apply,h,eq_comm]
     rw [hvec,map_smul]
@@ -260,7 +261,10 @@ theorem complex_jacobi_apply (M : ℕ) [Fact (4 ≤ M)]
   rw [← hsum.tsum_eq]
   by_cases hi : i=0
   · subst i
-    simp [actualBond, mul_add, tsum_ite_eq', eq_comm]
+    rw [tsum_eq_single 1]
+    · simp [actualBond, mul_comm]
+    · intro j hj
+      simp [show ¬ (0 = j+1) by omega, show j ≠ 0+1 by omega]
   · have hi' : 0 < i := Nat.pos_of_ne_zero hi
     have heq : ∀ j : ℕ, (if i=j+1 then (actualBond M (i:ℤ):ℂ) else 0) =
         (if j=i-1 then (actualBond M (i:ℤ):ℂ) else 0) := by
@@ -270,7 +274,13 @@ theorem complex_jacobi_apply (M : ℕ) [Fact (4 ≤ M)]
       · rw [if_neg h,if_neg (by omega : j ≠ i-1)]
     simp_rw [heq,mul_add,mul_ite,mul_zero]
     rw [tsum_add]
-    · simp [tsum_ite_eq',mul_comm]
+    · rw [tsum_eq_single (i-1), tsum_eq_single (i+1)]
+      · push_cast
+        simp [mul_comm]
+      · intro j hj
+        simp [hj]
+      · intro j hj
+        simp [hj]
     · exact summable_of_ne_finset_zero (s:={i-1}) (by intro j hj; simp_all)
     · exact summable_of_ne_finset_zero (s:={i+1}) (by intro j hj; simp_all)
 
