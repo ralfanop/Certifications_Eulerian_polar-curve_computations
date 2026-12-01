@@ -49,15 +49,17 @@ theorem D_A : D A=B := by
   simp [D_mul] <;> ring
 
 theorem D_B : D B= -2 := by
+  have h2 : D (2:PS)=0 := by
+    rw [show (2:PS)=PowerSeries.C (2:ℂ) by norm_num,PowerSeries.derivative_C]
   unfold B
-  simp [D_mul,PowerSeries.derivative_one] <;> ring
+  simp [D_mul,PowerSeries.derivative_one,h2] <;> ring
 
-theorem E2 (f : PS) : E(E f)=x^2*D(D f)+x*D f := by
+theorem E2 (f : PS) : E (E f)=x^2*D (D f)+x*D f := by
   simp only [E,D_mul,PowerSeries.derivative_X]
   ring
 
 theorem E3 (f : PS) :
-    E(E(E f))=x^3*D(D(D f))+3*x^2*D(D f)+x*D f := by
+    E (E (E f))=x^3*D (D (D f))+3*x^2*D (D f)+x*D f := by
   rw [E2]
   unfold E
   simp only [map_add,D_mul,PowerSeries.derivative_X,PowerSeries.derivative_pow]
@@ -78,7 +80,7 @@ theorem cube_recurrence (n : ℕ) :
     _ = (((n:ℂ)+1)^3*(Nat.centralBinom (n+1):ℂ)^3)/(64^n*64) := by ring
     _ = _ := by rw [he]; ring
 
-theorem f_euler : 4*E(E fSeries)-x*(4*E(E fSeries)+4*E fSeries+fSeries)=0 := by
+theorem f_euler : 4*E (E fSeries)-x*(4*E (E fSeries)+4*E fSeries+fSeries)=0 := by
   ext n
   cases n with
   | zero => simp [cf_E,cf_x_zero]
@@ -88,7 +90,7 @@ theorem f_euler : 4*E(E fSeries)-x*(4*E(E fSeries)+4*E fSeries+fSeries)=0 := by
     linear_combination 4*h
 
 theorem h_euler :
-    8*E(E(E hSeries))-x*(8*E(E(E hSeries))+12*E(E hSeries)+6*E hSeries+hSeries)=0 := by
+    8*E (E (E hSeries))-x*(8*E (E (E hSeries))+12*E (E hSeries)+6*E hSeries+hSeries)=0 := by
   ext n
   cases n with
   | zero => simp [cf_E,cf_x_zero]
@@ -97,15 +99,15 @@ theorem h_euler :
     have h := cube_recurrence n
     linear_combination 8*h
 
-def fOp (f : PS) : PS := 4*A*D(D f)+4*B*D f-f
+def fOp (f : PS) : PS := 4*A*D (D f)+4*B*D f-f
 
 def hOp (f : PS) : PS :=
-  8*x^2*(1-x)*D(D(D f))+(24*x-36*x^2)*D(D f)+(8-26*x)*D f-f
+  8*x^2*(1-x)*D (D (D f))+(24*x-36*x^2)*D (D f)+(8-26*x)*D f-f
 
 theorem f_ode : fOp fSeries=0 := by
   apply mul_left_cancel₀ PowerSeries.X_ne_zero
   calc
-    x*fOp fSeries = 4*E(E fSeries)-x*(4*E(E fSeries)+4*E fSeries+fSeries) := by
+    x*fOp fSeries = 4*E (E fSeries)-x*(4*E (E fSeries)+4*E fSeries+fSeries) := by
       rw [E2]
       unfold fOp A B E
       ring
@@ -115,20 +117,20 @@ theorem h_ode : hOp hSeries=0 := by
   apply mul_left_cancel₀ PowerSeries.X_ne_zero
   calc
     x*hOp hSeries =
-      8*E(E(E hSeries))-x*(8*E(E(E hSeries))+12*E(E hSeries)+6*E hSeries+hSeries) := by
+      8*E (E (E hSeries))-x*(8*E (E (E hSeries))+12*E (E hSeries)+6*E hSeries+hSeries) := by
       rw [E3,E2]
       unfold hOp E
       ring
     _ = x*0 := by rw [h_euler,mul_zero]
 
 def squareOp (g : PS) : PS :=
-  2*A^2*D(D(D g))+6*A*B*D(D g)+2*(B^2-3*A)*D g-B*g
+  2*A^2*D (D (D g))+6*A*B*D (D g)+2*(B^2-3*A)*D g-B*g
 
 theorem square_ode (f : PS) (hf : fOp f=0) : squareOp (f^2)=0 := by
   have hd := congrArg (fun v:PS=>D v) hf
-  have h1 : 4*A*D(D(D f))+8*B*D(D f)-9*D f=0 := by
+  have h1 : 4*A*D (D (D f))+8*B*D (D f)-9*D f=0 := by
     simp only [fOp,map_sub,map_add,map_zero,D_mul,D_A,D_B] at hd
-    have h4 : D (4:PS)=0 := by norm_num
+    have h4 : D (4:PS)=0 := by rw [show (4:PS)=PowerSeries.C (4:ℂ) by norm_num,PowerSeries.derivative_C]
     rw [h4] at hd
     linear_combination hd
   unfold squareOp
@@ -144,8 +146,8 @@ def T : PS →ₐ[ℂ] PS := substAlgHom substArg_hasSubst
 
 theorem T_x : T x=substArg := substAlgHom_X substArg_hasSubst
 
-theorem D_T (f : PS) : D(T f)=T(D f)*(4*B) := by
-  change D((substAlgHom substArg_hasSubst) f)=_
+theorem D_T (f : PS) : D (T f)=T (D f)*(4*B) := by
+  change D ((substAlgHom substArg_hasSubst) f)=_
   rw [coe_substAlgHom,derivative_subst substArg_hasSubst]
   have he : D substArg=4*B := by
     unfold substArg
@@ -153,16 +155,16 @@ theorem D_T (f : PS) : D(T f)=T(D f)*(4*B) := by
   rw [he]
   rfl
 
-theorem D_T2 (f : PS) : D(D(T f))=16*B^2*T(D(D f))-8*T(D f) := by
+theorem D_T2 (f : PS) : D (D (T f))=16*B^2*T (D (D f))-8*T (D f) := by
   rw [D_T,D_mul,D_T]
   simp [D_mul,D_B] <;> ring
 
 theorem D_T3 (f : PS) :
-    D(D(D(T f)))=64*B^3*T(D(D(D f)))-96*B*T(D(D f)) := by
+    D (D (D (T f)))=64*B^3*T (D (D (D f)))-96*B*T (D (D f)) := by
   rw [D_T2]
   simp only [map_sub,D_mul,D_T,PowerSeries.derivative_pow,D_B]
-  have h16 : D (16:PS)=0 := by norm_num
-  have h8 : D (8:PS)=0 := by norm_num
+  have h16 : D (16:PS)=0 := by rw [show (16:PS)=PowerSeries.C (16:ℂ) by norm_num,PowerSeries.derivative_C]
+  have h8 : D (8:PS)=0 := by rw [show (8:PS)=PowerSeries.C (8:ℂ) by norm_num,PowerSeries.derivative_C]
   rw [h16,h8]
   ring
 
@@ -173,16 +175,16 @@ theorem pulled_square_ode : squareOp (T hSeries)=0 := by
   rw [D_T3,D_T2,D_T]
   have hB : B^2=1-4*A := by unfold A B; ring
   calc
-    _ = B*(8*(4*A)^2*(1-4*A)*T(D(D(D hSeries)))+
-      (24*(4*A)-36*(4*A)^2)*T(D(D hSeries))+
-      (8-26*(4*A))*T(D hSeries)-T hSeries) := by
+    _ = B*(8*(4*A)^2*(1-4*A)*T (D (D (D hSeries)))+
+      (24*(4*A)-36*(4*A)^2)*T (D (D hSeries))+
+      (8-26*(4*A))*T (D hSeries)-T hSeries) := by
         unfold A B
         ring
     _ = 0 := by rw [h,mul_zero]
 
 def recOp (g : PS) : PS :=
-  2*E(E(E g))-x*(4*E(E(E g))+6*E(E g)+4*E g+g)+
-    2*(x*(x*(E(E(E g))+3*E(E g)+3*E g+g)))
+  2*E (E (E g))-x*(4*E (E (E g))+6*E (E g)+4*E g+g)+
+    2*(x*(x*(E (E (E g))+3*E (E g)+3*E g+g)))
 
 theorem recOp_eq (g : PS) : recOp g=x*squareOp g := by
   unfold recOp squareOp
@@ -230,7 +232,7 @@ theorem square_ode_unique (f g : PS) (hf : squareOp f=0) (hg : squareOp g=0)
 
 theorem formal_clausen : fSeries^2=T hSeries := by
   apply square_ode_unique _ _ (square_ode fSeries f_ode) pulled_square_ode
-  rw [pow_two,← PowerSeries.coeff_zero_eq_constantCoeff_apply,map_mul]
+  rw [pow_two,PowerSeries.coeff_zero_eq_constantCoeff_apply,map_mul]
   change (constantCoeff fSeries)*(constantCoeff fSeries)=constantCoeff (hSeries.subst substArg)
   rw [PowerSeries.constantCoeff_subst_of_constantCoeff_zero (by simp [substArg,A])]
   simp [← PowerSeries.coeff_zero_eq_constantCoeff_apply,fSeries,hSeries,cubeCoeff,
