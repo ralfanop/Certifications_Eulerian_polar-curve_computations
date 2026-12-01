@@ -40,7 +40,8 @@ theorem mult_vanish (ε : ℝ) (he : 0 < ε) :
   intro n hn
   have hN' : (1/ε:ℝ) < (N:ℝ) := hN
   have hout : n < -(N:ℤ) ∨ (N:ℤ) < n := by
-    simpa [Finset.mem_Icc,not_and_or,not_le] using hn
+    rw [Finset.mem_Icc] at hn
+    omega
   have habs : (N:ℝ) < |(n:ℝ)| := by
     rcases hout with h | h
     · have h' : (n:ℝ) < -(N:ℝ) := by exact_mod_cast h
@@ -120,7 +121,8 @@ theorem inclusion_range (f : CircleL2 T) :
     refine ⟨g,?_⟩
     apply (fourierEquiv T).injective
     ext n
-    change fourierCoeff (inclusion T g) n = fourierCoeff f n
+    change (@fourierBasis T inferInstance).repr (inclusion T g) n = (@fourierBasis T inferInstance).repr f n
+    rw [fourierBasis_repr, fourierBasis_repr]
     rw [coefficient_inclusion]
     change mult n*((weight n:ℂ)*fourierCoeff f n)=_
     rw [← mul_assoc,mul_comm (mult n),weighted_mult,one_mul]
