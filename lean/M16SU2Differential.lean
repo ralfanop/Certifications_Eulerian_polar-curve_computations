@@ -86,7 +86,7 @@ theorem monomial_arc_deriv (a b c : ℝ) (z w : ℂ) (r s : ℕ) :
   have h := ((firstVariable_deriv a b c z w).pow r).mul
     ((secondVariable_deriv a b c z w).pow s)
   simp only [Pi.pow_apply,firstVariable_zero,secondVariable_zero] at h
-  simpa only [evaluate_global_action,Pi.mul_apply] using h
+  simpa only [evaluate_global_action,Pi.mul_apply,Pi.pow_apply] using h
 
 /-- The three real SU(2) directions are the combinations iH, E-F,
 i(E+F) of the Chevalley generators on binary monomials. The
@@ -108,13 +108,18 @@ theorem arc_i_deriv (z w : ℂ) (r s : ℕ) :
     HasDerivAt
       (fun t => evalAt z w (substitution (rep (unitArc 1 0 0 t)) (binaryMonomial r s)))
       (Complex.I*hValue z w r s) 0 := by
-  convert monomial_arc_deriv 1 0 0 z w r s using 1
-  simp only [hValue,Complex.ofReal_one,Complex.ofReal_zero,one_mul,zero_mul,
-    neg_zero,zero_add,add_zero,zero_sub,sub_zero]
-  calc
-    _ = Complex.I*((r:ℂ)*z^(r-1)*z*w^s -
-          z^r*((s:ℂ)*w^(s-1)*w)) := by ring
-    _ = _ := by rw [pow_pred_mul,pow_pred_mul]; ring
+  have h := monomial_arc_deriv 1 0 0 z w r s
+  have he : (r:ℂ)*z^(r-1)*
+        (((1:ℝ):ℂ) * Complex.I*z + (-((0:ℝ):ℂ)+((0:ℝ):ℂ)*Complex.I)*w)*w^s +
+        z^r*((s:ℂ)*w^(s-1)*((((0:ℝ):ℂ)+((0:ℝ):ℂ)*Complex.I)*z-((1:ℝ):ℂ)*Complex.I*w)) =
+      Complex.I*hValue z w r s := by
+    simp only [Complex.ofReal_one,Complex.ofReal_zero,one_mul,zero_mul,
+      neg_zero,zero_add,add_zero,zero_sub,sub_zero]
+    calc
+      _ = Complex.I*((r:ℂ)*z^(r-1)*z*w^s -
+            z^r*((s:ℂ)*w^(s-1)*w)) := by ring
+      _ = _ := by rw [pow_pred_mul,pow_pred_mul]; unfold hValue; ring
+  exact he ▸ h
 
 theorem arc_j_deriv (z w : ℂ) (r s : ℕ) :
     HasDerivAt
