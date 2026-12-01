@@ -275,6 +275,63 @@ theorem clausen_convolution (j : ℕ) :
   rw [transformed_cube_coeff,pow_two,coeff_mul] at h
   simpa [F,Nat.sum_antidiagonal_eq_sum_range_succ] using h
 
+
+def latticeValue (z : ℂ) : ℂ := ∑' n, latticeCoeff n*z^n
+def cubeValue (z : ℂ) : ℂ := ∑' n, cubeCoeff n*z^n
+
+theorem lattice_norm_bound (n : ℕ) : ‖latticeCoeff n‖ ≤ (16:ℝ)^n := by
+  have h : (Nat.centralBinom n:ℝ) ≤ (4:ℝ)^n := by
+    exact_mod_cast Nat.centralBinom_le_four_pow n
+  unfold latticeCoeff
+  rw [norm_pow, Complex.norm_natCast]
+  calc
+    (Nat.centralBinom n:ℝ)^2 ≤ ((4:ℝ)^n)^2 :=
+      pow_le_pow_left₀ (by positivity) h _
+    _ = 16^n := by rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
+
+theorem cube_norm_bound (n : ℕ) : ‖cubeCoeff n‖ ≤ (64:ℝ)^n := by
+  have h : (Nat.centralBinom n:ℝ) ≤ (4:ℝ)^n := by
+    exact_mod_cast Nat.centralBinom_le_four_pow n
+  unfold cubeCoeff
+  rw [norm_pow, Complex.norm_natCast]
+  calc
+    (Nat.centralBinom n:ℝ)^3 ≤ ((4:ℝ)^n)^3 :=
+      pow_le_pow_left₀ (by positivity) h _
+    _ = 64^n := by rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
+
+theorem lattice_absolute (z : ℂ) (hz : 16*‖z‖ < 1) :
+    Summable (fun n => ‖latticeCoeff n*z^n‖) := by
+  apply (summable_geometric_of_lt_one (by positivity : 0 ≤ 16*‖z‖) hz).of_nonneg_of_le
+  · intro n; positivity
+  · intro n
+    rw [norm_mul,norm_pow,mul_pow]
+    exact mul_le_mul_of_nonneg_right (lattice_norm_bound n) (by positivity)
+
+theorem cube_absolute (z : ℂ) (hz : 64*‖z‖ < 1) :
+    Summable (fun n => ‖cubeCoeff n*z^n‖) := by
+  apply (summable_geometric_of_lt_one (by positivity : 0 ≤ 64*‖z‖) hz).of_nonneg_of_le
+  · intro n; positivity
+  · intro n
+    rw [norm_mul,norm_pow,mul_pow]
+    exact mul_le_mul_of_nonneg_right (cube_norm_bound n) (by positivity)
+
+theorem lattice_square_value (z : ℂ) (hz : 16*‖z‖ < 1) :
+    latticeValue z ^ 2 =
+      ∑' j, (∑ k ∈ Finset.range (j+1),
+        (-16:ℂ)^(j-k)*(k.choose (j-k):ℂ)*cubeCoeff k)*z^j := by
+  unfold latticeValue
+  rw [pow_two,tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm
+    (lattice_absolute z hz) (lattice_absolute z hz)]
+  apply tsum_congr
+  intro j
+  rw [← clausen_convolution,Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have h : k+(j-k)=j := by have := Finset.mem_range.mp hk; omega
+  have hp : z^j=z^k*z^(j-k) := by rw [← pow_add,h]
+  rw [hp]
+  ring
+
 end Manuscript14PascalClausenIdentity
 #print axioms Manuscript14PascalClausenIdentity.central_succ
 #print axioms Manuscript14PascalClausenIdentity.latticeCoeff_rec
@@ -305,3 +362,9 @@ end Manuscript14PascalClausenIdentity
 #print axioms Manuscript14PascalClausenIdentity.D0_power_coeff
 #print axioms Manuscript14PascalClausenIdentity.transformed_cube_coeff
 #print axioms Manuscript14PascalClausenIdentity.clausen_convolution
+
+#print axioms Manuscript14PascalClausenIdentity.lattice_norm_bound
+#print axioms Manuscript14PascalClausenIdentity.cube_norm_bound
+#print axioms Manuscript14PascalClausenIdentity.lattice_absolute
+#print axioms Manuscript14PascalClausenIdentity.cube_absolute
+#print axioms Manuscript14PascalClausenIdentity.lattice_square_value
