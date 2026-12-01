@@ -46,7 +46,8 @@ theorem modular_parameter_product (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
   have hs : Real.sqrt ((Q m n)^3) ≠ 0 := (Real.sqrt_pos.2 hq3).ne'
   have he := Real.sq_sqrt hq3.le
   have hd : 4*(Q m n)^3-(U m n)^2=27*D m n := by unfold Q U D; ring
-  set t := Real.sqrt ((Q m n)^3) at hs he ⊢
+  unfold S
+  generalize ht : Real.sqrt ((Q m n)^3) = t at hs he ⊢
   change (Q m n)^3*(1/2+U m n/(4*t))*(1-(1/2+U m n/(4*t)))=27*D m n/16
   calc
     _ = (Q m n)^3*(4*t^2-(U m n)^2)/(16*t^2) := by
