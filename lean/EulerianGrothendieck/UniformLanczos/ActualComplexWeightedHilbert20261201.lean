@@ -46,7 +46,7 @@ theorem complex_inner_real (M : ℕ) (v w : WeightedH M) :
     ⟪realEmbed M v, realEmbed M w⟫_ℂ = (⟪v,w⟫_ℝ:ℂ) := by
   rw [MeasureTheory.L2.inner_def,MeasureTheory.L2.inner_def]
   have he : (∫ x : supportInterval, ((⟪v x,w x⟫_ℝ):ℂ) ∂weightedMeasure M) =
-      ((∫ x : supportInterval, ⟪v x,w x⟫_ℝ ∂weightedMeasure M):ℂ) :=
+      Complex.ofReal (∫ x : supportInterval, ⟪v x,w x⟫_ℝ ∂weightedMeasure M) :=
     integral_ofReal
   rw [← he]
   apply integral_congr_ae
