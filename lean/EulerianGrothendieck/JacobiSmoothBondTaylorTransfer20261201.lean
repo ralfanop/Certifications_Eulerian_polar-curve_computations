@@ -173,7 +173,7 @@ theorem power_difference_le (Q : ℝ) (hQ : 1 ≤ Q) (p : ℕ) :
           calc
             _ = (p:ℝ)*(Q-1)*(Q^(p-1)*Q)+(Q-1) := by ring
             _ = _ := by rw [he]
-        _ ≤ (p:ℝ)*(Q-1)*Q^p+(Q-1)*Q^p := add_le_add_left (by rwa [mul_one] at haux) _
+        _ ≤ (p:ℝ)*(Q-1)*Q^p+(Q-1)*Q^p := by rw [mul_one] at haux; linarith only [haux]
         _ = _ := by rw [Nat.add_sub_cancel]; push_cast; ring
 
 theorem power_ratio_bound (Q : ℝ) (hQ : 1 ≤ Q) (p : ℕ) (hp : 2 ≤ p) :
