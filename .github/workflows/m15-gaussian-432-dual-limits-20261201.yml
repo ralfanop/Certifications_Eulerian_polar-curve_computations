@@ -1,4 +1,4 @@
-name: M15 equations (258)–(259): exact 432 dual radicals and normalized limit transfer
+name: "M15 equations (258)–(259): exact 432 dual radicals and normalized limit transfer"
 on:
   pull_request:
     paths:
