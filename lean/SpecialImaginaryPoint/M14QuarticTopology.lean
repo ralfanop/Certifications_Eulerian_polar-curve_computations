@@ -116,7 +116,9 @@ theorem quartic_infty_unique (v : Fin 3 → ℝ) (hv : v ≠ 0)
   have hx4 : v 0^4=0 := by
     unfold homogeneousQuartic at hq
     simpa [hz] using hq.symm
-  have hx : v 0=0 := pow_eq_zero hx4
+  have hx : v 0=0 := by
+    by_contra he
+    exact pow_ne_zero _ he hx4
   apply (Projectivization.mk_eq_mk_iff' ℝ _ _ _ _).2
   refine ⟨v 1,?_⟩
   funext i
@@ -131,7 +133,7 @@ theorem quartic_affine_unique (v : Fin 3 → ℝ) (hv : v ≠ 0)
     unfold homogeneousQuartic at hq
     unfold quartic
     field_simp [hz]
-    linear_combination hq
+    linear_combination 64*hq
   apply (Projectivization.mk_eq_mk_iff' ℝ _ _ _ _).2
   refine ⟨v 2,?_⟩
   funext i
