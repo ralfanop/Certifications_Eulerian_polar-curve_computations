@@ -29,7 +29,7 @@ def hassePolynomial (z : ZMod p) : ZMod p :=
 theorem fiber_card (hpodd : 2 < p) (z x : ZMod p) :
     ((fiber p z x).card : ℤ) = quadraticChar (ZMod p) (cubic p z x)+1 := by
   have hc : ringChar (ZMod p) ≠ 2 := by
-    rw [ringChar_zmod_n]
+    rw [ZMod.ringChar_zmod_n]
     omega
   have he : fiber p z x = {y : ZMod p | y^2 = cubic p z x}.toFinset := by
     ext y
@@ -55,14 +55,14 @@ theorem trace_character_sum (hpodd : 2 < p) (z : ZMod p) :
 
 theorem half_prime_index (hpodd : 2 < p) : p/2 = (p-1)/2 := by
   have hp : p.Prime := Fact.out
-  have h := hp.odd_of_ne_two (by omega)
+  obtain ⟨k, hk⟩ := hp.odd_of_ne_two (by omega)
   omega
 
 theorem trace_power_sum (hpodd : 2 < p) (z : ZMod p) :
     (trace p z : ZMod p) =
       -(∑ x : ZMod p, (cubic p z x)^((p-1)/2)) := by
   have hc : ringChar (ZMod p) ≠ 2 := by
-    rw [ringChar_zmod_n]
+    rw [ZMod.ringChar_zmod_n]
     omega
   rw [trace_character_sum p hpodd z]
   push_cast
