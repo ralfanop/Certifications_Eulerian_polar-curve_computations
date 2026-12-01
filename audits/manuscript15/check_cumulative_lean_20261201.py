@@ -14,11 +14,13 @@ out = Path(sys.argv[1]).resolve()
 out.mkdir(parents=True, exist_ok=True)
 build = root / ".lake/build/lib/lean"
 build.mkdir(parents=True, exist_ok=True)
-rows = list(csv.DictReader((root.parent / "audits/manuscript15/M15_20261130_equation_audit.csv").open()))
-assert [int(r["equation"]) for r in rows] == list(range(1, 668))
+rows = list(csv.DictReader((root.parent / "audits/manuscript15/M15_20261130_SECTION11_COMPLETE_equation_audit.csv").open()))
+assert [int(r["equation"]) for r in rows] == list(range(1, 759))
 assert all(r["semantic_status"] != "verified" or
            all(r[k] for k in ("latex_label", "lean_module", "lean_declaration", "ci_run", "review_note"))
            for r in rows)
+assert all(r["page"] for r in rows)
+assert all(r["latex_label"].startswith("eq:grav-") for r in rows[645:743])
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 state = {}
 records = []
