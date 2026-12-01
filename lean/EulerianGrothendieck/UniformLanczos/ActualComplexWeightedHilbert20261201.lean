@@ -291,6 +291,24 @@ theorem complex_unitary_literal (M : ℕ) [Fact (4 ≤ M)] (v : ComplexH M) (i :
         (actualBond M ((i:ℤ)+1):ℂ)*complexUnitary M v (i+1) := by
   rw [← complex_intertwining,complex_jacobi_apply]
 
+
+/-- The integral representation is in the actual weighted complex Hilbert space. -/
+theorem complex_unitary_integral (M : ℕ) [Fact (4 ≤ M)] (v : ComplexH M) (i : ℕ) :
+    complexUnitary M v i =
+      ∫ x : supportInterval, ⟪(complexBasis M i) x, v x⟫_ℂ ∂weightedMeasure M := by
+  unfold complexUnitary
+  rw [HilbertBasis.repr_apply_apply, MeasureTheory.L2.inner_def]
+
+theorem complex_jacobi_integral (M : ℕ) [Fact (4 ≤ M)]
+    (v : ComplexH M) (i : ℕ) :
+    complexJacobi M (complexUnitary M v) i =
+      ∫ x : supportInterval, ⟪(complexBasis M i) x, ((x:ℝ):ℂ)*v x⟫_ℂ ∂weightedMeasure M := by
+  rw [complex_intertwining, complex_unitary_integral]
+  apply integral_congr_ae
+  filter_upwards [complex_coordinate_ae M v] with x hx
+  change complexCoordinate M v x = _ at hx
+  rw [hx]
+
 end UniformLanczos.ActualComplexWeightedHilbert20261201
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.realEmbed_ae
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_decomposition
@@ -316,3 +334,6 @@ end UniformLanczos.ActualComplexWeightedHilbert20261201
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_matrix_column
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_jacobi_apply
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_unitary_literal
+
+#print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_unitary_integral
+#print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_jacobi_integral
