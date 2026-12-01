@@ -135,9 +135,13 @@ theorem smoothBond_taylor_uniform (b : ℕ → ℝ → ℝ) (N : ℕ)
     _ ≤ h^k*(A k*|(m:ℝ)*h|^(N-k)/((N-k).factorial:ℝ)) :=
       mul_le_mul_of_nonneg_left he (pow_nonneg hh _)
     _ = h^N*A k*(|(m:ℝ)|^(N-k)/((N-k).factorial:ℝ)) := by
-      rw [abs_mul,abs_of_nonneg hh,mul_pow,← pow_add h,show k+(N-k)=N by omega] <;> ring
+      rw [abs_mul,abs_of_nonneg hh,mul_pow]
+      have hp : h^k*h^(N-k)=h^N := by rw [← pow_add,show k+(N-k)=N by omega]
+      calc
+        _ = (h^k*h^(N-k))*A k*(|(m:ℝ)|^(N-k)/((N-k).factorial:ℝ)) := by ring
+        _ = _ := by rw [hp]
     _ ≤ h^N*A k*(1+|(m:ℝ)|)^N := by
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply mul_le_mul_of_nonneg_left _ (mul_nonneg (pow_nonneg hh _) (hA k))
       have hfac : (1:ℝ) ≤ ((N-k).factorial:ℝ) := by
         exact_mod_cast Nat.factorial_pos (N-k)
       have hp : |(m:ℝ)|^(N-k) ≤ (1+|(m:ℝ)|)^N := by
@@ -165,9 +169,12 @@ theorem power_difference_le (Q : ℝ) (hQ : 1 ≤ Q) (p : ℕ) :
         _ = Q*(Q^p-1)+(Q-1) := by rw [pow_succ']; ring
         _ ≤ Q*((p:ℝ)*(Q-1)*Q^(p-1))+(Q-1) := add_le_add_right hmul _
         _ = (p:ℝ)*(Q-1)*Q^p+(Q-1) := by
-          rw [← hp1, pow_succ] <;> ring
-        _ ≤ (p:ℝ)*(Q-1)*Q^p+(Q-1)*Q^p := add_le_add_left (by simpa using haux) _
-        _ = _ := by push_cast; simp only [Nat.add_sub_cancel]; ring
+          have he : Q^(p-1)*Q=Q^p := by rw [← pow_succ, hp1]
+          calc
+            _ = (p:ℝ)*(Q-1)*(Q^(p-1)*Q)+(Q-1) := by ring
+            _ = _ := by rw [he]
+        _ ≤ (p:ℝ)*(Q-1)*Q^p+(Q-1)*Q^p := add_le_add_left (by rwa [mul_one] at haux) _
+        _ = _ := by rw [Nat.add_sub_cancel]; push_cast; ring
 
 theorem power_ratio_bound (Q : ℝ) (hQ : 1 ≤ Q) (p : ℕ) (hp : 2 ≤ p) :
     (Q^p-1)^2/Q^p ≤ (p:ℝ)^2*(Q-1)^2*Q^(p-2) := by
@@ -201,16 +208,18 @@ theorem weighted_transfer_all_orders (W : Finset ℤ) (j : ℤ)
     calc
       _ = w k*(d k*r k) := by ring
       _ ≤ _ := hp'
-      _ = _ := by field_simp [ne_of_gt hμ]; ring
+      _ = _ := by field_simp [ne_of_gt hμ] <;> ring
   have hs := Finset.sum_le_sum (s:=W) hy
   rw [Finset.sum_add_distrib,← Finset.mul_sum,← Finset.mul_sum] at hs
   change (μ/2)*E ≤ _ at hco
   change (∑ k ∈ W, w k*d k*r k) ≤ (μ/4)*E+(1/μ)*F at hs
   change F ≤ D^2*h^(2*N) at hr
-  have hE : (μ/4)*E ≤ F/μ := by linarith [hco.trans hs]
+  have hE : (μ/4)*E ≤ F/μ := by
+    rw [one_div_mul_eq_div] at hs
+    linarith [hco.trans hs]
   have hm := mul_le_mul_of_nonneg_right hE (show 0 ≤ 4*μ by positivity)
   have he : (μ/4)*E*(4*μ)=E*μ^2 := by ring
-  have hf : F/μ*(4*μ)=4*F := by field_simp [ne_of_gt hμ]; ring
+  have hf : F/μ*(4*μ)=4*F := by field_simp [ne_of_gt hμ] <;> ring
   rw [he,hf] at hm
   have hc : (d j)^2 ≤ E := by
     have ha := Finset.single_le_sum (f:=fun k => w k*(d k)^2)
@@ -227,7 +236,7 @@ theorem weighted_transfer_all_orders (W : Finset ℤ) (j : ℤ)
       field_simp [ne_of_gt hμ]
       ring
     rw [← hiden] at hsq
-    exact (mul_le_mul_right₀ (pow_pos hμ 2)).mp hsq
+    exact le_of_mul_le_mul_right hsq (pow_pos hμ 2)
   nlinarith [abs_nonneg (d j),show 0 ≤ 2*D/μ*h^N by positivity]
 
 end M12SmoothBondTaylorTransfer
