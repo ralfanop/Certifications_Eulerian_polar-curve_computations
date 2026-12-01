@@ -1,0 +1,63 @@
+name: M14.130 Pascal exact coefficient products
+on:
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/EulerianPascalPadicValuation.lean'
+      - 'lean/SpecialImaginaryPoint/EulerianPascalPadicTail.lean'
+      - 'lean/SpecialImaginaryPoint/EulerianPascalPadicCoefficients.lean'
+      - '.github/workflows/m14-130-pascal-coefficients.yml'
+  workflow_dispatch:
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Retrieve pinned Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Compile and audit exact p-adic declarations
+        working-directory: lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
+          lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/EulerianPascalPadicValuation.olean SpecialImaginaryPoint/EulerianPascalPadicValuation.lean 2>&1 | tee /tmp/m14-padic-base.log
+          lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/EulerianPascalPadicTail.olean SpecialImaginaryPoint/EulerianPascalPadicTail.lean 2>&1 | tee /tmp/m14-padic-tail.log
+          lake env lean SpecialImaginaryPoint/EulerianPascalPadicCoefficients.lean 2>&1 | tee /tmp/m14-padic-coefficients.log
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          for file, count in [('/tmp/m14-padic-base.log',11),('/tmp/m14-padic-tail.log',16),('/tmp/m14-padic-coefficients.log',9)]:
+              log = Path(file).read_text()
+              assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',log),file
+              reports = re.findall(r"^'Manuscript14PascalPadic\.([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",log,re.M)
+              assert len(reports)==len({name for name,_ in reports})==count,reports
+              if count == 9:
+                  expected = re.findall(r'^#print axioms Manuscript14PascalPadic\.(\S+)
+                  assert {a.strip() for a in axioms.split(',') if a.strip()} <= allowed,(name,axioms)
+              print(f'{count}/{count} scoped declarations audited: {file}')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-padic-tail-audit
+          path: /tmp/m14-padic-*.log
+,Path('SpecialImaginaryPoint/EulerianPascalPadicCoefficients.lean').read_text(),re.M)
+                  assert set(expected)=={name for name,_ in reports}
+              for name, axioms in reports:
+                  assert {a.strip() for a in axioms.split(',') if a.strip()} <= allowed,(name,axioms)
+              print(f'{count}/{count} scoped declarations audited: {file}')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-padic-tail-audit
+          path: /tmp/m14-padic-*.log
