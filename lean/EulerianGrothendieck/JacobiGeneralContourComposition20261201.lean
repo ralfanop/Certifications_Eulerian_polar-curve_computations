@@ -199,7 +199,7 @@ theorem cutoffChain_uniform (T : Op) (jet : ℕ → ℕ → ℝ) (C γ : ℝ)
     obtain ⟨A,hA,ha⟩ := ih
     let B := bondConstant A (jetGrowth jet q) qs.sum q
     have hB : 0 ≤ B := bondConstant_nonneg _ _ _ _ hA (jetGrowth_nonneg _ _)
-    refine ⟨C*B*moment γ (qs.sum+q),by positivity,?_⟩
+    refine ⟨C*B*moment γ (qs.sum+q),mul_nonneg (mul_nonneg hC hB) (moment_nonneg _ _),?_⟩
     intro R k l
     rw [cutoffChain_cons]
     have hb := bondAction_bound (cutoffJet jet q R)
@@ -283,7 +283,7 @@ theorem iterated_difference_uniform (C γ B : ℝ) (hC : 0 ≤ C) (hγ : 0 < γ)
     let p := N*q
     let E := bondConstant D B p q
     have hE : 0 ≤ E := bondConstant_nonneg _ _ _ _ hD hB
-    refine ⟨C*E*moment γ (p+q),by positivity,?_⟩
+    refine ⟨C*E*moment γ (p+q),mul_nonneg (mul_nonneg hC hE) (moment_nonneg _ _),?_⟩
     intro T U V b h hh hT hU hV hb k l
     let x : H := ((T*V)^N*U) (lp.single 2 l 1)
     have hx : ∀ m, ‖x m‖ ≤ (h^N*D)*polynomialWeight p m :=
@@ -294,10 +294,13 @@ theorem iterated_difference_uniform (C γ B : ℝ) (hC : 0 ≤ C) (hγ : 0 < γ)
       rw [hV]
       calc
         _ ≤ _ := hy m
-        _ = _ := by unfold bondConstant E; rw [pow_succ]; ring
+        _ = _ := by unfold E bondConstant; rw [pow_succ]; ring
     have hk := (kernelApply_bound T (fun m => V x m) C (h^(N+1)*E) γ
       (p+q) hC (by positivity) hγ hT hye k).2
-    rw [pow_succ',mul_assoc]
+    have he : (T*V)^(N+1)*U = T*(V*((T*V)^N*U)) := by
+      rw [pow_succ']
+      simp only [mul_assoc]
+    rw [he]
     change ‖T (V x) k‖ ≤ _
     rw [operator_apply_kernel]
     change ‖kernelApply T (fun m => V x m) k‖ ≤ _
