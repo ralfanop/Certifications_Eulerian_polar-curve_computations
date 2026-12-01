@@ -60,17 +60,27 @@ def compile_module(p):
     names = re.findall(r"^#print axioms\s+(\S+)\s*$", src, re.M)
     fail = proc.returncode != 0 or bool(re.search(
         r"(?m)^[^\n]*:\d+:\d+: error:|declaration uses .sorry.|sorryAx|Lean\.ofReduceBool", log))
+    # Lean prints fully qualified names even when the source command uses
+    # a namespace-local spelling. Match exact names first, then unique suffixes;
+    # ambiguity or a missing print is a failure, never an exemption.
+    reported = {}
+    for m in re.finditer(r"(?m)^'([^'\n]+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", log):
+        q = m.group(1)
+        axioms = [a.strip() for a in (m.group(2) or "").split(",") if a.strip()]
+        if q in reported and reported[q] != axioms:
+            fail = True
+        reported[q] = axioms
+        fail |= not set(axioms) <= allowed
     for n in dict.fromkeys(names):
-        m = re.search(re.escape("'" + n + "'") + r" depends on axioms: \[([^\]]*)\]", log, re.S)
-        if m:
-            axioms = [a.strip() for a in m.group(1).split(",") if a.strip()]
-            rec["axiom_audits"][n] = axioms
-            fail |= not set(axioms) <= allowed
-        elif "'" + n + "' does not depend on any axioms" in log:
-            rec["axiom_audits"][n] = []
-        else:
+        query = n.removeprefix("_root_.")
+        matches = [query] if query in reported else [q for q in reported if q.endswith("." + query)]
+        if len(matches) != 1:
             rec["axiom_audits"][n] = None
             fail = True
+        else:
+            qualified = matches[0]
+            rec["axiom_audits"][qualified] = reported[qualified]
+            fail |= not set(reported[qualified]) <= allowed
     # Explicitly distinguish printed audits from all environment declarations.
     rec["printed_audit_count"] = len(set(names))
     rec["status"] = "failed" if fail else "ok"
