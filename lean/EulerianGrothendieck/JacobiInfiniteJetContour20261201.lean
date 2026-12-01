@@ -339,7 +339,7 @@ theorem opTerm_zero (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n : ℕ) (z : ℂ
   by_cases h : n=0
   · simp [opTerm,cutoffPowerCoeff,h]
   · simp only [opTerm,cutoffPowerCoeff,h,if_false,pow_one]
-    change (z⁻¹ : ℂ) • (0 : Op) = 0
+    change ((z⁻¹ : ℂ)^(0+1:ℕ)) • (0 : Op) = 0
     exact smul_zero _
 
 theorem opTerm_succ (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n d : ℕ) (z : ℂ) :
