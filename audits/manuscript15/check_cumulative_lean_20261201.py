@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Compile the actual M15 module inventory and record audited declaration evidence.
+This does not establish equation-level semantic correspondence."""
+import csv
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+root = Path.cwd()
+out = Path(sys.argv[1]).resolve()
+out.mkdir(parents=True, exist_ok=True)
+build = root / ".lake/build/lib/lean"
+build.mkdir(parents=True, exist_ok=True)
+rows = list(csv.DictReader((root.parent / "audits/manuscript15/M15_20261130_equation_audit.csv").open()))
+assert [int(r["equation"]) for r in rows] == list(range(1, 668))
+assert all(r["semantic_status"] != "verified" or
+           all(r[k] for k in ("latex_label", "lean_module", "lean_declaration", "ci_run", "review_note"))
+           for r in rows)
+allowed = {"propext", "Classical.choice", "Quot.sound"}
+state = {}
+records = []
+bad = []
+def compile_module(p):
+    p = p.resolve()
+    if p in state:
+        if state[p] == "visiting":
+            raise RuntimeError("import cycle: " + str(p))
+        return state[p] == "ok"
+    state[p] = "visiting"
+    rel = p.relative_to(root)
+    name = ".".join(rel.with_suffix("").parts)
+    src = p.read_text()
+    # Import lines in the source header; only repository-local paths are compiled here.
+    deps = []
+    for m in re.finditer(r"^\s*(?:(?:public|private|meta)\s+)*import\s+([^\n]+)", src, re.M):
+        for imp in m.group(1).split("--", 1)[0].split():
+            dep = root / (imp.replace(".", "/") + ".lean")
+            if dep.is_file() and not imp.startswith("Mathlib."):
+                deps.append(dep)
+    dep_ok = all([compile_module(d) for d in deps])
+    rec = {"module": name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+           "imports": [str(d.relative_to(root)) for d in deps], "axiom_audits": {}}
+    records.append(rec)
+    if not dep_ok:
+        rec["status"] = "blocked_by_dependency"
+        bad.append(name)
+        state[p] = "failed"
+        return False
+    target = build / rel.with_suffix(".olean")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.run(["lake", "env", "lean", "-M16768", "-o", str(target), str(rel)],
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    log = proc.stdout
+    (out / (name + ".log")).write_text(log)
+    names = re.findall(r"^#print axioms\s+(\S+)\s*$", src, re.M)
+    fail = proc.returncode != 0 or bool(re.search(
+        r"(?m)^[^\n]*:\d+:\d+: error:|declaration uses .sorry.|sorryAx|Lean\.ofReduceBool", log))
+    for n in dict.fromkeys(names):
+        m = re.search(re.escape("'" + n + "'") + r" depends on axioms: \[([^\]]*)\]", log, re.S)
+        if m:
+            axioms = [a.strip() for a in m.group(1).split(",") if a.strip()]
+            rec["axiom_audits"][n] = axioms
+            fail |= not set(axioms) <= allowed
+        elif "'" + n + "' does not depend on any axioms" in log:
+            rec["axiom_audits"][n] = []
+        else:
+            rec["axiom_audits"][n] = None
+            fail = True
+    # Explicitly distinguish printed audits from all environment declarations.
+    rec["printed_audit_count"] = len(set(names))
+    rec["status"] = "failed" if fail else "ok"
+    state[p] = rec["status"]
+    if fail:
+        bad.append(name)
+    print(name, rec["status"], "printed audits:", len(set(names)), flush=True)
+    (out / "manifest.json").write_text(json.dumps(records, indent=2))
+    return not fail
+
+for path in sorted((root / "Manuscript15").rglob("*.lean")):
+    compile_module(path)
+summary = {"module_count_including_local_dependencies": len(records),
+           "failed_or_blocked": bad,
+           "printed_audits": sum(r.get("printed_audit_count", 0) for r in records),
+           "equation_rows": len(rows),
+           "semantic_verified_rows": sum(r["semantic_status"] == "verified" for r in rows),
+           "scope": "kernel compilation and explicit axiom audit; not proof of full equation coverage"}
+(out / "summary.json").write_text(json.dumps(summary, indent=2))
+print(json.dumps(summary), flush=True)
+sys.exit(bool(bad))
