@@ -4,6 +4,8 @@ import SpecialImaginaryPoint.M14MagneticFormClosure
 /-! M14.125 Eq. (197): actual product oscillator spectral sum and
 the uniform second scalar inequality. The magnetic operator trace
 comparison is not established by these statements. -/
+set_option maxHeartbeats 4000000
+
 noncomputable section
 namespace Manuscript14.MagneticUniformTrace
 open Manuscript14.MagneticHeat
@@ -68,7 +70,7 @@ theorem mag_contDiff_one (h : ℝ) (v : Plane) (a : Plane → ℝ) (f : Field)
     (ha : ContDiff ℝ 1 a) (hf : ContDiff ℝ 2 f) :
     ContDiff ℝ 1 (mag h v a f) := by
   unfold mag momentum
-  exact ((partial_contDiff v f hf).const_mul _).sub
+  exact (contDiff_const.mul (partial_contDiff v f hf)).sub
     ((Complex.ofRealCLM.contDiff.comp ha).mul (hf.of_le (by norm_num)))
 
 theorem real_directional_cast (a : Plane → ℝ) (v : Plane) (x : Plane)
@@ -125,7 +127,6 @@ theorem integrated_mag_commutator (h : ℝ) (a1 a2 : Plane → ℝ) (f : Field)
     mag h e2 a2 (mag h e1 a1 f) x) = _
   rw [mag_commutator_real h a1 a2 f ha1 ha2 hf x]
   have hnorm : star (f x)*f x = ((‖f x‖^2:ℝ):ℂ) := by
-    rw [← Complex.sq_norm]
     exact Complex.conj_mul' _
   rw [← hnorm]
   ring
@@ -206,7 +207,7 @@ theorem half_time_trace_term {H : Type*} [NormedAddCommGroup H]
   have ha := ContinuousLinearMap.isSelfAdjoint_iff'.mp hT
   change (⟪v,T (T v)⟫_ℂ).re=_
   rw [← ha, T.adjoint_inner_right]
-  exact Complex.inner_self_eq_norm_sq_to_K _ |> congrArg Complex.re
+  exact inner_self_eq_norm_sq (𝕜:=ℂ) (T v)
 
 theorem half_time_trace_sum {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] {ι : Type*}
