@@ -18,7 +18,10 @@ theorem picard_pvi (q : ℝ) (hq : 0 < q) (hq1 : q < 1) :
   have h3 : q-q^2 ≠ 0 := by
     have h := mul_pos hq (show 0 < 1-q by linarith)
     nlinarith
-  field_simp [h0,h1,h2,h3] < ;> ring
+  have h4 : 1-q ≠ 0 := by linarith
+  have h5 : q+1 ≠ 0 := by linarith
+  rw [show q-q^2=q*(1-q) by ring, show q^2-1=(q-1)*(q+1) by ring]
+  field_simp [h0,h1,h4,h5] <;> ring
 
 -- Indicial equation for the two exponents at infinity.
 theorem indicial_infinity (a : ℝ) :
@@ -41,7 +44,10 @@ theorem charge_derivative (h : ℝ) :
   have H := (hn.const_mul 4).div hd hd0
   convert H using 1
   · rfl
-  · field_simp [hh] < ;> ring
+  · change -8*h*(1-h^2)*(9-h^2)/(3+h^2)^4 =
+      (4*(2*(1-h^2)^1*(0-2*h^1*1))*(3+h^2)^3 -
+        4*(1-h^2)^2*(3*(3+h^2)^2*(0+2*h^1*1)))/((3+h^2)^3)^2
+    field_simp [hh] <;> ring
 
 theorem charge_derivative_negative (h : ℝ) (h0 : 0 < h) (h1 : h < 1) :
     -8*h*(1-h^2)*(9-h^2)/(3+h^2)^4 < 0 := by
