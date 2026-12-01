@@ -222,17 +222,17 @@ theorem residual_degree (n : ℕ) (hn : 0<n) : (residual n).natDegree < n := by
     rcases eq_or_lt_of_le hni with rfl|hgt
     · have hprev : (P (n+1)).coeff (n-1) = sturmMonicCoeff (1/2) (n+1) 1 := by
         obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n≠0)
-        simpa [Nat.add_assoc] using coeff_next_to_top j
+        simpa [P, Nat.add_assoc] using coeff_next_to_top j
       rw [hprev,coeff_next_to_top,sturmMonicEigenCandidate_coeff_top,mul_one,beta,
         actual_coefficient_difference]
       ring
     · rcases eq_or_lt_of_le (show n+1 ≤ i by omega) with rfl|hgt'
-      · rw [coeff_wrong_parity (1/2) (n+1) n (by omega),
+      · rw [show n+1-1=n by omega,coeff_wrong_parity (1/2) (n+1) n (by omega),
           coeff_wrong_parity (1/2) (n+2) (n+1) (by omega),
           sturmMonicEigenCandidate_coeff_above (1/2) n _ (by omega)]
         ring
       · rcases eq_or_lt_of_le (show n+2 ≤ i by omega) with rfl|hgt''
-        · simp [sturmMonicEigenCandidate_coeff_top,
+        · simp [P, sturmMonicEigenCandidate_coeff_top,
             sturmMonicEigenCandidate_coeff_above (1/2) n _ (by omega)]
         · rw [sturmMonicEigenCandidate_coeff_above (1/2) (n+1) _ (by omega),
             sturmMonicEigenCandidate_coeff_above (1/2) (n+2) _ hgt'',
