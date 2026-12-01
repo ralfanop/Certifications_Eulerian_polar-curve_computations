@@ -31,6 +31,8 @@ jobs:
           set -euo pipefail
           mkdir -p .lake/build/lib/lean/SpecialImaginaryPoint
           lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/Section74MagneticHeat.olean SpecialImaginaryPoint/Section74MagneticHeat.lean
+          lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/M14MagneticCovariantPDE.olean SpecialImaginaryPoint/M14MagneticCovariantPDE.lean
+          lake env lean -o .lake/build/lib/lean/SpecialImaginaryPoint/M14MagneticFormClosure.olean SpecialImaginaryPoint/M14MagneticFormClosure.lean
           lake env lean SpecialImaginaryPoint/M14MagneticUniformTrace.lean 2>&1 | tee /tmp/eq197-magnetic-trace-bound.log
           python - <<'PY'
           import re
@@ -38,12 +40,12 @@ jobs:
           s=Path('/tmp/eq197-magnetic-trace-bound.log').read_text()
           expected=re.findall(r'^#print axioms (\S+)$',Path('SpecialImaginaryPoint/M14MagneticUniformTrace.lean').read_text(),re.M)
           a=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s,re.M)
-          assert len(expected)==len(set(expected))==len(a)==3
+          assert len(expected)==len(set(expected))==len(a)==12
           assert {n for n,_ in a}==set(expected)
           assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',s)
           for n,ax in a:
               assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
-          print('3/3 declarations audited')
+          print('12/12 declarations audited')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
