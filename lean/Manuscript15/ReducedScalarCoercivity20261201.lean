@@ -92,7 +92,9 @@ theorem odd_gap (m z x : ℝ) (hm : 15 ≤ m) (hx : 0 < x) (hx1 : x ≤ 1)
 theorem static_R (m : ℝ) (hm : 8 ≤ m) : R m (1/3) = m-4 := by
   have h : m-3+9*(1/3:ℝ) ≠ 0 := by linarith
   unfold R
-  field_simp [h] <;> ring
+  have hm0 : m ≠ 0 := by linarith
+  rw [show m-3+9*(1/3:ℝ)=m by ring, show m-3-3*(1/3:ℝ)=m-4 by ring]
+  field_simp [hm0]
 
 theorem form_density_bound (m a z f fp : ℝ) (hm : 8 ≤ m) (ha : 0 < a)
     (hz : 0 ≤ z) (hz1 : z ≤ 1) :
