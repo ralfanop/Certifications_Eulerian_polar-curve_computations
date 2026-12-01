@@ -167,7 +167,7 @@ theorem power_difference_le (Q : ℝ) (hQ : 1 ≤ Q) (p : ℕ) :
       have haux := mul_le_mul_of_nonneg_left hpw (sub_nonneg.mpr hQ)
       calc
         _ = Q*(Q^p-1)+(Q-1) := by rw [pow_succ']; ring
-        _ ≤ Q*((p:ℝ)*(Q-1)*Q^(p-1))+(Q-1) := add_le_add_right hmul _
+        _ ≤ Q*((p:ℝ)*(Q-1)*Q^(p-1))+(Q-1) := by linarith only [hmul]
         _ = (p:ℝ)*(Q-1)*Q^p+(Q-1) := by
           have he : Q^(p-1)*Q=Q^p := by rw [← pow_succ, hp1]
           calc
