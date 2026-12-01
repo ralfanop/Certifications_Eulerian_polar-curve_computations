@@ -81,7 +81,7 @@ theorem integrand_square (z : ℝ) (hz : -1 < z) :
 
 theorem integrand_endpoint : integrand 0=1/Real.sqrt 3 := by
   unfold integrand
-  change Real.sqrt (1/3)=1/Real.sqrt 3
+  simp only [add_zero]
   rw [Real.sqrt_div (by norm_num : (0:ℝ) ≤ 1),Real.sqrt_one]
 
 end Manuscript15.GravPFDistance20261201
