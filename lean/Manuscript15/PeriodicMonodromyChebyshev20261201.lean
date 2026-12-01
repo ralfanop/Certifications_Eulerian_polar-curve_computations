@@ -61,7 +61,7 @@ theorem trace_power_chebyshev (A : Mat) (hd : A.det = 1) (N : ℕ) :
     | zero =>
       constructor
       · norm_num [trace2, cheb, Matrix.one_apply]
-      · simp [cheb]
+      · simp [cheb] <;> ring
     | succ n ih =>
       constructor
       · exact ih.2
