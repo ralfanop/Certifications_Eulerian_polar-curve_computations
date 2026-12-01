@@ -101,19 +101,19 @@ theorem flux_instability_threshold (g x : ℝ) (hg : 2 < g^2)
 
 theorem subcritical_coupling_bound (g x : ℝ)
     (hg : g^2 ≤ 2) (hx : 2/3 < x) (hx1 : x < 1) :
-    |g|*Real.sqrt (6*(1-x)) < 2 := by
+    |g| * Real.sqrt (6*(1-x)) < 2 := by
   have hn : 0 ≤ 6*(1-x) := by linarith
-  have hp : 0 ≤ |g|*Real.sqrt (6*(1-x)) := by positivity
-  have hs : (|g|*Real.sqrt (6*(1-x)))^2 = g^2*(6*(1-x)) := by
+  have hp : 0 ≤ |g| * Real.sqrt (6*(1-x)) := by positivity
+  have hs : (|g| * Real.sqrt (6*(1-x)))^2 = g^2*(6*(1-x)) := by
     rw [mul_pow, sq_abs, Real.sq_sqrt hn]
   have hb : g^2*(6*(1-x)) ≤ 2*(6*(1-x)) :=
     mul_le_mul_of_nonneg_right hg hn
-  have hc : (|g|*Real.sqrt (6*(1-x)))^2 < 4 := by
+  have hc : (|g| * Real.sqrt (6*(1-x)))^2 < 4 := by
     rw [hs]
     linarith
   by_contra! hbad
   have hprod := mul_nonneg (sub_nonneg.mpr hbad)
-    (show 0 ≤ |g|*Real.sqrt (6*(1-x))+2 by linarith)
+    (show 0 ≤ |g| * Real.sqrt (6*(1-x))+2 by linarith)
   nlinarith
 
 end Manuscript15.AxionHelicityThreshold20261201
