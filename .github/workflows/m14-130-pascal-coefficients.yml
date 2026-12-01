@@ -1,5 +1,7 @@
 name: M14.130 Pascal exact coefficient products
 on:
+  push:
+    branches: [m14-130-pascal-coefficient-identity-20261201]
   pull_request:
     paths:
       - 'lean/SpecialImaginaryPoint/EulerianPascalPadicValuation.lean'
@@ -13,6 +15,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Install pinned Lean
         run: |
           set -euo pipefail
@@ -35,29 +39,23 @@ jobs:
           import re
           from pathlib import Path
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
-          for file, count in [('/tmp/m14-padic-base.log',11),('/tmp/m14-padic-tail.log',16),('/tmp/m14-padic-coefficients.log',9)]:
-              log = Path(file).read_text()
-              assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',log),file
+          for module, suffix, count in [
+              ('EulerianPascalPadicValuation','base',11),
+              ('EulerianPascalPadicTail','tail',16),
+              ('EulerianPascalPadicCoefficients','coefficients',9)]:
+              log = Path('/tmp/m14-padic-'+suffix+'.log').read_text()
+              assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',log), module
               reports = re.findall(r"^'Manuscript14PascalPadic\.([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",log,re.M)
-              assert len(reports)==len({name for name,_ in reports})==count,reports
-              if count == 9:
-                  expected = re.findall(r'^#print axioms Manuscript14PascalPadic\.(\S+)
-                  assert {a.strip() for a in axioms.split(',') if a.strip()} <= allowed,(name,axioms)
-              print(f'{count}/{count} scoped declarations audited: {file}')
-          PY
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: m14-padic-tail-audit
-          path: /tmp/m14-padic-*.log
-,Path('SpecialImaginaryPoint/EulerianPascalPadicCoefficients.lean').read_text(),re.M)
-                  assert set(expected)=={name for name,_ in reports}
+              source = Path('SpecialImaginaryPoint/'+module+'.lean').read_text()
+              expected = re.findall(r'^#print axioms Manuscript14PascalPadic\.(\S+)$',source,re.M)
+              assert len(expected)==len(set(expected))==len(reports)==count
+              assert set(expected)=={name for name,_ in reports}
               for name, axioms in reports:
                   assert {a.strip() for a in axioms.split(',') if a.strip()} <= allowed,(name,axioms)
-              print(f'{count}/{count} scoped declarations audited: {file}')
+              print(f'{count}/{count} scoped declarations audited: {module}')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: m14-padic-tail-audit
+          name: m14-padic-coefficients-audit
           path: /tmp/m14-padic-*.log
