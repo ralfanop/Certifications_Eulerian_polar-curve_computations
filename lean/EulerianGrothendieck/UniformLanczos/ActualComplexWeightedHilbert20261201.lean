@@ -202,6 +202,79 @@ theorem complex_matrix_symmetric (M : ℕ) [h : Fact (4 ≤ M)] (i j : ℕ) :
   congr 1
   ring
 
+
+/-- Every matrix column, including both off-band orientations and the boundary. -/
+theorem complex_matrix_column (M : ℕ) [Fact (4 ≤ M)] (i j : ℕ) :
+    complexJacobi M (lp.single 2 j (1:ℂ)) i =
+      (if i=j+1 then (actualBond M ((i:ℤ)):ℂ) else 0) +
+      (if j=i+1 then (actualBond M ((j:ℤ)):ℂ) else 0) := by
+  by_cases h1 : i=j+1
+  · subst i
+    rw [complex_matrix_adjacent]
+    push_cast
+    simp
+  by_cases h2 : j=i+1
+  · subst j
+    rw [complex_matrix_symmetric,complex_matrix_adjacent]
+    push_cast
+    simp
+  rw [if_neg h1,if_neg h2,add_zero]
+  rcases lt_trichotomy i j with h|h|h
+  · rw [complex_matrix_symmetric]
+    exact complex_matrix_offband M j i (by omega)
+  · subst j
+    exact complex_matrix_diagonal M i
+  · exact complex_matrix_offband M i j (by omega)
+
+/-- Literal half-line Jacobi recurrence on all of complex ℓ², not merely
+on basis vectors. The zero boundary coefficient follows from actualBond. -/
+theorem complex_jacobi_apply (M : ℕ) [Fact (4 ≤ M)]
+    (x : lp (fun _ : ℕ => ℂ) 2) (i : ℕ) :
+    complexJacobi M x i =
+      (actualBond M (i:ℤ):ℂ)*x (i-1) +
+        (actualBond M ((i:ℤ)+1):ℂ)*x (i+1) := by
+  have hx := lp.hasSum_single (by norm_num : (2:ENNReal) ≠ ⊤) x
+  have hT := hx.mapL (complexJacobi M)
+  have he := hT.mapL (lp.evalCLM ℂ (fun _ : ℕ => ℂ) 2 i)
+  have hsingle (j : ℕ) :
+      complexJacobi M (lp.single 2 j (x j)) i =
+        x j * ((if i=j+1 then (actualBond M (i:ℤ):ℂ) else 0) +
+          (if j=i+1 then (actualBond M (j:ℤ):ℂ) else 0)) := by
+    have hvec : lp.single 2 j (x j) = x j • lp.single 2 j (1:ℂ) := by
+      ext k
+      by_cases h : j=k <;> simp [lp.single_apply,h,eq_comm]
+    rw [hvec,map_smul]
+    change x j * complexJacobi M (lp.single 2 j (1:ℂ)) i = _
+    rw [complex_matrix_column]
+  have hsum : HasSum (fun j : ℕ => x j * ((if i=j+1 then (actualBond M (i:ℤ):ℂ) else 0) +
+          (if j=i+1 then (actualBond M (j:ℤ):ℂ) else 0))) (complexJacobi M x i) := by
+    convert he using 1
+    funext j
+    exact (hsingle j).symm
+  rw [← hsum.tsum_eq]
+  by_cases hi : i=0
+  · subst i
+    simp [actualBond, mul_add, tsum_ite_eq', eq_comm]
+  · have hi' : 0<i := Nat.pos_of_ne_zero hi
+    have heq : ∀ j : ℕ, (if i=j+1 then (actualBond M (i:ℤ):ℂ) else 0) =
+        (if j=i-1 then (actualBond M (i:ℤ):ℂ) else 0) := by
+      intro j
+      by_cases h : i=j+1
+      · simp [h]
+      · rw [if_neg h,if_neg (by omega : j≠i-1)]
+    simp_rw [heq,mul_add,mul_ite,mul_zero]
+    rw [tsum_add]
+    · simp [tsum_ite_eq',mul_comm]
+    · exact summable_of_ne_finset_zero (s:={i-1}) (by intro j hj; simp_all)
+    · exact summable_of_ne_finset_zero (s:={i+1}) (by intro j hj; simp_all)
+
+/-- Literal recurrence in the spectral coordinates of the actual weighted measure. -/
+theorem complex_unitary_literal (M : ℕ) [Fact (4 ≤ M)] (v : ComplexH M) (i : ℕ) :
+    complexUnitary M (complexCoordinate M v) i =
+      (actualBond M (i:ℤ):ℂ)*complexUnitary M v (i-1) +
+        (actualBond M ((i:ℤ)+1):ℂ)*complexUnitary M v (i+1) := by
+  rw [← complex_intertwining,complex_jacobi_apply]
+
 end UniformLanczos.ActualComplexWeightedHilbert20261201
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.realEmbed_ae
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_decomposition
@@ -223,3 +296,7 @@ end UniformLanczos.ActualComplexWeightedHilbert20261201
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_matrix_offband
 
 #print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_matrix_symmetric
+
+#print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_matrix_column
+#print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_jacobi_apply
+#print axioms UniformLanczos.ActualComplexWeightedHilbert20261201.complex_unitary_literal
