@@ -43,7 +43,10 @@ theorem operator_apply_kernel (T : Op) (x : H) (k : ℤ) :
       { toFun := fun y => y k
         map_add' := by intro a b; rfl
         map_smul' := by intro c y; rfl } 1
-      (by intro y; simpa using lp.norm_apply_le_norm (by norm_num : (2:ENNReal) ≠ 0) y k)
+      (by
+        intro y
+        change ‖y k‖ ≤ 1*‖y‖
+        simpa only [one_mul] using lp.norm_apply_le_norm (by norm_num : (2:ENNReal) ≠ 0) y k)
   have h := (lp.hasSum_single (by norm_num : (2:ENNReal) ≠ ⊤) x).mapL (ev.comp T)
   have he (m : ℤ) :
       (ev.comp T) (lp.single 2 m (x m)) = entry T k m*x m := by
@@ -56,13 +59,14 @@ theorem operator_apply_kernel (T : Op) (x : H) (k : ℤ) :
     exact mul_comm _ _
   have hs : HasSum (fun m : ℤ => entry T k m*x m) (T x k) := by
     convert h using 1
-    funext m
-    exact (he m).symm
+    · funext m
+      exact (he m).symm
+    · rfl
   let e : ℤ ≃ ℤ :=
     { toFun := fun d => k+d
       invFun := fun m => m-k
-      left_inv := by intro d; omega
-      right_inv := by intro m; omega }
+      left_inv := by intro d; change k+d-k=d; omega
+      right_inv := by intro m; change k+(m-k)=m; omega }
   calc
     _ = ∑' m : ℤ, entry T k m*x m := hs.tsum_eq.symm
     _ = _ := by
@@ -135,9 +139,11 @@ theorem bondAction_bound (b : ℤ → ℝ) (x : ℤ → ℂ) (A B : ℝ) (p q : 
     (hb : ∀ k, |b k| ≤ B*polynomialWeight q k) (k : ℤ) :
     ‖bondAction b x k‖ ≤ bondConstant A B p q*polynomialWeight (p+q) k := by
   have hprev : polynomialWeight p (k-1) ≤ polynomialWeight p k*2^p := by
-    simpa [sub_eq_add_neg,polynomialWeight] using polynomialWeight_add p k (-1)
+    have h := polynomialWeight_add p k (-1)
+    norm_num [sub_eq_add_neg,polynomialWeight] at h ⊢ <;> exact h
   have hnext (s : ℕ) : polynomialWeight s (k+1) ≤ polynomialWeight s k*2^s := by
-    simpa [polynomialWeight] using polynomialWeight_add s k 1
+    have h := polynomialWeight_add s k 1
+    norm_num [polynomialWeight] at h ⊢ <;> exact h
   have hp : ‖x (k-1)‖ ≤ A*(polynomialWeight p k*2^p) :=
     (hx _).trans (mul_le_mul_of_nonneg_left hprev hA)
   have hn : ‖x (k+1)‖ ≤ A*(polynomialWeight p k*2^p) :=
@@ -287,7 +293,7 @@ theorem iterated_difference_uniform (C γ B : ℝ) (hC : 0 ≤ C) (hγ : 0 < γ)
     intro T U V b h hh hT hU hV hb k l
     let x : H := ((T*V)^N*U) (lp.single 2 l 1)
     have hx : ∀ m, ‖x m‖ ≤ (h^N*D)*polynomialWeight p m :=
-      hi T U V b h hh hT hU hV hb
+      fun m => hi T U V b h hh hT hU hV hb m l
     have hy := bondAction_bound b (fun m => x m) (h^N*D) (h*B) p q
       (by positivity) (by positivity) hx hb
     have hye (m : ℤ) : ‖V x m‖ ≤ (h^(N+1)*E)*polynomialWeight (p+q) m := by
