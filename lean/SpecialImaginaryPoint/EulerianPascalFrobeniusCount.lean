@@ -88,8 +88,13 @@ theorem odd_prime_half (hpodd : 2 < p) : 2*((p-1)/2)=p-1 := by
 
 theorem power_sum_middle (hpodd : 2 < p) :
     (∑ x : ZMod p, x^(p-1)) = -1 := by
-  simp_rw [ZMod.pow_card_sub_one]
-  simp [Finset.sum_ite, ZMod.card, Finset.card_erase_of_mem]
+  have he : ∀ x : ZMod p, x^(p-1) = 1-(if x=0 then 1 else 0) := by
+    intro x
+    rw [ZMod.pow_card_sub_one]
+    by_cases hx : x=0 <;> simp [hx]
+  simp_rw [he]
+  rw [Finset.sum_sub_distrib]
+  simp [ZMod.card]
 
 theorem power_sum_above (hpodd : 2 < p) (i : ℕ)
     (hi : p-1 < i) (hi' : i < 2*(p-1)) :
@@ -127,12 +132,13 @@ theorem cubic_power_expand (z x : ZMod p) :
   let m := halfIndex p
   unfold cubic
   simp only [mul_pow, sub_eq_add_neg, add_pow]
+  rw [Finset.mul_sum]
+  conv_rhs => rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro j hj
   rw [Finset.mul_sum,Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro i hi
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
   rw [pow_add,pow_add]
   ring
 
@@ -166,7 +172,7 @@ theorem trace_eq_signed_hasse (hpodd : 2<p) (z : ZMod p) :
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i hi
-  have hi' : i≤m := by have := Finset.mem_range.mp hi; omega
+  have hi' : i ≤ m := by have := Finset.mem_range.mp hi; omega
   have hj : m-i ∈ Finset.range (m+1) := Finset.mem_range.mpr (by omega)
   rw [Finset.sum_eq_single_of_mem (m-i) hj]
   · rw [power_sum_window p hpodd _ (by omega),if_pos (by omega),
@@ -193,7 +199,7 @@ theorem half_choose_congruence (hpodd : 2<p) (k : ℕ) (hk : k≤halfIndex p) :
   induction k with
   | zero => simp
   | succ k ih =>
-    have hk' : k<m := by omega
+    have hk' : k < m := by omega
     have hkn : ¬ p ∣ (k+1) := by
       intro hd
       have h := Nat.le_of_dvd (by omega : 0<k+1) hd
@@ -203,7 +209,7 @@ theorem half_choose_congruence (hpodd : 2<p) (k : ℕ) (hk : k≤halfIndex p) :
       exact hkn
     have hc := congrArg (fun a : ℕ => (a:ZMod p)) (Nat.choose_succ_right_eq m k)
     push_cast at hc
-    rw [Nat.cast_sub (by omega : k≤m)] at hc
+    rw [Nat.cast_sub (by omega : k ≤ m)] at hc
     have hd := congrArg (fun a : ℕ => (a:ZMod p)) (Nat.succ_mul_centralBinom_succ k)
     push_cast at hd
     apply mul_left_cancel₀ hne
@@ -231,8 +237,8 @@ theorem reticular_eq_hasse (hpodd : 2<p) (q : ZMod p) :
   have h16 : (-4:ZMod p)^(k*2)=(16:ZMod p)^k := by
     rw [Nat.mul_comm,pow_mul]
     norm_num
-  rw [h16,mul_pow,← pow_mul,Nat.mul_comm 2 k]
-  ring
+  rw [h16,← pow_mul]
+  rfl
 
 theorem trace_reticular (hpodd : 2<p) (q : ZMod p) :
     (trace p (16*q^2) : ZMod p) =
