@@ -34,7 +34,8 @@ theorem coeff_error_bound (hpodd : 2 < p) (n k : ℕ)
       (padicValNat_le_nat_log (p:=p) _).trans (Nat.log_mono_right (by omega))
     have hc : padicValNat p (j+1) ≤ s :=
       (padicValNat_le_nat_log (p:=p) _).trans (Nat.log_mono_right (by omega))
-    exact actual_pfaff_factor_bounds n k j s hm hj hs ho hc
+    simpa only [ratioA,ratioD,δ,mul_div_assoc] using
+      actual_pfaff_factor_bounds n k j s hm hj hs ho hc
   have ha := product_error_norm_le hδ hδ1.le (ratioA ((p:ℚ_[p])^n)) k
     (fun j hj => (hfac j hj).1)
   have hb := product_error_norm_le hδ hδ1.le (ratioD ((p:ℚ_[p])^n)) k
