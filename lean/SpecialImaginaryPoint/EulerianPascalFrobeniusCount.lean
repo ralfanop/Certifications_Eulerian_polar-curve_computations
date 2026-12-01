@@ -150,7 +150,11 @@ theorem trace_eq_signed_hasse (hpodd : 2<p) (z : ZMod p) :
   have hm : 2*m=p-1 := odd_prime_half p hpodd
   rw [trace_power_sum p hpodd z]
   change -(∑ x : ZMod p, cubic p z x ^ m) = _
-  simp_rw [cubic_power_expand]
+  have hexpand : (fun x : ZMod p => cubic p z x^m) = fun x : ZMod p =>
+      ∑ i ∈ Finset.range (m+1), ∑ j ∈ Finset.range (m+1),
+      (Nat.choose m i : ZMod p)*(Nat.choose m j : ZMod p)*
+      (-1:ZMod p)^(m-i)*(-z)^(m-j)*x^(m+i+j) := funext (cubic_power_expand p z)
+  rw [hexpand]
   rw [Finset.sum_comm]
   have he : (∑ i ∈ Finset.range (m+1), ∑ x : ZMod p,
         ∑ j ∈ Finset.range (m+1),
@@ -205,8 +209,8 @@ theorem half_choose_congruence (hpodd : 2<p) (k : ℕ) (hk : k≤halfIndex p) :
       have h := Nat.le_of_dvd (by omega : 0<k+1) hd
       omega
     have hne : ((k:ZMod p)+1)≠0 := by
-      rw [← Nat.cast_succ,CharP.cast_eq_zero_iff (ZMod p) p]
-      exact hkn
+      rw [← Nat.cast_succ]
+      exact fun h => hkn ((ZMod.natCast_eq_zero_iff (k+1) p).mp h)
     have hc := congrArg (fun a : ℕ => (a:ZMod p)) (Nat.choose_succ_right_eq m k)
     push_cast at hc
     rw [Nat.cast_sub (by omega : k ≤ m)] at hc
@@ -238,7 +242,8 @@ theorem reticular_eq_hasse (hpodd : 2<p) (q : ZMod p) :
     rw [Nat.mul_comm,pow_mul]
     norm_num
   rw [h16,← pow_mul]
-  rfl
+  unfold halfIndex
+  ring
 
 theorem trace_reticular (hpodd : 2<p) (q : ZMod p) :
     (trace p (16*q^2) : ZMod p) =
