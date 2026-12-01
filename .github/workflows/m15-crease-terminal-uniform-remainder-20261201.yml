@@ -32,6 +32,7 @@ jobs:
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
           lake exe cache get
           mkdir -p .lake/build/lib/lean/Manuscript15
+          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/CreaseAnalyticKernel20261127.olean Manuscript15/CreaseAnalyticKernel20261127.lean
           lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/CreaseUniformPhaseRemainder20261201.olean Manuscript15/CreaseUniformPhaseRemainder20261201.lean
           lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/CreaseIntegratedPhase20261201.olean Manuscript15/CreaseIntegratedPhase20261201.lean
           lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/CreaseSixthOrderComposition20261201.olean Manuscript15/CreaseSixthOrderComposition20261201.lean
