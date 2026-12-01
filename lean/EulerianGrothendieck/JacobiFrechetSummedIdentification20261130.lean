@@ -14,6 +14,9 @@ open M12SchwartzFrechetTransport M12SchwartzFourier M12FourierLocality M12Summed
 set_option allowUnsafeReducibility true in
 attribute [local reducible] M12JacobiFourier.skewSpace
 
+local instance : NormedAddCommGroup (skewSpace Op) := Submodule.toNormedAddCommGroup _
+local instance : NormedSpace ℝ (skewSpace Op) := Submodule.normedSpace _
+
 local instance : Nontrivial Op := by
   refine ⟨⟨0,1,?_⟩⟩
   intro h
@@ -38,10 +41,11 @@ theorem scaled_phase (u : Bonds) (t a : ℝ) :
   rw [actual_generator_phase]
   unfold U
   rw [← smul_assoc]
-  congr 1
-  push_cast
-  change (a:ℂ)*(t*Complex.I) = (a*t)*Complex.I
-  ring
+  have he : a • ((t:ℂ)*Complex.I) = (((a*t:ℝ):ℂ)*Complex.I) := by
+    rw [Complex.real_smul]
+    push_cast
+    ring
+  rw [he]
 
 theorem actual_integrandD_integrable (u : Bonds) (g : 𝓢(ℝ,ℂ)) :
     Integrable (integrandD (actualWeight g) (actualGenerator u)) := by
@@ -78,7 +82,8 @@ theorem actual_Duhamel_direction (u v w : Bonds) (t : ℝ) :
 theorem fullOpDensity_entry (u v w : Bonds) (t : ℝ) (k l : ℤ) :
     entry (∫ s in (0:ℝ)..1, fullOpDensity u v w t s) k l =
       fullDuhamelEntry u v w t k l := by
-  have hi := (fullOpDensity_continuous u v w t).intervalIntegrable 0 1
+  have hi : IntervalIntegrable (fullOpDensity u v w t) volume 0 1 :=
+    (fullOpDensity_continuous u v w t).intervalIntegrable 0 1
   rw [← entryMap_apply,← (entryMap k l).intervalIntegral_comp_comm hi]
   rfl
 
