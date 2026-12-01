@@ -16,16 +16,21 @@ theorem nullCoord_derivative (R q : ℝ) (hR : R ≠ 0) :
     HasDerivAt (nullCoord R) (nullFactor R q) q := by
   have h := ((Real.hasDerivAt_arctan (q/(2*R))).comp q
     ((hasDerivAt_id q).div_const (2*R))).const_mul (2*R)
+  have he : 2*R*((1+ (q/(2*R))^2)⁻¹ * (1/(2*R))) = nullFactor R q := by
+    unfold nullFactor
+    have hden : 1+(q/(2*R))^2 ≠ 0 := by positivity
+    have hden' : 1+q^2/(4*R^2) ≠ 0 := by positivity
+    field_simp [hR,hden,hden'] <;> ring
   convert h using 1
-  unfold nullFactor
-  have hden : 1+(q/(2*R))^2 ≠ 0 := by positivity
-  field_simp [hR,hden] <;> ring
+  · rfl
+  · rw [← he]
+    simp [mul_assoc] <;> ring
 
 theorem omega_square (R t r : ℝ) (hR : R ≠ 0) :
     omega R t r ^ 2 = nullFactor R (t-r)*nullFactor R (t+r) := by
   unfold omega nullFactor
   rw [div_pow,Real.sq_sqrt (by positivity)]
-  ring
+  simp only [one_pow, one_div, mul_inv_rev, mul_comm]
 
 theorem radial_null_metric (R t r dt dr : ℝ) (hR : R ≠ 0) :
     -(nullFactor R (t-r)*(dt-dr))*(nullFactor R (t+r)*(dt+dr)) =
