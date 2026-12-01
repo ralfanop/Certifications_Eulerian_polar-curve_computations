@@ -103,6 +103,7 @@ theorem thermal_bound (P b d2 d0 : ℝ) (hP : 0 < P)
       mul_le_mul hm hlog (abs_nonneg _) (by positivity)
     _ = _ := by ring
 
+set_option maxHeartbeats 4000000 in
 theorem absolute_thermal_series (P b d2 d0 : ℝ) (hP : 0 < P)
     (hb : 0 ≤ b) (hb9 : b < 9) :
     Summable (fun n : ℕ => |thermal P b d2 d0 (n+3)|) := by
@@ -113,10 +114,19 @@ theorem absolute_thermal_series (P b d2 d0 : ℝ) (hP : 0 < P)
   have hn : ‖q‖ < 1 := by rw [Real.norm_eq_abs,abs_of_pos hq]; exact hq1
   have hs : Summable (fun n : ℕ => (n:ℝ)^2*q^n) :=
     summable_pow_mul_geometric_of_norm_lt_one 2 hn
-  have hs' := (hs.comp_nat_add 3).mul_left ((|d2| + |d0|)/(1-q))
-  apply Summable.of_nonneg_of_le (fun _ => abs_nonneg _) _ hs'
-  intro n
-  exact thermal_bound P b d2 d0 hP hb hb9 (n+3) (by omega)
+  let C : ℝ := (|d2| + |d0|)/(1-q)
+  have hsShift : Summable (fun n : ℕ => ((n+3:ℕ):ℝ)^2*q^(n+3)) :=
+    hs.comp_nat_add 3
+  have hsMajor : Summable (fun n : ℕ => C*((n+3:ℕ):ℝ)^2*q^(n+3)) := by
+    have hscaled : Summable (fun n : ℕ => C*(((n+3:ℕ):ℝ)^2*q^(n+3))) :=
+      hsShift.mul_left C
+    simpa only [mul_assoc] using hscaled
+  have hnonneg : ∀ n : ℕ, 0 ≤ |thermal P b d2 d0 (n+3)| :=
+    fun n => abs_nonneg _
+  have hle : ∀ n : ℕ, |thermal P b d2 d0 (n+3)| ≤ C*((n+3:ℕ):ℝ)^2*q^(n+3) := by
+    intro n
+    exact thermal_bound P b d2 d0 hP hb hb9 (n+3) (by omega)
+  exact Summable.of_nonneg_of_le hnonneg hle hsMajor
 
 end Manuscript15.JointZetaThermalConvergence20261201
 
