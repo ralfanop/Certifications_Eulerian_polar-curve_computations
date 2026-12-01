@@ -42,7 +42,7 @@ theorem halfCoeff_binomial (K : Type*) [Field K] [CharZero K] (n : ℕ) :
     Ring.choose ((1/2:K)+n-1) n=halfCoeff K n := by
   rw [← Ring.multichoose_eq]
   have h := Ring.factorial_nsmul_multichoose_eq_ascPochhammer (1/2:K) n
-  rw [Ring.ascPochhammer_smeval_eq_eval,halfCoeff_ascPochhammer,← Nat.cast_smul_eq_nsmul K,smul_eq_mul] at h
+  rw [Polynomial.ascPochhammer_smeval_eq_eval,halfCoeff_ascPochhammer,← Nat.cast_smul_eq_nsmul K,smul_eq_mul] at h
   exact mul_left_cancel₀ (by exact_mod_cast Nat.factorial_ne_zero n) h
 
 theorem halfCoeff_nonneg (n : ℕ) : 0≤halfCoeff ℝ n := by
