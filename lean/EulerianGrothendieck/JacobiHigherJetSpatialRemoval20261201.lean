@@ -58,6 +58,7 @@ theorem cutoffWord_interior (u : Bonds) (jet : ℕ → ℕ → ℝ) (R : ℕ)
       rowAction u jet q (wordAction u jet qs (fun i => x i)) m
     rw [cutoffStep_interior u jet q R _ m (by omega) (by omega)]
     unfold rowAction
+    dsimp only
     rw [ih (m-1) (by omega) (by omega),ih (m+1) (by omega) (by omega)]
 
 theorem cutoffWord_eventually_eq (u : Bonds) (jet : ℕ → ℕ → ℝ)
@@ -66,16 +67,20 @@ theorem cutoffWord_eventually_eq (u : Bonds) (jet : ℕ → ℕ → ℝ)
       cutoffWord u jet R qs x m = wordAction u jet qs (fun i => x i) m := by
   filter_upwards [eventually_ge_atTop (m.natAbs+qs.length)] with R hR
   apply cutoffWord_interior
-  · have h := Int.neg_natAbs_le m
+  · have h : -m ≤ ((-m).natAbs:ℤ) := Int.le_natAbs
+    rw [Int.natAbs_neg] at h
     omega
-  · have h := Int.le_natAbs m
+  · have h : m ≤ (m.natAbs:ℤ) := Int.le_natAbs
     omega
 
 theorem cutoffWord_tendsto (u : Bonds) (jet : ℕ → ℕ → ℝ)
     (qs : List ℕ) (x : H) (m : ℤ) :
     Tendsto (fun R : ℕ => cutoffWord u jet R qs x m) atTop
       (𝓝 (wordAction u jet qs (fun i => x i) m)) :=
-  tendsto_const_nhds.congr' (cutoffWord_eventually_eq u jet qs x m).symm
+  by
+    apply tendsto_const_nhds.congr'
+    filter_upwards [cutoffWord_eventually_eq u jet qs x m] with R h
+    exact h.symm
 
 /-- Cauchy-product coefficients of the literal polynomial jet powers.
 This recursive definition uses multiplication in the prescribed order. -/
@@ -101,13 +106,14 @@ theorem cutoffPowerCoeff_interior (u : Bonds) (jet : ℕ → ℕ → ℝ)
   | zero =>
     by_cases hn : n=0 <;> simp [cutoffPowerCoeff,fullPowerCoeff,hn]
   | succ d ih =>
-    simp only [cutoffPowerCoeff,fullPowerCoeff,ContinuousLinearMap.sum_apply,lp.finset_sum_apply]
+    simp only [cutoffPowerCoeff,fullPowerCoeff,ContinuousLinearMap.sum_apply,lp.coeFn_sum,Finset.sum_apply]
     apply Finset.sum_congr rfl
     intro q hq
     change cutoffStep u jet q R (cutoffPowerCoeff u jet R d (n-q) x) m =
       rowAction u jet q (fullPowerCoeff u jet d (n-q) (fun i => x i)) m
     rw [cutoffStep_interior u jet q R _ m (by omega) (by omega)]
     unfold rowAction
+    dsimp only
     rw [ih (n-q) (m-1) (by omega) (by omega),ih (n-q) (m+1) (by omega) (by omega)]
 
 theorem cutoffPowerCoeff_eventually_eq (u : Bonds) (jet : ℕ → ℕ → ℝ)
@@ -116,16 +122,20 @@ theorem cutoffPowerCoeff_eventually_eq (u : Bonds) (jet : ℕ → ℕ → ℝ)
       fullPowerCoeff u jet d n (fun i => x i) m := by
   filter_upwards [eventually_ge_atTop (m.natAbs+d)] with R hR
   apply cutoffPowerCoeff_interior
-  · have h := Int.neg_natAbs_le m
+  · have h : -m ≤ ((-m).natAbs:ℤ) := Int.le_natAbs
+    rw [Int.natAbs_neg] at h
     omega
-  · have h := Int.le_natAbs m
+  · have h : m ≤ (m.natAbs:ℤ) := Int.le_natAbs
     omega
 
 theorem cutoffPowerCoeff_tendsto (u : Bonds) (jet : ℕ → ℕ → ℝ)
     (d n : ℕ) (x : H) (m : ℤ) :
     Tendsto (fun R : ℕ => cutoffPowerCoeff u jet R d n x m) atTop
       (𝓝 (fullPowerCoeff u jet d n (fun i => x i) m)) :=
-  tendsto_const_nhds.congr' (cutoffPowerCoeff_eventually_eq u jet d n x m).symm
+  by
+    apply tendsto_const_nhds.congr'
+    filter_upwards [cutoffPowerCoeff_eventually_eq u jet d n x m] with R h
+    exact h.symm
 
 /-- Polynomial growth of every literal higher bond; the coefficient
 sum is explicit, with no bounded-operator assumption on the jet. -/
@@ -174,8 +184,11 @@ theorem finite_neumann_coeff_eventually_eq (u : Bonds) (jet : ℕ → ℕ → �
   intro d hd
   have hd' := Finset.mem_range.mp hd
   rw [cutoffPowerCoeff_interior u jet R d n x m
-    (by have h := Int.neg_natAbs_le m; omega)
-    (by have h := Int.le_natAbs m; omega)]
+    (by
+      have h : -m ≤ ((-m).natAbs:ℤ) := Int.le_natAbs
+      rw [Int.natAbs_neg] at h
+      omega)
+    (by have h : m ≤ (m.natAbs:ℤ) := Int.le_natAbs; omega)]
 
 end M12HigherJetSpatialRemoval
 #print axioms M12HigherJetSpatialRemoval.cutoffStep_interior
