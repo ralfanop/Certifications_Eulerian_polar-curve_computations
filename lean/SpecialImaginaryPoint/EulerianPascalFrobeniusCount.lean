@@ -180,8 +180,13 @@ theorem trace_eq_signed_hasse (hpodd : 2<p) (z : ZMod p) :
   have hj : m-i ∈ Finset.range (m+1) := Finset.mem_range.mpr (by omega)
   rw [Finset.sum_eq_single_of_mem (m-i) hj]
   · rw [power_sum_window p hpodd _ (by omega),if_pos (by omega),
-      Nat.choose_symm hi',show m-(m-i)=i by omega,neg_pow,← pow_add]
-    rw [show m-i+i=m by omega]
+      Nat.choose_symm hi',show m-(m-i)=i by omega]
+    have hs : (-1:ZMod p)^(m-i)*(-z)^i = (-1:ZMod p)^m*z^i := by
+      rw [show -z=(-1:ZMod p)*z by ring,mul_pow,← mul_assoc,← pow_add,
+        show m-i+i=m by omega]
+    rw [show -(↑(m.choose i) * ↑(m.choose i) * (-1:ZMod p)^(m-i) * (-z)^i * -1) =
+      (↑(m.choose i):ZMod p)^2*((-1:ZMod p)^(m-i)*(-z)^i) by ring,hs]
+    change _ = (-1:ZMod p)^m*((m.choose i:ZMod p)^2*z^i)
     ring
   · intro j hj' hne
     have hj'' := Finset.mem_range.mp hj'
