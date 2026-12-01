@@ -10,6 +10,7 @@ open Filter Topology
 namespace Manuscript14PascalPadic
 variable {p : ℕ} [Fact p.Prime]
 noncomputable section
+set_option maxHeartbeats 2000000
 
 def Fpadic (z : ℚ_[p]) : ℚ_[p] :=
   ∑' k : ℕ, cCoeff k*z^k
@@ -99,10 +100,12 @@ theorem leading_z_valuation (hpodd : 2 < p) (n : ℕ) (z : ℚ_[p]) (hz : z≠0)
   have h : (-(p:ℚ_[p])^n*z)/2*2 = -(p:ℚ_[p])^n*z :=
     div_mul_cancel₀ _ h2
   have hnum : -(p:ℚ_[p])^n*z ≠ 0 := mul_ne_zero (neg_ne_zero.mpr (pow_ne_zero _ hpne)) hz
+  have hneg : (-(p:ℚ_[p])^n).valuation = ((p:ℚ_[p])^n).valuation :=
+    valuation_eq_of_norm_eq (neg_ne_zero.mpr (pow_ne_zero _ hpne)) (pow_ne_zero _ hpne) (norm_neg _)
   have hv := congrArg Padic.valuation h
   rw [Padic.valuation_mul (div_ne_zero hnum h2) h2,h2v,
     Padic.valuation_mul (neg_ne_zero.mpr (pow_ne_zero _ hpne)) hz,
-    Padic.valuation_neg,Padic.valuation_pow,Padic.valuation_p,mul_one,add_zero] at hv
+    hneg,Padic.valuation_pow,Padic.valuation_p,mul_one,add_zero] at hv
   exact hv
 
 theorem actual_z_valuation_of_strict_remainder (hpodd : 2 < p)
