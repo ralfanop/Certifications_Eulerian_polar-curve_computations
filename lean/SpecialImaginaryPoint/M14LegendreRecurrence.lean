@@ -232,8 +232,10 @@ theorem residual_degree (n : ℕ) (hn : 0<n) : (residual n).natDegree < n := by
           sturmMonicEigenCandidate_coeff_above (1/2) n _ (by omega)]
         ring
       · rcases eq_or_lt_of_le (show n+2 ≤ i by omega) with rfl|hgt''
-        · simp [P, sturmMonicEigenCandidate_coeff_top,
-            sturmMonicEigenCandidate_coeff_above (1/2) n _ (by omega)]
+        · rw [show n+2-1=n+1 by omega,sturmMonicEigenCandidate_coeff_top,
+            sturmMonicEigenCandidate_coeff_top,
+            sturmMonicEigenCandidate_coeff_above (1/2) n (n+2) (by omega)]
+          ring
         · rw [sturmMonicEigenCandidate_coeff_above (1/2) (n+1) _ (by omega),
             sturmMonicEigenCandidate_coeff_above (1/2) (n+2) _ hgt'',
             sturmMonicEigenCandidate_coeff_above (1/2) n _ (by omega)]
