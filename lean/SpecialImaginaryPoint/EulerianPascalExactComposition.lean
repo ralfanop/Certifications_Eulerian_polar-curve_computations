@@ -47,8 +47,7 @@ theorem coeff_product_A (P : ℚ_[p]) (k : ℕ)
       have hh := sub_eq_zero.mp he
       exact (h k (by omega)) (by rw [eq_div_iff h1] at hh; simpa using hh)
     unfold ratioA
-    field_simp [h1,h2,h3,h4]
-    ring
+    field_simp [h1,h2,h3,h4] <;> ring
 
 theorem coeff_product_D (P : ℚ_[p]) (k : ℕ)
     (h : ∀ j < k, (j:ℚ_[p])+1 ≠ P) :
@@ -66,8 +65,7 @@ theorem coeff_product_D (P : ℚ_[p]) (k : ℕ)
       have hh := sub_eq_zero.mp he
       exact (h k (by omega)) (by rw [eq_div_iff h1] at hh; simpa using hh)
     unfold ratioD
-    field_simp [h1,h2,h3,h4]
-    ring
+    field_simp [h1,h2,h3,h4] <;> ring
 
 theorem norm_two_unit (hpodd : 2 < p) : ‖(2:ℚ_[p])‖=1 := by
   have hp : p.Prime := Fact.out
@@ -93,7 +91,7 @@ theorem prime_ratio_norm_le (n a s : ℕ) (ha : a ≠ 0)
   have hle : (1:ℝ)≤p := by exact_mod_cast hp.one_lt.le
   rw [norm_div,Padic.norm_p_pow,Padic.norm_eq_zpow_neg_valuation ha',
     Padic.valuation_natCast,Padic.norm_p,← zpow_sub₀ hpos.ne']
-  rw [← inv_pow,← zpow_natCast,← zpow_neg]
+  rw [inv_pow,← zpow_natCast,← zpow_neg]
   apply zpow_le_zpow_right₀ hle
   omega
 
@@ -126,9 +124,9 @@ theorem terminating_coeff_errors (hpodd : 2<p) (n k : ℕ) (hn : 0<n)
     intro j hj
     have hb := terminating_index_bounds hpodd n k j hk hj
     constructor
-    · simpa only [Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat] using
+    · simpa only [Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_one,P,δ] using
         prime_ratio_norm_le (p:=p) n (2*j+1) s (by omega) hb.1 hs
-    · simpa only [Nat.cast_add,Nat.cast_one] using
+    · simpa only [Nat.cast_add,Nat.cast_one,P,δ] using
         prime_ratio_norm_le (p:=p) n (j+1) s (by omega) hb.2 hs
   have hden : ∀ j<k, (j:ℚ_[p])+1≠P := by
     intro j hj he
@@ -143,9 +141,9 @@ theorem terminating_coeff_errors (hpodd : 2<p) (n k : ℕ) (hn : 0<n)
   rw [coeff_product_A P k hden,coeff_product_D P k hden]
   constructor
   · rw [← mul_sub_one,norm_mul]
-    exact (mul_le_mul (cCoeff_norm_le hpodd k) ha (norm_nonneg _) zero_le_one).trans (by simp)
+    exact (mul_le_mul (cCoeff_norm_le hpodd k) ha (norm_nonneg _) zero_le_one).trans (by change 1*δ ≤ δ; rw [one_mul])
   · rw [← mul_sub_one,norm_mul]
-    exact (mul_le_mul (cCoeff_norm_le hpodd k) hd (norm_nonneg _) zero_le_one).trans (by simp)
+    exact (mul_le_mul (cCoeff_norm_le hpodd k) hd (norm_nonneg _) zero_le_one).trans (by change 1*δ ≤ δ; rw [one_mul])
 
 theorem terminating_coeff_integral (hpodd : 2<p) (n k : ℕ) (hn : 0<n)
     (hk : k≤(p^n-1)/2) :
@@ -165,6 +163,13 @@ theorem terminating_coeff_integral (hpodd : 2<p) (n k : ℕ) (hn : 0<n)
 
 /-- Norm form of the higher-coefficient estimate, independent of a
 tail-bound hypothesis. -/
+private theorem pow_antitone_unit {r : ℝ} (hr : 0 ≤ r) (hr1 : r ≤ 1)
+    {a b : ℕ} (hab : a ≤ b) : r^b ≤ r^a := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hab
+  rw [pow_add]
+  simpa only [mul_one] using
+    mul_le_mul_of_nonneg_left (pow_le_one₀ hr hr1 : r^d ≤ 1) (pow_nonneg hr a)
+
 theorem higher_term_error (hpodd : 2<p) (n k : ℕ) (hn : 0<n) (hk2 : 2≤k)
     (hk : k≤(p^n-1)/2) (z : ℚ_[p])
     (hz : ‖z‖≤‖(p:ℚ_[p])‖^2) :
@@ -179,7 +184,7 @@ theorem higher_term_error (hpodd : 2<p) (n k : ℕ) (hn : 0<n) (hk2 : 2≤k)
     rw [pow_mul]
     exact pow_le_pow_left₀ (norm_nonneg _) hz _
   have hpow : r^(n-s+2*(k-1))≤r^(n+1) := by
-    apply pow_le_pow_right_of_le_one₀ hr hr1
+    apply pow_antitone_unit hr hr1
     dsimp [s]
     omega
   have hb : r^(n-s)*‖z‖^k≤r^(n+1)*‖z‖ := by
@@ -292,14 +297,14 @@ theorem truncation_tail_bound (hpodd : 2<p) (n : ℕ) (hn : 0<n)
     ‖z‖^((p^n-1)/2+1)≤‖(p:ℚ_[p])‖^(n+1)*‖z‖ := by
   let m := (p^n-1)/2
   let r := ‖(p:ℚ_[p])‖
-  have hm : n≤m := terminating_degree_ge hpodd n
+  have hm : n ≤ m := terminating_degree_ge hpodd n
   have hr : 0≤r := norm_nonneg _
   have h1 : r≤1 := Padic.norm_p_lt_one.le
-  have hpow : ‖z‖^m≤r^(2*m) := by
+  have hpow : ‖z‖^m ≤ r^(2*m) := by
     rw [pow_mul]
     exact pow_le_pow_left₀ (norm_nonneg _) hz _
-  have hpow' : r^(2*m)≤r^(n+1) :=
-    pow_le_pow_right_of_le_one₀ hr h1 (by omega)
+  have hpow' : r^(2*m) ≤ r^(n+1) :=
+    pow_antitone_unit hr h1 (by omega)
   rw [pow_succ]
   exact mul_le_mul_of_nonneg_right (hpow.trans hpow') (norm_nonneg _)
 
@@ -312,7 +317,9 @@ theorem a_linear_bound (hpodd : 2<p) (n : ℕ) (hn : 0<n)
   have hN : 2≤N := by have := terminating_degree_ge hpodd n; dsimp [N]; omega
   have hP : P≠1 := by
     intro h
-    have hh : p^n=1 := by exact_mod_cast h
+    have hh : p^n=1 := by
+      dsimp [P] at h
+      exact_mod_cast h
     have hh' := terminating_degree_ge hpodd n
     omega
   have hlin : (aCoeff P 1-cCoeff 1)*z=P*z/4 := by
@@ -339,7 +346,9 @@ theorem d_linear_bound (hpodd : 2<p) (n : ℕ) (hn : 0<n)
   have hN : 2≤N := by have := terminating_degree_ge hpodd n; dsimp [N]; omega
   have hP : P≠1 := by
     intro h
-    have hh : p^n=1 := by exact_mod_cast h
+    have hh : p^n=1 := by
+      dsimp [P] at h
+      exact_mod_cast h
     have hh' := terminating_degree_ge hpodd n
     omega
   have hlin : (bCoeff P 1-cCoeff 1)*z= -3*P*z/4 := by
@@ -372,7 +381,7 @@ theorem dPoly_near_one (hpodd : 2<p) (n : ℕ) (hn : 0<n) (z : ℚ_[p])
     simp [f,bCoeff]
   rw [he]
   have hm : (∑ k ∈ Finset.range m, f (1+k)) =
-      ∑ k ∈ Finset.range m, if k<m then f (1+k) else 0 := by
+      ∑ k ∈ Finset.range m, if k < m then f (1+k) else 0 := by
     apply Finset.sum_congr rfl
     intro k hk
     rw [if_pos (Finset.mem_range.mp hk)]
@@ -384,7 +393,7 @@ theorem dPoly_near_one (hpodd : 2<p) (n : ℕ) (hn : 0<n) (z : ℚ_[p])
     unfold f
     rw [norm_mul,norm_pow]
     refine (mul_le_mul_of_nonneg_right
-      (terminating_coeff_integral hpodd n (1+k) hn (by omega)).2 (by positivity)).trans ?_
+      (terminating_coeff_integral hpodd n (1+k) hn (by change k < (p^n-1)/2 at hk; omega)).2 (by positivity)).trans ?_
     rw [one_mul,pow_add,pow_one]
     simpa using mul_le_mul_of_nonneg_left
       (pow_le_one₀ (norm_nonneg z) hz.le : ‖z‖^k≤1) (norm_nonneg z)
@@ -434,13 +443,13 @@ theorem exact_pascal_error_bound (hpodd : 2<p) (n : ℕ) (hn : 0<n)
     calc
       _ ≤ (r^n*r)*‖z‖ := mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hzr (by positivity)) (norm_nonneg _)
-      _ = δ := by rw [← pow_succ]; rfl
+      _ = δ := by rw [← pow_succ]
   have h1 : ‖(A-F-L)*D‖≤δ := by
     rw [norm_mul]
     exact (mul_le_mul hAerr hDnorm (norm_nonneg _) (by positivity)).trans (by simp)
   have h2 : ‖F*(D-F-M)‖≤δ := by
     rw [norm_mul]
-    exact (mul_le_mul hFnorm hDerr (norm_nonneg _) zero_le_one).trans (by simp)
+    exact (mul_le_mul hFnorm hDerr (norm_nonneg _) zero_le_one).trans (by change 1*δ ≤ δ; rw [one_mul])
   have h3 : ‖L*(D-1)‖≤δ := by
     rw [norm_mul,hL]
     exact (mul_le_mul_of_nonneg_left hD (by positivity)).trans hsmall
