@@ -73,9 +73,7 @@ theorem logarithmic_derivative (a v : ℝ → ℝ) (t acc : ℝ)
     (hv : HasDerivAt v acc t) :
     HasDerivAt (fun s => v s/a s)
       (acc/a t-(v t/a t)^2) t := by
-  convert hv.div ha ha0 using 1
-  · rfl
-  · field_simp [ha0] <;> ring
+  convert hv.div ha ha0 using 1 <;> field_simp [ha0] <;> ring
 
 theorem tensor_factorization (a av u uv : ℝ → ℝ) (t aacc uacc m : ℝ)
     (ha0 : a t ≠ 0)
