@@ -1,4 +1,4 @@
-name: M15 cumulative kernel and 667-equation audit
+name: M15 cumulative kernel and 758-equation audit
 on:
   pull_request:
     paths:
@@ -30,7 +30,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git rev-parse HEAD > /tmp/m15-cumulative/head.txt
           if [ "$SNAPSHOT" = candidate-overlay ]; then
-            while read -r sha mod; do
+            for pair in "2ca81a1f6af24a3faae79cc6e4bdeda7d90d08fd Fermat432BetaGammaAnalytic20261201" "bc31055b2ced3f07f8338cb50c5cf1cd2f439e82 PECClosedOperator20261201" "3a23224be33db80d4fc5ef662da4469c012de91f PECCompactnessCriterion20261201" "3e255b47604713651a6b601a16215717ae28215a Fermat432IndependentLSeries20261201" "116052847756370b5788e226dfc16f0fbd768483 QuarticProjectiveDescent20261201" "3bfd38110f12572b85f8180ae6c0c871977ef281 CreaseUniformPhaseRemainder20261201"; do
+              read -r sha mod <<< "$pair"
               git fetch --no-tags --depth=1 origin "$sha"
               path="lean/Manuscript15/$mod.lean"
               git show "$sha:$path" > /tmp/m15-cumulative/candidate.lean
@@ -41,14 +42,7 @@ jobs:
               fi
               printf '%s %s ' "$sha" "$path" >> /tmp/m15-cumulative/candidates.txt
               sha256sum "$path" >> /tmp/m15-cumulative/candidates.txt
-            done <<'PINS'
-            2ca81a1f6af24a3faae79cc6e4bdeda7d90d08fd Fermat432BetaGammaAnalytic20261201
-            bc31055b2ced3f07f8338cb50c5cf1cd2f439e82 PECClosedOperator20261201
-            3a23224be33db80d4fc5ef662da4469c012de91f PECCompactnessCriterion20261201
-            3e255b47604713651a6b601a16215717ae28215a Fermat432IndependentLSeries20261201
-            116052847756370b5788e226dfc16f0fbd768483 QuarticProjectiveDescent20261201
-            3bfd38110f12572b85f8180ae6c0c871977ef281 CreaseUniformPhaseRemainder20261201
-            PINS
+            done
           fi
       - name: Compile every M15 module and audit explicit axiom dependencies
         working-directory: lean
