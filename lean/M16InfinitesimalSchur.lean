@@ -90,7 +90,7 @@ theorem intertwiner_monomials (n : ℕ) (T : Seq →ₗ[ℂ] Seq)
     intro hk
     have hk' : k ≤ n := by omega
     have h := hT.2.2 (monomial k) (monomial_mem n k hk')
-    rw [ih hk',map_smul,monomial_lowering,map_smul,monomial_lowering,smul_smul] at h
+    simp only [ih hk',map_smul,monomial_lowering,smul_smul] at h
     have he : ((n:ℂ)-(k:ℂ)) •
         (T (monomial (k+1)) - (T (monomial 0) 0) • monomial (k+1)) = 0 := by
       rw [smul_sub,smul_smul,← h, mul_comm ((n:ℂ)-(k:ℂ)) (T (monomial 0) 0),sub_self]
