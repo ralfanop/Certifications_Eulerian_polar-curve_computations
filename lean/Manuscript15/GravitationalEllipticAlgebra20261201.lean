@@ -5,6 +5,7 @@ equations 654–660, 671–673, 677, 679–682, 686–690, 699–700,
 715 and the critical root used in 724–727.
 The geometric and analytic derivations are distinct obligations. -/
 
+noncomputable section
 namespace Manuscript15.GravitationalEllipticAlgebra20261201
 
 def P (x c : ℝ) : ℝ := x^3-x^2+c
