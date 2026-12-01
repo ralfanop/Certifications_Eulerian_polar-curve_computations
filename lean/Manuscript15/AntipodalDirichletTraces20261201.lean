@@ -22,7 +22,7 @@ theorem summable_even (s : ℝ) (hs : 1 < s) :
 
 theorem summable_odd (s : ℝ) (hs : 1 < s) :
     Summable (fun n : ℕ => term s (2*n+1)) :=
-  (summable_term s hs).comp_injective (by intro a b h; omega)
+  (summable_term s hs).comp_injective (by intro a b h; change 2*a+1=2*b+1 at h; omega)
 
 theorem even_scaling (s : ℝ) (n : ℕ) :
     term s (2*n) = (1/(2:ℝ)^s)*term s n := by
@@ -64,7 +64,10 @@ theorem fifth_trace_fractions :
   have h := even_trace 3
   have h' := odd_trace 3 (by norm_num)
   have h'' := trace_ratio 3 (by norm_num)
-  rw [Real.rpow_natCast] at h h' h''
+  have hp : (2:ℝ)^(3:ℝ)=8 := by
+    rw [show (3:ℝ)=(3:ℕ) by norm_num, Real.rpow_natCast]
+    norm_num
+  rw [hp] at h h' h''
   norm_num at h h' h''
   constructor
   · linarith
