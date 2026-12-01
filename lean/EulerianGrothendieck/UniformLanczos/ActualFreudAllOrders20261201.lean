@@ -72,7 +72,8 @@ theorem monic_reverse_derivative_pair (M : ℕ) (hM : 4 ≤ M) (n : ℕ) :
   rw [mul_comm]
   apply lower_degree_orthogonal (momentFunctional M hM) (moment_square_pos M hM)
   have hh := Polynomial.natDegree_derivative_le (P M hM n)
-  rw [(family_degree_monic (momentFunctional M hM) n).1] at hh
+  have hd : (P M hM n).natDegree = n := (family_degree_monic (momentFunctional M hM) n).1
+  rw [hd] at hh
   omega
 
 theorem actual_bond_ratio (M : ℕ) (hM : 4 ≤ M) (n : ℕ) :
