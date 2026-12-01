@@ -35,7 +35,7 @@ def radius (m : ℤ) (d : ℕ) : ℝ := 1+ |(m:ℝ)|+d
 
 theorem radius_ge_one (m : ℤ) (d : ℕ) : 1 ≤ radius m d := by
   unfold radius
-  linarith [abs_nonneg (m:ℝ), Nat.cast_nonneg d (R:=ℝ)]
+  linarith [abs_nonneg (m:ℝ), (Nat.cast_nonneg d : (0:ℝ) ≤ d)]
 
 theorem radius_left (m : ℤ) (d : ℕ) : radius (m-1) d ≤ radius m (d+1) := by
   unfold radius
@@ -68,11 +68,10 @@ theorem cutBond_pair_bound (u : Bonds) (jet : ℕ → ℕ → ℝ) (N q R d : �
       (cap jet N*radius m (d+1))^q := by
   by_cases hz : q=0
   · subst q
-    simp only [cutBond,if_pos rfl,pow_zero,
-      abs_of_nonneg (u.2 m).1,abs_of_nonneg (u.2 (m+1)).1]
-    simp only [ite_true]
+    simp only [cutBond,if_pos rfl,pow_zero]
+    rw [abs_of_nonneg (u.2 m).1,abs_of_nonneg (u.2 (m+1)).1]
     linarith [(u.2 m).2,(u.2 (m+1)).2]
-  have h1 : 1+ |(m:ℝ)| ≤ radius m (d+1) := by unfold radius; linarith [Nat.cast_nonneg (d+1) (R:=ℝ)]
+  have h1 : 1+ |(m:ℝ)| ≤ radius m (d+1) := by unfold radius; linarith [(Nat.cast_nonneg (d+1) : (0:ℝ) ≤ (d+1:ℕ))]
   have h2 : 1+ |((m+1:ℤ):ℝ)| ≤ radius m (d+1) := by
     unfold radius
     push_cast
@@ -162,7 +161,7 @@ theorem cutoffPowerCoeff_uniform (u : Bonds) (jet : ℕ → ℕ → ℝ) (N R d 
             unfold B
             rw [← mul_assoc (A^q),← mul_assoc (A^q),← pow_add,show q+(n-q)=n by omega]
       _ = A^n*(∑ q ∈ range (n+1), (d:ℝ)^(n-q))*‖x‖ := by
-        rw [Finset.sum_mul,Finset.mul_sum]
+        rw [Finset.mul_sum,Finset.sum_mul]
       _  ≤  _ := by
         push_cast
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (power_sum_bound d n) (by positivity)) (norm_nonneg _)
@@ -190,6 +189,7 @@ theorem cutoffTerm_bound (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n : ℕ) (x 
     (z : ℂ) (a : ℝ) (ha : ‖z⁻¹‖ ≤ a) (d : ℕ) :
     ‖cutoffTerm u jet R n x m z d‖ ≤ majorant jet n x m a d := by
   have h := cutoffPowerCoeff_uniform u jet n R d n le_rfl x m
+  have ha0 : 0 ≤ a := (norm_nonneg _).trans ha
   have hcap : 0 ≤ cap jet n := (zero_le_one.trans (cap_ge_one jet n))
   have hrad : radius m d ≤ (1+ |(m:ℝ)|)*((d:ℝ)+1) := by
     unfold radius
@@ -205,7 +205,7 @@ theorem cutoffTerm_bound (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n : ℕ) (x 
       mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) ha _) h (norm_nonneg _) (by positivity)
     _  ≤  a^(d+1)*((cap jet n*(1+ |(m:ℝ)|)*((d:ℝ)+1))^n*((d:ℝ)+1)^n*‖x‖) := by
       gcongr
-    _ = _ := by push_cast; rw [mul_pow, pow_mul, pow_two]; ring
+    _ = _ := by push_cast; rw [mul_pow, pow_mul]; ring
 
 theorem cutoffTerm_tendsto (u : Bonds) (jet : ℕ → ℕ → ℝ) (n : ℕ) (x : H) (m : ℤ) (z : ℂ) (d : ℕ) :
     Tendsto (fun R : ℕ => cutoffTerm u jet R n x m z d) atTop
@@ -271,7 +271,7 @@ theorem operator_coeff_bound (u : Bonds) (jet : ℕ → ℕ → ℝ) (R N d n : 
   | zero =>
     by_cases h : n=0
     · subst n
-      simp [cutoffPowerCoeff]
+      simpa [cutoffPowerCoeff] using (norm_one_le : ‖(1:Op)‖ ≤ 1)
     · simp [cutoffPowerCoeff,h,zero_pow h]
   | succ d ih =>
     let C := opCap u jet R N
@@ -331,7 +331,10 @@ theorem operatorSeries_entry (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n : ℕ)
 
 theorem opTerm_zero (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n : ℕ) (z : ℂ) :
     opTerm u jet R n z 0 = if n=0 then z⁻¹ • (1:Op) else 0 := by
-  by_cases h : n=0 <;> simp [opTerm,cutoffPowerCoeff,h,smul_zero]
+  by_cases h : n=0
+  · simp [opTerm,cutoffPowerCoeff,h]
+  · simp only [opTerm,cutoffPowerCoeff,h,if_false,pow_one]
+    exact smul_zero _
 
 theorem opTerm_succ (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n d : ℕ) (z : ℂ) :
     opTerm u jet R n z (d+1) =
@@ -356,7 +359,15 @@ theorem operatorSeries_equation (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n : �
   rw [← he]
   congr 1
   simp_rw [opTerm_succ]
-  rw [← (summable_finsetSum _ (fun q _ => (opTerm_summable u jet R (n-q) z hz).mul_left (cutoffStep u jet q R))).tsum_const_smul]
+  have hsum : Summable (fun d : ℕ => ∑ q ∈ range (n+1),
+      cutoffStep u jet q R * opTerm u jet R (n-q) z d) :=
+    summable_finsetSum _ (fun q _ => (opTerm_summable u jet R (n-q) z hz).mul_left (cutoffStep u jet q R))
+  have hsmul : (∑' d : ℕ, z⁻¹ • ∑ q ∈ range (n+1),
+      cutoffStep u jet q R * opTerm u jet R (n-q) z d) =
+      z⁻¹ • (∑' d : ℕ, ∑ q ∈ range (n+1),
+      cutoffStep u jet q R * opTerm u jet R (n-q) z d) := by
+    first | exact tsum_const_smul _ _ | exact tsum_const_smul _ | exact?
+  rw [hsmul]
   congr 1
   rw [tsum_finsetSum]
   · apply Finset.sum_congr rfl
@@ -373,7 +384,7 @@ theorem operatorSeries_zero (u : Bonds) (jet : ℕ → ℕ → ℝ) (R : ℕ) (z
   change S = _ at he
   simp [cutoffStep] at he
   change S=z⁻¹ • (1:Op)+z⁻¹ • (J u*S) at he
-  have hz0 : z≠0 := by intro h; simp [h] at hz
+  have hz0 : z≠0 := by intro h; subst z; norm_num at hz
   have h := congrArg (fun T : Op => z • T) he
   rw [smul_add,smul_smul,smul_smul,mul_inv_cancel₀ hz0,one_smul,one_smul] at h
   have hh : (z • (1:Op)-J u)*S=1 := by
@@ -406,7 +417,7 @@ theorem operatorSeries_recursion (u : Bonds) (jet : ℕ → ℕ → ℝ) (R n : 
   simp only [cutoffStep, if_pos rfl] at he
   rw [add_comm V] at he
   change S=z⁻¹ • (J u*S+V) at he
-  have hz0 : z≠0 := by intro h; simp [h] at hz
+  have hz0 : z≠0 := by intro h; subst z; norm_num at hz
   have h := congrArg (fun T : Op => z • T) he
   rw [smul_smul,mul_inv_cancel₀ hz0,one_smul] at h
   have hh : (z • (1:Op)-J u)*S=V := by
@@ -476,7 +487,9 @@ theorem contour_spatial_limit (u : Bonds) (jet : ℕ → ℕ → ℝ) (N n : ℕ
       exact (((hzi.pow (d+1)).mul continuous_const).continuousAt)
     · exact Eventually.of_forall (fun s d => cutoffTerm_bound u jet R n x k (z s) a (ha s) d)
   have hNorm (R : ℕ) (t : ℝ) : ‖∑' d, cutoffTerm u jet R n x k (z t) d‖ ≤ ∑' d,b d := by
-    have hs := hb.of_norm_bounded (cutoffTerm_bound u jet R n x k (z t) a (ha t))
+    have hs : Summable (fun d => ‖cutoffTerm u jet R n x k (z t) d‖) :=
+      Summable.of_nonneg_of_le (fun d => norm_nonneg _) 
+        (cutoffTerm_bound u jet R n x k (z t) a (ha t)) hb
     exact (norm_tsum_le_tsum_norm hs).trans (hs.tsum_le_tsum
       (cutoffTerm_bound u jet R n x k (z t) a (ha t)) hb)
   let μ := volume.restrict (Set.Ioc (0:ℝ) 1)
