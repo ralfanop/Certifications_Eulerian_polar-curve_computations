@@ -42,14 +42,14 @@ def minus (a : X → X) (ha : MeasurePreserving a μ μ) (f : H μ) :=
 theorem plus_even (a : X → X) (ha : MeasurePreserving a μ μ)
     (hi : Function.Involutive a) (f : H μ) :
     pull a ha (plus a ha f) = plus a ha f := by
-  simp only [plus, map_smul, map_add, pull_involutive a ha hi]
-  rw [add_comm f]
+  simp only [plus, map_smul, map_add]
+  rw [pull_involutive a ha hi f, add_comm f]
 
 theorem minus_odd (a : X → X) (ha : MeasurePreserving a μ μ)
     (hi : Function.Involutive a) (f : H μ) :
     pull a ha (minus a ha f) = -minus a ha f := by
-  simp only [minus,map_smul,map_sub,pull_involutive a ha hi,← smul_neg]
-  rw [neg_sub]
+  simp only [minus,map_smul,map_sub,← smul_neg]
+  rw [pull_involutive a ha hi f, neg_sub]
 
 theorem decomposition (a : X → X) (ha : MeasurePreserving a μ μ) (f : H μ) :
     plus a ha f+minus a ha f=f := by
