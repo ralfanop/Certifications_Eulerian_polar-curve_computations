@@ -33,7 +33,8 @@ theorem graph_flux_balance (b : Background T) (x f : PivotSpace b)
       inclusion T (toSeq b u) = toL2 b x ∧ inclusion T g = flux b u ∧
       physicalDerivative T g + source b f = potential b u := by
   obtain ⟨u,g,hu,hg,hd⟩ := (graph_flux_lift b x f).1 h
-  exact ⟨u,g,hu,hg,sub_eq_iff_eq_add.mp hd⟩
+  refine ⟨u,g,hu,hg,?_⟩
+  rw [hd,sub_add_cancel]
 
 theorem graph_flux_zero_coefficient (b : Background T) (x f : PivotSpace b)
     (h : weightedGraph b x f) :
