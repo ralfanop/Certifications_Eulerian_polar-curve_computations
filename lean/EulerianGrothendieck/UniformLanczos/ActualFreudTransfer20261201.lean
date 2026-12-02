@@ -226,7 +226,7 @@ theorem higher_residual_equation (M : ℕ) (hM : 0 < M) (j : ℤ) (L : ℕ)
   have he := entry_difference_all_order M j L c F K hCont hD k hk
   have hhy := higherHybrid_on_window M j L c k hk
   unfold Rate514ConcreteResidual.residual
-  have h := Rate514Assembly.residual_difference hMr (ha k hk).ne'
+  have h := Rate514Assembly.residual_difference (k := k) hMr (ha k hk).ne'
     (show higherHybrid M j L c k ≠ 0 by rw [hhy]; exact (hb k hk).ne') he
   rw [hhy] at h
   rw [hhy]
