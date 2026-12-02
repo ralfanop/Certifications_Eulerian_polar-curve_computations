@@ -31,17 +31,17 @@ theorem physical_energy_equiv (f : Seq) :
     ‖inclusion T f‖^2+‖physicalDerivative T f‖^2 ≤
       max 1 (scale T ^ 2)*‖f‖^2 := by
   rw [physical_norm_sq,← spectral_energy_identity T f]
+  have hI : 0 ≤ ‖inclusion T f‖^2 := sq_nonneg _
+  have hD : 0 ≤ ‖angularDerivative T f‖^2 := sq_nonneg _
+  have h1 := mul_le_mul_of_nonneg_right (min_le_left (1:ℝ) (scale T ^ 2)) hI
+  have h2 := mul_le_mul_of_nonneg_right (min_le_right (1:ℝ) (scale T ^ 2)) hD
+  have h3 := mul_le_mul_of_nonneg_right (le_max_left (1:ℝ) (scale T ^ 2)) hI
+  have h4 := mul_le_mul_of_nonneg_right (le_max_right (1:ℝ) (scale T ^ 2)) hD
   constructor
   · rw [mul_add]
-    exact add_le_add
-      (by simpa using mul_le_mul_of_nonneg_right
-        (min_le_left (1:ℝ) (scale T ^ 2)) (sq_nonneg (‖inclusion T f‖)))
-      (mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg _))
+    linarith
   · rw [mul_add]
-    exact add_le_add
-      (by simpa using mul_le_mul_of_nonneg_right
-        (le_max_left (1:ℝ) (scale T ^ 2)) (sq_nonneg (‖inclusion T f‖)))
-      (mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _))
+    linarith
 
 theorem lower_constant_pos : 0 < min 1 (scale T ^ 2) := by
   exact lt_min zero_lt_one (pow_pos (scale_pos T) _)
