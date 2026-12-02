@@ -1,5 +1,9 @@
 import Manuscript15.PeriodicResolventQuadratic20261202
 import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Normed.Operator.Banach
+set_option maxHeartbeats 2000000
+set_option synthInstance.maxHeartbeats 200000
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 open MeasureTheory AddCircle Filter
 open scoped Topology
@@ -20,6 +24,8 @@ open Manuscript15.PeriodicResolventUniformBound20261202
 open Manuscript15.PeriodicResolventLipschitz20261202
 open Manuscript15.PeriodicResolventQuadratic20261202
 variable {T : ℝ} [Fact (0 < T)]
+local instance (b : Background T) : CompleteSpace (PivotSpace b) := pivot_complete b
+local instance (b : Background T) : NormedSpace ℂ (PivotSpace b) := (inferInstance : InnerProductSpace ℂ (PivotSpace b)).toNormedSpace
 def resolventOnDisk (b : Background T) (z : ℂ) : PivotSpace b →L[ℂ] PivotSpace b :=
   if h : ‖z‖ < 8/7 then resolvent b z h else 0
 
