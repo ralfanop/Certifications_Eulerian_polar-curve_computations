@@ -38,7 +38,7 @@ def graphIsometry : Seq →ₗᵢ[ℂ] PairL2 T :=
 
 theorem angularGraph_closed :
     IsClosed (Set.range (graphIsometry T)) :=
-  (graphIsometry T).isometry.isClosed_range
+  (graphIsometry T).isometry.isClosedEmbedding.isClosed_range
 
 theorem angularGraph_ordinary_closed :
     IsClosed {p : CircleL2 T × CircleL2 T |
