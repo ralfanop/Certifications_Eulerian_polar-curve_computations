@@ -17,7 +17,7 @@ def higherApprox (b : ℕ → ℝ → ℝ) (N M : ℕ) (k : ℤ) : ℝ :=
   ∑ q ∈ range N, b q ((k:ℝ)/(M:ℝ))/(M:ℝ)^q
 
 def higherHybrid (M : ℕ) (j : ℤ) (L : ℕ) (c : ℤ → ℝ) (k : ℤ) : ℝ :=
-  if k ∈ Icc (j-L) (j+L) then c k else actualBond M k
+  if k ∈ Finset.Icc (j-L) (j+L) then c k else actualBond M k
 
 def higherDifference (M : ℕ) (j : ℤ) (L : ℕ) (c : ℤ → ℝ) (k : ℤ) : ℝ :=
   actualBond M k - higherHybrid M j L c k
@@ -109,9 +109,9 @@ theorem actual_hybrid_residual_bound_order
     (hActualBound : ∀ m : ℤ, 0 ≤ actualBond M m ∧ actualBond M m ≤ 1 / 2)
     (hProfileBound : ∀ m : ℤ, 0 ≤ c m ∧ c m ≤ 1 / 2)
     (hRa : ∀ k ∈ Finset.Icc (j - L) (j + L),
-      |residual F M (actualBond M) k| ≤ Ca / (M : ℝ)^N)
+      |Rate514ConcreteResidual.residual F M (actualBond M) k| ≤ Ca / (M : ℝ)^N)
     (hRb : ∀ k ∈ Finset.Icc (j - L) (j + L),
-      |residual F M (c) k| ≤ Cb / (M : ℝ)^N)
+      |Rate514ConcreteResidual.residual F M (c) k| ≤ Cb / (M : ℝ)^N)
     (hLocality : ∀ k ∈ Finset.Icc (j - L) (j + L),
       |F (c) k - F (higherHybrid M j L c) k| ≤
         ∑' m : ℤ,
@@ -122,8 +122,8 @@ theorem actual_hybrid_residual_bound_order
         |c m - higherHybrid M j L c m| *
           (Cf * ((1 + |(k : ℝ) - (m : ℝ)|) ^ (3*N+2))⁻¹)) :
     ∀ k ∈ Finset.Icc (j - L) (j + L),
-      |residual F M (actualBond M) k -
-        residual F M (higherHybrid M j L c) k| ≤
+      |Rate514ConcreteResidual.residual F M (actualBond M) k -
+        Rate514ConcreteResidual.residual F M (higherHybrid M j L c) k| ≤
         (Ca + Cb + Cf * Z2) *
           (1 / (M : ℝ)^N +
             ((1 + Rate514.Dist L j k) ^ (3*N))⁻¹) := by
@@ -134,8 +134,8 @@ theorem actual_hybrid_residual_bound_order
       0 ≤ higherHybrid M j L c m ∧ higherHybrid M j L c m ≤ 1 / 2 := by
     intro m
     by_cases hm : m ∈ Finset.Icc (j - L) (j + L)
-    · simpa only [hybridBond, if_pos hm] using hProfileBound m
-    · simpa only [hybridBond, if_neg hm] using hActualBound m
+    · simpa only [higherHybrid, if_pos hm] using hProfileBound m
+    · simpa only [higherHybrid, if_neg hm] using hActualBound m
   have hCzero : ∀ m ∈ Finset.Icc (j - L) (j + L),
       c m - higherHybrid M j L c m = 0 := by
     intro m hm
@@ -148,8 +148,8 @@ theorem actual_hybrid_residual_bound_order
     have hh := hHybridBound m
     exact abs_le.mpr ⟨by linarith, by linarith⟩
   intro k hk
-  let A : ℝ := residual F M (actualBond M) k
-  let B : ℝ := residual F M (c) k
+  let A : ℝ := Rate514ConcreteResidual.residual F M (actualBond M) k
+  let B : ℝ := Rate514ConcreteResidual.residual F M (c) k
   let G : ℝ := F (c) k - F (higherHybrid M j L c) k
   let T : ℝ := ((1 + Rate514.Dist L j k) ^ (3*N))⁻¹
   have hT : 0 ≤ T := by
@@ -162,8 +162,8 @@ theorem actual_hybrid_residual_bound_order
       hCf hCzero hCbound
     exact (hLocality k hk).trans hconv
   have hResDecomp :
-      residual F M (actualBond M) k -
-          residual F M (higherHybrid M j L c) k =
+      Rate514ConcreteResidual.residual F M (actualBond M) k -
+          Rate514ConcreteResidual.residual F M (higherHybrid M j L c) k =
         (A - B) + G := by
     have hb := higherHybrid_on_window M j L c k hk
     simp only [A, B, G, Rate514ConcreteResidual.residual]
@@ -172,16 +172,16 @@ theorem actual_hybrid_residual_bound_order
   have htri : |A - B| ≤ |A| + |B| := by
     simpa only [sub_eq_add_neg, abs_neg] using abs_add_le A (-B)
   have hAbs :
-      |residual F M (actualBond M) k -
-          residual F M (higherHybrid M j L c) k| ≤
+      |Rate514ConcreteResidual.residual F M (actualBond M) k -
+          Rate514ConcreteResidual.residual F M (higherHybrid M j L c) k| ≤
         |A| + |B| + |G| := by
     rw [hResDecomp]
     exact (abs_add_le (A - B) G).trans ((by linarith only [htri]))
   have hAB : |A| ≤ Ca / (M : ℝ)^N := hRa k hk
   have hBB : |B| ≤ Cb / (M : ℝ)^N := hRb k hk
   have hSimple :
-      |residual F M (actualBond M) k -
-        residual F M (higherHybrid M j L c) k| ≤
+      |Rate514ConcreteResidual.residual F M (actualBond M) k -
+        Rate514ConcreteResidual.residual F M (higherHybrid M j L c) k| ≤
         (Ca + Cb) / (M : ℝ)^N + Cf * Z2 * T := by
     calc
       _ ≤ |A| + |B| + |G| := hAbs
@@ -193,8 +193,8 @@ theorem actual_hybrid_residual_bound_order
   have hCross2 : 0 ≤ Cf * Z2 / (M : ℝ)^N :=
     div_nonneg (mul_nonneg hCf hZ) (pow_nonneg hMreal.le _)
   calc
-    |residual F M (actualBond M) k -
-        residual F M (higherHybrid M j L c) k|
+    |Rate514ConcreteResidual.residual F M (actualBond M) k -
+        Rate514ConcreteResidual.residual F M (higherHybrid M j L c) k|
       ≤ (Ca + Cb) / (M : ℝ)^N + Cf * Z2 * T := hSimple
     _ ≤ (Ca + Cb + Cf * Z2) * (1 / (M : ℝ)^N + T) := by
       calc
@@ -219,13 +219,13 @@ theorem higher_residual_equation (M : ℕ) (hM : 0 < M) (j : ℤ) (L : ℕ)
       HasDerivAt (fun t : ℝ => F (higherPath M j L c t) k)
         (∑ m ∈ Finset.Icc (j-L) (j+L), K τ k m * higherDifference M j L c m) τ)
     (k : ℤ) (hk : k ∈ Finset.Icc (j-L) (j+L)) :
-    residual F M (actualBond M) k - residual F M (higherHybrid M j L c) k =
+    Rate514ConcreteResidual.residual F M (actualBond M) k - Rate514ConcreteResidual.residual F M (higherHybrid M j L c) k =
       (∑ m ∈ Finset.Icc (j-L) (j+L), averageKernel K k m * higherDifference M j L c m) +
       (k:ℝ)/((M:ℝ)*actualBond M k*c k)*higherDifference M j L c k := by
   have hMr : (M:ℝ) ≠ 0 := by exact_mod_cast hM.ne'
   have he := entry_difference_all_order M j L c F K hCont hD k hk
   have hhy := higherHybrid_on_window M j L c k hk
-  unfold residual
+  unfold Rate514ConcreteResidual.residual
   have h := Rate514Assembly.residual_difference hMr (ha k hk).ne'
     (show higherHybrid M j L c k ≠ 0 by rw [hhy]; exact (hb k hk).ne') he
   rw [hhy] at h
@@ -260,9 +260,9 @@ theorem actual_coefficient_transfer (M j L n : ℕ) (hM : 0 < M) (hj : 0 < j)
         (∑ m ∈ Finset.Icc ((j:ℤ)-L) ((j:ℤ)+L), K τ k m *
           higherDifference M j L (higherApprox b (n+1) M) m) τ)
     (hRa : ∀ k ∈ Finset.Icc ((j:ℤ)-L) ((j:ℤ)+L),
-      |residual F M (actualBond M) k| ≤ Ca/(M:ℝ)^(n+1))
+      |Rate514ConcreteResidual.residual F M (actualBond M) k| ≤ Ca/(M:ℝ)^(n+1))
     (hRb : ∀ k ∈ Finset.Icc ((j:ℤ)-L) ((j:ℤ)+L),
-      |residual F M (higherApprox b (n+1) M) k| ≤ Cb/(M:ℝ)^(n+1))
+      |Rate514ConcreteResidual.residual F M (higherApprox b (n+1) M) k| ≤ Cb/(M:ℝ)^(n+1))
     (hLocality : ∀ k ∈ Finset.Icc ((j:ℤ)-L) ((j:ℤ)+L),
       |F (higherApprox b (n+1) M) k - F (higherHybrid M j L (higherApprox b (n+1) M)) k| ≤
         ∑' m : ℤ, |higherApprox b (n+1) M m -
@@ -280,7 +280,7 @@ theorem actual_coefficient_transfer (M j L n : ℕ) (hM : 0 < M) (hj : 0 < j)
   let W := Finset.Icc ((j:ℤ)-L) ((j:ℤ)+L)
   let a := higherApprox b (n+1) M
   let d := higherDifference M (j:ℤ) L a
-  let r := fun k => residual F M (actualBond M) k - residual F M (higherHybrid M j L a) k
+  let r := fun k => Rate514ConcreteResidual.residual F M (actualBond M) k - Rate514ConcreteResidual.residual F M (higherHybrid M j L a) k
   let μ := fun k : ℤ => (k:ℝ)/((M:ℝ)*actualBond M k*a k)
   have hm : 0 < (M:ℝ) := by exact_mod_cast hM
   have hmu : ∀ k ∈ W, 4*t ≤ μ k := by
