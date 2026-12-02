@@ -23,7 +23,11 @@ theorem angular_repr (f : Seq) (n : ℤ) :
 
 theorem mode_skew (n : ℤ) (x y : ℂ) :
     ⟪Complex.I*(n:ℂ)*x,y⟫_ℂ = -⟪x,Complex.I*(n:ℂ)*y⟫_ℂ := by
-  simp [Complex.inner_def, map_mul]
+  change ⟪(Complex.I*(n:ℂ)) • x,y⟫_ℂ = -⟪x,(Complex.I*(n:ℂ)) • y⟫_ℂ
+  rw [inner_smul_left,inner_smul_right]
+  have hc : (starRingEnd ℂ) (Complex.I*(n:ℂ)) = -(Complex.I*(n:ℂ)) := by
+    simp [map_mul]
+  rw [hc]
   ring
 
 theorem angular_green (f g : Seq) :
@@ -42,9 +46,8 @@ theorem physical_green (f g : Seq) :
       -⟪inclusion T f,physicalDerivative T g⟫_ℂ := by
   unfold physicalDerivative
   rw [ContinuousLinearMap.smul_apply,ContinuousLinearMap.smul_apply,
-    inner_smul_left,inner_smul_right,angular_green]
-  simp
-  ring
+    inner_smul_real_left,inner_smul_real_right,angular_green]
+  rw [smul_neg]
 
 theorem physical_derivative_zero_mode (f : Seq) :
     (@fourierBasis T inferInstance).repr (physicalDerivative T f) 0 = 0 := by
