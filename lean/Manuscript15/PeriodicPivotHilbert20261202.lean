@@ -22,9 +22,8 @@ instance (b : Background T) : Module ℂ (PivotSpace b) :=
 def core (b : Background T) : InnerProductSpace.Core ℂ (PivotSpace b) :=
   pivotCore b
 
-instance (b : Background T) : NormedAddCommGroup (PivotSpace b) := by
-  letI : InnerProductSpace.Core ℂ (PivotSpace b) := core b
-  exact InnerProductSpace.Core.toNormedAddCommGroup
+instance (b : Background T) : NormedAddCommGroup (PivotSpace b) :=
+  @InnerProductSpace.Core.toNormedAddCommGroup ℂ (PivotSpace b) _ _ _ (core b)
 
 instance (b : Background T) : InnerProductSpace ℂ (PivotSpace b) :=
   letI : InnerProductSpace.Core ℂ (PivotSpace b) := core b
