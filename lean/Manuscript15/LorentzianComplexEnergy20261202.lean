@@ -52,11 +52,15 @@ theorem scalar_complex_antitone (m L : ℝ) (D : Set ℝ) (a H : ℝ → ℝ)
   have hvr : ∀ t ∈ D, HasDerivAt (fun s => (v s).re)
       (-7*H t*(v t).re-scalarWeight m L (a t)*(f t).re) t := by
     intro t ht
-    simpa using Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hv t ht)
+    have h := Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hv t ht)
+    rw [map_sub, map_smul, map_smul] at h
+    exact h
   have hvi : ∀ t ∈ D, HasDerivAt (fun s => (v s).im)
       (-7*H t*(v t).im-scalarWeight m L (a t)*(f t).im) t := by
     intro t ht
-    simpa using Complex.imCLM.hasFDerivAt.comp_hasDerivAt t (hv t ht)
+    have h := Complex.imCLM.hasFDerivAt.comp_hasDerivAt t (hv t ht)
+    rw [map_sub, map_smul, map_smul] at h
+    exact h
   intro x hx y hy hxy
   rw [scalar_split,scalar_split]
   exact add_le_add
@@ -80,11 +84,15 @@ theorem tensor_complex_antitone (m : ℝ) (D : Set ℝ) (a H : ℝ → ℝ)
   have hvr : ∀ t ∈ D, HasDerivAt (fun s => (v s).re)
       (-3*H t*(v t).re-m/(a t)^2*(f t).re) t := by
     intro t ht
-    simpa using Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hv t ht)
+    have h := Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hv t ht)
+    rw [map_sub, map_smul, map_smul] at h
+    exact h
   have hvi : ∀ t ∈ D, HasDerivAt (fun s => (v s).im)
       (-3*H t*(v t).im-m/(a t)^2*(f t).im) t := by
     intro t ht
-    simpa using Complex.imCLM.hasFDerivAt.comp_hasDerivAt t (hv t ht)
+    have h := Complex.imCLM.hasFDerivAt.comp_hasDerivAt t (hv t ht)
+    rw [map_sub, map_smul, map_smul] at h
+    exact h
   intro x hx y hy hxy
   rw [tensor_split,tensor_split]
   exact add_le_add
