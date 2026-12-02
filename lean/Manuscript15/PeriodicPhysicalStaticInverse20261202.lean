@@ -28,7 +28,7 @@ def physicalInverse (d : ℝ) (hd : 0 < d) : CircleL2 T →L[ℂ] CircleL2 T :=
 theorem physical_inverse_compact (d : ℝ) (hd : 0 < d) :
     IsCompactOperator (physicalInverse T d hd) := by
   unfold physicalInverse
-  exact (static_inverse_compact T _ (div_pos hd (scaleSq_pos T))).smul _
+  exact (static_inverse_compact T _ (div_pos hd (scaleSq_pos T))).smul ((scaleSq T:ℂ)⁻¹)
 
 theorem physical_inverse_coeff (d : ℝ) (hd : 0 < d) (f : CircleL2 T) (n : ℤ) :
     fourierEquiv T (physicalInverse T d hd f) n =
