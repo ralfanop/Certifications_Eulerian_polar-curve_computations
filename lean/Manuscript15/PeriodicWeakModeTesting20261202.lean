@@ -23,8 +23,10 @@ theorem repr_inner (u : CircleL2 T) (n : ℤ) :
 theorem mode_factor_conj (n : ℤ) :
     (starRingEnd ℂ) (c T * (Complex.I*(n:ℂ))) =
       -(c T * (Complex.I*(n:ℂ))) := by
-  unfold c
-  simp [map_mul]
+  have hc : (starRingEnd ℂ) (c T) = c T := by
+    change (starRingEnd ℂ) (((2*Real.pi/T:ℝ):ℂ)) = (((2*Real.pi/T:ℝ):ℂ))
+    exact Complex.conj_ofReal _
+  rw [map_mul,hc,map_mul,Complex.conj_I,Complex.conj_intCast]
   ring
 
 def modeTest (u v : CircleL2 T) : Prop :=
