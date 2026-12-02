@@ -32,7 +32,7 @@ theorem polynomial_endpoint (p : ℝ[X]) (n : ℕ) (hp : p.natDegree≤n)
         _ = n := mul_one _)
   have h := unit_interval_endpoint (p.comp (affine s x)) n hd
   rw [affine_square_integral p hs,Polynomial.eval_comp] at h
-  have he : (affine s x).eval 1=x := by simp [affine]; ring
+  have he : (affine s x).eval 1=x := by simp [affine]
   rw [he] at h
   simpa [div_eq_mul_inv,mul_assoc] using h
 
