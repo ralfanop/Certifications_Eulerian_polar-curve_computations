@@ -1,5 +1,9 @@
 import Manuscript15.PeriodicResolventLipschitz20261202
 import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Normed.Operator.Banach
+set_option maxHeartbeats 2000000
+set_option synthInstance.maxHeartbeats 200000
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 open MeasureTheory AddCircle Filter
 open scoped Topology
@@ -19,6 +23,8 @@ open Manuscript15.PeriodicResolventRange20261202
 open Manuscript15.PeriodicResolventUniformBound20261202
 open Manuscript15.PeriodicResolventLipschitz20261202
 variable {T : ℝ} [Fact (0 < T)]
+local instance (b : Background T) : CompleteSpace (PivotSpace b) := pivot_complete b
+local instance (b : Background T) : NormedSpace ℂ (PivotSpace b) := (inferInstance : InnerProductSpace ℂ (PivotSpace b)).toNormedSpace
 theorem resolvent_remainder_identity (b : Background T) (z w : ℂ)
     (hz : ‖z‖ < 8/7) (hw : ‖w‖ < 8/7) :
     resolvent b w hw-resolvent b z hz-
@@ -44,13 +50,16 @@ theorem resolvent_remainder_bound (b : Background T) (r : ℝ) (hr : r < 8/7)
     ‖resolvent b w hw-resolvent b z hz-
       (w-z) • (resolvent b z hz).comp (resolvent b z hz)‖ ≤
         ‖w-z‖^2*diskBound r^3 := by
-  rw [resolvent_remainder_identity b z w hz hw,norm_smul]
+  rw [resolvent_remainder_identity b z w hz hw]
   have h1 := ContinuousLinearMap.opNorm_comp_le
     (resolvent b w hw-resolvent b z hz) (resolvent b z hz)
   have h2 := mul_le_mul (resolvent_disk_lipschitz b r hr w z hw hz hwr hzr)
-    (resolvent_uniform b r hr z hz hzr) (norm_nonneg _)
+    (resolvent_uniform b r hr z hz hzr)
+    (ContinuousLinearMap.opNorm_nonneg (resolvent b z hz))
     (mul_nonneg (norm_nonneg _) (sq_nonneg _))
   calc
+    _ ≤ ‖w-z‖ * ‖(resolvent b w hw-resolvent b z hz).comp (resolvent b z hz)‖ :=
+      ContinuousLinearMap.opNorm_smul_le (w-z) _
     _ ≤ ‖w-z‖*(‖resolvent b w hw-resolvent b z hz‖*‖resolvent b z hz‖) :=
       mul_le_mul_of_nonneg_left h1 (norm_nonneg _)
     _ ≤ ‖w-z‖*((‖w-z‖*diskBound r^2)*diskBound r) :=
