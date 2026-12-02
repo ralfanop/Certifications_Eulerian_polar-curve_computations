@@ -1,4 +1,4 @@
-name: M15 §11.10: strict positivity and reality of weighted inverse eigenvalues
+name: "M15 §11.10: strict positivity and reality of weighted inverse eigenvalues"
 on:
   pull_request:
     paths:
