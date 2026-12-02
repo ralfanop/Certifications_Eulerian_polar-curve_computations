@@ -107,11 +107,11 @@ def complexResolvent (z : ℂ) (hz : z.im≠0) : C(supportInterval,ℂ) :=
 theorem complex_resolvent_norm (z : ℂ) (hz : z.im≠0) :
     ‖complexResolvent z hz‖ ≤ |z.im|⁻¹ := by
   have hp := abs_pos.mpr hz
-  apply (ContinuousMap.norm_le (inv_nonneg.mpr hp.le)).2
+  apply (ContinuousMap.norm_le (complexResolvent z hz) (inv_nonneg.mpr hp.le)).2
   intro x
   change ‖(z-((x:ℝ):ℂ))⁻¹‖ ≤ _
   rw [norm_inv]
-  exact inv_le_inv₀ hp (complex_shift_lower z x)
+  exact (inv_le_inv₀ (hp.trans_le (complex_shift_lower z x)) hp).mpr (complex_shift_lower z x)
 
 theorem shift_resolvent_product (z : ℂ) (hz : z.im≠0) :
     complexShift z * complexResolvent z hz = 1 := by
