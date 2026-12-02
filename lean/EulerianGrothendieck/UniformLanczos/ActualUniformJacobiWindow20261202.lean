@@ -18,9 +18,9 @@ index in the prescribed positive compact interval. -/
 theorem eventual_window {t : ℝ} (ht : 0<t) (L : ℕ) :
     ∃ δ : ℝ, 0<δ ∧ ∃ H : ℕ, 4≤H ∧
       ∀ M k : ℕ, H≤M → t≤(k:ℝ)/(M:ℝ) →
-        2≤δ*(M:ℝ) ∧ L+(Nat.floor (δ*(M:ℝ)))+1≤k ∧
-        ((Nat.floor (δ*(M:ℝ))):ℝ)+1≤(t/2)*(M:ℝ) ∧
-        ∀ m : ℕ, k≤m+(Nat.floor (δ*(M:ℝ)))+1 → 0<m := by
+        2≤δ*(M:ℝ) ∧ L + (Nat.floor (δ*(M:ℝ))) + 1≤k ∧
+        ((Nat.floor (δ*(M:ℝ))):ℝ) + 1≤(t/2)*(M:ℝ) ∧
+        ∀ m : ℕ, k ≤ m + (Nat.floor (δ*(M:ℝ))) + 1 → 0<m := by
   let δ : ℝ := t/4
   have hd : 0<δ := by dsimp [δ]; positivity
   obtain ⟨H,hH⟩ := exists_nat_gt (((L:ℝ)+2)/δ)
@@ -36,8 +36,8 @@ theorem eventual_window {t : ℝ} (ht : 0<t) (L : ℕ) :
   have hfl : ((Nat.floor (δ*(M:ℝ))):ℝ)≤δ*(M:ℝ) := Nat.floor_le (by positivity)
   have hδt : t=4*δ := by dsimp [δ]; ring
   rw [hδt] at hk'
-  have hidx : L+(Nat.floor (δ*(M:ℝ)))+1≤k := by
-    have h : (L:ℝ)+((Nat.floor (δ*(M:ℝ))):ℝ)+1≤(k:ℝ) := by linarith
+  have hidx : L + (Nat.floor (δ*(M:ℝ))) + 1≤k := by
+    have h : (L:ℝ)+((Nat.floor (δ*(M:ℝ))):ℝ) + 1≤(k:ℝ) := by linarith
     exact_mod_cast h
   refine ⟨by linarith,hidx,?_,?_⟩
   · rw [hδt]
@@ -70,8 +70,8 @@ theorem actual_first_exponential (hLL : LL_13_4) {t₁ t₂ : ℝ}
   refine ⟨s,-δ*Real.log (r₀/s),hs,hsb,hc,H,hH,?_⟩
   intro M k hM hk hM4
   obtain ⟨hscale,hidx,hq,hpos⟩ := hw M k hM hk.1
-  have hβ : ∀ m : ℕ, k≤m+(Nat.floor (δ*(M:ℝ)))+1 →
-      m≤k+(Nat.floor (δ*(M:ℝ)))+1 → 0≤betaM M m := by
+  have hβ : ∀ m : ℕ, k ≤ m + (Nat.floor (δ*(M:ℝ))) + 1 →
+      m ≤ k + (Nat.floor (δ*(M:ℝ))) + 1 → 0≤betaM M m := by
     intro m hm _
     obtain ⟨n,rfl⟩ : ∃ n : ℕ,m=n+1 := ⟨m-1,by have := hpos m hm; omega⟩
     exact (actual_beta_pos M hM4 n).le
