@@ -35,11 +35,11 @@ def contourResolvent (z : ℂ) (δ : ℝ) (hδ : 0 < δ) (hz : separated z δ) :
 
 theorem contour_norm (z : ℂ) (δ : ℝ) (hδ : 0 < δ) (hz : separated z δ) :
     ‖contourResolvent z δ hδ hz‖ ≤ δ⁻¹ := by
-  apply (ContinuousMap.norm_le (inv_nonneg.mpr hδ.le)).2
+  apply (ContinuousMap.norm_le (contourResolvent z δ hδ hz) (inv_nonneg.mpr hδ.le)).2
   intro x
   change ‖(z-((x:ℝ):ℂ))⁻¹‖ ≤ δ⁻¹
   rw [norm_inv]
-  exact inv_le_inv₀ hδ (hz x)
+  exact (inv_le_inv₀ (hδ.trans_le (hz x)) hδ).mpr (hz x)
 
 theorem contour_product (z : ℂ) (δ : ℝ) (hδ : 0 < δ) (hz : separated z δ) :
     complexShift z*contourResolvent z δ hδ hz=1 := by
@@ -78,7 +78,7 @@ theorem contour_lipschitz (z w : ℂ) (δ : ℝ) (hδ : 0 < δ)
     ‖contourResolvent z δ hδ hz-contourResolvent w δ hδ hw‖ ≤
       ‖z-w‖*δ⁻¹*δ⁻¹ := by
   have hp : 0 ≤ ‖z-w‖*δ⁻¹*δ⁻¹ := by positivity
-  apply (ContinuousMap.norm_le hp).2
+  apply (ContinuousMap.norm_le (contourResolvent z δ hδ hz-contourResolvent w δ hδ hw) hp).2
   intro x
   change ‖contourResolvent z δ hδ hz x-contourResolvent w δ hδ hw x‖ ≤ _
   rw [contour_difference,norm_mul,norm_mul,norm_sub_rev w z]

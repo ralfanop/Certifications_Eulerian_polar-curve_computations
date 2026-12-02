@@ -3,6 +3,7 @@ import UniformLanczos.ActualFreudAllOrders20261201
 
 noncomputable section
 open Polynomial MeasureTheory Set
+open scoped ENNReal
 open EulerianBridge.Saddle
 open UniformLanczos.ActualWeightedHilbert20261130
 open UniformLanczos.ActualContinuousCalculus20261202
