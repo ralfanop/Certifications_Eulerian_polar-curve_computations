@@ -31,8 +31,9 @@ theorem legendreReal_coeff (n j : ℕ) :
     (legendreReal n).coeff j =
       (-1:ℝ)^j*(n.choose j:ℝ)*((n+j).choose n:ℝ) := by
   rw [legendreReal,Polynomial.coeff_map,Polynomial.coeff_shiftedLegendre]
-  simp only [map_mul,map_pow,map_neg,map_one,Int.castRingHom_apply,Int.cast_natCast]
-  ring
+  change ((↑((-1:ℤ)^j * (n.choose j:ℤ) * ((n+j).choose n:ℤ))):ℝ) = _
+  push_cast
+  <;> ring
 
 /-- Exact rational Gram entry for arbitrary shifted Legendre orders,
 expressed through the coefficients of their actual product. The
