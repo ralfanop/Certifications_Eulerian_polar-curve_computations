@@ -20,7 +20,7 @@ theorem reciprocal_bound (b : Background T) (x : AddCircle T) :
   have hp : 0 < k b x := K_pos b.m (b.a x) (b.z x) b.hm
     (b.hmin.trans_le (b.ha x).1) (b.hz x).1
   rw [abs_of_pos (inv_pos.mpr hp)]
-  apply inv_le_inv_of_le (lower_positive b)
+  apply inv_anti₀ (lower_positive b)
   exact (K_bounds b.m (b.a x) b.amin b.amax (b.z x) b.hm b.hmin
     (b.ha x).1 (b.ha x).2 (b.hz x).1 (b.hz x).2).1
 
