@@ -43,9 +43,9 @@ theorem continuous_entry_difference_bound (M : ℕ) [Fact (4≤M)]
 bound on the actual infinite Jacobi functional calculus. -/
 theorem offband_approximation_bound (M : ℕ) [Fact (4≤M)]
     (f : C(supportInterval,ℝ)) (p : ℝ[X]) (i j : ℕ)
-    (hij : p.natDegree+j<i) :
+    (hij : p.natDegree + j < i) :
     ‖continuousJacobi M f (lp.single 2 j (1:ℝ)) i‖ ≤
-      ‖f-restrictFunction p.eval p.continuous‖ := by
+      ‖f - restrictFunction p.eval p.continuous‖ := by
   have h := continuous_entry_difference_bound M f (restrictFunction p.eval p.continuous) i j
   rw [polynomial_restriction_entry,actual_polynomial_band M p i j hij,sub_zero] at h
   exact h
