@@ -44,7 +44,6 @@ theorem intermediate_first (u w : CircleL2 T) (h : secondModes T u w) :
   intro n
   unfold intermediate
   rw [LinearIsometryEquiv.apply_symm_apply]
-  rfl
 
 theorem intermediate_second (u w : CircleL2 T) (h : secondModes T u w) :
     weakModes T (intermediate T u w h) w := by
