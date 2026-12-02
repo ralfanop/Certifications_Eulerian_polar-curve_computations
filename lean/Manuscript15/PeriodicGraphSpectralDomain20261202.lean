@@ -60,7 +60,7 @@ theorem spectral_domain_real_iff (b : Background T) (u : PivotSpace b) :
     intro i
     have hr : eigenvalue b i = ((eigenvalue b i).re:ℂ) := by
       apply Complex.ext <;> simp [(basisVector_real b i).1]
-    rw [norm_mul,mul_pow,hr,Complex.norm_real,Real.norm_eq_abs,sq_abs]
+    rw [norm_mul,mul_pow,hr,Complex.norm_real,Real.norm_eq_abs,sq_abs] <;> rfl
   simp only [he]
 
 /-- Countability follows from the actual countable Fourier family transported to
