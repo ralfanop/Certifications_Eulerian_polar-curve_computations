@@ -33,7 +33,7 @@ theorem uniform_scalar_remainder (z : ℂ) (hz : 1/2 < ‖z‖) (N : ℕ)
   rw [exterior_scalar_remainder z _ N hzn hzx,norm_mul,norm_inv,norm_pow,norm_div,Complex.norm_real]
   have h1 := (inv_le_inv₀ ((sub_pos.mpr hz).trans_le (hs x)) (sub_pos.mpr hz)).mpr (hs x)
   have h2 := div_le_div_of_nonneg_right (coordinate_bound x) hp.le
-  exact mul_le_mul h1 (pow_le_pow_left₀ (by positivity) h2 N) (by positivity) (by positivity)
+  exact mul_le_mul h1 (pow_le_pow_left₀ (by positivity) h2 N) (pow_nonneg (div_nonneg (norm_nonneg _) hp.le) _) (inv_nonneg.mpr (sub_pos.mpr hz).le)
 
 end UniformLanczos.ExteriorFiniteRemainder20261202
 #print axioms UniformLanczos.ExteriorFiniteRemainder20261202.finite_geometric_remainder

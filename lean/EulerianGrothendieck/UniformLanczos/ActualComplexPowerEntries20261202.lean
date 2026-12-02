@@ -18,8 +18,8 @@ theorem coordinate_power_entry (M : ℕ) [h : Fact (4≤M)] (n i j : ℕ) :
       ((((spectralJacobi M)^n) (lp.single 2 j (1:ℝ))) i : ℂ) := by
   rw [entry_integral,actual_power_entry]
   have he : (fun x : supportInterval => (coordinate^n) x*basisFunction M j x*star (basisFunction M i x)) =
-      fun x => ((((X^n*normalized M h.out j):ℝ[X]).eval (x:ℝ)*
-        (normalized M h.out i).eval (x:ℝ)):ℂ) := by
+      fun x : supportInterval => Complex.ofReal (((X^n*normalized M h.out j):ℝ[X]).eval (x:ℝ)*
+        (normalized M h.out i).eval (x:ℝ)) := by
     funext x
     simp only [ContinuousMap.pow_apply,coordinate,basisFunction,ContinuousMap.coe_mk,
       Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_X,Complex.ofReal_mul,Complex.ofReal_pow]

@@ -12,7 +12,7 @@ open UniformLanczos.ActualWeightedTailBridge
 namespace UniformLanczos.ActualComplexBasisGram20261202
 
 def basisFunction (M : ℕ) [h : Fact (4≤M)] (j : ℕ) : C(supportInterval,ℂ) :=
-  ⟨fun x => ((normalized M h.out j).eval (x:ℝ):ℂ),
+  ⟨fun x : supportInterval => Complex.ofReal ((normalized M h.out j).eval (x:ℝ)),
     Complex.continuous_ofReal.comp ((normalized M h.out j).continuous.comp continuous_subtype_val)⟩
 
 def complexBasisVector (M : ℕ) [Fact (4≤M)] (j : ℕ) : ComplexH M :=
@@ -24,9 +24,9 @@ theorem complex_gram (M : ℕ) [h : Fact (4≤M)] (i j : ℕ) :
   unfold complexBasisVector
   rw [ContinuousMap.inner_toLp]
   have he : (fun x : supportInterval => basisFunction M j x*star (basisFunction M i x)) =
-      fun x => (((normalized M h.out j).eval (x:ℝ)*(normalized M h.out i).eval (x:ℝ)):ℂ) := by
+      fun x : supportInterval => Complex.ofReal ((normalized M h.out j).eval (x:ℝ)*(normalized M h.out i).eval (x:ℝ)) := by
     funext x
-    change ((normalized M h.out j).eval (x:ℝ):ℂ)*star ((normalized M h.out i).eval (x:ℝ):ℂ)=_
+    change Complex.ofReal ((normalized M h.out j).eval (x:ℝ))*star (Complex.ofReal ((normalized M h.out i).eval (x:ℝ)))=_
     simp
   rw [he,integral_complex_ofReal]
   have hr := poly_inner M (normalized M h.out i) (normalized M h.out j)
