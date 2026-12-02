@@ -27,15 +27,15 @@ jobs:
           git rev-parse HEAD > /tmp/m15-gravity-final-cumulative-audit-20261202/pr-head.txt
           # Synchronize the exact pinned Lean modules without changing any remote branch.
           # Any conflicting tracked module is a hard failure, not silently overwritten.
-          git fetch --no-tags origin 4836ecc9285af743b2efc53836e36c389b41c104
-          git cat-file -e 4836ecc9285af743b2efc53836e36c389b41c104^{commit}
-          echo "resolvent 4836ecc9285af743b2efc53836e36c389b41c104" >> /tmp/m15-gravity-final-cumulative-audit-20261202/inputs.txt
-          git ls-tree -r --name-only 4836ecc9285af743b2efc53836e36c389b41c104 -- lean/Manuscript15 | grep '\.lean$' | while IFS= read -r p; do
+          git fetch --no-tags origin a5b4bcc969381a2586135f5be38e2c52d2893ad0
+          git cat-file -e a5b4bcc969381a2586135f5be38e2c52d2893ad0^{commit}
+          echo "resolvent a5b4bcc969381a2586135f5be38e2c52d2893ad0" >> /tmp/m15-gravity-final-cumulative-audit-20261202/inputs.txt
+          git ls-tree -r --name-only a5b4bcc969381a2586135f5be38e2c52d2893ad0 -- lean/Manuscript15 | grep '\.lean$' | while IFS= read -r p; do
             if test -f "$p"; then
-              git show "4836ecc9285af743b2efc53836e36c389b41c104:$p" | cmp -s - "$p" || { echo "conflicting source $p from resolvent"; exit 1; }
+              git show "a5b4bcc969381a2586135f5be38e2c52d2893ad0:$p" | cmp -s - "$p" || { echo "conflicting source $p from resolvent"; exit 1; }
             else
               mkdir -p "$(dirname "$p")"
-              git show "4836ecc9285af743b2efc53836e36c389b41c104:$p" > "$p"
+              git show "a5b4bcc969381a2586135f5be38e2c52d2893ad0:$p" > "$p"
             fi
           done
           git fetch --no-tags origin 209fa86def364047d891c02c3f33758d07798337
