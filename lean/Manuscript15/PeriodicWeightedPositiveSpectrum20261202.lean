@@ -37,6 +37,7 @@ theorem eigenvalue_real_positive (b : Background T) (u : PivotSpace b) (hu : u �
     r.im=0 ∧ 0<r.re := by
   have h := inverse_energy b u
   rw [hr,inner_smul_right,inner_self_eq_norm_sq_to_K,inner_self_eq_norm_sq_to_K] at h
+  simp only [← Complex.ofReal_pow] at h
   have hre := congrArg Complex.re h
   have him := congrArg Complex.im h
   simp only [Complex.mul_re,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,
