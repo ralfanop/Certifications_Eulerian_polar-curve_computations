@@ -25,7 +25,8 @@ instance (b : Background T) : NormedAddCommGroup (EnergySpace b) :=
   @InnerProductSpace.Core.toNormedAddCommGroup ℂ (EnergySpace b) _ _ _ (core b)
 
 instance (b : Background T) : InnerProductSpace ℂ (EnergySpace b) :=
-  InnerProductSpace.ofCore (core b).toPreInnerProductSpaceCore
+  letI : InnerProductSpace.Core ℂ (EnergySpace b) := core b
+  InnerProductSpace.ofCore (inferInstance : PreInnerProductSpace.Core ℂ (EnergySpace b))
 
 def toSeq (b : Background T) : EnergySpace b ≃ₗ[ℂ] (↥PeriodicFourierMultiplier20261201.Seq) :=
   LinearEquiv.refl ℂ (↥PeriodicFourierMultiplier20261201.Seq)
