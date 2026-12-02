@@ -17,7 +17,7 @@ abbrev μ := @haarAddCircle T inferInstance
 
 theorem square_integrable (f : CircleL2 T) :
     Integrable (fun x : AddCircle T => ‖f x‖^2) (μ T) :=
-  (memLp_two_iff_integrable_sq_norm f.aestronglyMeasurable).mp f.memLp
+  (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable f)).mp (Lp.memLp f)
 
 theorem square_integral (f : CircleL2 T) :
     (∫ x : AddCircle T, ‖f x‖^2 ∂μ T) = ‖f‖^2 := by
@@ -25,7 +25,14 @@ theorem square_integral (f : CircleL2 T) :
   have hh := Complex.reCLM.integral_comp_comm h
   change (∫ x : AddCircle T, (⟪f x,f x⟫_ℂ).re ∂μ T) =
     (∫ x : AddCircle T, ⟪f x,f x⟫_ℂ ∂μ T).re at hh
-  simpa only [inner_self_eq_norm_sq, ← L2.inner_def] using hh
+  have hh' := hh
+  rw [← L2.inner_def] at hh'
+  calc
+    _ = ∫ x : AddCircle T, (⟪f x,f x⟫_ℂ).re ∂μ T := by
+      apply integral_congr_ae
+      exact Filter.Eventually.of_forall (fun x => (inner_self_eq_norm_sq (𝕜 := ℂ) (f x)).symm)
+    _ = (⟪f,f⟫_ℂ).re := hh'
+    _ = _ := inner_self_eq_norm_sq (𝕜 := ℂ) f
 
 def referenceDensity (f : Seq) (x : AddCircle T) : ℝ :=
   ‖physicalDerivative T f x‖^2+‖inclusion T f x‖^2
