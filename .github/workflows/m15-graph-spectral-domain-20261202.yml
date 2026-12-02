@@ -70,14 +70,14 @@ jobs:
           assert not re.search(r'\b(sorry|sorryAx|admit|native_decide|unsafe)\b|^\s*axiom\s',src,re.M)
           assert not re.search(r'sorryAx|Lean.ofReduceBool|error:',log)
           names=re.findall(r'^#print axioms\s+(\S+)\s*$',src,re.M)
-          assert len(names)==3 and len(set(names))==3
+          assert len(names)==4 and len(set(names))==4
           for name in names:
               m=re.search(re.escape("'"+name+"'")+r' depends on axioms: \[([^\]]*)\]',log,re.S)
               if m:
                   assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},(name,m.group(1))
               else:
                   assert "'"+name+"' does not depend on any axioms" in log,name
-          print('M15: 3 exact statements compiled and axiom-audited')
+          print('M15: 4 exact statements compiled and axiom-audited')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
