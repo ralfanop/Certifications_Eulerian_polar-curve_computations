@@ -17,11 +17,16 @@ theorem trig_derivative_ae (s : Finset ℤ) (a : ℤ → ℂ) :
       fun x => ∑ n ∈ s, a n * (frequency T n * fourier n x) := by
   unfold trigDerivative
   refine (Lp.coeFn_fun_finsetSum s (fun n => a n • modeDerivative T n)).trans ?_
-  apply Filter.EventuallyEq.fun_sum
-  intro n hn
-  filter_upwards [Lp.coeFn_smul (a n) (modeDerivative T n),mode_derivative_ae T n] with x hx hm
-  change (a n • modeDerivative T n) x = a n * modeDerivative T n x at hx
-  rw [hx,hm]
+  classical
+  have h : ∀ n ∈ s, (fun x : AddCircle T => (a n • modeDerivative T n) x) =ᵐ[@haarAddCircle T inferInstance]
+      (fun x => a n * (frequency T n * fourier n x)) := by
+    intro n hn
+    filter_upwards [Lp.coeFn_smul (a n) (modeDerivative T n),mode_derivative_ae T n] with x hx hm
+    change (a n • modeDerivative T n) x = a n * modeDerivative T n x at hx
+    rw [hx,hm]
+  have hh := (Filter.eventually_all_finset.mpr h)
+  filter_upwards [hh] with x hx
+  exact Finset.sum_congr rfl (fun n hn => hx n hn)
 theorem trig_weak_unique (s : Finset ℤ) (a : ℤ → ℂ) (v : CircleL2 T)
     (hv : physicalModes T (trigField T s a) v) : v = trigDerivative T s a :=
   physicalModes_unique T _ _ _ hv (trig_weak T s a)
