@@ -28,7 +28,8 @@ theorem pivot_diagonal (b : Background T) (u : CircleL2 T) :
 theorem pivot_density_integrable (b : Background T) (u : CircleL2 T) :
     Integrable (fun x => k b x*‖u x‖^2) (μ T) := by
   have hk : AEStronglyMeasurable (k b) (μ T) := by
-    simpa [k,Function.comp_def] using Complex.continuous_re.comp_aestronglyMeasurable b.hK
+    change AEStronglyMeasurable (fun x => K b.m (b.a x) (b.z x)) (μ T)
+    simpa only [Function.comp_def,Complex.ofReal_re] using Complex.continuous_re.comp_aestronglyMeasurable b.hK
   apply (square_integrable T u).bdd_mul hk
   exact Filter.Eventually.of_forall fun x => by
     rw [Real.norm_eq_abs]
