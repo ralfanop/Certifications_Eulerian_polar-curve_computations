@@ -15,6 +15,7 @@ theorem beta_step (m n : ℕ) :
     Polynomial.eval_sub,Polynomial.eval_one,Polynomial.eval_X,Polynomial.eval_natCast,
     Polynomial.eval_neg,Polynomial.eval_zero,sub_self,zero_pow (Nat.succ_ne_zero _),
     zero_mul,mul_zero,sub_zero,one_pow,mul_one,Nat.add_sub_cancel] at h
+  simp only [Polynomial.eval_C] at h
   push_cast at h
   have hleft : (fun x : ℝ => (1-x)^(n+1)*(((m:ℝ)+1)*x^m)) =
       fun x => ((m:ℝ)+1)*(x^m*(1-x)^(n+1)) := by
@@ -24,7 +25,9 @@ theorem beta_step (m n : ℕ) :
       fun x => -((n:ℝ)+1)*(x^(m+1)*(1-x)^n) := by
     funext x
     ring
-  rw [hleft,hright,intervalIntegral.integral_const_mul,intervalIntegral.integral_const_mul] at h
+  have hr : (fun x : ℝ => ((n:ℝ)+1)*(1-x)^n * -1 * x^(m+1)) =
+      fun x => -((n:ℝ)+1)*(x^(m+1)*(1-x)^n) := by funext x; ring
+  rw [hleft,hr,intervalIntegral.integral_const_mul,intervalIntegral.integral_const_mul] at h
   linarith
 
 theorem beta_integral (m n : ℕ) :

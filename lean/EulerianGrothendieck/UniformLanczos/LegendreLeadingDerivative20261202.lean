@@ -20,7 +20,7 @@ theorem derivative_top (n : ℕ) :
   rw [Polynomial.coeff_iterate_derivative]
   by_cases hk : k=0
   · subst k
-    simp [leading_coefficient,Nat.descFactorial_self,nsmul_eq_mul]
+    rw [Polynomial.coeff_C,if_pos rfl,zero_add,Nat.descFactorial_self,leading_coefficient,nsmul_eq_mul]
     <;> ring
   · have hlt : (legendreReal n).natDegree < k+n := by
       have h := legendre_degree_le n

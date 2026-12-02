@@ -16,9 +16,10 @@ theorem term_bound (M : ℕ) [Fact (4 ≤ M)] (z : ℂ) (i j n : ℕ) :
   unfold term
   rw [norm_mul,norm_pow,norm_inv,Complex.norm_real]
   have h := mul_le_mul_of_nonneg_left (actual_power_entry_bound M n i j)
-    (pow_nonneg (inv_nonneg.mpr (norm_nonneg z)) _)
-  rw [pow_succ',mul_pow]
-  exact h.trans (le_of_eq (by ring))
+    (pow_nonneg (inv_nonneg.mpr (norm_nonneg z)) (n+1))
+  calc
+    _ ≤ ‖z‖⁻¹^(n+1)*(1/2:ℝ)^n := h
+    _ = _ := by rw [pow_succ',mul_pow]; ring
 
 theorem exterior_ratio (z : ℂ) (hz : 1/2 < ‖z‖) :
     |(1/2:ℝ)*‖z‖⁻¹| < 1 := by
