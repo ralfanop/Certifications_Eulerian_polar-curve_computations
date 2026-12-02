@@ -16,8 +16,11 @@ open Manuscript15.ReducedScalarNormEquivalence20261201
 variable (T : ℝ) [Fact (0 < T)]
 
 structure Background where
-  m amin amax : ℝ
-  a z : AddCircle T → ℝ
+  m : ℝ
+  amin : ℝ
+  amax : ℝ
+  a : AddCircle T → ℝ
+  z : AddCircle T → ℝ
   hm : 8 ≤ m
   hmin : 0 < amin
   hA : amin ≤ amax
@@ -124,7 +127,7 @@ def energyCore (b : Background T) : InnerProductSpace.Core ℂ Seq where
     have hp := energy_positive T b.m b.amin b.amax b.a b.z f hn b.hm b.hmin b.hA
       b.ha b.hz (density_measurable b f)
     rw [← form_diagonal b f,hf] at hp
-    exact (lt_irrefl (0:ℝ)) hp
+    simpa using hp
 
 end Manuscript15.PeriodicWeightedForm20261202
 #print axioms Manuscript15.PeriodicWeightedForm20261202.k_bound
