@@ -34,13 +34,15 @@ theorem form_pairing (b : Background T) (u g : EnergySpace b) :
       ⟪flux b u,physicalDerivative T (toSeq b g)⟫_ℂ+
       ⟪potential b u,inclusion T (toSeq b g)⟫_ℂ := by
   unfold form flux potential Kfield Vfield
-  rw [multiply_inner_left,multiply_inner_left]
+  exact (congrArg₂ (· + ·)
+    (multiply_inner_left (k b) (physicalDerivative T (toSeq b u)) (physicalDerivative T (toSeq b g)) _ b.hK (k_bound b))
+    (multiply_inner_left (v b) (inclusion T (toSeq b u)) (inclusion T (toSeq b g)) _ b.hV (v_bound b))).symm
 
 theorem pivot_pairing (b : Background T) (f : PivotSpace b) (g : EnergySpace b) :
     pivotInner b (toL2 b f) (inclusion T (toSeq b g)) =
       ⟪source b f,inclusion T (toSeq b g)⟫_ℂ := by
   unfold pivotInner source Kfield
-  rw [multiply_inner_left]
+  exact (multiply_inner_left (k b) (toL2 b f) (inclusion T (toSeq b g)) _ b.hK (k_bound b)).symm
 
 theorem flux_graph_iff (b : Background T) (x f : PivotSpace b) :
     weightedGraph b x f ↔ ∃ u : EnergySpace b,
