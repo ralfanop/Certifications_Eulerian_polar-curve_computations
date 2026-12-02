@@ -52,12 +52,16 @@ theorem basisVector_orthonormal (b : Background T) : Orthonormal ℂ (basisVecto
     have hh := (orthonormal_iff_ite.mp (localBasis b r).orthonormal) i j
     by_cases hij : i=j
     · subst j
-      simpa [basisVector] using hh
+      rw [if_pos (show (Sigma.mk r i : EigenIndex b) = Sigma.mk r i from rfl)]
+      rw [if_pos rfl] at hh
+      exact hh
     · have hs : (Sigma.mk r i : EigenIndex b) ≠ Sigma.mk r j := by
         intro he
         cases he
         exact hij rfl
-      simpa [basisVector,hij,hs] using hh
+      rw [if_neg hs]
+      rw [if_neg hij] at hh
+      exact hh
   · let a : EigenIndex b := ⟨r,i⟩
     let c : EigenIndex b := ⟨s,j⟩
     have hra : ((r.1.re:ℝ):ℂ) = r.1 := by
@@ -73,7 +77,8 @@ theorem basisVector_orthonormal (b : Background T) : Orthonormal ℂ (basisVecto
       (by rw [hra]; exact basisVector_eigen b a)
       (by rw [hsc]; exact basisVector_eigen b c)
     have hs : (Sigma.mk r i : EigenIndex b) ≠ Sigma.mk s j := fun he => h (congrArg Sigma.fst he)
-    simpa [hs,a,c] using hg
+    rw [if_neg hs]
+    exact hg
 end Manuscript15.PeriodicGraphBasisVectors20261202
 #print axioms Manuscript15.PeriodicGraphBasisVectors20261202.basisVector_eigen
 #print axioms Manuscript15.PeriodicGraphBasisVectors20261202.basisVector_norm
