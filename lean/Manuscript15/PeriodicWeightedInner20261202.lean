@@ -50,6 +50,7 @@ theorem weighted_inner_hermitian (k : AddCircle T → ℝ) (u v : CircleL2 T) :
   rw [← integral_conj]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun x => by
+    change (starRingEnd ℂ) ((k x:ℂ)*⟪v x,u x⟫_ℂ) = (k x:ℂ)*⟪u x,v x⟫_ℂ
     rw [map_mul,Complex.conj_ofReal,inner_conj_symm]
 
 theorem weighted_inner_diagonal (k : AddCircle T → ℝ) (u : CircleL2 T) (C : ℝ)
@@ -58,10 +59,12 @@ theorem weighted_inner_diagonal (k : AddCircle T → ℝ) (u : CircleL2 T) (C : 
     (weightedInner T k u u).re = ∫ x, k x*‖u x‖^2 ∂μ T := by
   unfold weightedInner
   have h := Complex.reCLM.integral_comp_comm (weighted_inner_integrable T k u u C hk hb)
-  change (∫ x, ((k x:ℂ)*⟪u x,u x⟫_ℂ).re ∂μ T) = _ at h
+  change (∫ x, ((k x:ℂ)*⟪u x,u x⟫_ℂ).re ∂μ T) =
+    (∫ x, (k x:ℂ)*⟪u x,u x⟫_ℂ ∂μ T).re at h
   rw [← h]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun x => by
+    change ((k x:ℂ)*⟪u x,u x⟫_ℂ).re = k x*‖u x‖^2
     rw [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
     rw [inner_self_eq_norm_sq]
 
