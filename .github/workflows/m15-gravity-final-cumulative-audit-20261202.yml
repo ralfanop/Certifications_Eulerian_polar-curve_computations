@@ -1,0 +1,115 @@
+name: "M15 §11.10: cumulative differential and spectral kernel audit"
+on:
+  pull_request:
+    paths:
+      - 'lean/Manuscript15/PeriodicGraphFinalBridge20261202.lean'
+      - 'lean/Manuscript15/audit_m15_final_spectral.py'
+      - '.github/workflows/m15-gravity-final-cumulative-audit-20261202.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cumulative:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Assemble pinned candidate sources and compile one snapshot
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m15-gravity-final-cumulative-audit-20261202
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git rev-parse HEAD > /tmp/m15-gravity-final-cumulative-audit-20261202/pr-head.txt
+          # Synchronize the exact pinned Lean modules without changing any remote branch.
+          # Any conflicting tracked module is a hard failure, not silently overwritten.
+          git fetch --no-tags origin 959d1a0553c49cb56444242b482b0fe717bc20f4
+          git cat-file -e 959d1a0553c49cb56444242b482b0fe717bc20f4^{commit}
+          echo "resolvent 959d1a0553c49cb56444242b482b0fe717bc20f4" >> /tmp/m15-gravity-final-cumulative-audit-20261202/inputs.txt
+          git ls-tree -r --name-only 959d1a0553c49cb56444242b482b0fe717bc20f4 -- lean/Manuscript15 | grep '\.lean$' | while IFS= read -r p; do
+            if test -f "$p"; then
+              git show "959d1a0553c49cb56444242b482b0fe717bc20f4:$p" | cmp -s - "$p" || { echo "conflicting source $p from resolvent"; exit 1; }
+            else
+              mkdir -p "$(dirname "$p")"
+              git show "959d1a0553c49cb56444242b482b0fe717bc20f4:$p" > "$p"
+            fi
+          done
+          git fetch --no-tags origin 209fa86def364047d891c02c3f33758d07798337
+          git cat-file -e 209fa86def364047d891c02c3f33758d07798337^{commit}
+          echo "classical 209fa86def364047d891c02c3f33758d07798337" >> /tmp/m15-gravity-final-cumulative-audit-20261202/inputs.txt
+          git ls-tree -r --name-only 209fa86def364047d891c02c3f33758d07798337 -- lean/Manuscript15 | grep '\.lean$' | while IFS= read -r p; do
+            if test -f "$p"; then
+              git show "209fa86def364047d891c02c3f33758d07798337:$p" | cmp -s - "$p" || { echo "conflicting source $p from classical"; exit 1; }
+            else
+              mkdir -p "$(dirname "$p")"
+              git show "209fa86def364047d891c02c3f33758d07798337:$p" > "$p"
+            fi
+          done
+          git fetch --no-tags origin 795ea1eb2482d090623ba78ccef6d8afb787ae32
+          git cat-file -e 795ea1eb2482d090623ba78ccef6d8afb787ae32^{commit}
+          echo "domain 795ea1eb2482d090623ba78ccef6d8afb787ae32" >> /tmp/m15-gravity-final-cumulative-audit-20261202/inputs.txt
+          git ls-tree -r --name-only 795ea1eb2482d090623ba78ccef6d8afb787ae32 -- lean/Manuscript15 | grep '\.lean$' | while IFS= read -r p; do
+            if test -f "$p"; then
+              git show "795ea1eb2482d090623ba78ccef6d8afb787ae32:$p" | cmp -s - "$p" || { echo "conflicting source $p from domain"; exit 1; }
+            else
+              mkdir -p "$(dirname "$p")"
+              git show "795ea1eb2482d090623ba78ccef6d8afb787ae32:$p" > "$p"
+            fi
+          done
+          git fetch --no-tags origin 66922f0c9c96333b3b95e0bce79677bf5c989a82
+          git cat-file -e 66922f0c9c96333b3b95e0bce79677bf5c989a82^{commit}
+          echo "reciprocal 66922f0c9c96333b3b95e0bce79677bf5c989a82" >> /tmp/m15-gravity-final-cumulative-audit-20261202/inputs.txt
+          git ls-tree -r --name-only 66922f0c9c96333b3b95e0bce79677bf5c989a82 -- lean/Manuscript15 | grep '\.lean$' | while IFS= read -r p; do
+            if test -f "$p"; then
+              git show "66922f0c9c96333b3b95e0bce79677bf5c989a82:$p" | cmp -s - "$p" || { echo "conflicting source $p from reciprocal"; exit 1; }
+            else
+              mkdir -p "$(dirname "$p")"
+              git show "66922f0c9c96333b3b95e0bce79677bf5c989a82:$p" > "$p"
+            fi
+          done
+          git fetch --no-tags origin 6b9d753c557f3e1fa088874e6e22d9a3d2cb4dfa
+          git cat-file -e 6b9d753c557f3e1fa088874e6e22d9a3d2cb4dfa^{commit}
+          echo "physical 6b9d753c557f3e1fa088874e6e22d9a3d2cb4dfa" >> /tmp/m15-gravity-final-cumulative-audit-20261202/inputs.txt
+          git ls-tree -r --name-only 6b9d753c557f3e1fa088874e6e22d9a3d2cb4dfa -- lean/Manuscript15 | grep '\.lean$' | while IFS= read -r p; do
+            if test -f "$p"; then
+              git show "6b9d753c557f3e1fa088874e6e22d9a3d2cb4dfa:$p" | cmp -s - "$p" || { echo "conflicting source $p from physical"; exit 1; }
+            else
+              mkdir -p "$(dirname "$p")"
+              git show "6b9d753c557f3e1fa088874e6e22d9a3d2cb4dfa:$p" > "$p"
+            fi
+          done
+          git fetch --no-tags origin 9537701562d5a5e82a62f0f0bbc44701efcb6dfb
+          git cat-file -e 9537701562d5a5e82a62f0f0bbc44701efcb6dfb^{commit}
+          echo "projections 9537701562d5a5e82a62f0f0bbc44701efcb6dfb" >> /tmp/m15-gravity-final-cumulative-audit-20261202/inputs.txt
+          git ls-tree -r --name-only 9537701562d5a5e82a62f0f0bbc44701efcb6dfb -- lean/Manuscript15 | grep '\.lean$' | while IFS= read -r p; do
+            if test -f "$p"; then
+              git show "9537701562d5a5e82a62f0f0bbc44701efcb6dfb:$p" | cmp -s - "$p" || { echo "conflicting source $p from projections"; exit 1; }
+            else
+              mkdir -p "$(dirname "$p")"
+              git show "9537701562d5a5e82a62f0f0bbc44701efcb6dfb:$p" > "$p"
+            fi
+          done
+          git add lean/Manuscript15
+          git -c user.name="M15 audit" -c user.email="audit@example.invalid" commit --allow-empty -m "M15 exact cumulative candidate snapshot"
+          git rev-parse HEAD | tee /tmp/m15-gravity-final-cumulative-audit-20261202/combined-head.txt
+          git rev-parse HEAD^{tree} > /tmp/m15-gravity-final-cumulative-audit-20261202/combined-tree.txt
+          cd lean
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          mkdir -p .lake/build/lib/lean/Manuscript15
+          python3 Manuscript15/audit_m15_final_spectral.py 2>&1 | tee /tmp/m15-gravity-final-cumulative-audit-20261202/lean.log
+          test "$(git rev-parse HEAD)" = "$(cat /tmp/m15-gravity-final-cumulative-audit-20261202/combined-head.txt)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15-gravity-final-cumulative-audit-20261202
+          path: /tmp/m15-gravity-final-cumulative-audit-20261202/
