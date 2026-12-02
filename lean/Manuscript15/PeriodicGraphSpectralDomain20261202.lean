@@ -1,5 +1,6 @@
 import Manuscript15.PeriodicGraphSpectralCoordinates20261202
 import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 noncomputable section
 open MeasureTheory AddCircle Module.End
 open scoped ENNReal InnerProductSpace ComplexConjugate
@@ -60,7 +61,55 @@ theorem spectral_domain_real_iff (b : Background T) (u : PivotSpace b) :
       apply Complex.ext <;> simp [(basisVector_real b i).1]
     rw [norm_mul,mul_pow,hr,Complex.norm_real,Real.norm_eq_abs,sq_abs]
   simp only [he]
+
+/-- Countability follows from the actual countable Fourier family transported to
+the weighted pivot, not from a countability assumption on its spectrum. -/
+theorem eigenIndex_countable (b : Background T) : Countable (EigenIndex b) := by
+  classical
+  let w : ℤ → PivotSpace b := fun n =>
+    (pivotEquiv b).symm ((@fourierBasis T inferInstance) n)
+  let E : ℤ → Set (EigenIndex b) := fun n =>
+    Function.support (fun i => ‖coeff b (w n) i‖ ^ (2:ℕ))
+  have hE : ∀ n : ℤ, (E n).Countable := by
+    intro n
+    have hs := (memℓp_gen_iff (f := fun i : EigenIndex b => (graphBasis b).repr (w n) i)
+      (by norm_num : 0 < (2:ℝ≥0∞).toReal)).1 (lp.memℓp ((graphBasis b).repr (w n)))
+    have hs' : Summable (fun i : EigenIndex b => ‖coeff b (w n) i‖ ^ (2:ℕ)) := by
+      simpa only [coeff,ENNReal.toReal_ofNat,Real.rpow_two] using hs
+    exact hs'.countable_support
+  have hcover : (Set.univ : Set (EigenIndex b)) ⊆ ⋃ n, E n := by
+    intro i _
+    by_contra hi
+    have hz : ∀ n : ℤ, coeff b (w n) i = 0 := by
+      intro n
+      by_contra hn
+      apply hi
+      refine Set.mem_iUnion.mpr ⟨n,?_⟩
+      change ‖coeff b (w n) i‖ ^ (2:ℕ) ≠ 0
+      exact pow_ne_zero _ (norm_ne_zero_iff.mpr hn)
+    have hinner : ∀ n : ℤ, ⟪graphBasis b i,w n⟫_ℂ = 0 := by
+      intro n
+      rw [← (graphBasis b).repr_apply_apply]
+      exact hz n
+    let u := graphBasis b i
+    have hsum : HasSum
+        (fun n : ℤ => (@fourierBasis T inferInstance).repr (pivotEquiv b u) n • w n) u := by
+      have h := ((@fourierBasis T inferInstance).hasSum_repr (pivotEquiv b u)).mapL
+        (pivotEquiv b).symm.toContinuousLinearMap
+      simpa only [map_smul,ContinuousLinearEquiv.coe_coe,
+        ContinuousLinearEquiv.symm_apply_apply,w] using h
+    have hh := hsum.mapL (innerSL ℂ (graphBasis b i))
+    have hzero : HasSum (fun _ : ℤ => (0:ℂ)) ⟪graphBasis b i,u⟫_ℂ := by
+      simpa only [map_smul,innerSL_apply_apply,hinner,smul_zero] using hh
+    have he : ⟪graphBasis b i,u⟫_ℂ = 0 := by
+      simpa using hzero.tsum_eq.symm
+    have hu : graphBasis b i = 0 := inner_self_eq_zero.mp (by simpa only [u] using he)
+    exact basisVector_nonzero b i ((graphBasis_apply b i).symm.trans hu)
+  exact Set.countable_univ_iff.mp ((Set.countable_iUnion hE).mono hcover)
+
 end Manuscript15.PeriodicGraphSpectralDomain20261202
 #print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.spectral_domain_iff
 #print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.spectral_domain_sq_iff
 #print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.spectral_domain_real_iff
+
+#print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.eigenIndex_countable
