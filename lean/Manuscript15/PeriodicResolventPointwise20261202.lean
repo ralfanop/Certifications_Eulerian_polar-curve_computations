@@ -15,16 +15,20 @@ theorem resolvent_transport (b : Background T) (z w : ℂ) (hz : ‖z‖ < 8/7) 
     resolvent b z hz (f + (w-z) • resolvent b w hw f) = resolvent b w hw f := by
   have h := resolvent_recovers b z hz (resolvent b w hw f)
     (f+w • resolvent b w hw f) (resolvent_graph b w hw f)
-  rw [sub_smul,add_sub_assoc] 
-  exact h
+  simpa only [sub_smul,add_sub_assoc] using h
 
 theorem resolvent_difference (b : Background T) (z w : ℂ) (hz : ‖z‖ < 8/7) (hw : ‖w‖ < 8/7) (f : PivotSpace b) :
     resolvent b z hz f-resolvent b w hw f =
       (z-w) • resolvent b z hz (resolvent b w hw f) := by
   have h := resolvent_transport b z w hz hw f
   rw [map_add,map_smul,sub_smul] at h
-  rw [← h,sub_smul]
-  abel
+  calc
+    resolvent b z hz f-resolvent b w hw f =
+        resolvent b z hz f-(resolvent b z hz f+
+          (w • resolvent b z hz (resolvent b w hw f)-
+            z • resolvent b z hz (resolvent b w hw f))) :=
+      congrArg (fun u => resolvent b z hz f-u) h.symm
+    _ = _ := by rw [sub_smul]; abel
 end Manuscript15.PeriodicResolventPointwise20261202
 #print axioms Manuscript15.PeriodicResolventPointwise20261202.resolvent_transport
 #print axioms Manuscript15.PeriodicResolventPointwise20261202.resolvent_difference
