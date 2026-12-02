@@ -33,7 +33,7 @@ theorem actual_integrated_phase_error {σ : ℝ} (hσ : 0≤σ)
   let g := gaussianMajorant c (r+(N+2))
   have hg : Integrable g := gaussianMajorant_integrable c hc _
   have hg0 : ∀ z, 0≤g z := gaussianMajorant_nonneg c _
-  refine ⟨δ,D*(∫ z : ℝ,g z),mul_nonneg hD.le (integral_nonneg hg0),?_⟩
+  refine ⟨δ,D*(∫ z : ℝ,g z),hδ,mul_nonneg hD.le (integral_nonneg hg0),?_⟩
   intro s e M hs he hMe
   let S : Set ℝ := {z | |e*z|≤δ}
   let f : ℝ → ℂ := fun z => ((z:ℂ)*I)^r*(χ s (e*z)^M-

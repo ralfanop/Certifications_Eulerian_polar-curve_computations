@@ -5,6 +5,8 @@ open MeasureTheory Set
 open UniformLanczos.ActualWeightedHilbert20261130
 namespace UniformLanczos.ActualContinuousMultiplier20261202
 
+instance supportCompact : CompactSpace supportInterval := isCompact_iff_compactSpace.mp isCompact_Icc
+
 /-- Actual multiplication in the weighted Hilbert space, for any
 continuous scalar function on the compact B-spline support. -/
 theorem multiplier_memLp (M : ℕ) (f : C(supportInterval,ℝ))
