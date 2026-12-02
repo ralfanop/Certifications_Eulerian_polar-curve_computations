@@ -20,7 +20,7 @@ theorem exponential_moment (r : ℝ) (hr : 0 < r) :
   have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 4) (r := r)
     (by norm_num) hr
   rw [show (4:ℝ)-1=(3:ℕ) by norm_num,Real.rpow_natCast,
-    show (4:ℝ)=(4:ℕ) by norm_num,Real.rpow_natCast,gamma_four] at h
+    Real.rpow_ofNat,gamma_four] at h
   rw [h]
   ring
 
@@ -30,7 +30,6 @@ theorem abs_momentTerm (n : ℕ) (t : ℝ) (ht : 0 < t) :
   rw [abs_mul,abs_neg,abs_mul,abs_of_nonneg (Nat.cast_nonneg n),abs_pow,
     abs_neg,abs_of_pos (Real.exp_pos _),abs_of_nonneg (by positivity : 0 ≤ t^3),
     ← Real.exp_nat_mul]
-  congr 1
   rw [show (n:ℝ)*(-2*t)=-(2*(n:ℝ)*t) by ring]
   ring
 
