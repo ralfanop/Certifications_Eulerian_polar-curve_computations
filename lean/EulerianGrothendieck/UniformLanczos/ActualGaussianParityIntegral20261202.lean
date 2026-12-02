@@ -24,7 +24,9 @@ theorem odd_full_integral_zero (s v : ℝ) (N L j : ℕ) (hj : Odd j) :
     simpa using MeasureTheory.Measure.integral_comp_smul (volume : Measure ℝ) (gaussianCoeff s v N L j) (-1)
   simp_rw [gaussian_odd s v N L j hj] at he
   rw [integral_neg] at he
-  exact (neg_eq_self.mp he.symm)
+  have hz : (2:ℂ) * (∫ z : ℝ, gaussianCoeff s v N L j z) = 0 := by
+    linear_combination -he
+  exact (mul_eq_zero.mp hz).resolve_left (by norm_num)
 
 end EulerianBridge.Saddle.ActualGaussianParityIntegral20261202
 #print axioms EulerianBridge.Saddle.ActualGaussianParityIntegral20261202.gaussian_odd
