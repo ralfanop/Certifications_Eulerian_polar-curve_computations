@@ -1,6 +1,7 @@
 import Manuscript15.PeriodicGraphSpectralCoordinates20261202
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+import Mathlib.SetTheory.Cardinal.Basic
 noncomputable section
 open MeasureTheory AddCircle Module.End
 open scoped ENNReal InnerProductSpace ComplexConjugate
@@ -107,9 +108,42 @@ theorem eigenIndex_countable (b : Background T) : Countable (EigenIndex b) := by
     exact basisVector_nonzero b i ((graphBasis_apply b i).symm.trans hu)
   exact Set.countable_univ_iff.mp ((Set.countable_iUnion hE).mono hcover)
 
+/-- The weighted pivot is infinite dimensional because its underlying circle
+L2 space contains the full linearly independent Fourier family. -/
+theorem eigenIndex_infinite (b : Background T) : Infinite (EigenIndex b) := by
+  classical
+  by_contra hn
+  letI : Finite (EigenIndex b) := not_infinite_iff_finite.mp hn
+  letI : Fintype (EigenIndex b) := Fintype.ofFinite _
+  letI : FiniteDimensional ℂ (PivotSpace b) :=
+    (graphBasis b).toOrthonormalBasis.toBasis.finiteDimensional_of_finite
+  let F := (toL2 b).symm.toLinearMap
+  have hF : LinearMap.ker F = ⊥ := LinearMap.ker_eq_bot.mpr (toL2 b).symm.injective
+  have hli : LinearIndependent ℂ
+      (F ∘ ((@fourierBasis T inferInstance) : ℤ → Manuscript15.PeriodicFourierSobolev20261201.CircleL2 T)) :=
+    (@fourierBasis T inferInstance).orthonormal.linearIndependent.map' F hF
+  exact (Module.Finite.not_linearIndependent_of_infinite (R := ℂ) _) hli
+
+/-- The spectral index has exactly countably infinite cardinality. -/
+theorem eigenIndex_cardinal (b : Background T) :
+    Cardinal.mk (EigenIndex b) = Cardinal.aleph0 := by
+  letI := eigenIndex_countable b
+  letI := eigenIndex_infinite b
+  exact Cardinal.mk_eq_aleph0 _
+
+/-- A numbering of the actual eigenbasis, preserving multiplicities, exists. -/
+theorem eigenIndex_nat_equiv (b : Background T) :
+    Nonempty (EigenIndex b ≃ ℕ) := by
+  apply Cardinal.eq.mp
+  exact (eigenIndex_cardinal b).trans (Cardinal.mk_eq_aleph0 ℕ).symm
+
 end Manuscript15.PeriodicGraphSpectralDomain20261202
 #print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.spectral_domain_iff
 #print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.spectral_domain_sq_iff
 #print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.spectral_domain_real_iff
 
 #print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.eigenIndex_countable
+
+#print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.eigenIndex_infinite
+#print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.eigenIndex_cardinal
+#print axioms Manuscript15.PeriodicGraphSpectralDomain20261202.eigenIndex_nat_equiv
