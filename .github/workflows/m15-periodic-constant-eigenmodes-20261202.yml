@@ -1,4 +1,4 @@
-name: M15 §11.10: exact constant periodic Fourier eigenmodes and spectral graph
+name: "M15 §11.10: exact constant periodic Fourier eigenmodes and spectral graph"
 on:
   pull_request:
     paths:
