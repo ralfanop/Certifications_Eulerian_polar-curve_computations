@@ -26,7 +26,8 @@ theorem multiplier_difference (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (n : ℤ) :
 theorem inverse_commutes (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     (staticInverse T a ha).comp (staticInverse T b hb) =
       (staticInverse T b hb).comp (staticInverse T a ha) := by
-  ext f
+  apply ContinuousLinearMap.ext
+  intro f
   apply (fourierEquiv T).injective
   ext n
   change fourierEquiv T (staticInverse T a ha (staticInverse T b hb f)) n =
@@ -37,7 +38,8 @@ theorem inverse_commutes (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
 theorem resolvent_identity (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     staticInverse T a ha-staticInverse T b hb =
       ((b-a:ℝ):ℂ) • ((staticInverse T a ha).comp (staticInverse T b hb)) := by
-  ext f
+  apply ContinuousLinearMap.ext
+  intro f
   apply (fourierEquiv T).injective
   ext n
   change fourierEquiv T (staticInverse T a ha f-staticInverse T b hb f) n =
