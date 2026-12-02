@@ -66,7 +66,7 @@ theorem weighted_inner_diagonal (k : AddCircle T → ℝ) (u : CircleL2 T) (C : 
   exact Filter.Eventually.of_forall fun x => by
     change ((k x:ℂ)*⟪u x,u x⟫_ℂ).re = k x*‖u x‖^2
     rw [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
-    rw [inner_self_eq_norm_sq]
+    exact congrArg (fun y : ℝ => k x*y) (inner_self_eq_norm_sq (𝕜 := ℂ) (u x))
 
 end Manuscript15.PeriodicWeightedInner20261202
 #print axioms Manuscript15.PeriodicWeightedInner20261202.weighted_inner_integrable
