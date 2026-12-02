@@ -12,7 +12,7 @@ open Manuscript15.PeriodicWeightedPivot20261202
 open Manuscript15.ReducedScalarCoercivity20261201
 
 variable {T : ℝ} [Fact (0 < T)]
-def PivotSpace (b : Background T) := CircleL2 T
+def PivotSpace (b : Background T) : Type := CircleL2 T
 
 instance (b : Background T) : AddCommGroup (PivotSpace b) :=
   inferInstanceAs (AddCommGroup (CircleL2 T))
@@ -27,7 +27,8 @@ instance (b : Background T) : NormedAddCommGroup (PivotSpace b) := by
   exact InnerProductSpace.Core.toNormedAddCommGroup
 
 instance (b : Background T) : InnerProductSpace ℂ (PivotSpace b) :=
-  InnerProductSpace.ofCore (core b).toPreInnerProductSpaceCore
+  letI : InnerProductSpace.Core ℂ (PivotSpace b) := core b
+  InnerProductSpace.ofCore (inferInstance : PreInnerProductSpace.Core ℂ (PivotSpace b))
 
 def toL2 (b : Background T) : PivotSpace b ≃ₗ[ℂ] CircleL2 T :=
   LinearEquiv.refl ℂ (CircleL2 T)
@@ -37,7 +38,7 @@ theorem pivot_inner_eq (b : Background T) (u v : PivotSpace b) :
 
 theorem pivot_norm_sq (b : Background T) (u : PivotSpace b) :
     ‖u‖^2 = (pivotInner b (toL2 b u) (toL2 b u)).re := by
-  rw [InnerProductSpace.norm_sq_eq_re_inner,pivot_inner_eq]
+  exact InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ) u
 
 theorem pivot_norm_bounds (b : Background T) (u : PivotSpace b) :
     Real.sqrt (K b.m b.amax 1)*‖toL2 b u‖ ≤ ‖u‖ ∧
@@ -69,7 +70,7 @@ def pivotEquiv (b : Background T) : PivotSpace b ≃L[ℂ] CircleL2 T :=
 
 theorem pivot_complete (b : Background T) : CompleteSpace (PivotSpace b) := by
   let e := pivotEquiv b
-  exact (completeSpace_congr (e := e.toEquiv) e.isUniformEmbedding).2 inferInstance
+  exact (e.isUniformEmbedding.completeSpace_congr e.surjective).2 inferInstance
 
 end Manuscript15.PeriodicPivotHilbert20261202
 #print axioms Manuscript15.PeriodicPivotHilbert20261202.pivot_inner_eq
