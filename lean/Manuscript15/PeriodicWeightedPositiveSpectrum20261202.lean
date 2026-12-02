@@ -37,10 +37,11 @@ theorem eigenvalue_real_positive (b : Background T) (u : PivotSpace b) (hu : u �
     r.im=0 ∧ 0<r.re := by
   have h := inverse_energy b u
   rw [hr,inner_smul_right,inner_self_eq_norm_sq_to_K,inner_self_eq_norm_sq_to_K] at h
-  have he (x : ℝ) : (x:ℂ)^2 = ((x^2:ℝ):ℂ) := by push_cast <;> rfl
-  rw [he,he] at h
-  have hre := congrArg Complex.re h
-  have him := congrArg Complex.im h
+  have h' : r * ((‖u‖^2:ℝ):ℂ) =
+      ((‖(pivotEmbedding b).adjoint u‖^2:ℝ):ℂ) := by
+    push_cast <;> exact h
+  have hre := congrArg Complex.re h'
+  have him := congrArg Complex.im h'
   simp only [Complex.mul_re,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,
     mul_zero,sub_zero,zero_add,add_zero] at hre him
   have hn : 0 < ‖u‖^2 := pow_pos (norm_pos_iff.mpr hu) 2
