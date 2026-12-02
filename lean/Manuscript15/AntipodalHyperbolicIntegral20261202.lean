@@ -12,12 +12,15 @@ theorem moment_integrable (n : ℕ) :
     IntegrableOn (momentTerm n) (Ioi 0) := by
   by_cases hn : n=0
   · subst n
-    simp [momentTerm]
+    have he : momentTerm 0 = (fun _ : ℝ => (0:ℝ)) := by funext t; simp [momentTerm]
+    rw [he]
+    exact integrable_zero _ _ _
   · have hp : (0:ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
     have h := integrableOn_rpow_mul_exp_neg_mul_rpow
       (p := 1) (s := 3) (b := 2*(n:ℝ)) (by norm_num) (by norm_num) (by positivity)
     have h' : IntegrableOn (fun t : ℝ => (n:ℝ)*(t^3*Real.exp (-(2*(n:ℝ)*t)))) (Ioi 0) := by
-      simpa [Real.rpow_ofNat,Real.rpow_one,neg_mul] using h.const_mul (n:ℝ)
+      unfold IntegrableOn at *
+      simpa only [Real.rpow_ofNat,Real.rpow_one,neg_mul] using h.const_mul (n:ℝ)
     apply Integrable.mono' h'
     · apply Continuous.aestronglyMeasurable
       unfold momentTerm
@@ -45,6 +48,7 @@ theorem hyperbolic_integral_series :
   rw [moment_interchange,← integral_const_mul]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro t ht
+  change t^3/(Real.cosh t)^2 = 4*(∑' n : ℕ, momentTerm n t)
   rw [pointwise_moment_sum t ht]
   ring
 
@@ -64,6 +68,7 @@ theorem signed_moment (n : ℕ) :
       setIntegral_congr_fun measurableSet_Ioi he
     _ = _ := by rw [integral_const_mul,absolute_moment]
 
+set_option maxHeartbeats 4000000 in
 theorem signed_moments_sum :
     (∑' n : ℕ, ∫ t : ℝ in Ioi 0, momentTerm n t) = (9/32:ℝ)*Z 3 := by
   have hs := summable_term 3 (by norm_num)
