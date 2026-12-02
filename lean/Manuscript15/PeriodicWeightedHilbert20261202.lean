@@ -11,12 +11,12 @@ open Manuscript15.PeriodicWeightedCoercivity20261202
 open Manuscript15.PeriodicWeightedForm20261202
 
 variable {T : ℝ} [Fact (0 < T)]
-def EnergySpace (b : Background T) := Seq
+def EnergySpace (b : Background T) : Type := (↥PeriodicFourierMultiplier20261201.Seq)
 
 instance (b : Background T) : AddCommGroup (EnergySpace b) :=
-  inferInstanceAs (AddCommGroup Seq)
+  inferInstanceAs (AddCommGroup (↥PeriodicFourierMultiplier20261201.Seq))
 instance (b : Background T) : Module ℂ (EnergySpace b) :=
-  inferInstanceAs (Module ℂ Seq)
+  inferInstanceAs (Module ℂ (↥PeriodicFourierMultiplier20261201.Seq))
 
 def core (b : Background T) : InnerProductSpace.Core ℂ (EnergySpace b) :=
   energyCore b
@@ -27,12 +27,12 @@ instance (b : Background T) : NormedAddCommGroup (EnergySpace b) :=
 instance (b : Background T) : InnerProductSpace ℂ (EnergySpace b) :=
   InnerProductSpace.ofCore (core b).toPreInnerProductSpaceCore
 
-def toSeq (b : Background T) : EnergySpace b ≃ₗ[ℂ] Seq :=
-  LinearEquiv.refl ℂ Seq
+def toSeq (b : Background T) : EnergySpace b ≃ₗ[ℂ] (↥PeriodicFourierMultiplier20261201.Seq) :=
+  LinearEquiv.refl ℂ (↥PeriodicFourierMultiplier20261201.Seq)
 
 theorem energy_norm_sq (b : Background T) (f : EnergySpace b) :
     ‖f‖^2 = (form b (toSeq b f) (toSeq b f)).re := by
-  exact InnerProductSpace.norm_sq_eq_re_inner f
+  exact InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ) f
 
 theorem norm_bounds (b : Background T) (f : EnergySpace b) :
     Real.sqrt (lower T b.m b.amax)*‖toSeq b f‖ ≤ ‖f‖ ∧
@@ -55,16 +55,16 @@ theorem toSeq_bound (b : Background T) (f : EnergySpace b) :
   rw [← div_eq_inv_mul]
   exact (le_div_iff₀ hp).2 (by simpa [mul_comm] using (norm_bounds b f).1)
 
-def continuousEquiv (b : Background T) : EnergySpace b ≃L[ℂ] Seq :=
+def continuousEquiv (b : Background T) : EnergySpace b ≃L[ℂ] (↥PeriodicFourierMultiplier20261201.Seq) :=
   { toSeq b with
-    continuous_toFun := (LinearMap.mkContinuous (toSeq b).toLinearMap _
+    continuous_toFun := ((toSeq b).toLinearMap.mkContinuous _
       (toSeq_bound b)).continuous
-    continuous_invFun := (LinearMap.mkContinuous (toSeq b).symm.toLinearMap _
+    continuous_invFun := ((toSeq b).symm.toLinearMap.mkContinuous _
       (fun f => by simpa using (norm_bounds b ((toSeq b).symm f)).2)).continuous }
 
 theorem energy_complete (b : Background T) : CompleteSpace (EnergySpace b) := by
   let e := continuousEquiv b
-  exact (completeSpace_congr (e := e.toEquiv) e.isUniformEmbedding).2 inferInstance
+  exact (e.isUniformEmbedding.completeSpace_congr e.surjective).2 inferInstance
 
 end Manuscript15.PeriodicWeightedHilbert20261202
 #print axioms Manuscript15.PeriodicWeightedHilbert20261202.energy_norm_sq
