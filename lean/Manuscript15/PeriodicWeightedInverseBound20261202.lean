@@ -32,7 +32,7 @@ theorem inverse_opNorm (b : Background T) :
     _ = ‖pivotEmbedding b‖*‖pivotEmbedding b‖ := by
       rw [LinearIsometryEquiv.norm_map]
     _ ≤ Real.sqrt (7/8)*Real.sqrt (7/8) :=
-      mul_le_mul (embedding_opNorm b) (embedding_opNorm b) (norm_nonneg _) (Real.sqrt_nonneg _)
+      mul_le_mul (embedding_opNorm b) (embedding_opNorm b) (norm_nonneg (pivotEmbedding b)) (Real.sqrt_nonneg _)
     _ = _ := Real.mul_self_sqrt (by norm_num)
 
 theorem inverse_stability (b : Background T) (f g : PivotSpace b) :
