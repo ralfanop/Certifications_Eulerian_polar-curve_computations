@@ -34,7 +34,7 @@ theorem finite_legendre_expansion (n : ℕ) (p : ℝ[X]) (hp : p.natDegree ≤ n
       by_cases he : j=n+1
       · subst j
         dsimp [c]
-        field_simp [leading_nonzero (n+1)]
+        field_simp [leading_nonzero (n+1)] <;> ring
       · have h1 : p.natDegree<j := by omega
         have h2 : (legendreReal (n+1)).natDegree<j := by
           have := legendre_degree_le (n+1)
