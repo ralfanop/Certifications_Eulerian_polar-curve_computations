@@ -44,7 +44,7 @@ theorem literal_profile_eval (b : ℕ → ℝ → ℝ) (M N : ℕ) (k : ℤ) :
   unfold higherApprox
   apply Finset.sum_congr rfl
   intro j hj
-  rw [inv_pow,div_eq_mul_inv]
+  simp only [inv_pow,div_eq_mul_inv]
 
 /-- The actual leading profile is positive and strictly below the
 limiting spectral edge for every positive proportional index. -/
