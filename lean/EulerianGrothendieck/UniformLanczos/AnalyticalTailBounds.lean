@@ -60,7 +60,7 @@ theorem actual_tail_moment (M : ℕ) (hM : 4 ≤ M) (n q : ℕ)
     setIntegral_le_integral hF (Filter.Eventually.of_forall fun x => by
       dsimp [F]
       rw [pow_mul]
-      positivity)
+      exact mul_nonneg (mul_nonneg (pow_nonneg (sq_nonneg x) q) (sq_nonneg _)) (actual_gM_nonneg M x))
   rw [integral_const_mul] at hmono
   change (∫ x in S, f x) ≤ (∫ x, F x)/r^(2*q)
   apply (le_div_iff₀ hR).2
