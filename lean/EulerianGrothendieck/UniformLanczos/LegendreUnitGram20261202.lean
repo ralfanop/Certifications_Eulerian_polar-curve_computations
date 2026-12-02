@@ -42,7 +42,6 @@ theorem finite_unit_parseval (s : Finset ℕ) (a : ℕ → ℝ) :
       · have he : (fun x : ℝ => a i*unit i x*(a i*unit i x)) =
             fun x => (a i*a i)*(unit i x*unit i x) := by funext x; ring
         rw [he,intervalIntegral.integral_const_mul,unit_gram,if_pos rfl,mul_one]
-        ring
       · intro j hj hji
         have he : (fun x : ℝ => a i*unit i x*(a j*unit j x)) =
             fun x => (a i*a j)*(unit i x*unit j x) := by funext x; ring

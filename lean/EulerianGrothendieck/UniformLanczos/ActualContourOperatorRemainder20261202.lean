@@ -27,7 +27,10 @@ theorem operator_resolvent_identity (M : ℕ) (z w : ℂ) (δ : ℝ) (hδ : 0<δ
   rw [← complex_multiplier_sub,← complex_multiplier_mul,← complex_multiplier_smul]
   congr 1
   ext x
-  exact contour_difference z w δ hδ hz hw x
+  change contourResolvent z δ hδ hz x-contourResolvent w δ hδ hw x =
+    (w-z)*(contourResolvent z δ hδ hz x*contourResolvent w δ hδ hw x)
+  rw [contour_difference]
+  ring
 
 end UniformLanczos.ActualContourOperatorRemainder20261202
 #print axioms UniformLanczos.ActualContourOperatorRemainder20261202.operator_lipschitz

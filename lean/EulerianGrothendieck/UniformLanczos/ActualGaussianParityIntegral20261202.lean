@@ -1,4 +1,5 @@
 import UniformLanczos.ActualExponentialParity20261202
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 noncomputable section
 open Complex MeasureTheory
@@ -19,10 +20,11 @@ theorem gaussian_odd (s v : ℝ) (N L j : ℕ) (hj : Odd j) :
 /-- Odd exponential coefficients vanish in the full Gaussian integral. -/
 theorem odd_full_integral_zero (s v : ℝ) (N L j : ℕ) (hj : Odd j) :
     (∫ z : ℝ, gaussianCoeff s v N L j z)=0 := by
-  have he := integral_comp_neg (gaussianCoeff s v N L j)
+  have he : (∫ z : ℝ, gaussianCoeff s v N L j (-z)) = ∫ z : ℝ, gaussianCoeff s v N L j z := by
+    simpa using MeasureTheory.Measure.integral_comp_smul (volume : Measure ℝ) (gaussianCoeff s v N L j) (-1)
   simp_rw [gaussian_odd s v N L j hj] at he
   rw [integral_neg] at he
-  exact (neg_eq_self.mp he)
+  exact (neg_eq_self.mp he.symm)
 
 end EulerianBridge.Saddle.ActualGaussianParityIntegral20261202
 #print axioms EulerianBridge.Saddle.ActualGaussianParityIntegral20261202.gaussian_odd
