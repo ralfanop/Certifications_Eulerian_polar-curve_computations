@@ -28,9 +28,14 @@ theorem resolvent_commute (b : Background T) (z w : ℂ) (hz : ‖z‖ < 8/7) (h
     have h1 := resolvent_difference b z w hz hw f
     have h2 := resolvent_difference b w z hw hz f
     change resolvent b z hz (resolvent b w hw f) = resolvent b w hw (resolvent b z hz f)
-    apply (smul_left_cancel₀ (sub_ne_zero.mpr h : z-w ≠ 0))
-    rw [← h1,show z-w = -(w-z) by ring,neg_smul,← h2]
-    abel
+    have he : (z-w) • resolvent b z hz (resolvent b w hw f) =
+        (z-w) • resolvent b w hw (resolvent b z hz f) := by
+      calc
+        _ = resolvent b z hz f-resolvent b w hw f := h1.symm
+        _ = -(resolvent b w hw f-resolvent b z hz f) := by abel
+        _ = _ := by rw [h2,← neg_smul,show -(w-z) = z-w by ring]
+    have he' := congrArg (fun x : PivotSpace b => (z-w)⁻¹ • x) he
+    simpa only [smul_smul,inv_mul_cancel₀ (sub_ne_zero.mpr h),one_smul] using he'
 end Manuscript15.PeriodicResolventOperatorIdentity20261202
 #print axioms Manuscript15.PeriodicResolventOperatorIdentity20261202.resolvent_identity
 #print axioms Manuscript15.PeriodicResolventOperatorIdentity20261202.resolvent_commute
