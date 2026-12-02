@@ -1,4 +1,4 @@
-name: M15 §11.10: self-adjoint constant Fourier inverse and operator norm bound
+name: "M15 §11.10: self-adjoint constant Fourier inverse and operator norm bound"
 on:
   pull_request:
     paths:
