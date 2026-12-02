@@ -24,7 +24,7 @@ theorem trig_derivative_ae (s : Finset ℤ) (a : ℤ → ℂ) :
     filter_upwards [Lp.coeFn_smul (a n) (modeDerivative T n),mode_derivative_ae T n] with x hx hm
     change (a n • modeDerivative T n) x = a n * modeDerivative T n x at hx
     rw [hx,hm]
-  have hh := (Filter.eventually_all_finset.mpr h)
+  have hh := (s.eventually_all).mpr h
   filter_upwards [hh] with x hx
   exact Finset.sum_congr rfl (fun n hn => hx n hn)
 theorem trig_weak_unique (s : Finset ℤ) (a : ℤ → ℂ) (v : CircleL2 T)
