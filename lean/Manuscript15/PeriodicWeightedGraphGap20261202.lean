@@ -17,7 +17,9 @@ theorem graph_bound (b : Background T) (d : ℝ)
     d*‖x‖^2 ≤ RCLike.re ⟪f,x⟫_ℂ := by
   obtain ⟨u,hu,hw⟩ := (weighted_graph_variational b x f).1 hg
   have h := hb u
-  rw [hu,InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),hw u,hu] at h
+  have he : ‖u‖^2 = RCLike.re ⟪f,x⟫_ℂ := by
+    rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),hw u,hu]
+  rw [hu,he] at h
   exact h
 
 theorem graph_uniform (b : Background T) (x f : PivotSpace b)
@@ -45,6 +47,8 @@ theorem real_eigenvalue_gap (b : Background T) (x : PivotSpace b)
   have he : RCLike.re ((r:ℂ)*((‖x‖:ℂ)^2)) = r*‖x‖^2 := by
     change ((r:ℂ)*((‖x‖:ℂ)^2)).re = _
     rw [← Complex.ofReal_pow,← Complex.ofReal_mul,Complex.ofReal_re]
+  change (8/7:ℝ)*‖x‖^2 ≤ ((r:ℂ)*((‖x‖:ℂ)^2)).re at h
+  change ((r:ℂ)*((‖x‖:ℂ)^2)).re = _ at he
   rw [he] at h
   exact le_of_mul_le_mul_right h (pow_pos (norm_pos_iff.mpr hx) 2)
 
