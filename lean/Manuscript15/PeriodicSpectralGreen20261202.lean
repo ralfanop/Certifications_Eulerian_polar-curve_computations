@@ -44,10 +44,13 @@ theorem angular_green (f g : Seq) :
 theorem physical_green (f g : Seq) :
     ⟪physicalDerivative T f,inclusion T g⟫_ℂ =
       -⟪inclusion T f,physicalDerivative T g⟫_ℂ := by
-  unfold physicalDerivative
-  rw [ContinuousLinearMap.smul_apply,ContinuousLinearMap.smul_apply,
-    inner_smul_real_left,inner_smul_real_right,angular_green]
-  rw [smul_neg]
+  let c : ℝ := 2*Real.pi/T
+  change ⟪(c:ℂ) • angularDerivative T f,inclusion T g⟫_ℂ =
+    -⟪inclusion T f,(c:ℂ) • angularDerivative T g⟫_ℂ
+  rw [inner_smul_left,inner_smul_right,angular_green]
+  have hc : (starRingEnd ℂ) (c:ℂ) = (c:ℂ) := by simp
+  rw [hc]
+  ring
 
 theorem physical_derivative_zero_mode (f : Seq) :
     (@fourierBasis T inferInstance).repr (physicalDerivative T f) 0 = 0 := by
