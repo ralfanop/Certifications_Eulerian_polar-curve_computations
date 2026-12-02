@@ -1,4 +1,4 @@
-name: M15 §11.10: uniform and parity-resolved coercive bounds for the actual weighted inclusion
+name: "M15 §11.10: uniform and parity-resolved coercive bounds for the actual weighted inclusion"
 on:
   pull_request:
     paths:
