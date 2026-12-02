@@ -37,7 +37,7 @@ theorem physical_mode_eigen (d : ℝ) (hd : 0 < d) (n : ℤ) :
       ((physicalSymbol T d n:ℂ)⁻¹) • physicalMode T n := by
   apply (fourierEquiv T).injective
   ext j
-  rw [physical_inverse_coeff,map_smul,← mul_assoc,physical_multiplier_exact]
+  rw [physical_inverse_coeff,map_smul,← mul_assoc,physical_multiplier_exact T d hd]
   change (physicalSymbol T d j:ℂ)⁻¹ * fourierEquiv T (physicalMode T n) j =
     (physicalSymbol T d n:ℂ)⁻¹ * fourierEquiv T (physicalMode T n) j
   change (physicalSymbol T d j:ℂ)⁻¹ * ((@fourierBasis T inferInstance).repr ((@fourierBasis T inferInstance) n)) j =
@@ -54,8 +54,7 @@ theorem physical_inverse_injective (d : ℝ) (hd : 0 < d) :
   apply (fourierEquiv T).injective
   ext n
   have hh := congrArg (fun f : CircleL2 T => fourierEquiv T f n) h
-  rw [physical_inverse_coeff,physical_inverse_coeff,← mul_assoc,← mul_assoc,
-    physical_multiplier_exact,physical_multiplier_exact] at hh
+  simp only [physical_inverse_coeff, ← mul_assoc, physical_multiplier_exact T d hd] at hh
   have hn : (physicalSymbol T d n:ℂ) ≠ 0 := by
     exact_mod_cast (physicalSymbol_pos T d hd n).ne'
   exact mul_left_cancel₀ (inv_ne_zero hn) hh
