@@ -34,7 +34,9 @@ theorem embedding_range (b : Background T) : (embedding b).range = (inclusion T)
     exact ⟨toSeq b f,hf⟩
   · rintro ⟨f,hf⟩
     refine ⟨(toSeq b).symm f,?_⟩
-    rw [embedding_apply,LinearEquiv.apply_symm_apply,hf]
+    change embedding b ((toSeq b).symm f) = x
+    rw [embedding_apply,LinearEquiv.apply_symm_apply]
+    exact hf
 
 theorem embedding_dense (b : Background T) :
     (embedding b).range.topologicalClosure = ⊤ := by
