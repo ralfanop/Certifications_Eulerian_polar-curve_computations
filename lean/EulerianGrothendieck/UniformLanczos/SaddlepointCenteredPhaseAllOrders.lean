@@ -50,7 +50,7 @@ theorem scaled_centered_phase_remainder {σ s e z : ℝ} {M : ℕ}
       2*Bσ σ*e^N*(|z|/Rσ σ)^(N+2) := by
   have h := centered_phase_remainder hσ hs hz N
   have hn : ‖(M:ℂ)‖ = (M:ℝ) := by
-    rw [show (M:ℂ) = ((M:ℝ):ℂ) by push_cast, Complex.norm_real,
+    rw [show (M:ℂ) = ((M:ℝ):ℂ) by push_cast <;> rfl, Complex.norm_real,
       Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
   rw [← mul_sub, norm_mul, hn]
   calc
