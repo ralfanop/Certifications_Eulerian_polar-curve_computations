@@ -26,7 +26,7 @@ theorem mode_factor_conj (n : ℤ) :
   have hc : (starRingEnd ℂ) (c T) = c T := by
     change (starRingEnd ℂ) (((2*Real.pi/T:ℝ):ℂ)) = (((2*Real.pi/T:ℝ):ℂ))
     exact Complex.conj_ofReal _
-  rw [map_mul,hc,map_mul,Complex.conj_I,Complex.conj_intCast]
+  rw [map_mul,hc,map_mul,Complex.conj_I,map_intCast]
   ring
 
 def modeTest (u v : CircleL2 T) : Prop :=
