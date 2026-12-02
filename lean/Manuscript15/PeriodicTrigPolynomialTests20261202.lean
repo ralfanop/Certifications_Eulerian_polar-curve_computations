@@ -47,11 +47,16 @@ theorem trig_field_ae (s : Finset ℤ) (a : ℤ → ℂ) :
       fun x => ∑ n ∈ s, a n * fourier n x := by
   unfold trigField
   refine (Lp.coeFn_fun_finsetSum s (fun n => a n • mode T n)).trans ?_
-  apply Filter.EventuallyEq.fun_sum
-  intro n hn
-  filter_upwards [Lp.coeFn_smul (a n) (mode T n),mode_ae T n] with x hx hm
-  change (a n • mode T n) x = a n * mode T n x at hx
-  rw [hx,hm]
+  classical
+  have h : ∀ n ∈ s, (fun x : AddCircle T => (a n • mode T n) x) =ᵐ[@haarAddCircle T inferInstance]
+      (fun x => a n * fourier n x) := by
+    intro n hn
+    filter_upwards [Lp.coeFn_smul (a n) (mode T n),mode_ae T n] with x hx hm
+    change (a n • mode T n) x = a n * mode T n x at hx
+    rw [hx,hm]
+  have hh := (Filter.eventually_all_finset.mpr h)
+  filter_upwards [hh] with x hx
+  exact Finset.sum_congr rfl (fun n hn => hx n hn)
 
 end Manuscript15.PeriodicTrigPolynomialTests20261202
 #print axioms Manuscript15.PeriodicTrigPolynomialTests20261202.trig_inclusion
