@@ -32,12 +32,12 @@ theorem resolvent_point_bound (z : ℝ) (hz : 1 / 2 < |z|) (x : supportInterval)
     ‖resolventFunction z hz x‖≤ (|z| - 1 / 2)⁻¹ := by
   change ‖(z-(x:ℝ))⁻¹‖≤_
   rw [norm_inv,Real.norm_eq_abs]
-  exact inv_le_inv₀ (by linarith) (shift_lower z hz x)
+  exact (inv_le_inv₀ ((sub_pos.mpr hz).trans_le (shift_lower z hz x)) (sub_pos.mpr hz)).mpr (shift_lower z hz x)
 
 theorem resolventFunction_norm (z : ℝ) (hz : 1 / 2 < |z|) :
     ‖resolventFunction z hz‖≤ (|z| - 1 / 2)⁻¹ := by
   have hp : 0≤ (|z| - 1 / 2)⁻¹ := inv_nonneg.mpr (by linarith)
-  apply (ContinuousMap.norm_le hp).2
+  apply (ContinuousMap.norm_le (resolventFunction z hz) hp).2
   exact resolvent_point_bound z hz
 
 theorem shift_resolvent_product (z : ℝ) (hz : 1 / 2 < |z|) :
