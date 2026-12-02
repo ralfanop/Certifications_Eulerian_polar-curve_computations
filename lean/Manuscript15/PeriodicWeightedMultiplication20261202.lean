@@ -19,6 +19,7 @@ theorem product_mem (k : AddCircle T → ℝ) (u : CircleL2 T) (C : ℝ)
   have h := (Lp.memLp u).norm.const_mul C
   apply h.mono' (hk.mul (Lp.aestronglyMeasurable u))
   filter_upwards with x
+  change ‖(k x:ℂ)*u x‖ ≤ C*‖u x‖
   rw [norm_mul,Complex.norm_real,Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (hb x) (norm_nonneg _)
 
