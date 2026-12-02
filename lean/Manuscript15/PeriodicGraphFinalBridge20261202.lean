@@ -61,9 +61,37 @@ theorem graph_classical_tests_iff (b : Background T) (x f : PivotSpace b) :
   rw [flux_graph_modes]
   simp_rw [classicalTests_iff]
 
+
+/-- The coefficient convention is the actual weighted pivot inner product. -/
+theorem spectral_coefficient_inner (b : Background T) (x : PivotSpace b) (i : EigenIndex b) :
+    coeff b x i = ⟪graphBasis b i,x⟫_ℂ :=
+  (graphBasis b).repr_apply_apply x i
+
+theorem differential_domain_inner_iff (b : Background T) (x : PivotSpace b) :
+    differentialDomain b x ↔ Summable
+      (fun i : EigenIndex b => ((eigenvalue b i).re)^2 * ‖⟪graphBasis b i,x⟫_ℂ‖^2) := by
+  simpa only [spectral_coefficient_inner] using differential_domain_spectral_iff b x
+
+theorem actual_operator_inner_expansion (b : Background T) (x : actualDomain b) :
+    HasSum (fun i : EigenIndex b =>
+      (eigenvalue b i * ⟪graphBasis b i,x.1⟫_ℂ) • graphBasis b i)
+      (actualOperator b x) := by
+  simpa only [spectral_coefficient_inner] using actual_operator_spectral_expansion b x
+
+theorem actual_resolvent_inner_expansion (b : Background T) (z : ℂ)
+    (hz : ‖z‖ < 8/7) (f : PivotSpace b) :
+    HasSum (fun i : EigenIndex b =>
+      (⟪graphBasis b i,f⟫_ℂ/(eigenvalue b i-z)) • graphBasis b i)
+      (resolvent b z hz f) := by
+  simpa only [spectral_coefficient_inner] using actual_resolvent_spectral_expansion b z hz f
+
 end Manuscript15.PeriodicGraphFinalBridge20261202
 #print axioms Manuscript15.PeriodicGraphFinalBridge20261202.disk_denominator_ne_zero
 #print axioms Manuscript15.PeriodicGraphFinalBridge20261202.actual_resolvent_spectral_expansion
 #print axioms Manuscript15.PeriodicGraphFinalBridge20261202.differential_domain_spectral_iff
 #print axioms Manuscript15.PeriodicGraphFinalBridge20261202.actual_operator_spectral_expansion
 #print axioms Manuscript15.PeriodicGraphFinalBridge20261202.graph_classical_tests_iff
+#print axioms Manuscript15.PeriodicGraphFinalBridge20261202.spectral_coefficient_inner
+#print axioms Manuscript15.PeriodicGraphFinalBridge20261202.differential_domain_inner_iff
+#print axioms Manuscript15.PeriodicGraphFinalBridge20261202.actual_operator_inner_expansion
+#print axioms Manuscript15.PeriodicGraphFinalBridge20261202.actual_resolvent_inner_expansion
