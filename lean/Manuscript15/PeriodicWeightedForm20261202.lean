@@ -57,8 +57,8 @@ theorem form_add (b : Background T) (f g h : Seq) :
     form b (f+g) h = form b f h + form b g h := by
   unfold form
   simp only [map_add]
-  rw [weighted_inner_add_left T _ _ _ _ _ b.hK (k_bound b),
-    weighted_inner_add_left T _ _ _ _ _ b.hV (v_bound b)]
+  rw [weighted_inner_add_left T (k b) _ _ _ _ b.hK (k_bound b),
+    weighted_inner_add_left T (v b) _ _ _ _ b.hV (v_bound b)]
   ring
 
 theorem form_smul (b : Background T) (f g : Seq) (c : ℂ) :
@@ -75,9 +75,11 @@ theorem form_hermitian (b : Background T) (f g : Seq) :
 theorem density_measurable (b : Background T) (f : Seq) :
     AEStronglyMeasurable (weightedDensity T b.m b.a b.z f) (μ T) := by
   have hk : AEStronglyMeasurable (k b) (μ T) := by
-    simpa [k,Function.comp_def] using Complex.continuous_re.comp_aestronglyMeasurable b.hK
+    change AEStronglyMeasurable (fun x => K b.m (b.a x) (b.z x)) (μ T)
+    simpa only [Function.comp_def,Complex.ofReal_re] using Complex.continuous_re.comp_aestronglyMeasurable b.hK
   have hv : AEStronglyMeasurable (v b) (μ T) := by
-    simpa [v,Function.comp_def] using Complex.continuous_re.comp_aestronglyMeasurable b.hV
+    change AEStronglyMeasurable (fun x => V b.m (b.a x) (b.z x)) (μ T)
+    simpa only [Function.comp_def,Complex.ofReal_re] using Complex.continuous_re.comp_aestronglyMeasurable b.hV
   have hd := Lp.aestronglyMeasurable (physicalDerivative T f)
   have hf := Lp.aestronglyMeasurable (inclusion T f)
   exact (hk.mul (hd.norm.pow 2)).add (hv.mul (hf.norm.pow 2))
@@ -86,24 +88,24 @@ theorem form_diagonal (b : Background T) (f : Seq) :
     (form b f f).re = energy T b.m b.a b.z f := by
   unfold form energy
   rw [Complex.add_re,
-    weighted_inner_diagonal T _ _ _ b.hK (k_bound b),
-    weighted_inner_diagonal T _ _ _ b.hV (v_bound b)]
-  have hd := (weighted_inner_integrable T (k b) (physicalDerivative T f)
-    (physicalDerivative T f) _ b.hK (k_bound b))
-  have hf := (weighted_inner_integrable T (v b) (inclusion T f)
-    (inclusion T f) _ b.hV (v_bound b))
+    weighted_inner_diagonal T (k b) _ _ b.hK (k_bound b),
+    weighted_inner_diagonal T (v b) _ _ b.hV (v_bound b)]
+  have hk : AEStronglyMeasurable (k b) (μ T) := by
+    change AEStronglyMeasurable (fun x => K b.m (b.a x) (b.z x)) (μ T)
+    simpa only [Function.comp_def,Complex.ofReal_re] using Complex.continuous_re.comp_aestronglyMeasurable b.hK
+  have hv : AEStronglyMeasurable (v b) (μ T) := by
+    change AEStronglyMeasurable (fun x => V b.m (b.a x) (b.z x)) (μ T)
+    simpa only [Function.comp_def,Complex.ofReal_re] using Complex.continuous_re.comp_aestronglyMeasurable b.hV
   have hdi : Integrable (fun x => k b x*‖physicalDerivative T f x‖^2) (μ T) := by
-    have h := Complex.reCLM.integrable_comp hd
-    convert h using 1
-    funext x
-    simp only [Function.comp_def,Complex.reCLM_apply,Complex.mul_re,
-      Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero,inner_self_eq_norm_sq]
+    apply (square_integrable T (physicalDerivative T f)).bdd_mul hk
+    exact Filter.Eventually.of_forall fun x => by
+      rw [Real.norm_eq_abs]
+      exact k_bound b x
   have hfi : Integrable (fun x => v b x*‖inclusion T f x‖^2) (μ T) := by
-    have h := Complex.reCLM.integrable_comp hf
-    convert h using 1
-    funext x
-    simp only [Function.comp_def,Complex.reCLM_apply,Complex.mul_re,
-      Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero,inner_self_eq_norm_sq]
+    apply (square_integrable T (inclusion T f)).bdd_mul hv
+    exact Filter.Eventually.of_forall fun x => by
+      rw [Real.norm_eq_abs]
+      exact v_bound b x
   rw [← integral_add hdi hfi]
   rfl
 
