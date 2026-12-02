@@ -34,7 +34,8 @@ theorem actual_continuous_integral (M : ℕ) [h : Fact (4 ≤ M)]
   change (∫ x : supportInterval, gM M x *
     (f x*(actualPoly M h.out i x)*(actualPoly M h.out j x))
       ∂(Measure.comap (Subtype.val : supportInterval → ℝ) volume)) = _
-  rw [integral_subtype_comap (show MeasurableSet supportInterval from measurableSet_Icc)]
+  rw [integral_subtype_comap (show MeasurableSet supportInterval from measurableSet_Icc)
+    (f := fun x : ℝ => gM M x * (f x * actualPoly M h.out i x * actualPoly M h.out j x))]
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => by
     have hx' : (1/2:ℝ) ≤ |x| := by
       by_contra! hlt
