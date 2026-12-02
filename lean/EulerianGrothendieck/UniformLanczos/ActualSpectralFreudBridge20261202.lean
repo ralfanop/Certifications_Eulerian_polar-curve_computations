@@ -59,9 +59,12 @@ theorem polynomial_freud_residual (M : ℕ) [h : Fact (4≤M)] (n N : ℕ)
     apply integral_congr_ae
     apply Filter.Eventually.of_forall
     intro x
+    change f.eval x*(actualPoly M h.out (n+1) x*actualPoly M h.out n x)*gM M x =
+      F x*(actualPoly M h.out (n+1) x*actualPoly M h.out n x)*gM M x
     by_cases hx : |x|≤1/2
     · rw [he x hx]
-    · rw [actual_gM_zero_closed_outside (by have := h.out; omega : 3≤M) (le_of_not_ge hx),mul_zero,mul_zero]
+    · rw [actual_gM_zero_closed_outside (by have := h.out; omega : 3≤M) (le_of_not_ge hx)]
+      simp
   rw [hI]
   exact actual_freud_residual_order M h.out n N F hF r A Cf T₁ T₂
     hA hCf (fun x hx => by rw [he x (hx.le.trans hr)]; exact hinner x hx)

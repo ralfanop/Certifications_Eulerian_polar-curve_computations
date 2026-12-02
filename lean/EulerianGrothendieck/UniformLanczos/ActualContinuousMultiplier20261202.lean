@@ -15,6 +15,7 @@ theorem multiplier_memLp (M : ℕ) (f : C(supportInterval,ℝ))
   apply (MeasureTheory.Lp.memLp v).of_le_mul (c := ‖f‖)
     (f.continuous.aestronglyMeasurable.mul (MeasureTheory.Lp.aestronglyMeasurable v))
   filter_upwards [] with x
+  change ‖f x*v x‖ ≤ ‖f‖*‖v x‖
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (ContinuousMap.norm_coe_le_norm f x) (norm_nonneg _)
 

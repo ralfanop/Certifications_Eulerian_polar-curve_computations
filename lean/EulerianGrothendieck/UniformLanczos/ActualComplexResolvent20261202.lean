@@ -3,7 +3,8 @@ import Mathlib.Analysis.Complex.Basic
 
 noncomputable section
 open MeasureTheory Set
-open UniformLanczos.ActualComplexHilbert20261130
+open UniformLanczos.ActualWeightedHilbert20261130
+open UniformLanczos.ActualContinuousMultiplier20261202 (supportCompact)
 namespace UniformLanczos.ActualComplexResolvent20261202
 
 abbrev ComplexH (M : ℕ) := MeasureTheory.Lp ℂ 2 (weightedMeasure M)
@@ -16,6 +17,7 @@ theorem multiplier_memLp (M : ℕ) (f : C(supportInterval,ℂ))
   apply (MeasureTheory.Lp.memLp v).of_le_mul (c := ‖f‖)
     (f.continuous.aestronglyMeasurable.mul (MeasureTheory.Lp.aestronglyMeasurable v))
   filter_upwards [] with x
+  change ‖f x*v x‖ ≤ ‖f‖*‖v x‖
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (ContinuousMap.norm_coe_le_norm f x) (norm_nonneg _)
 

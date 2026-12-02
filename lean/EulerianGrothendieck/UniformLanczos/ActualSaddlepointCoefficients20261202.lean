@@ -44,8 +44,9 @@ theorem literal_scaled_phase (s z e : ℝ) (M N : ℕ)
   apply Finset.sum_congr rfl
   intro j hj
   unfold bz
-  push_cast
-  rw [show (e:ℂ)*(z:ℂ)*I=(e:ℂ)*((z:ℂ)*I) by ring,mul_pow,pow_add (e:ℂ) j 2]
+  simp only [Complex.ofReal_mul]
+  rw [show (e:ℂ)*(z:ℂ)*I=(e:ℂ)*((z:ℂ)*I) by ring,
+    mul_pow (e:ℂ) ((z:ℂ)*I),pow_add (e:ℂ) j 2]
   calc
     _ = (M:ℂ)*(e:ℂ)^2*(ac (j+2) s*((z:ℂ)*I)^(j+2)*(e:ℂ)^j) := by rw [hMe',one_mul]
     _ = _ := by ring
