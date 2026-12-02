@@ -12,7 +12,7 @@ open Manuscript15.CreaseScaledLimit20261202
 def eps (M : ℝ) : ℝ := M ^ (-(1/4:ℝ))
 
 theorem eps_tendsto : Tendsto eps atTop (𝓝 0) :=
-  Real.tendsto_rpow_neg_atTop (by norm_num : 0 < (1/4:ℝ))
+  tendsto_rpow_neg_atTop (by norm_num : 0 < (1/4:ℝ))
 
 theorem eps_positive : ∀ᶠ M : ℝ in atTop, 0 < eps M := by
   filter_upwards [eventually_gt_atTop (0:ℝ)] with M hM
