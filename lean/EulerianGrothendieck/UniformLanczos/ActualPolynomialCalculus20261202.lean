@@ -52,9 +52,6 @@ theorem actual_polynomial_entry (M : ℕ) [h : Fact (4≤M)] (f : ℝ[X]) (i j :
   simp_rw [actual_power_entry M]
   simp only [Finset.sum_mul,Finset.mul_sum,← Polynomial.smul_eq_C_mul,
     smul_mul_assoc,mul_smul_comm,map_sum,map_smul,smul_eq_mul]
-  apply Finset.sum_congr rfl
-  intro k hk
-  ring
 
 end UniformLanczos.ActualPolynomialCalculus20261202
 #print axioms UniformLanczos.ActualPolynomialCalculus20261202.coordinate_power_poly

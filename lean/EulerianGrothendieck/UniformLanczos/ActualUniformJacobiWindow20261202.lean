@@ -20,7 +20,7 @@ theorem eventual_window {t : ℝ} (ht : 0<t) (L : ℕ) :
       ∀ M k : ℕ, H≤M → t≤(k:ℝ)/(M:ℝ) →
         2≤δ*(M:ℝ) ∧ L + (Nat.floor (δ*(M:ℝ))) + 1≤k ∧
         ((Nat.floor (δ*(M:ℝ))):ℝ) + 1≤(t/2)*(M:ℝ) ∧
-        ∀ m : ℕ, k ≤ m + (Nat.floor (δ*(M:ℝ))) + 1 → 0<m := by
+        (∀ m : ℕ, k ≤ m + Nat.floor (δ * (M : ℝ)) + 1 → 0 < m) := by
   let δ : ℝ := t/4
   have hd : 0<δ := by dsimp [δ]; positivity
   obtain ⟨H,hH⟩ := exists_nat_gt (((L:ℝ)+2)/δ)
@@ -44,7 +44,7 @@ theorem eventual_window {t : ℝ} (ht : 0<t) (L : ℕ) :
     linarith
   · intro m hm'
     have hkr : ((Nat.floor (δ*(M:ℝ))):ℝ)+2≤(k:ℝ) := by linarith
-    have hkn : (Nat.floor (δ*(M:ℝ)))+2≤k := by exact_mod_cast hkr
+    have hkn : (Nat.floor (δ*(M:ℝ))) + 2≤k := by exact_mod_cast hkr
     omega
 
 /-- First exponential tail for the actual B-spline orthonormal family.
@@ -73,7 +73,7 @@ theorem actual_first_exponential (hLL : LL_13_4) {t₁ t₂ : ℝ}
   have hβ : ∀ m : ℕ, k ≤ m + (Nat.floor (δ*(M:ℝ))) + 1 →
       m ≤ k + (Nat.floor (δ*(M:ℝ))) + 1 → 0≤betaM M m := by
     intro m hm _
-    obtain ⟨n,rfl⟩ : ∃ n : ℕ,m=n+1 := ⟨m-1,by have := hpos m hm; omega⟩
+    obtain ⟨n,rfl⟩ : ∃ n : ℕ, m = n + 1 := ⟨m-1,by have := hpos m hm; omega⟩
     exact (actual_beta_pos M hM4 n).le
   have ht := actual_tail_window M hM4 k (Nat.floor (δ*(M:ℝ))) hs
     (hbond k M _ hidx hk hq hβ)
