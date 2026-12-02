@@ -5,7 +5,7 @@ import re, subprocess, sys, json, hashlib
 root=Path("Manuscript15")
 out=Path("/tmp/m15-gravity-final-cumulative-audit-20261202")
 out.mkdir(parents=True,exist_ok=True)
-targets=["PeriodicGraphFinalBridge20261202","PeriodicReciprocalEquiv20261202","PeriodicPhysicalReciprocalSpectrum20261202","PeriodicStaticPairProjection20261202"]
+targets=["PeriodicGraphFinalBridge20261202","PeriodicReciprocalEquiv20261202","PeriodicPhysicalReciprocalSpectrum20261202","PeriodicStaticPairProjection20261202","PeriodicWeightedParityEigenGap20261202"]
 visited=set()
 visiting=set()
 order=[]
