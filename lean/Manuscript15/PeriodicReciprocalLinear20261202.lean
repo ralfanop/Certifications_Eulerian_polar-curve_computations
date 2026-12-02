@@ -18,7 +18,10 @@ theorem reciprocal_add (b : Background T) (u v : CircleL2 T) :
 theorem reciprocal_smul (b : Background T) (c : ℂ) (u : CircleL2 T) :
     reciprocalField b (c • u) = c • reciprocalField b u := by
   apply Kfield_injective b
-  rw [reciprocal_right, Kfield_smul, reciprocal_right]
+  rw [reciprocal_right]
+  have h : Kfield b (c • reciprocalField b u) = c • Kfield b (reciprocalField b u) :=
+    multiply_smul (k b) (reciprocalField b u) c _ b.hK (k_bound b)
+  rw [h, reciprocal_right]
 theorem reciprocal_zero (b : Background T) : reciprocalField b 0 = 0 := by
   have h := reciprocal_smul b 0 (0 : CircleL2 T)
   simpa using h
