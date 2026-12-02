@@ -19,8 +19,8 @@ theorem exponential_moment (r : ℝ) (hr : 0 < r) :
     (∫ t : ℝ in Ioi 0, t^3*Real.exp (-(r*t))) = 6/r^4 := by
   have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 4) (r := r)
     (by norm_num) hr
-  rw [show (4:ℝ)-1=(3:ℕ) by norm_num,Real.rpow_natCast,
-    Real.rpow_ofNat,gamma_four] at h
+  have h3 : (4:ℝ)-1 = 3 := by norm_num
+  simp only [h3,Real.rpow_ofNat,Real.rpow_natCast,gamma_four] at h
   rw [h]
   ring
 
