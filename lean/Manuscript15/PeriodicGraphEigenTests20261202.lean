@@ -36,6 +36,7 @@ theorem inverse_eigenpair_tests_iff (b : Background T) (u f : PivotSpace b) :
       rw [Submodule.mem_orthogonal]
       intro e he
       rw [Module.End.mem_eigenspace_iff] at he
+      change weightedInverse b e = mu • e at he
       rw [inner_sub_right,← weighted_symmetry b e f,he,inner_smul_left,h mu e he,sub_self]
     rw [weighted_eigenfamily_complete,Submodule.mem_bot] at hz
     exact sub_eq_zero.mp hz
@@ -60,7 +61,7 @@ theorem graph_eigenpair_tests_iff (b : Background T) (u f : PivotSpace b) :
     · have hg := weighted_eigen_to_graph b mu hm e he
       have hh := h mu⁻¹ e hg
       rw [map_inv₀] at hh
-      have hn : (starRingEnd ℂ) mu ≠ 0 := map_ne_zero hm
+      have hn : (starRingEnd ℂ) mu ≠ 0 := (map_ne_zero (starRingEnd ℂ)).2 hm
       calc
         ⟪e,u⟫_ℂ = (starRingEnd ℂ) mu * ((starRingEnd ℂ) mu)⁻¹ * ⟪e,u⟫_ℂ := by rw [mul_inv_cancel₀ hn,one_mul]
         _ = (starRingEnd ℂ) mu * ⟪e,f⟫_ℂ := by rw [mul_assoc,← hh]
@@ -69,7 +70,11 @@ theorem graph_domain_eigen_tests (b : Background T) (u : PivotSpace b) :
     (∃ f : PivotSpace b, weightedGraph b u f) ↔
       ∃ f : PivotSpace b, ∀ (lam : ℂ) (e : PivotSpace b), weightedGraph b e (lam • e) →
         ⟪e,f⟫_ℂ = (starRingEnd ℂ) lam * ⟪e,u⟫_ℂ := by
-  simp_rw [graph_eigenpair_tests_iff]
+  constructor
+  · rintro ⟨f,hf⟩
+    exact ⟨f,(graph_eigenpair_tests_iff b u f).1 hf⟩
+  · rintro ⟨f,hf⟩
+    exact ⟨f,(graph_eigenpair_tests_iff b u f).2 hf⟩
 end Manuscript15.PeriodicGraphEigenTests20261202
 #print axioms Manuscript15.PeriodicGraphEigenTests20261202.inverse_eigenpair_tests_iff
 #print axioms Manuscript15.PeriodicGraphEigenTests20261202.graph_eigenpair_tests_iff
