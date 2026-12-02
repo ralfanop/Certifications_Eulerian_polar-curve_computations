@@ -21,7 +21,7 @@ open Manuscript15.PeriodicGraphEigenTests20261202
 variable {T : ℝ} [Fact (0 < T)]
 local instance (b : Background T) : CompleteSpace (EnergySpace b) := energy_complete b
 local instance (b : Background T) : CompleteSpace (PivotSpace b) := pivot_complete b
-def EigenIndex (b : Background T) :=
+abbrev EigenIndex (b : Background T) :=
   Σ r : {z : ℂ // z ≠ 0}, Fin (Module.finrank ℂ (graphEigenspace b r.1))
 def localBasis (b : Background T) (r : {z : ℂ // z ≠ 0}) :
     OrthonormalBasis (Fin (Module.finrank ℂ (graphEigenspace b r.1))) ℂ (graphEigenspace b r.1) :=
