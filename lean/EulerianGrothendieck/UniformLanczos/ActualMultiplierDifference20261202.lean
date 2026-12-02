@@ -9,7 +9,8 @@ namespace UniformLanczos.ActualMultiplierDifference20261202
 
 theorem multiplier_sub (M : ℕ) (f g : C(supportInterval,ℝ)) :
     multiplierOperator M (f-g)=multiplierOperator M f-multiplierOperator M g := by
-  ext v
+  apply ContinuousLinearMap.ext
+  intro v
   change multiplierVector M (f-g) v=multiplierVector M f v-multiplierVector M g v
   apply MeasureTheory.Lp.ext
   filter_upwards [multiplier_ae M (f-g) v,multiplier_ae M f v,multiplier_ae M g v,

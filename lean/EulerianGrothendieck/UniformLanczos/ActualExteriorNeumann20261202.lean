@@ -21,7 +21,7 @@ theorem term_bound (M : ℕ) [Fact (4 ≤ M)] (z : ℂ) (i j n : ℕ) :
   exact h.trans (le_of_eq (by ring))
 
 theorem exterior_ratio (z : ℂ) (hz : 1/2 < ‖z‖) :
-    |(1/2:ℝ)*‖z‖⁻¹|<1 := by
+    |(1/2:ℝ)*‖z‖⁻¹| < 1 := by
   have hp : 0<‖z‖ := by linarith
   rw [abs_of_nonneg (by positivity),← div_eq_mul_inv]
   exact (div_lt_one hp).2 hz
@@ -33,7 +33,7 @@ theorem exterior_series_summable (M : ℕ) [Fact (4 ≤ M)] (z : ℂ)
   exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (term_bound M z i j) hg
 
 theorem exterior_term_zero (M : ℕ) [Fact (4 ≤ M)] (z : ℂ) (i j n : ℕ)
-    (h : n+j<i ∨ n+i<j) : term M z i j n=0 := by
+    (h : n + j < i ∨ n + i < j) : term M z i j n=0 := by
   unfold term
   rcases h with h | h
   · rw [actual_power_upper_band M n i j h,Complex.ofReal_zero,mul_zero]
