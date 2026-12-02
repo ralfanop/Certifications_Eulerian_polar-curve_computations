@@ -35,12 +35,12 @@ theorem physical_energy_equiv (f : Seq) :
   · rw [mul_add]
     exact add_le_add
       (by simpa using mul_le_mul_of_nonneg_right
-        (min_le_left (1:ℝ) (scale T ^ 2)) (sq_nonneg ‖inclusion T f‖))
+        (min_le_left (1:ℝ) (scale T ^ 2)) (sq_nonneg (‖inclusion T f‖)))
       (mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg _))
   · rw [mul_add]
     exact add_le_add
       (by simpa using mul_le_mul_of_nonneg_right
-        (le_max_left (1:ℝ) (scale T ^ 2)) (sq_nonneg ‖inclusion T f‖))
+        (le_max_left (1:ℝ) (scale T ^ 2)) (sq_nonneg (‖inclusion T f‖)))
       (mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _))
 
 theorem lower_constant_pos : 0 < min 1 (scale T ^ 2) := by
@@ -51,8 +51,9 @@ theorem physical_energy_zero (f : Seq)
   have hle := (physical_energy_equiv T f).1
   rw [h] at hle
   have hs : ‖f‖^2=0 := by
-    have hh := (mul_nonpos_iff_of_pos_left (lower_constant_pos T)).1 hle
-    exact le_antisymm hh (sq_nonneg _)
+    by_contra hn
+    have hp : 0 < ‖f‖^2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm hn)
+    exact (not_lt_of_ge hle) (mul_pos (lower_constant_pos T) hp)
   have hn : ‖f‖=0 := by nlinarith
   exact norm_eq_zero.mp hn
 
