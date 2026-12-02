@@ -88,8 +88,8 @@ theorem signed_moments_sum :
     unfold Zplus
     rw [tsum_mul_left]
   have h := tsum_even_add_odd
-    (ha.comp_injective (show Function.Injective (fun n : ℕ => 2*n) by intro a b h; omega))
-    (ha.comp_injective (show Function.Injective (fun n : ℕ => 2*n+1) by intro a b h; omega))
+    (ha.comp_injective (show Function.Injective (fun n : ℕ => 2*n) by intro a b h; change 2*a=2*b at h; omega))
+    (ha.comp_injective (show Function.Injective (fun n : ℕ => 2*n+1) by intro a b h; change 2*a+1=2*b+1 at h; omega))
   rw [he,ho] at h
   simp_rw [signed_moment]
   rw [← h]
