@@ -13,17 +13,20 @@ theorem raw_coeff_continuous (N j : ℕ) :
     Continuous (fun s : ℝ => (rawPhase s N).coeff j) := by
   simp_rw [raw_coefficient]
   by_cases hj : j<N+1
-  · rw [if_pos hj]
-    by_cases hz : j=0
-    · simp [hz]
-    · simp only [if_neg hz,ac_eq]
+  · by_cases hz : j=0
+    · simp only [if_pos hj,if_pos hz]
+      exact continuous_const
+    · simp only [if_pos hj,if_neg hz,ac_eq]
       exact Complex.continuous_ofReal.comp ((continuous_κ _).div_const _)
-  · simp [hj]
+  · simp only [if_neg hj]
+    exact continuous_const
 
 theorem raw_power_coeff_continuous (N m j : ℕ) :
     Continuous (fun s : ℝ => ((rawPhase s N)^m).coeff j) := by
   induction m generalizing j with
-  | zero => simp
+  | zero =>
+    simp only [pow_zero]
+    exact continuous_const
   | succ m ih =>
     simp_rw [pow_succ,Polynomial.coeff_mul]
     exact continuous_finset_sum _ (fun a _ =>
@@ -71,8 +74,11 @@ theorem weighted_coeff_uniform {σ : ℝ} (hσ : 0≤σ) (N L r J : ℕ) :
         gaussianMajorant (c0/2) d z := by
       apply Finset.sum_le_sum
       intro m hm
-      rw [norm_mul,norm_mul,norm_pow,norm_uI,Complex.norm_real,Real.norm_eq_abs,
-        abs_of_pos (Real.exp_pos _)]
+      have hn : ‖((z:ℂ)*I)^(r+j+2*m)*(Real.exp (-(κ 2 s*z^2)/2):ℂ)‖ =
+          |z|^(r+j+2*m)*Real.exp (-(κ 2 s*z^2)/2) := by
+        rw [norm_mul,norm_pow,norm_uI,Complex.norm_real,Real.norm_eq_abs,
+          abs_of_pos (Real.exp_pos _)]
+      rw [norm_mul,hn]
       apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
       unfold gaussianMajorant
       exact mul_le_mul (hpow _ (by dsimp [d]; have := mem_range.mp hm; omega)) hg
@@ -83,8 +89,10 @@ theorem weighted_coeff_uniform {σ : ℝ} (hσ : 0≤σ) (N L r J : ℕ) :
         gaussianMajorant (c0/2) d z := by rw [Finset.sum_mul]
     _ ≤ F s*gaussianMajorant (c0/2) d z := by
       apply mul_le_mul_of_nonneg_right _ (gaussianMajorant_nonneg _ _ _)
-      exact Finset.single_le_sum (fun i _ => Finset.sum_nonneg (fun m _ => norm_nonneg _))
-        (mem_range.mpr hj)
+      unfold F
+      exact Finset.single_le_sum (f := fun i => ∑ m ∈ range L,
+        ‖(m.factorial:ℂ)⁻¹*((rawPhase s N)^m).coeff i‖)
+        (fun i _ => Finset.sum_nonneg (fun m _ => norm_nonneg _)) (mem_range.mpr hj)
     _ ≤ _ := mul_le_mul_of_nonneg_right hFbound (gaussianMajorant_nonneg _ _ _)
 
 theorem jet_uniform_bound {σ : ℝ} (hσ : 0≤σ) (N L r J : ℕ) :
