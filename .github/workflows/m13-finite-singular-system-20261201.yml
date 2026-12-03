@@ -57,7 +57,7 @@ jobs:
           mkdir -p /tmp/m13-finite-singular-olean/Manuscript13
           modules=(EllisFourier20261124 EllisBirman20261124 BirmanOperator20261124 EllisGramKernelOperator20261124 EllisParsevalTonelli20261126 MellinRindler20261124 MellinL2LogJacobian20261124 MellinPlancherelMultiplier20261124 EllisComplexResolvent20261127 EllisFredholmProduct20261127 EllisSobolevDomain20261127 EllisGreenKernel20261127 EllisCompactSpectrum20261127 EllisFredholmClosure20261127 EllisWeakSobolev20261127 EllisGreenConvolution20261127 EllisSpectralEnumeration20261127 EllisComplexGram20261128)
           modules+=(EllisComplexSpectral20261128 EllisTraceNorm20261129)
-          modules+=(EllisTraceNormIdeal20261130 EllisFiniteSingularSystem20261201)
+          modules+=(EllisTraceNormIdeal20261130 EllisFiniteSingularSystem20261201 EllisFiniteRankSVD20261203)
           printf '%s\n' "${modules[@]}" > /tmp/m13-finite-singular-modules
           for module in "${modules[@]}"; do
             export M13_MODULE="$module"
