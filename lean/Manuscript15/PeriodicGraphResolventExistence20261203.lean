@@ -45,7 +45,12 @@ theorem quotient_memℓp (b : Background T) (z : ℂ) (δ : ℝ)
   have hs' : Summable (fun i : EigenIndex b => ‖coeff b f i‖ ^ (2:ℕ)) := by
     simpa only [coeff, ENNReal.toReal_ofNat, Real.rpow_two] using hs
   have hmajor : Summable (fun i : EigenIndex b => (‖coeff b f i‖ / δ)^2) := by
-    simpa only [div_pow, div_eq_mul_inv] using hs'.mul_right ((δ^2)⁻¹)
+    have he : (fun i : EigenIndex b => (‖coeff b f i‖ / δ)^2) =
+        (fun i : EigenIndex b => ‖coeff b f i‖^2 * (δ^2)⁻¹) := by
+      funext i
+      rw [div_pow, div_eq_mul_inv]
+    rw [he]
+    exact hs'.mul_right ((δ^2)⁻¹)
   have hsum : Summable (fun i : EigenIndex b =>
       ‖coeff b f i / (eigenvalue b i-z)‖ ^ (2:ℕ)) := by
     apply Summable.of_nonneg_of_le (fun i => sq_nonneg _) _ hmajor
