@@ -54,23 +54,29 @@ theorem disk_inside_lens (x y : ℝ) (h : x^2+y^2 ≤ 1/4) :
 
 theorem first_derivative (x : ℝ) : HasDerivAt upper (firstJet x) x := by
   have hp : HasDerivAt (fun t : ℝ => 1-t^2) (0-2*x) x := by
-    simpa using (hasDerivAt_const x (1:ℝ)).sub ((hasDerivAt_id x).pow 2)
+    convert (hasDerivAt_const x (1:ℝ)).sub ((hasDerivAt_id x).pow 2) using 1 <;>
+      first | rfl | (funext t; rfl) | (simp [Pi.sub_apply, Pi.pow_apply, id_def] <;> ring)
   have hq : HasDerivAt (fun t : ℝ => 2*(1+t^2)) (2*(0+2*x)) x := by
     simpa using ((hasDerivAt_const x (1:ℝ)).add ((hasDerivAt_id x).pow 2)).const_mul (2:ℝ)
   have h := hp.div hq (show 2*(1+x^2) ≠ 0 by positivity)
   convert h using 1
-  unfold firstJet
-  field_simp [ne_of_gt (denom_pos x)] <;> ring
+  · funext t
+    rfl
+  · unfold firstJet
+    field_simp [ne_of_gt (denom_pos x)] <;> ring
 
 theorem second_derivative (x : ℝ) : HasDerivAt firstJet (secondJet x) x := by
   have hp : HasDerivAt (fun t : ℝ => -2*t) (-2:ℝ) x := by
     simpa using (hasDerivAt_id x).const_mul (-2:ℝ)
   have hq : HasDerivAt (fun t : ℝ => (1+t^2)^2) (2*(1+x^2)*(2*x)) x := by
-    simpa using ((hasDerivAt_const x (1:ℝ)).add ((hasDerivAt_id x).pow 2)).pow 2
+    convert ((hasDerivAt_const x (1:ℝ)).add ((hasDerivAt_id x).pow 2)).pow 2 using 1 <;>
+      first | rfl | (funext t; rfl) | (simp [Pi.add_apply, Pi.pow_apply, id_def] <;> ring)
   have h := hp.div hq (show (1+x^2)^2 ≠ 0 by positivity)
   convert h using 1
-  unfold secondJet
-  field_simp [ne_of_gt (denom_pos x)] <;> ring
+  · funext t
+    rfl
+  · unfold secondJet
+    field_simp [ne_of_gt (denom_pos x)] <;> ring
 
 theorem endpoint_jets : firstJet 1 = -1/2 ∧ secondJet 1 = 1/2 ∧
     firstJet (-1) = 1/2 ∧ secondJet (-1) = 1/2 := by
