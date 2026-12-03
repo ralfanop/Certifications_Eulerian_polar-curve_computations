@@ -26,6 +26,7 @@ theorem literal_log_derivative_ratio (M : ℕ) (hM : 4≤M) {x e : ℝ}
   have hφ := (hasDerivAt_φM hM hw).deriv
   rw [hφ]
   push_cast
+  rw [← neg_div]
   change -((deriv (w M) ((M:ℝ)*x):ℝ):ℂ)/((w M ((M:ℝ)*x):ℝ):ℂ) =
     (s:ℂ)+(e:ℂ)*Ir s M e 1/Ir s M e 0
   apply (div_eq_iff hwc).2
