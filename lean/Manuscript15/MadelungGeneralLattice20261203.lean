@@ -28,7 +28,7 @@ theorem normSq_eq_zero_iff {n : ℕ} (k : Fin n → ℤ) :
       unfold normSq
       exact Finset.single_le_sum (fun j _ => sq_nonneg (k j)) (Finset.mem_univ i)
     have hz : k i ^ 2 = 0 := le_antisymm (h ▸ hle) (sq_nonneg _)
-    exact pow_eq_zero hz
+    nlinarith
   · rintro rfl
     simp [normSq]
 
