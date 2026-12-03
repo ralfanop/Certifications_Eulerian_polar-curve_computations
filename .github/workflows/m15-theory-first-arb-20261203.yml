@@ -1,10 +1,17 @@
 name: "M15 THEORY_FIRST: FLINT/Arb 1000001 fractional digits"
 on:
+  push:
+    branches:
+      - 'm15-theory-first-agnesi-kerr-20261203'
   pull_request:
     paths:
       - 'certificates/m15/theory_first_20261203_arb.py'
       - '.github/workflows/m15-theory-first-arb-20261203.yml'
+      - 'lean/Manuscript15/AgnesiKerr20261203.lean'
   workflow_dispatch:
+concurrency:
+  group: m15-theory-first-arb-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
