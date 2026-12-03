@@ -16,7 +16,8 @@ theorem moment_continuous (n : ℕ) : Continuous (fun s : ℝ => μ (κ 2 s) n) 
   · simp only [if_pos h]
     exact Complex.continuous_ofReal.comp (continuous_const.div ((continuous_κ 2).pow _) (fun s =>
       pow_ne_zero _ (κ_two_pos s).ne'))
-  · simp [h]
+  · simp only [if_neg h]
+    exact continuous_const
 
 theorem normalized_coeff_continuous (N L r j : ℕ) :
     Continuous (fun s : ℝ => normalizedCoeff s N L r j) := by
