@@ -1,4 +1,5 @@
 import BisectionRepairs
+import WoodhouseContinuity
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FunProp
@@ -106,6 +107,31 @@ theorem complex_affine_subarc_bisection (w v : ℂ) :
   · norm_num
     ring
 
+
+/-- Complex scalar identity explaining the different Woodhouse/Peters
+normalizations. It is valid even at a = 0. -/
+theorem complex_I_normalization (a z : ℂ) :
+    a⁻¹ * z = Complex.I * ((a * Complex.I)⁻¹ * z) := by
+  rw [mul_inv_rev]
+  simp [← mul_assoc, Complex.I_ne_zero]
+
+/-- Woodhouse's 1/(2πi) convention, using exactly the same unit-circle
+integrand as the published Peters et al. 1/(2π) convention. -/
+def woodhouse1992Integral {X : Type*}
+    (ξ τ : X → ℂ) (f : ℂ × ℂ × ℂ → ℂ) (p : X) : ℂ :=
+  (2 * (Real.pi : ℂ) * Complex.I)⁻¹ *
+    circleIntegral (fun z => woodhouseIntegrand ξ τ f p z / z) 0 1
+
+/-- Φ_Peters = i Φ_Woodhouse for the two stated normalization conventions.
+The factor is algebraic and does not imply general complex subarc bisection. -/
+theorem peters_woodhouse_I_factor {X : Type*}
+    (ξ τ : X → ℂ) (f : ℂ × ℂ × ℂ → ℂ) (p : X) :
+    woodhouseIntegral ξ τ f p = Complex.I * woodhouse1992Integral ξ τ f p := by
+  simpa [woodhouseIntegral, woodhouse1992Integral] using
+    complex_I_normalization (2 * (Real.pi : ℂ))
+      (circleIntegral (fun z => woodhouseIntegrand ξ τ f p z / z) 0 1)
+
+
 end
 end Peters2024
 
@@ -119,3 +145,5 @@ end Peters2024
 #print axioms Peters2024.continuous_oneDimFreePhase
 #print axioms Peters2024.complex_subarc_bisection_iff_midpoint
 #print axioms Peters2024.complex_affine_subarc_bisection
+#print axioms Peters2024.complex_I_normalization
+#print axioms Peters2024.peters_woodhouse_I_factor
