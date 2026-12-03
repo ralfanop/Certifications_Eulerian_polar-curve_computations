@@ -1,0 +1,138 @@
+import Manuscript15.PeriodicGraphSpectralResolvent20261202
+import Mathlib.Topology.MetricSpace.HausdorffDistance
+
+noncomputable section
+open MeasureTheory AddCircle Module.End
+open scoped ENNReal InnerProductSpace ComplexConjugate
+set_option maxHeartbeats 2000000
+namespace Manuscript15.PeriodicGraphCompactGap20261203
+open Manuscript15.PeriodicWeightedForm20261202
+open Manuscript15.PeriodicWeightedHilbert20261202
+open Manuscript15.PeriodicPivotHilbert20261202
+open Manuscript15.PeriodicWeightedRealization20261202
+open Manuscript15.PeriodicGraphEigenspace20261202
+open Manuscript15.PeriodicGraphBasisVectors20261202
+open Manuscript15.PeriodicGraphHilbertBasis20261202
+open Manuscript15.PeriodicGraphSpectralCoordinates20261202
+open Manuscript15.PeriodicGraphSpectralDomain20261202
+variable {T : ℝ} [Fact (0 < T)]
+local instance (b : Background T) : CompleteSpace (PivotSpace b) := pivot_complete b
+
+def graphSpectrum (b : Background T) : Set ℂ := Set.range (eigenvalue b)
+
+theorem graphSpectrum_iff_eigenspace (b : Background T) (z : ℂ) :
+    z ∈ graphSpectrum b ↔ graphEigenspace b z ≠ ⊥ := by
+  constructor
+  · rintro ⟨i,rfl⟩ h
+    have hm : basisVector b i ∈ graphEigenspace b (eigenvalue b i) :=
+      basisVector_eigen b i
+    rw [h,Submodule.mem_bot] at hm
+    exact basisVector_nonzero b i hm
+  · intro h
+    by_contra hn
+    obtain ⟨u,hu,hne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h
+    have hg : weightedGraph b u (z • u) := hu
+    have hcoeff : ∀ i : EigenIndex b, coeff b u i = 0 := by
+      intro i
+      have he := (graph_coordinates_iff b u (z • u)).1 hg i
+      have hc : coeff b (z • u) i = z * coeff b u i := by
+        unfold coeff
+        rw [map_smul]
+        rfl
+      rw [hc] at he
+      have hm : (eigenvalue b i-z)*coeff b u i = 0 := by
+        rw [sub_mul,← he,sub_self]
+      exact (mul_eq_zero.mp hm).resolve_left
+        (sub_ne_zero.mpr (fun hi => hn ⟨i,hi⟩))
+    apply hne
+    apply (graphBasis b).repr.injective
+    ext i
+    change coeff b u i = ((graphBasis b).repr 0) i
+    rw [hcoeff,map_zero]
+    rfl
+
+theorem reciprocal_mem_spectrum (b : Background T) (i : EigenIndex b) :
+    (eigenvalue b i)⁻¹ ∈ spectrum ℂ (weightedInverse b) := by
+  have hn := eigenvalue_ne_zero b i
+  apply ((weighted_inverse_compact b).hasEigenvalue_iff_mem_spectrum (inv_ne_zero hn)).1
+  rw [hasEigenvalue_iff,← graph_eigenspace_reciprocal b _ hn]
+  exact (graphSpectrum_iff_eigenspace b _).1 ⟨i,rfl⟩
+
+theorem reciprocal_notMem_spectrum (b : Background T) (z : ℂ)
+    (hz : z ≠ 0) (h : z ∉ graphSpectrum b) :
+    z⁻¹ ∉ spectrum ℂ (weightedInverse b) := by
+  intro hm
+  have he := ((weighted_inverse_compact b).hasEigenvalue_iff_mem_spectrum (inv_ne_zero hz)).2 hm
+  rw [hasEigenvalue_iff,← graph_eigenspace_reciprocal b z hz] at he
+  exact h ((graphSpectrum_iff_eigenspace b z).2 he)
+
+theorem reciprocal_norm_le (b : Background T) (i : EigenIndex b) :
+    ‖(eigenvalue b i)⁻¹‖ ≤ ‖weightedInverse b‖ := by
+  have h := (weightedInverse b).le_opNorm (graphBasis b i)
+  rw [inverse_on_basis,norm_smul,graphBasis_apply,basisVector_norm,mul_one,mul_one] at h
+  exact h
+
+/-- Compactness excludes all nonzero spectral points of the inverse other than
+eigenvalues. Closedness of its bounded-operator spectrum then gives a
+neighborhood of each reciprocal regular parameter. -/
+theorem compact_uniform_gap (b : Background T) (z : ℂ)
+    (hz : z ∉ graphSpectrum b) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ i : EigenIndex b, δ ≤ ‖eigenvalue b i-z‖ := by
+  by_cases h0 : z=0
+  · subst z
+    have hC : 0 < ‖weightedInverse b‖ + 1 := by positivity
+    refine ⟨1/(‖weightedInverse b‖+1),by positivity,?_⟩
+    intro i
+    rw [sub_zero]
+    have hn : 0 < ‖eigenvalue b i‖ := norm_pos_iff.mpr (eigenvalue_ne_zero b i)
+    have h := reciprocal_norm_le b i
+    rw [norm_inv,← one_div] at h
+    have hm := (div_le_iff₀ hn).1 h
+    apply (div_le_iff₀ hC).2
+    nlinarith
+  · have hn := reciprocal_notMem_spectrum b z h0 hz
+    have hop : IsOpen (spectrum ℂ (weightedInverse b))ᶜ :=
+      (spectrum.isClosed (weightedInverse b)).isOpen_compl
+    have hnh : (spectrum ℂ (weightedInverse b))ᶜ ∈ nhds z⁻¹ :=
+      hop.mem_nhds hn
+    have hc : ContinuousAt (fun w : ℂ => w⁻¹) z :=
+      continuousAt_inv₀ h0
+    have hp : (fun w : ℂ => w⁻¹) ⁻¹' (spectrum ℂ (weightedInverse b))ᶜ ∈ nhds z :=
+      hc hnh
+    obtain ⟨δ,hδ,hball⟩ := Metric.mem_nhds_iff.mp hp
+    refine ⟨δ,hδ,?_⟩
+    intro i
+    by_contra! hlt
+    have hm : eigenvalue b i ∈ Metric.ball z δ := by
+      rw [Metric.mem_ball,dist_eq_norm]
+      exact hlt
+    exact (hball hm) (reciprocal_mem_spectrum b i)
+
+theorem graphSpectrum_nonempty (b : Background T) : (graphSpectrum b).Nonempty := by
+  letI := eigenIndex_infinite b
+  obtain ⟨i⟩ := (inferInstance : Nonempty (EigenIndex b))
+  exact ⟨eigenvalue b i,⟨i,rfl⟩⟩
+
+theorem spectrum_distance_pos (b : Background T) (z : ℂ)
+    (hz : z ∉ graphSpectrum b) : 0 < Metric.infDist z (graphSpectrum b) := by
+  obtain ⟨δ,hδ,hgap⟩ := compact_uniform_gap b z hz
+  apply hδ.trans_le
+  apply (Metric.le_infDist (graphSpectrum_nonempty b)).2
+  rintro _ ⟨i,rfl⟩
+  rw [dist_comm,dist_eq_norm]
+  exact hgap i
+
+theorem spectrum_distance_le (b : Background T) (z : ℂ) (i : EigenIndex b) :
+    Metric.infDist z (graphSpectrum b) ≤ ‖eigenvalue b i-z‖ := by
+  have h := Metric.infDist_le_dist_of_mem (x := z) (show eigenvalue b i ∈ graphSpectrum b from ⟨i,rfl⟩)
+  simpa only [dist_comm z (eigenvalue b i),dist_eq_norm] using h
+
+end Manuscript15.PeriodicGraphCompactGap20261203
+#print axioms Manuscript15.PeriodicGraphCompactGap20261203.graphSpectrum_iff_eigenspace
+#print axioms Manuscript15.PeriodicGraphCompactGap20261203.reciprocal_mem_spectrum
+#print axioms Manuscript15.PeriodicGraphCompactGap20261203.reciprocal_notMem_spectrum
+#print axioms Manuscript15.PeriodicGraphCompactGap20261203.reciprocal_norm_le
+#print axioms Manuscript15.PeriodicGraphCompactGap20261203.compact_uniform_gap
+#print axioms Manuscript15.PeriodicGraphCompactGap20261203.graphSpectrum_nonempty
+#print axioms Manuscript15.PeriodicGraphCompactGap20261203.spectrum_distance_pos
+#print axioms Manuscript15.PeriodicGraphCompactGap20261203.spectrum_distance_le
