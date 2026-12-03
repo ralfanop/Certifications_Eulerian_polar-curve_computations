@@ -23,6 +23,7 @@ namespace Peters2024
 noncomputable section
 
 open Filter Topology
+open scoped Topology
 
 /-- Complex-time Abel regularization z = ε + i t. -/
 def freeComplexTime (ε t : ℝ) : ℂ :=
