@@ -31,8 +31,8 @@ theorem freeTwoStep_polynomial (λ : ℂ) (a b x : ℝ) :
     -λ * ((x : ℂ) - (a : ℂ)) ^ 2 -
         λ * ((b : ℂ) - (x : ℂ)) ^ 2 =
       (-(2 * λ)) * (x : ℂ) ^ 2 +
-        (2 * λ * ((a : ℂ) + (b : ℂ))) * (x : ℂ) -
-        λ * ((a : ℂ) ^ 2 + (b : ℂ) ^ 2) := by
+        (2 * λ * ((a : ℂ) + (b : ℂ))) * (x : ℂ) +
+        (-λ * ((a : ℂ) ^ 2 + (b : ℂ) ^ 2)) := by
   ring
 
 /-- The damping coefficient for the intermediate-position integral has
@@ -49,8 +49,8 @@ theorem freeTwoStep_expand (λ : ℂ) (a b x : ℝ) :
     freeTwoStepIntegrand λ a b x =
       Complex.exp
         ((-(2 * λ)) * (x : ℂ) ^ 2 +
-          (2 * λ * ((a : ℂ) + (b : ℂ))) * (x : ℂ) -
-          λ * ((a : ℂ) ^ 2 + (b : ℂ) ^ 2)) := by
+          (2 * λ * ((a : ℂ) + (b : ℂ))) * (x : ℂ) +
+          (-λ * ((a : ℂ) ^ 2 + (b : ℂ) ^ 2))) := by
   unfold freeTwoStepIntegrand
   rw [← Complex.exp_add]
   congr 1
@@ -63,8 +63,8 @@ theorem freeTwoStep_integrable (λ : ℂ) (hλ : 0 < λ.re) (a b : ℝ) :
   have hf : (fun x : ℝ => freeTwoStepIntegrand λ a b x) =
       (fun x : ℝ => Complex.exp
         ((-(2 * λ)) * (x : ℂ) ^ 2 +
-          (2 * λ * ((a : ℂ) + (b : ℂ))) * (x : ℂ) -
-          λ * ((a : ℂ) ^ 2 + (b : ℂ) ^ 2))) :=
+          (2 * λ * ((a : ℂ) + (b : ℂ))) * (x : ℂ) +
+          (-λ * ((a : ℂ) ^ 2 + (b : ℂ) ^ 2)))) :=
     funext (freeTwoStep_expand λ a b)
   rw [hf]
   exact integrable_cexp_quadratic' (freeTwoStep_negative_quadratic λ hλ) _ _
@@ -82,8 +82,8 @@ theorem freeTwoStep_integral (λ : ℂ) (hλ : 0 < λ.re) (a b : ℝ) :
   have hf : (fun x : ℝ => freeTwoStepIntegrand λ a b x) =
       (fun x : ℝ => Complex.exp
         ((-(2 * λ)) * (x : ℂ) ^ 2 +
-          (2 * λ * ((a : ℂ) + (b : ℂ))) * (x : ℂ) -
-          λ * ((a : ℂ) ^ 2 + (b : ℂ) ^ 2))) :=
+          (2 * λ * ((a : ℂ) + (b : ℂ))) * (x : ℂ) +
+          (-λ * ((a : ℂ) ^ 2 + (b : ℂ) ^ 2)))) :=
     funext (freeTwoStep_expand λ a b)
   have hs :
       -λ * ((a : ℂ) ^ 2 + (b : ℂ) ^ 2) -
