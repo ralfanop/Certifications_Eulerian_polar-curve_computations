@@ -1,3 +1,34 @@
+# Phase 7 — 3 December 2026: exact conditional models for §§5.6 and 6.5 (candidate)
+
+Pull request: branch \`peters2024-freephase-bisection-20261203\`.
+Module \`Peters56_65Repairs.lean\` contains 10 new Lean declarations,
+subject to exact-HEAD remote compilation and axiom audit.
+
+**Theorem 5.6:** \`oneDimFreeAction m T a b = m*(b-a)^2/(2*T)\`
+models the classical free-particle action at a fixed duration
+(physical interpretation assumes \`m>0\` and \`T>0\`).
+\`oneDimFreePhase\` is its complex exponential in units \`ℏ=1\`,
+**not** the full normalized quantum propagator. The proposed lemmas
+show reflection symmetry about \`b\`, equal phases for endpoints with
+the same squared displacement, a specific non-antipodal example, a
+duration counterexample for actions, and continuity in the starting
+position. None proves convergence or existence of the infinite-dimensional
+Feynman path integral printed in the article.
+
+**Theorem 6.5:** For a complex cumulative contour observable
+\`F : ℝ → ℂ\`, equal increments \`F(t)-F(0)=F(1)-F(t)\` exist
+if and only if the cumulative curve reaches the endpoint-chord midpoint:
+\`F(t)+F(t)=F(0)+F(1)\`. A complex affine cumulative curve satisfies this
+at \`t=1/2\`. This is an exact *criterion*, **not** a theorem that every
+Woodhouse contour admits such a point. The counterexamples in
+\`Peters2024.lean\` remain valid.
+
+Pending: verify the new exact declarations by GitHub Actions. The published
+Theorem 5.6 and unrestricted Theorem 6.5 remain open/require correction,
+respectively. There is no new physical transport claim.
+
+---
+
 # Phase 6 — 19 November 2026: Borsuk–Ulam in dimension two from Mathlib alone
 
 ## Exact-HEAD evidence
