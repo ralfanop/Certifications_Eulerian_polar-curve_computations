@@ -45,7 +45,6 @@ theorem freeComplexTime_scaled_im (ε t : ℝ) :
     (((4 * (Real.pi : ℂ)) * freeComplexTime ε t).im) =
       4 * Real.pi * t := by
   simp [freeComplexTime, Complex.mul_im]
-  ring
 
 /-- The limiting complex-time scale avoids the branch cut of the principal
 complex power whenever the physical time is nonzero. -/
