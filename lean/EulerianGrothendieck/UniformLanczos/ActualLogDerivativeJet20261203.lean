@@ -81,7 +81,7 @@ theorem quotient_residual_bound (A B Q D : ℂ) (h μ₀ C₀ C₁ K R : ℝ)
     (P : ℂ) (hP : ‖P‖≤K) (hres : ‖Q-B*P‖≤R*h^N) :
     ‖A/D-P‖≤((C₁+C₀*K+R)/μ₀)*h^N := by
   have hd : D≠0 := norm_pos_iff.mp (hμ.trans_le hden)
-  have he : A/D-P=(A-D*P)/D := by field_simp [hd]; ring
+  have he : A/D-P=(A-D*P)/D := by field_simp [hd] <;> ring
   have hs : A-D*P=(A-Q)+(Q-B*P)+(B-D)*P := by ring
   rw [he,norm_div,hs]
   have hb := hD
