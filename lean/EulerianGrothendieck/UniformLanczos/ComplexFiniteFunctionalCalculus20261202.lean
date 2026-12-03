@@ -39,12 +39,12 @@ theorem entry_finset_sum (M : ℕ) [Fact (4≤M)] (s : Finset ℕ)
     simpa using hz
   | insert n s hn ih => rw [Finset.sum_insert hn,entry_add,ih,Finset.sum_insert hn]
 
-def partial (z : ℂ) (N : ℕ) : C(supportInterval,ℂ) :=
+def partialSumMap (z : ℂ) (N : ℕ) : C(supportInterval,ℂ) :=
   ∑ n ∈ range N, (z⁻¹^(n+1)) • coordinate^n
 
 theorem partial_entry (M : ℕ) [Fact (4≤M)] (z : ℂ) (N i j : ℕ) :
-    entry M (partial z N) i j=∑ n ∈ range N,term M z i j n := by
-  unfold partial
+    entry M (partialSumMap z N) i j=∑ n ∈ range N,term M z i j n := by
+  unfold partialSumMap
   rw [entry_finset_sum]
   apply Finset.sum_congr rfl
   intro n hn
