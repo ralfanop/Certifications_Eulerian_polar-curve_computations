@@ -10,7 +10,7 @@ K_{ε,t}(x) = (4π z_ε)^(-1/2) exp(-x²/(4 z_ε)).
 The complex power is the principal branch. We prove continuity at ε = 0
 and consequently the boundary limit from ε > 0, at each fixed spatial
 point. The real-time limit is the usual free Schrödinger kernel in the
-normalization m = ℏ = 1/2.
+normalization ℏ = 1, m = 1/2.
 
 This does NOT assert convergence in L¹ of kernels (the real-time
 kernel is not integrable in absolute value), strong L² operator
