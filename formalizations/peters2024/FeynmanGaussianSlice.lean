@@ -100,7 +100,9 @@ theorem freeTwoStep_integral (λ : ℂ) (hλ : 0 < λ.re) (a b : ℝ) :
 theorem freeTwoStep_symmetric (λ : ℂ) (a b x : ℝ) :
     freeTwoStepIntegrand λ a b x = freeTwoStepIntegrand λ b a x := by
   unfold freeTwoStepIntegrand
-  congr 1 <;> ring
+  rw [← Complex.exp_add, ← Complex.exp_add]
+  congr 1
+  ring
 
 /-- The exact Gaussian result inherits symmetry between endpoints. -/
 theorem freeTwoStep_integral_symmetric (λ : ℂ) (a b : ℝ) :
