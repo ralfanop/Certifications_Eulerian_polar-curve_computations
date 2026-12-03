@@ -34,7 +34,7 @@ theorem legendre_eval_bound (n : ℕ) {x : ℝ} (hx : |x|≤2) :
       apply Finset.sum_le_sum
       intro j hj
       exact legendre_term_bound n j (Nat.le_of_lt_succ (mem_range.mp hj)) hx
-    _ = _ := by simp; ring
+    _ = _ := by simp
 
 theorem unit_square_bound (n : ℕ) {x : ℝ} (hx : |x|≤2) :
     unit n x^2≤(2*(n:ℝ)+1)*(((n:ℝ)+1)*16^n)^2 := by
@@ -62,12 +62,12 @@ theorem unit_exterior_christoffel (n : ℕ) {x : ℝ} (hx : |x|≤2) :
       _ ≤ (2*((n:ℝ)+1))*(((n:ℝ)+1)*16^n)^2 := by
         have hp : (16:ℝ)^j≤16^n := pow_le_pow_right₀ (by norm_num) hjn
         gcongr <;> linarith
-      _ = _ := by rw [show (256:ℝ)=16^2 by norm_num,pow_mul]; ring
+      _ = _ := by rw [show (256:ℝ)=16^2 by norm_num, pow_mul, Nat.mul_comm n 2, pow_mul]; ring
   calc
     _ ≤ ∑ _j ∈ range (n+1),2*((n:ℝ)+1)^3*(256:ℝ)^n := Finset.sum_le_sum hpoint
     _ = 2*((n:ℝ)+1)^4*(256:ℝ)^n := by simp; ring
     _ ≤ 2*((2:ℝ)^n)^4*(256:ℝ)^n := by gcongr
-    _ = _ := by rw [← pow_mul, Nat.mul_comm n 4,pow_mul,← mul_pow]; norm_num
+    _ = _ := by rw [← pow_mul, Nat.mul_comm n 4,pow_mul]; norm_num [← mul_pow]
 
 /-- A crude but exponentially bounded exterior evaluation estimate.
 The polynomial is arbitrary, with its literal integral on the unit interval. -/
