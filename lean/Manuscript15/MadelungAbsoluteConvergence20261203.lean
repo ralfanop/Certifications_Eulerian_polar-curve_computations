@@ -53,7 +53,7 @@ theorem embed_norm_sq_le {n : ℕ} (k : Fin n → ℤ) :
   change ‖(embed k).val‖^2 ≤ _
   nlinarith [Real.sq_sqrt hq, norm_nonneg (embed k).val,
     Real.sqrt_nonneg (normSq k : ℝ),
-    mul_nonneg (sub_nonneg.mpr h) (add_nonneg (Real.sqrt_nonneg _) (norm_nonneg _))]
+    mul_nonneg (sub_nonneg.mpr h) (add_nonneg (Real.sqrt_nonneg (normSq k : ℝ)) (norm_nonneg (embed k).val))]
 
 theorem norm_alternatingSign {n : ℕ} (k : Fin n → ℤ) :
     ‖alternatingSign k‖ = 1 := by
@@ -70,7 +70,7 @@ theorem norm_latticeTerm {n : ℕ} (s : ℂ) (hs : s.re ≠ 0)
   unfold latticeTerm
   rw [norm_div, norm_alternatingSign, ← hc]
   change 1 / ‖((normSq k.val).toNat : ℂ) ^ s‖ = _
-  rw [norm_natCast_cpow_of_re_ne_zero _ hs, hr, Real.rpow_neg (by exact_mod_cast hq), one_div]
+  rw [Complex.norm_natCast_cpow_of_re_ne_zero _ hs, hr, Real.rpow_neg (by exact_mod_cast hq), one_div]
 
 /-- Absolute convergence in the exact half-plane of the original
 lattice Dirichlet series. No assumption of summability is introduced. -/
@@ -104,8 +104,7 @@ theorem absolute_convergence (n : ℕ) (s : ℂ) (hs : (n : ℝ)/2 < s.re) :
     _ = ‖e k‖ ^ (-2*s.re) := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]
       congr 1
-      norm_num
-      ring
+      norm_num <;> ring
 
 theorem lattice_summable (n : ℕ) (s : ℂ) (hs : (n : ℝ)/2 < s.re) :
     Summable (latticeTerm (n := n) s) :=
