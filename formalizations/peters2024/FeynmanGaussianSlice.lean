@@ -66,6 +66,7 @@ theorem freeTwoStep_integrable (lam : ℂ) (hlam : 0 < lam.re) (a b : ℝ) :
           (2 * lam * ((a : ℂ) + (b : ℂ))) * (x : ℂ) +
           (-lam * ((a : ℂ) ^ 2 + (b : ℂ) ^ 2)))) :=
     funext (freeTwoStep_expand lam a b)
+  change MeasureTheory.Integrable (fun x : ℝ => freeTwoStepIntegrand lam a b x)
   rw [hf]
   exact integrable_cexp_quadratic' (freeTwoStep_negative_quadratic lam hlam) _ _
 
