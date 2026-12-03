@@ -54,7 +54,7 @@ theorem freeTwoStep_expand (λ : ℂ) (a b x : ℝ) :
   unfold freeTwoStepIntegrand
   rw [← Complex.exp_add]
   congr 1
-  exact freeTwoStep_polynomial λ a b x
+  ring
 
 /-- The regularized intermediate-position integral exists as a genuine
 Bochner/Lebesgue integral (not merely an oscillatory symbol). -/
