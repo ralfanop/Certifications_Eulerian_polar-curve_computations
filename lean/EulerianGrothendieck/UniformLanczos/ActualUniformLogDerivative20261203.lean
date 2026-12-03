@@ -57,7 +57,9 @@ theorem uniform_literal_log_derivative {b : ℝ} (hb : b<1/2)
   have heq : e^2=(M:ℝ)⁻¹ := by
     rw [inv_eq_one_div,eq_div_iff hm.ne']
     rw [mul_comm,hMe]
-  have heqc : (e:ℂ)^2=(M:ℂ)⁻¹ := by exact_mod_cast heq
+  have heqc : (e:ℂ)^2=(M:ℂ)⁻¹ := by
+    have hc := congrArg Complex.ofReal heq
+    simpa only [Complex.ofReal_pow, Complex.ofReal_inv, Complex.ofReal_natCast] using hc
   rw [← heqc]
   simp only [derivativeJet,Polynomial.eval_add,Polynomial.eval_C,Polynomial.eval_mul,Polynomial.eval_X]
   exact h
