@@ -1,3 +1,39 @@
+# Phase 9 — 3 December 2026: complex Gaussian finite time slice (§5.6 candidate)
+
+New \`FeynmanGaussianSlice.lean\` module (8 declarations, candidate until exact-HEAD CI):
+the mathematically defined two-step Gaussian factor
+\`exp(-λ(x-a)^2) exp(-λ(b-x)^2)\` is shown to be integrable
+in the intermediate real coordinate \`x\` for all complex parameters
+with \`Re λ > 0\`. Its exact Gaussian integral is
+
+\[
+\int_{\mathbb R}e^{-\lambda((x-a)^2+(b-x)^2)}\,dx
+=\left(\frac{\pi}{2\lambda}\right)^{1/2}
+e^{-\lambda(b-a)^2/2},\qquad\operatorname{Re}\lambda>0.
+\]
+
+The square-root is Mathlib's principal complex half-power.
+The identity is based on Mathlib's theorem \`integral_cexp_quadratic\`;
+the polynomial reduction, positive damping, integrability, exact
+integral, endpoint symmetry and positive-real specialization are
+included in the formal statement/proof chain. This is a **genuine
+finite-dimensional Bochner integral** at positive damping, unlike
+a mere equality of classical action phases.
+
+**Not established:** existence of an infinite-dimensional Feynman path
+integral; \`Re λ = 0\` real-time oscillatory boundary; limit as damping
+tends to zero; propagation on general curved surfaces; global time-sliced
+semigroup; or equality for arbitrary prescribed endpoint pairs.
+Those are the subsequent analytic obligations of Theorem 5.6, and
+should not be inferred from the present Gaussian calculation.
+
+No changes to earlier theorems or article text. All previous 16
+Lean targets are preserved and the new module appended to Lake and
+the exact-HEAD GitHub Actions/axiom audit. PR/CI will determine kernel
+verification; do not mark certified before green results.
+
+---
+
 # Phase 8 — 3 December 2026: explicit free-kernel Borsuk–Ulam and normalization-invariant bisection (candidate)
 
 The new `FreeKernelAntipodal.lean` module adds seven candidate exact statements,
