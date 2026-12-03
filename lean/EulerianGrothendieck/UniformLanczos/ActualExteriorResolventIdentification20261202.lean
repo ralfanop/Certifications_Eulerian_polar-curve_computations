@@ -16,8 +16,8 @@ open UniformLanczos.ExteriorEntryLocalization20261202
 namespace UniformLanczos.ActualExteriorResolventIdentification20261202
 
 theorem partial_pointwise (z : ℂ) (N : ℕ) (x : supportInterval) :
-    partial z N x=∑ n ∈ range N,z⁻¹*(((x:ℝ):ℂ)/z)^n := by
-  unfold partial
+    partialSumMap z N x=∑ n ∈ range N,z⁻¹*(((x:ℝ):ℂ)/z)^n := by
+  unfold partialSumMap
   simp only [ContinuousMap.sum_apply,ContinuousMap.smul_apply,ContinuousMap.pow_apply,
     smul_eq_mul,coordinate,ContinuousMap.coe_mk]
   apply Finset.sum_congr rfl
@@ -33,10 +33,10 @@ theorem uniform_entry_remainder (M : ℕ) [Fact (4≤M)] (z : ℂ) (hz : 1/2 < �
     ‖entry M (exterior z hz) i j - ∑ n ∈ range N,term M z i j n‖ ≤
       (‖z‖-1/2)⁻¹*((1/2:ℝ)/‖z‖)^N := by
   rw [← partial_entry M z N i j]
-  apply (entry_difference_bound M (exterior z hz) (partial z N) i j).trans
+  apply (entry_difference_bound M (exterior z hz) (partialSumMap z N) i j).trans
   apply (ContinuousMap.norm_le _ (by positivity)).2
   intro x
-  change ‖(z-((x:ℝ):ℂ))⁻¹-partial z N x‖≤_
+  change ‖(z-((x:ℝ):ℂ))⁻¹-partialSumMap z N x‖≤_
   rw [partial_pointwise]
   exact uniform_scalar_remainder z hz N x
 
