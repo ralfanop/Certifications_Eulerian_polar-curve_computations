@@ -40,6 +40,39 @@ both conclude successfully; do not mark kernel-certified in advance.
 
 ---
 
+# Phase 11 — 3 December 2026: spectral L² dominated-convergence core (candidate)
+
+New module `FeynmanStrongL2Dominated.lean`: 3 Lean theorem declarations.
+It proves the numerical domination `|z|² ρ ≤ 4ρ` when `|z| ≤ 2`
+and `ρ ≥ 0`, the dominated-convergence theorem for a measurable
+sequence of complex spectral errors on the **full real line** weighted by
+an integrable nonnegative density, and its specialization to
+`ρ(ξ)=|g(ξ)|²` for a square-integrable Fourier-space vector.
+Unlike finite-measure convergence lemmas, this uses the integral
+`MeasureTheory.tendsto_integral_of_dominated_convergence` directly.
+
+The exact identity needed in the free case is
+```
+∫ ‖m_n(ξ)-m_0(ξ)‖² ‖𝓕 f(ξ)‖² dξ → 0.
+```
+The new module verifies the **dominated-convergence component** under
+explicit measurability, uniform bound and pointwise-limit hypotheses.
+It does not yet instantiate these hypotheses with the concrete Feynman
+multiplier, nor identify the integral with the norm of a constructed
+`Lp ℂ 2` operator. Those must be supplied before claiming the actual
+strong-`L²` convergence theorem as kernel-certified.
+
+The literature includes Grafakos, *Classical Fourier Analysis*,
+Plancherel and multipliers; Reed–Simon I/II, Hilbert space and
+self-adjointness; and Johnson–Lapidus, Chapters 11–13.
+
+A separate focused CI enforces exact 3-declaration standard-axiom audit
+on its HEAD. Previous 17 Lake targets remain preserved. The new
+target is independently compilable even while the Gaussian module
+in `main` awaits PR #1003 repair.
+
+---
+
 # Phase 9 — 3 December 2026: complex Gaussian finite time slice (§5.6 candidate)
 
 New \`FeynmanGaussianSlice.lean\` module (8 declarations, candidate until exact-HEAD CI):
