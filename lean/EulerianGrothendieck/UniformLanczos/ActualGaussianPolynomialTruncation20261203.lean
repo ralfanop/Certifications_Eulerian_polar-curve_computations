@@ -18,7 +18,8 @@ theorem phase_degree_bound (s z : ℝ) (N : ℕ) :
     intro j hj
     exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by have := mem_range.mp hj; omega)
   have hc : (C ((phasePolynomial s z (N+1)).coeff 0)).natDegree≤0 := by simp
-  simpa only [max_zero_right] using Polynomial.natDegree_sub_le_of_le hp hc
+  exact (Polynomial.natDegree_sub_le_of_le hp hc).trans
+    (max_le le_rfl (Nat.zero_le N))
 
 theorem exponential_degree_bound (s z : ℝ) (N L : ℕ) :
     (exponentialPolynomial s z (N+1) L).natDegree≤N*L := by
