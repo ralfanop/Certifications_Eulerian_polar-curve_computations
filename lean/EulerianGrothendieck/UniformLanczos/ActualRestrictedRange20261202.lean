@@ -91,15 +91,17 @@ theorem direct_first_tail_bound (M k : ℕ) (hM : 4≤M)
         mul_le_mul_of_nonneg_left hg' (sq_nonneg _)
       _ = (gM M (1/4)*p x^2)*Real.exp (-K*(M:ℝ)) := by ring
       _ ≤ U := mul_le_mul_of_nonneg_right hq (Real.exp_pos _).le
+  have hconst : Continuous (fun _ : ℝ => U) := continuous_const
   have hright : (∫ x in s..(1/2:ℝ),p x^2*gM M x)≤(1/2-s)*U := by
-    have h := intervalIntegral.integral_mono_on hsb.le
+    have h := intervalIntegral.integral_mono_on (μ := volume) (g := fun _ : ℝ => U) hsb.le
       (((hp.pow 2).mul hg).intervalIntegrable s (1/2))
-      (continuous_const.intervalIntegrable s (1/2)) hb
+      (hconst.intervalIntegrable s (1/2)) hb
     simpa only [intervalIntegral.integral_const,smul_eq_mul] using h
   have hleft : (∫ x in -(1/2:ℝ)..-s,p x^2*gM M x)≤(1/2-s)*U := by
-    have h := intervalIntegral.integral_mono_on (show -(1/2:ℝ)≤-s by linarith)
+    have h := intervalIntegral.integral_mono_on (μ := volume) (g := fun _ : ℝ => U)
+      (show -(1/2:ℝ)≤-s by linarith)
       (((hp.pow 2).mul hg).intervalIntegrable (-(1/2:ℝ)) (-s))
-      (continuous_const.intervalIntegrable (-(1/2:ℝ)) (-s))
+      (hconst.intervalIntegrable (-(1/2:ℝ)) (-s))
       (fun x hx => by
         have hn : -x∈Icc s (1/2:ℝ) := ⟨by linarith [hx.2],by linarith [hx.1]⟩
         rw [← heven x]
