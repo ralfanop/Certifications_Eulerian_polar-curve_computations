@@ -36,7 +36,7 @@ jobs:
           log=Path('/tmp/m15-octant-golden.log').read_text()
           assert not re.search(r'\b(sorry|sorryAx|admit|native_decide|unsafe)\b|^\s*axiom\s',src,re.M)
           names=re.findall(r'^#print axioms\s+(\S+)\s*$',src,re.M)
-          assert len(names)==17 and len(set(names))==14
+          assert len(names)==17 and len(set(names))==17, (len(names),len(set(names)))
           for name in names:
               m=re.search(re.escape("'"+name+"'")+r' depends on axioms: \[([^\]]*)\]',log,re.S)
               if m:
