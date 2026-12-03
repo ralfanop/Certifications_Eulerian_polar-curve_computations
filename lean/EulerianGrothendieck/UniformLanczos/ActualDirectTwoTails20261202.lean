@@ -21,7 +21,10 @@ theorem direct_first_exponential {t₁ t₂ : ℝ} (ht₁ : 0<t₁) (ht₂ : t�
   let K := t₂*Real.log 4096+Real.log 8+1
   have hlog : 0≤Real.log (4096:ℝ) := Real.log_nonneg (by norm_num)
   have hlog8 : 0≤Real.log (8:ℝ) := Real.log_nonneg (by norm_num)
-  have hK : 0≤K := by dsimp [K]; positivity
+  have ht₂0 : 0 ≤ t₂ := ht₁.le.trans ht₂
+  have hK : 0≤K := by
+    dsimp [K]
+    linarith [mul_nonneg ht₂0 hlog]
   obtain ⟨s,hs,hsb,H,hH,h⟩ := arbitrary_density_ratio K hK
   refine ⟨s,1,by linarith,hsb,by norm_num,H,hH,?_⟩
   intro M k hM hk hM4
@@ -30,7 +33,7 @@ theorem direct_first_exponential {t₁ t₂ : ℝ} (ht₁ : 0<t₁) (ht₂ : t�
   have hk' := (div_le_iff₀ hm).mp hk.2
   apply (direct_first_tail_bound M k hM4 hs hsb (h M hM)).trans
   have hp : (4096:ℝ)^k=Real.exp ((k:ℝ)*Real.log 4096) := by
-    rw [Real.exp_mul,Real.exp_log (by norm_num : 0<(4096:ℝ)),Real.rpow_natCast]
+    rw [mul_comm (k:ℝ),Real.exp_mul,Real.exp_log (by norm_num : 0<(4096:ℝ)),Real.rpow_natCast]
   rw [hp,← Real.exp_log (by norm_num : 0<(8:ℝ)),← Real.exp_add,← Real.exp_add]
   apply Real.exp_le_exp.mpr
   dsimp [K]
