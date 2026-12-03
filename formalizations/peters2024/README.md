@@ -18,7 +18,7 @@ parameters tending to zero inherits the same pointwise limit.
 The formal real-time boundary is \`freeRealTimeKernel t x\`, defined
 as \`freeDampedKernel 0 t x\` to avoid branch discrepancies.
 This corresponds to the standard free Schrödinger kernel at
-\`m = ℏ = 1/2\` (principal complex power).
+\`ℏ = 1, m = 1/2\` (principal complex power).
 A second pair of lemmas treats pointwise convergence of the
 complex-time Fourier multiplier
 \`exp(-(ε+it) ξ²)\`.
