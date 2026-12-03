@@ -1,9 +1,7 @@
 name: "M15 §11.10: Bounded bilateral resolvent and spectral distance"
+# The automatic PR audit is now performed by m15-graph-compact-gap-20261203.yml.
+# Retain this independent workflow for manually requested diagnostic runs.
 on:
-  pull_request:
-    paths:
-      - 'lean/Manuscript15/PeriodicGraphBoundedResolvent20261203.lean'
-      - '.github/workflows/m15-graph-bounded-resolvent-20261203.yml'
   workflow_dispatch:
 permissions:
   contents: read
