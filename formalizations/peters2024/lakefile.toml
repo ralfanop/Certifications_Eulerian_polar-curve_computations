@@ -1,6 +1,6 @@
 name = "Peters2024Audit"
 version = "0.2.0"
-defaultTargets = ["Peters2024", "BorsukCore", "BorsukBridge", "BisectionRepairs", "HomotopyRealization", "WoodhouseContinuity", "SurfaceHomotopy", "FeynmanKernelContinuity", "PetersApplications", "BorsukUlamTwo", "PetersApplicationsDim2", "WoodhouseIncidence", "WoodhouseJadczyk", "JadczykNullGeodesic", "Peters56_65Repairs", "FreeKernelAntipodal", "FeynmanGaussianSlice"]
+defaultTargets = ["Peters2024", "BorsukCore", "BorsukBridge", "BisectionRepairs", "HomotopyRealization", "WoodhouseContinuity", "SurfaceHomotopy", "FeynmanKernelContinuity", "PetersApplications", "BorsukUlamTwo", "PetersApplicationsDim2", "WoodhouseIncidence", "WoodhouseJadczyk", "JadczykNullGeodesic", "Peters56_65Repairs", "FreeKernelAntipodal", "FeynmanGaussianSlice", "FeynmanOscillatoryBoundary"]
 
 [[require]]
 name = "mathlib"
@@ -63,3 +63,6 @@ name = "FreeKernelAntipodal"
 
 [[lean_lib]]
 name = "FeynmanGaussianSlice"
+
+[[lean_lib]]
+name = "FeynmanOscillatoryBoundary"
