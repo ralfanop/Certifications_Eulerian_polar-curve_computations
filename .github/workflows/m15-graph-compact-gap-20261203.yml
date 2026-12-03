@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Install pinned toolchain and compile shared dependencies
+      - name: Install pinned toolchain and Mathlib cache
         working-directory: lean
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -34,6 +34,19 @@ jobs:
           lake update
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
           lake exe cache get
+      - name: Restore previously compiled exact dependency chain
+        id: deps
+        uses: actions/cache/restore@v4
+        with:
+          path: lean/.lake/build/lib/lean/Manuscript15
+          key: ${{ runner.os }}-m15-graph-deps-v1-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/Manuscript15/PeriodicFourierMultiplier20261201.lean', 'lean/Manuscript15/PeriodicFourierSobolev20261201.lean', 'lean/Manuscript15/PeriodicFourierDerivative20261202.lean', 'lean/Manuscript15/ReducedScalarCoercivity20261201.lean', 'lean/Manuscript15/ReducedScalarIntegratedForm20261201.lean', 'lean/Manuscript15/ReducedScalarNormEquivalence20261201.lean', 'lean/Manuscript15/PeriodicWeightedEnergy20261202.lean', 'lean/Manuscript15/PeriodicPhysicalNorm20261202.lean', 'lean/Manuscript15/PeriodicWeightedCoercivity20261202.lean', 'lean/Manuscript15/PeriodicWeightedInner20261202.lean', 'lean/Manuscript15/PeriodicWeightedForm20261202.lean', 'lean/Manuscript15/PeriodicWeightedPivot20261202.lean', 'lean/Manuscript15/PeriodicPivotHilbert20261202.lean', 'lean/Manuscript15/PeriodicWeightedHilbert20261202.lean', 'lean/Manuscript15/PeriodicFourierDenseRange20261202.lean', 'lean/Manuscript15/PeriodicWeightedEmbedding20261202.lean', 'lean/Manuscript15/PeriodicWeightedPivotEmbedding20261202.lean', 'lean/Manuscript15/CoerciveFormGraph20261201.lean', 'lean/Manuscript15/CoerciveCompactSpectrum20261201.lean', 'lean/Manuscript15/PeriodicWeightedRealization20261202.lean', 'lean/Manuscript15/PeriodicWeightedPositiveSpectrum20261202.lean', 'lean/Manuscript15/PeriodicWeightedSpectralOrthogonality20261202.lean', 'lean/Manuscript15/PeriodicGraphEigenspace20261202.lean', 'lean/Manuscript15/PeriodicGraphSpectralComplete20261202.lean', 'lean/Manuscript15/PeriodicGraphMultiplicity20261202.lean', 'lean/Manuscript15/PeriodicGraphEigenTests20261202.lean', 'lean/Manuscript15/PeriodicGraphBasisVectors20261202.lean', 'lean/Manuscript15/PeriodicGraphHilbertBasis20261202.lean', 'lean/Manuscript15/PeriodicGraphSpectralCoordinates20261202.lean', 'lean/Manuscript15/PeriodicGraphSpectralDomain20261202.lean', 'lean/Manuscript15/PeriodicGraphSpectralExpansion20261202.lean', 'lean/Manuscript15/PeriodicGraphSpectralResolvent20261202.lean', 'lean/Manuscript15/PeriodicGraphResolventExistence20261203.lean') }}
+      - name: Compile exact dependency chain on cache miss
+        if: steps.deps.outputs.cache-hit != 'true'
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          mkdir -p /tmp/m15-graph-compact-gap-20261203
           mkdir -p .lake/build/lib/lean/Manuscript15
           for module in \
             PeriodicFourierMultiplier20261201 \
@@ -74,13 +87,24 @@ jobs:
             lake env lean -M16768 -o ".lake/build/lib/lean/Manuscript15/${module}.olean" "Manuscript15/${module}.lean" 2>&1 | tee -a /tmp/m15-graph-compact-gap-20261203/dependencies.log
             echo '::endgroup::'
           done
+      - name: Preserve dependency chain before specialist elaboration
+        if: steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: lean/.lake/build/lib/lean/Manuscript15
+          key: ${{ steps.deps.outputs.cache-primary-key }}
+      - name: Upload dependency build evidence before specialist checks
+        uses: actions/upload-artifact@v4
+        with:
+          name: m15-graph-dependency-evidence
+          path: /tmp/m15-graph-compact-gap-20261203/
       - name: Uniform separation from compact inverse (8 declarations)
         working-directory: lean
         run: |
           set -euo pipefail
           export PATH="$HOME/.elan/bin:$PATH"
           mkdir -p /tmp/m15-graph-compact-gap-20261203
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphCompactGap20261203.olean Manuscript15/PeriodicGraphCompactGap20261203.lean 2>&1 | tee /tmp/m15-graph-compact-gap-20261203/lean.log
+          timeout --signal=TERM --kill-after=30s 12m stdbuf -oL -eL lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphCompactGap20261203.olean Manuscript15/PeriodicGraphCompactGap20261203.lean 2>&1 | tee /tmp/m15-graph-compact-gap-20261203/lean.log
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -104,7 +128,7 @@ jobs:
           set -euo pipefail
           export PATH="$HOME/.elan/bin:$PATH"
           mkdir -p /tmp/m15-graph-bounded-resolvent-20261203
-          lake env lean -M16768 Manuscript15/PeriodicGraphBoundedResolvent20261203.lean 2>&1 | tee /tmp/m15-graph-bounded-resolvent-20261203/lean.log
+          timeout --signal=TERM --kill-after=30s 12m stdbuf -oL -eL lake env lean -M16768 Manuscript15/PeriodicGraphBoundedResolvent20261203.lean 2>&1 | tee /tmp/m15-graph-bounded-resolvent-20261203/lean.log
           python3 - <<'PY'
           import re
           from pathlib import Path
