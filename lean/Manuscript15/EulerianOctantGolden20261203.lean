@@ -105,7 +105,7 @@ theorem catalan_term (w : ℂ) (m : ℕ) :
       (Nat.choose (2*m) m : ℂ)/(4:ℂ)^m*w^(2*m) := by
   rw [even_multiplier]
   have hc : (-1:ℂ)^m/(16:ℂ)^m * (-4:ℂ)^m = 1/(4:ℂ)^m := by
-    rw [← div_pow,← mul_pow,← div_pow]
+    rw [← div_pow, ← mul_pow, one_div, ← inv_pow]
     congr 1
     norm_num
   calc
