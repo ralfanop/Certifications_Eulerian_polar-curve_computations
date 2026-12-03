@@ -33,6 +33,8 @@ theorem normalized_coeff_stable (s : ℝ) (N K L T r j : ℕ)
     unfold weightedCoeff
     rw [actual_jet_independent s z (N+1) (K+1) L T j (by omega) hj hL]
   have hi := congrArg (fun f : ℝ → ℂ => ∫ z : ℝ,f z) he
+  change (∫ z : ℝ, weightedCoeff s K (L+T) r j z) =
+    (∫ z : ℝ, weightedCoeff s N L r j z) at hi
   rw [weighted_coefficient_integral,weighted_coefficient_integral] at hi
   have hpos : 0<Real.sqrt (2*Real.pi/κ 2 s) := by
     exact Real.sqrt_pos.mpr (div_pos (by positivity) (κ_two_pos s))
@@ -62,7 +64,8 @@ theorem odd_jet (s : ℝ) (N L K : ℕ) (e : ℂ) :
     rw [show 2*(K+1)=2*K+1+1 by omega,Finset.sum_range_succ,Finset.sum_range_succ,ih,
       Finset.sum_range_succ]
     have h : Odd (1+2*K) := ⟨K,by omega⟩
-    rw [normalized_coefficient_parity s N L 1 (2*K) h,zero_mul,add_zero,pow_succ,pow_mul]
+    rw [normalized_coefficient_parity s N L 1 (2*K) h,zero_mul,add_zero]
+    rw [pow_succ e (2*K),pow_mul e 2 K]
     ring
 
 end EulerianBridge.Saddle.ActualGaussianExactTruncation20261203
