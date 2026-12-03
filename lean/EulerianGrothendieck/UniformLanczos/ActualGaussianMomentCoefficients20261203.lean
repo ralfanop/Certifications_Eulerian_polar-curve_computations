@@ -83,7 +83,7 @@ theorem weighted_coeff_sum (s z : ℝ) (N L r j : ℕ) :
 
 theorem weighted_coefficient_integrable (s : ℝ) (N L r j : ℕ) :
     Integrable (weightedCoeff s N L r j) := by
-  have he : weightedCoeff s N L r j = fun z =>
+  have he : weightedCoeff s N L r j = fun z : ℝ =>
       ∑ m ∈ range L, ((m.factorial:ℂ)⁻¹*((rawPhase s N)^m).coeff j)*
         (((z:ℂ)*I)^(r+j+2*m)*(Real.exp (-(κ 2 s*z^2)/2):ℂ)) := by
     funext z
