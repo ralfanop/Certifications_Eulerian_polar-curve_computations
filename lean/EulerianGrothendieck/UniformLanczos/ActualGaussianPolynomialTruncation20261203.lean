@@ -12,12 +12,13 @@ namespace EulerianBridge.Saddle.ActualGaussianPolynomialTruncation20261203
 theorem phase_degree_bound (s z : ℝ) (N : ℕ) :
     (phasePerturbation s z (N+1)).natDegree≤N := by
   unfold phasePerturbation
-  apply Polynomial.natDegree_sub_le_of_le
-  · unfold phasePolynomial
+  have hp : (phasePolynomial s z (N+1)).natDegree≤N := by
+    unfold phasePolynomial
     apply Polynomial.natDegree_sum_le_of_forall_le
     intro j hj
     exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by have := mem_range.mp hj; omega)
-  · simp
+  have hc : (C ((phasePolynomial s z (N+1)).coeff 0)).natDegree≤0 := by simp
+  simpa only [max_zero_right] using Polynomial.natDegree_sub_le_of_le hp hc
 
 theorem exponential_degree_bound (s z : ℝ) (N L : ℕ) :
     (exponentialPolynomial s z (N+1) L).natDegree≤N*L := by
