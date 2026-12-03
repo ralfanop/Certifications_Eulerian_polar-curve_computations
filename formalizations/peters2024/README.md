@@ -1,3 +1,27 @@
+# Phase 8 — 3 December 2026: explicit free-kernel Borsuk–Ulam and normalization-invariant bisection (candidate)
+
+The new `FreeKernelAntipodal.lean` module adds seven candidate exact statements,
+pending exact-HEAD Lean 4 and standard-axiom CI. It defines
+`freeModelKernel A m T a b = A(T) * exp(i S_T(a,b))`, for a scalar
+prefactor independent of endpoints, with (S_T=m(b-a)^2/(2T)).
+It proves reflection symmetry about the endpoint, equal values at
+an explicit non-antipodal pair, continuity in the initial position,
+and an antipodal equality when initial positions are continuously
+parameterized by the 2-sphere. This last result invokes the independently
+verified Mathlib-only `borsukUlam_two`.
+
+For §6.5 the module proves exact bisection of a complex cumulative
+function is invariant under multiplication by any nonzero complex scalar,
+including `i`. Thus the already certified identity
+`Phi_Peters = i Phi_Woodhouse` changes the phase convention but
+cannot restore an invalid general complex bisection.
+
+The full quantum Feynman propagator, convergence of path-integral
+approximants, and the unrestricted printed complex bisection statement
+remain unproved. This module makes no physical transmission claims.
+
+---
+
 # Phase 7 — 3 December 2026: exact conditional models for §§5.6 and 6.5 (candidate)
 
 Pull request: branch \`peters2024-freephase-bisection-20261203\`.
