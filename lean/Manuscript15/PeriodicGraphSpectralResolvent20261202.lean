@@ -41,7 +41,12 @@ theorem shifted_resolvent_expansion (b : Background T) (z : ℂ) (u f : PivotSpa
   have he : ∀ i : EigenIndex b, coeff b f i/(eigenvalue b i-z) = coeff b u i := by
     intro i
     rw [shifted_coordinates b z u f h i,mul_comm, mul_div_cancel_right₀ _ (sub_ne_zero.mpr (hz i))]
-  simpa only [he,coeff] using (graphBasis b).hasSum_repr u
+  have hfun : (fun i : EigenIndex b => (coeff b f i / (eigenvalue b i - z)) • graphBasis b i) =
+      (fun i : EigenIndex b => coeff b u i • graphBasis b i) := by
+    funext i
+    rw [he i]
+  rw [hfun]
+  exact (graphBasis b).hasSum_repr u
 theorem shifted_resolvent_unique (b : Background T) (z : ℂ) (u v f : PivotSpace b)
     (hu : weightedGraph b u (f+z • u)) (hv : weightedGraph b v (f+z • v))
     (hz : ∀ i : EigenIndex b, eigenvalue b i ≠ z) : u=v :=
