@@ -1,8 +1,11 @@
-name: "M15 §11.10: Uniform separation from compact inverse"
+name: "M15 §11.10: Compact gap and bilateral resolvent — shared build"
 on:
   pull_request:
     paths:
       - 'lean/Manuscript15/PeriodicGraphCompactGap20261203.lean'
+      - 'lean/Manuscript15/PeriodicGraphBoundedResolvent20261203.lean'
+      - 'lean/Manuscript15/PeriodicGraphResolventExistence20261203.lean'
+      - '.github/workflows/m15-graph-bounded-resolvent-20261203.yml'
       - '.github/workflows/m15-graph-compact-gap-20261203.yml'
   workflow_dispatch:
 permissions:
@@ -10,12 +13,12 @@ permissions:
 jobs:
   kernel:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Compile and inspect transitive axioms
+      - name: Install pinned toolchain and compile shared dependencies
         working-directory: lean
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -32,39 +35,52 @@ jobs:
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
           lake exe cache get
           mkdir -p .lake/build/lib/lean/Manuscript15
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicFourierMultiplier20261201.olean Manuscript15/PeriodicFourierMultiplier20261201.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicFourierSobolev20261201.olean Manuscript15/PeriodicFourierSobolev20261201.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicFourierDerivative20261202.olean Manuscript15/PeriodicFourierDerivative20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/ReducedScalarCoercivity20261201.olean Manuscript15/ReducedScalarCoercivity20261201.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/ReducedScalarIntegratedForm20261201.olean Manuscript15/ReducedScalarIntegratedForm20261201.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/ReducedScalarNormEquivalence20261201.olean Manuscript15/ReducedScalarNormEquivalence20261201.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedEnergy20261202.olean Manuscript15/PeriodicWeightedEnergy20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicPhysicalNorm20261202.olean Manuscript15/PeriodicPhysicalNorm20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedCoercivity20261202.olean Manuscript15/PeriodicWeightedCoercivity20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedInner20261202.olean Manuscript15/PeriodicWeightedInner20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedForm20261202.olean Manuscript15/PeriodicWeightedForm20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedPivot20261202.olean Manuscript15/PeriodicWeightedPivot20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicPivotHilbert20261202.olean Manuscript15/PeriodicPivotHilbert20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedHilbert20261202.olean Manuscript15/PeriodicWeightedHilbert20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicFourierDenseRange20261202.olean Manuscript15/PeriodicFourierDenseRange20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedEmbedding20261202.olean Manuscript15/PeriodicWeightedEmbedding20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedPivotEmbedding20261202.olean Manuscript15/PeriodicWeightedPivotEmbedding20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/CoerciveFormGraph20261201.olean Manuscript15/CoerciveFormGraph20261201.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/CoerciveCompactSpectrum20261201.olean Manuscript15/CoerciveCompactSpectrum20261201.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedRealization20261202.olean Manuscript15/PeriodicWeightedRealization20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedPositiveSpectrum20261202.olean Manuscript15/PeriodicWeightedPositiveSpectrum20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicWeightedSpectralOrthogonality20261202.olean Manuscript15/PeriodicWeightedSpectralOrthogonality20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphEigenspace20261202.olean Manuscript15/PeriodicGraphEigenspace20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphSpectralComplete20261202.olean Manuscript15/PeriodicGraphSpectralComplete20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphMultiplicity20261202.olean Manuscript15/PeriodicGraphMultiplicity20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphEigenTests20261202.olean Manuscript15/PeriodicGraphEigenTests20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphBasisVectors20261202.olean Manuscript15/PeriodicGraphBasisVectors20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphHilbertBasis20261202.olean Manuscript15/PeriodicGraphHilbertBasis20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphSpectralCoordinates20261202.olean Manuscript15/PeriodicGraphSpectralCoordinates20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphSpectralDomain20261202.olean Manuscript15/PeriodicGraphSpectralDomain20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphSpectralExpansion20261202.olean Manuscript15/PeriodicGraphSpectralExpansion20261202.lean
-          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphSpectralResolvent20261202.olean Manuscript15/PeriodicGraphSpectralResolvent20261202.lean
-          lake env lean -M16768 Manuscript15/PeriodicGraphCompactGap20261203.lean 2>&1 | tee /tmp/m15-graph-compact-gap-20261203/lean.log
+          for module in \
+            PeriodicFourierMultiplier20261201 \
+            PeriodicFourierSobolev20261201 \
+            PeriodicFourierDerivative20261202 \
+            ReducedScalarCoercivity20261201 \
+            ReducedScalarIntegratedForm20261201 \
+            ReducedScalarNormEquivalence20261201 \
+            PeriodicWeightedEnergy20261202 \
+            PeriodicPhysicalNorm20261202 \
+            PeriodicWeightedCoercivity20261202 \
+            PeriodicWeightedInner20261202 \
+            PeriodicWeightedForm20261202 \
+            PeriodicWeightedPivot20261202 \
+            PeriodicPivotHilbert20261202 \
+            PeriodicWeightedHilbert20261202 \
+            PeriodicFourierDenseRange20261202 \
+            PeriodicWeightedEmbedding20261202 \
+            PeriodicWeightedPivotEmbedding20261202 \
+            CoerciveFormGraph20261201 \
+            CoerciveCompactSpectrum20261201 \
+            PeriodicWeightedRealization20261202 \
+            PeriodicWeightedPositiveSpectrum20261202 \
+            PeriodicWeightedSpectralOrthogonality20261202 \
+            PeriodicGraphEigenspace20261202 \
+            PeriodicGraphSpectralComplete20261202 \
+            PeriodicGraphMultiplicity20261202 \
+            PeriodicGraphEigenTests20261202 \
+            PeriodicGraphBasisVectors20261202 \
+            PeriodicGraphHilbertBasis20261202 \
+            PeriodicGraphSpectralCoordinates20261202 \
+            PeriodicGraphSpectralDomain20261202 \
+            PeriodicGraphSpectralExpansion20261202 \
+            PeriodicGraphSpectralResolvent20261202 \
+            PeriodicGraphResolventExistence20261203
+          do
+            echo "::group::Compile ${module} ($(date -u +%FT%TZ))"
+            lake env lean -M16768 -o ".lake/build/lib/lean/Manuscript15/${module}.olean" "Manuscript15/${module}.lean" 2>&1 | tee -a /tmp/m15-graph-compact-gap-20261203/dependencies.log
+            echo '::endgroup::'
+          done
+      - name: Uniform separation from compact inverse (8 declarations)
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          mkdir -p /tmp/m15-graph-compact-gap-20261203
+          lake env lean -M16768 -o .lake/build/lib/lean/Manuscript15/PeriodicGraphCompactGap20261203.olean Manuscript15/PeriodicGraphCompactGap20261203.lean 2>&1 | tee /tmp/m15-graph-compact-gap-20261203/lean.log
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -82,8 +98,34 @@ jobs:
                   assert "'"+name+"' does not depend on any axioms" in log,name
           print('M15: 8 exact statements compiled and axiom-audited')
           PY
+      - name: Bounded bilateral resolvent and spectral distance (11 declarations)
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          mkdir -p /tmp/m15-graph-bounded-resolvent-20261203
+          lake env lean -M16768 Manuscript15/PeriodicGraphBoundedResolvent20261203.lean 2>&1 | tee /tmp/m15-graph-bounded-resolvent-20261203/lean.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          src=Path('Manuscript15/PeriodicGraphBoundedResolvent20261203.lean').read_text()
+          log=Path('/tmp/m15-graph-bounded-resolvent-20261203/lean.log').read_text()
+          assert not re.search(r'\b(sorry|sorryAx|admit|native_decide|unsafe)\b|^\s*axiom\s',src,re.M)
+          assert not re.search(r'sorryAx|Lean.ofReduceBool|error:',log)
+          names=re.findall(r'^#print axioms\s+(\S+)\s*$',src,re.M)
+          assert len(names)==11 and len(set(names))==11
+          for name in names:
+              m=re.search(re.escape("'"+name+"'")+r' depends on axioms: \[([^\]]*)\]',log,re.S)
+              if m:
+                  assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},(name,m.group(1))
+              else:
+                  assert "'"+name+"' does not depend on any axioms" in log,name
+          print('M15: 11 exact statements compiled and axiom-audited')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: m15-graph-compact-gap-20261203-audit
-          path: /tmp/m15-graph-compact-gap-20261203/
+          name: m15-graph-compact-gap-bilateral-audit
+          path: |
+            /tmp/m15-graph-compact-gap-20261203/
+            /tmp/m15-graph-bounded-resolvent-20261203/
