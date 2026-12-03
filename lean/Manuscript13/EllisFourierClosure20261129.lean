@@ -292,7 +292,7 @@ theorem actual_sinc_complex_positive {ι : Type*} (s : Finset ι) (c : ι → �
     intro j hj
     have hc : (∫ u : ℝ, (potential a u : ℂ) * (sinc (u*(p i-p j)) : ℂ)) =
         Complex.ofReal (∫ u : ℝ, (potential a u * sinc (u*(p i-p j)) : ℝ)) := by
-      simp_rw [← Complex.ofReal_mul] <;> exact Complex.ofReal_integral.symm
+      simp only [← Complex.ofReal_mul, MeasureTheory.integral_ofReal]
     exact congrArg (fun z : ℂ => star (c i)*c j*z)
       (hc.trans (congrArg Complex.ofReal (he (p i-p j))))
   rw [hs]
