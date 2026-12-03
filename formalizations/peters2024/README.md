@@ -1,3 +1,45 @@
+# Phase 10 — 3 December 2026: Abel boundary of normalized real-time free kernel (Lean candidate)
+
+Module: \`FeynmanOscillatoryBoundary.lean\`, with nine proof declarations.
+The free normalized one-dimensional Gaussian for complex time
+\`z_ε = ε + it\` is
+\[
+K_{\varepsilon,t}(x)=(4\pi z_\varepsilon)^{-1/2}
+\exp(-x^2/(4z_\varepsilon)).
+\]
+For every real \`x\` and \`t ≠ 0\`, the module proves \`ContinuousAt\`
+of \`ε ↦ K_{ε,t}(x)\` at \`ε = 0\`, and the corresponding limit
+along positive damping \`ε → 0+\`, using Mathlib's exact
+\`ContinuousAt.cpow\` on the complex slit plane.
+The complex normalization branch and nonzero-denominator assumptions
+are discharged explicitly. An arbitrary net/sequence of damping
+parameters tending to zero inherits the same pointwise limit.
+
+The formal real-time boundary is \`freeRealTimeKernel t x\`, defined
+as \`freeDampedKernel 0 t x\` to avoid branch discrepancies.
+This corresponds to the standard free Schrödinger kernel at
+\`m = ℏ = 1/2\` (principal complex power).
+A second pair of lemmas treats pointwise convergence of the
+complex-time Fourier multiplier
+\`exp(-(ε+it) ξ²)\`.
+
+Crucial scope distinction: this step proves **pointwise kernel and
+pointwise spectral-multiplier convergence only**. It does not prove
+strong \`L²\` convergence of the associated integral operators,
+an oscillatory Lebesgue integral, a Feynman path-space measure,
+or the curved-surface Theorem 5.6 as printed.
+A later step must establish the uniform multiplier bound,
+then dominated convergence on \`L²\` (or an alternative rigorous
+operator-topology argument). See Johnson–Lapidus, Chapters 11–13,
+especially §13.4, for convergence-vs-analytic-continuation distinctions.
+
+All earlier 17 Lean targets are preserved; the new 18th module is
+added to Lake, exact-HEAD base audit, and an independent focused
+exact-HEAD workflow. Candidate until the focused job and axiom audit
+both conclude successfully; do not mark kernel-certified in advance.
+
+---
+
 # Phase 9 — 3 December 2026: complex Gaussian finite time slice (§5.6 candidate)
 
 New \`FeynmanGaussianSlice.lean\` module (8 declarations, candidate until exact-HEAD CI):
