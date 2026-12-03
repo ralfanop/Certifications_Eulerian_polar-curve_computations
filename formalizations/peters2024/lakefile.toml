@@ -1,6 +1,6 @@
 name = "Peters2024Audit"
 version = "0.2.0"
-defaultTargets = ["Peters2024", "BorsukCore", "BorsukBridge", "BisectionRepairs", "HomotopyRealization", "WoodhouseContinuity", "SurfaceHomotopy", "FeynmanKernelContinuity", "PetersApplications", "BorsukUlamTwo", "PetersApplicationsDim2", "WoodhouseIncidence", "WoodhouseJadczyk", "JadczykNullGeodesic"]
+defaultTargets = ["Peters2024", "BorsukCore", "BorsukBridge", "BisectionRepairs", "HomotopyRealization", "WoodhouseContinuity", "SurfaceHomotopy", "FeynmanKernelContinuity", "PetersApplications", "BorsukUlamTwo", "PetersApplicationsDim2", "WoodhouseIncidence", "WoodhouseJadczyk", "JadczykNullGeodesic", "Peters56_65Repairs"]
 
 [[require]]
 name = "mathlib"
@@ -54,3 +54,6 @@ name = "WoodhouseJadczyk"
 
 [[lean_lib]]
 name = "JadczykNullGeodesic"
+
+[[lean_lib]]
+name = "Peters56_65Repairs"
