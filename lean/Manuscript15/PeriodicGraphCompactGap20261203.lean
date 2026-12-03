@@ -4,7 +4,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 noncomputable section
 open MeasureTheory AddCircle Module.End
 open scoped ENNReal InnerProductSpace ComplexConjugate
-set_option maxHeartbeats 2000000
+set_option maxHeartbeats 8000000
 namespace Manuscript15.PeriodicGraphCompactGap20261203
 open Manuscript15.PeriodicWeightedForm20261202
 open Manuscript15.PeriodicWeightedHilbert20261202
@@ -92,7 +92,7 @@ theorem compact_uniform_gap (b : Background T) (z : ℂ)
     nlinarith
   · have hn := reciprocal_notMem_spectrum b z h0 hz
     have hop : IsOpen (spectrum ℂ (weightedInverse b))ᶜ :=
-      (spectrum.isClosed (weightedInverse b)).isOpen_compl
+      (spectrum.isClosed (𝕜 := ℂ) (weightedInverse b)).isOpen_compl
     have hnh : (spectrum ℂ (weightedInverse b))ᶜ ∈ nhds z⁻¹ :=
       hop.mem_nhds hn
     have hc : ContinuousAt (fun w : ℂ => w⁻¹) z :=
