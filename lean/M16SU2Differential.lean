@@ -17,10 +17,12 @@ def Ccos (t : ℝ) : ℂ := (Real.cos t : ℂ)
 def Csin (t : ℝ) : ℂ := (Real.sin t : ℂ)
 
 theorem Ccos_deriv : HasDerivAt Ccos 0 0 := by
-  simpa [Ccos] using (Real.hasDerivAt_cos 0).ofReal_comp
+  change HasDerivAt (fun t : ℝ => (Real.cos t : ℂ)) 0 0
+  simpa only [Real.sin_zero,neg_zero,Complex.ofReal_zero] using (Real.hasDerivAt_cos 0).ofReal_comp
 
 theorem Csin_deriv : HasDerivAt Csin 1 0 := by
-  simpa [Csin] using (Real.hasDerivAt_sin 0).ofReal_comp
+  change HasDerivAt (fun t : ℝ => (Real.sin t : ℂ)) 1 0
+  simpa only [Real.cos_zero,Complex.ofReal_one] using (Real.hasDerivAt_sin 0).ofReal_comp
 
 def evalAt (z w : ℂ) : Poly →+* ℂ :=
   MvPolynomial.eval (fun i : Fin 2 => if i = 0 then z else w)
@@ -45,14 +47,18 @@ theorem secondVariable_zero (a b c : ℝ) (z w : ℂ) :
 theorem firstVariable_deriv (a b c : ℝ) (z w : ℂ) :
     HasDerivAt (firstVariable a b c z w)
       ((a:ℂ)*Complex.I*z + (-(b:ℂ)+(c:ℂ)*Complex.I)*w) 0 := by
-  simpa [firstVariable] using
+  change HasDerivAt ((fun t => Ccos t*z) +
+    (fun t => Csin t*((a:ℂ)*Complex.I*z + (-(b:ℂ)+(c:ℂ)*Complex.I)*w))) _ 0
+  simpa only [zero_mul,one_mul,zero_add] using
     (Ccos_deriv.mul_const z).add
       (Csin_deriv.mul_const ((a:ℂ)*Complex.I*z + (-(b:ℂ)+(c:ℂ)*Complex.I)*w))
 
 theorem secondVariable_deriv (a b c : ℝ) (z w : ℂ) :
     HasDerivAt (secondVariable a b c z w)
       (((b:ℂ)+(c:ℂ)*Complex.I)*z - (a:ℂ)*Complex.I*w) 0 := by
-  simpa [secondVariable] using
+  change HasDerivAt ((fun t => Ccos t*w) +
+    (fun t => Csin t*(((b:ℂ)+(c:ℂ)*Complex.I)*z - (a:ℂ)*Complex.I*w))) _ 0
+  simpa only [zero_mul,one_mul,zero_add] using
     (Ccos_deriv.mul_const w).add
       (Csin_deriv.mul_const (((b:ℂ)+(c:ℂ)*Complex.I)*z - (a:ℂ)*Complex.I*w))
 
@@ -61,14 +67,14 @@ theorem eval_first (a b c t : ℝ) (z w : ℂ) :
       firstVariable a b c z w t := by
   apply Complex.ext <;>
     simp [evalAt,linearVariable,Fin.sum_univ_two,rep,unitArc,firstVariable,
-      Ccos,Csin,Complex.mul_re,Complex.mul_im] <;> ring
+      Ccos,Csin,-Complex.ofReal_cos,-Complex.ofReal_sin,Complex.mul_re,Complex.mul_im] <;> ring
 
 theorem eval_second (a b c t : ℝ) (z w : ℂ) :
     evalAt z w (linearVariable (rep (unitArc a b c t)) 1) =
       secondVariable a b c z w t := by
   apply Complex.ext <;>
     simp [evalAt,linearVariable,Fin.sum_univ_two,rep,unitArc,secondVariable,
-      Ccos,Csin,Complex.mul_re,Complex.mul_im] <;> ring
+      Ccos,Csin,-Complex.ofReal_cos,-Complex.ofReal_sin,Complex.mul_re,Complex.mul_im] <;> ring
 
 theorem evaluate_global_action (a b c t : ℝ) (z w : ℂ) (r s : ℕ) :
     evalAt z w (substitution (rep (unitArc a b c t)) (binaryMonomial r s)) =
@@ -86,7 +92,12 @@ theorem monomial_arc_deriv (a b c : ℝ) (z w : ℂ) (r s : ℕ) :
   have h := ((firstVariable_deriv a b c z w).pow r).mul
     ((secondVariable_deriv a b c z w).pow s)
   simp only [Pi.pow_apply,firstVariable_zero,secondVariable_zero] at h
-  simpa only [evaluate_global_action,Pi.mul_apply,Pi.pow_apply] using h
+  have he : (fun t => evalAt z w (substitution (rep (unitArc a b c t)) (binaryMonomial r s))) =
+      firstVariable a b c z w ^ r * secondVariable a b c z w ^ s := by
+    funext t
+    exact evaluate_global_action a b c t z w r s
+  rw [he]
+  exact h
 
 /-- The three real SU(2) directions are the combinations iH, E-F,
 i(E+F) of the Chevalley generators on binary monomials. The
