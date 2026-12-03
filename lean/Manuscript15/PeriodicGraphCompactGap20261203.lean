@@ -80,6 +80,29 @@ theorem reciprocal_norm_le (b : Background T) (i : EigenIndex b) :
 
 #print axioms Manuscript15.PeriodicGraphCompactGap20261203.reciprocal_norm_le
 
+private theorem scalar_gap_zero (a C : ℝ) (ha : 0 < a) (hC : 0 ≤ C)
+    (h : a⁻¹ ≤ C) : 1/(C+1) ≤ a := by
+  have hm : 1 ≤ C*a := (div_le_iff₀ ha).1 (by simpa only [one_div] using h)
+  apply (div_le_iff₀ (show 0 < C+1 by linarith)).2
+  linarith only [hm, ha, show (C+1)*a = C*a+a by ring]
+
+private theorem inverse_gap_of_closed {S : Set ℂ} (hS : IsClosed S)
+    {z : ℂ} (hz : z ≠ 0) (h : z⁻¹ ∉ S) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ w : ℂ, w⁻¹ ∈ S → δ ≤ ‖w-z‖ := by
+  have hnh : Sᶜ ∈ nhds z⁻¹ := hS.isOpen_compl.mem_nhds h
+  have hc : ContinuousAt (fun w : ℂ => w⁻¹) z := continuousAt_inv₀ hz
+  have hp : (fun w : ℂ => w⁻¹) ⁻¹' Sᶜ ∈ nhds z := hc hnh
+  obtain ⟨δ,hδ,hball⟩ := Metric.mem_nhds_iff.mp hp
+  refine ⟨δ,hδ,?_⟩
+  intro w hw
+  apply le_of_not_gt
+  intro hlt
+  have hm : w ∈ Metric.ball z δ := by
+    rw [Metric.mem_ball,dist_eq_norm]
+    exact hlt
+  exact (hball hm) hw
+
+set_option maxHeartbeats 1000000 in
 /-- Compactness excludes all nonzero spectral points of the inverse other than
 eigenvalues. Closedness of its bounded-operator spectrum then gives a
 neighborhood of each reciprocal regular parameter. -/
@@ -88,33 +111,19 @@ theorem compact_uniform_gap (b : Background T) (z : ℂ)
     ∃ δ : ℝ, 0 < δ ∧ ∀ i : EigenIndex b, δ ≤ ‖eigenvalue b i-z‖ := by
   by_cases h0 : z=0
   · subst z
-    have hC : 0 < ‖weightedInverse b‖ + 1 := by positivity
-    refine ⟨1/(‖weightedInverse b‖+1),by positivity,?_⟩
+    refine ⟨1/(‖weightedInverse b‖+1), div_pos zero_lt_one
+      (add_pos_of_nonneg_of_pos (norm_nonneg _) zero_lt_one), ?_⟩
     intro i
     rw [sub_zero]
     have hn : 0 < ‖eigenvalue b i‖ := norm_pos_iff.mpr (eigenvalue_ne_zero b i)
-    have h := reciprocal_norm_le b i
-    rw [norm_inv,← one_div] at h
-    have hm := (div_le_iff₀ hn).1 h
-    apply (div_le_iff₀ hC).2
-    nlinarith
-  · have hn := reciprocal_notMem_spectrum b z h0 hz
-    have hop : IsOpen (spectrum ℂ (weightedInverse b))ᶜ :=
-      (spectrum.isClosed (𝕜 := ℂ) (weightedInverse b)).isOpen_compl
-    have hnh : (spectrum ℂ (weightedInverse b))ᶜ ∈ nhds z⁻¹ :=
-      hop.mem_nhds hn
-    have hc : ContinuousAt (fun w : ℂ => w⁻¹) z :=
-      continuousAt_inv₀ h0
-    have hp : (fun w : ℂ => w⁻¹) ⁻¹' (spectrum ℂ (weightedInverse b))ᶜ ∈ nhds z :=
-      hc hnh
-    obtain ⟨δ,hδ,hball⟩ := Metric.mem_nhds_iff.mp hp
-    refine ⟨δ,hδ,?_⟩
-    intro i
-    by_contra! hlt
-    have hm : eigenvalue b i ∈ Metric.ball z δ := by
-      rw [Metric.mem_ball,dist_eq_norm]
-      exact hlt
-    exact (hball hm) (reciprocal_mem_spectrum b i)
+    have h : ‖eigenvalue b i‖⁻¹ ≤ ‖weightedInverse b‖ := by
+      rw [← norm_inv]
+      exact reciprocal_norm_le b i
+    exact scalar_gap_zero _ _ hn (norm_nonneg _) h
+  · obtain ⟨δ,hδ,hsep⟩ := inverse_gap_of_closed
+      (spectrum.isClosed (𝕜 := ℂ) (weightedInverse b)) h0
+      (reciprocal_notMem_spectrum b z h0 hz)
+    exact ⟨δ,hδ,fun i => hsep (eigenvalue b i) (reciprocal_mem_spectrum b i)⟩
 
 #print axioms Manuscript15.PeriodicGraphCompactGap20261203.compact_uniform_gap
 
