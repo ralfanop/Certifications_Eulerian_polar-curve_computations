@@ -16,6 +16,7 @@ theorem entry_sub (M : ℕ) [Fact (4≤M)] (f g : C(supportInterval,ℂ)) (i j :
   unfold entry
   rw [complex_multiplier_sub,ContinuousLinearMap.sub_apply,inner_sub_right]
 
+set_option maxHeartbeats 2000000 in
 theorem contour_entry_second_bound (M : ℕ) [Fact (4≤M)] (z w : ℂ)
     (δ : ℝ) (hδ : 0<δ) (hz : separated z δ) (hw : separated w δ) (i j : ℕ) :
     ‖entry M (contourResolvent w δ hδ hw) i j -
@@ -25,9 +26,8 @@ theorem contour_entry_second_bound (M : ℕ) [Fact (4≤M)] (z w : ℂ)
   apply (entry_bound M _ i j).trans
   apply (ContinuousMap.norm_le _ (by positivity)).2
   intro x
-  change ‖contourResolvent w δ hδ hw x - contourResolvent z δ hδ hz x +
-    (w-z)*(contourResolvent z δ hδ hz x)^2‖ ≤ _
-  exact contour_second_pointwise z w δ hδ hz hw x
+  simpa only [ContinuousMap.add_apply, ContinuousMap.sub_apply, ContinuousMap.smul_apply,
+    smul_eq_mul, ContinuousMap.pow_apply] using contour_second_pointwise z w δ hδ hz hw x
 
 end UniformLanczos.ActualContourEntryRemainder20261202
 #print axioms UniformLanczos.ActualContourEntryRemainder20261202.entry_sub

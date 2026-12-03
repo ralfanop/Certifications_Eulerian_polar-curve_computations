@@ -25,8 +25,8 @@ theorem central_integral_bound (M : ℕ) (hM : 4≤M) (k : ℕ) :
   have h₁ : (∫ x in (0:ℝ)..1/4,gM M (1/4)*p x^2)≤
       ∫ x in (0:ℝ)..1/4,p x^2*gM M x := by
     apply intervalIntegral.integral_mono_on (by norm_num)
-      (continuous_const.mul (hp.pow 2)).intervalIntegrable
-      ((hp.pow 2).mul hg).intervalIntegrable
+      ((continuous_const.mul (hp.pow 2)).intervalIntegrable (0:ℝ) (1/4))
+      (((hp.pow 2).mul hg).intervalIntegrable (0:ℝ) (1/4))
     intro x hx
     rw [mul_comm (gM M (1/4))]
     exact mul_le_mul_of_nonneg_left (hmono hx ⟨by norm_num,le_rfl⟩ hx.2) (sq_nonneg _)
@@ -92,20 +92,23 @@ theorem direct_first_tail_bound (M k : ℕ) (hM : 4≤M)
       _ = (gM M (1/4)*p x^2)*Real.exp (-K*(M:ℝ)) := by ring
       _ ≤ U := mul_le_mul_of_nonneg_right hq (Real.exp_pos _).le
   have hright : (∫ x in s..(1/2:ℝ),p x^2*gM M x)≤(1/2-s)*U := by
-    rw [← intervalIntegral.integral_const]
-    exact intervalIntegral.integral_mono_on hsb.le ((hp.pow 2).mul hg).intervalIntegrable
-      continuous_const.intervalIntegrable hb
+    have h := intervalIntegral.integral_mono_on hsb.le
+      (((hp.pow 2).mul hg).intervalIntegrable s (1/2))
+      (continuous_const.intervalIntegrable s (1/2)) hb
+    simpa only [intervalIntegral.integral_const,smul_eq_mul] using h
   have hleft : (∫ x in -(1/2:ℝ)..-s,p x^2*gM M x)≤(1/2-s)*U := by
-    rw [← intervalIntegral.integral_const]
     have h := intervalIntegral.integral_mono_on (show -(1/2:ℝ)≤-s by linarith)
-      ((hp.pow 2).mul hg).intervalIntegrable continuous_const.intervalIntegrable
+      (((hp.pow 2).mul hg).intervalIntegrable (-(1/2:ℝ)) (-s))
+      (continuous_const.intervalIntegrable (-(1/2:ℝ)) (-s))
       (fun x hx => by
         have hn : -x∈Icc s (1/2:ℝ) := ⟨by linarith [hx.2],by linarith [hx.1]⟩
         rw [← heven x]
         exact hb (-x) hn)
     simpa [intervalIntegral.integral_const,smul_eq_mul,show -s- -(1/2:ℝ)=1/2-s by ring] using h
   have hsplit := support_tail_split (fun x => p x^2*gM M x)
-    ((hp.pow 2).mul hg) (fun x hx => by rw [actual_gM_zero_closed_outside h3 hx.le,mul_zero])
+    ((hp.pow 2).mul hg) (fun x hx => by
+      change p x ^ 2 * gM M x = 0
+      rw [actual_gM_zero_closed_outside h3 hx.le,mul_zero])
     (show 0<s by linarith) hsb.le
   change tailMass M p s=_ at hsplit
   rw [hsplit]

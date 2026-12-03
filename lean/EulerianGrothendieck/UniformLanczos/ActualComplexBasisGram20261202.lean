@@ -28,15 +28,22 @@ theorem complex_gram (M : ℕ) [h : Fact (4≤M)] (i j : ℕ) :
     funext x
     change Complex.ofReal ((normalized M h.out j).eval (x:ℝ))*star (Complex.ofReal ((normalized M h.out i).eval (x:ℝ)))=_
     simp
-  rw [he,integral_complex_ofReal]
-  have hr := poly_inner M (normalized M h.out i) (normalized M h.out j)
-  unfold polyImage at hr
-  rw [ContinuousMap.inner_toLp] at hr
-  change (∫ x : supportInterval, (normalized M h.out j).eval (x:ℝ)*
-    star ((normalized M h.out i).eval (x:ℝ)) ∂weightedMeasure M)=_ at hr
-  simp only [star_trivial] at hr
-  rw [hr,actual_poly_pairing]
-  split <;> simp
+  change (∫ x : supportInterval, basisFunction M j x * star (basisFunction M i x) ∂weightedMeasure M) = _
+  calc
+    _ = ∫ x : supportInterval, Complex.ofReal ((normalized M h.out j).eval (x:ℝ)*(normalized M h.out i).eval (x:ℝ)) ∂weightedMeasure M := by
+      apply integral_congr_ae
+      filter_upwards [] with x
+      exact congrFun he x
+    _ = _ := by
+      rw [integral_complex_ofReal]
+      have hr := poly_inner M (normalized M h.out i) (normalized M h.out j)
+      unfold polyImage at hr
+      rw [ContinuousMap.inner_toLp] at hr
+      change (∫ x : supportInterval, (normalized M h.out j).eval (x:ℝ)*
+        star ((normalized M h.out i).eval (x:ℝ)) ∂weightedMeasure M)=_ at hr
+      simp only [star_trivial] at hr
+      rw [hr,actual_poly_pairing]
+      split <;> simp
 
 theorem complex_orthonormal (M : ℕ) [Fact (4≤M)] :
     Orthonormal ℂ (complexBasisVector M) :=

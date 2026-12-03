@@ -34,7 +34,11 @@ theorem uniform_entry_remainder (M : ℕ) [Fact (4≤M)] (z : ℂ) (hz : 1/2 < �
       (‖z‖-1/2)⁻¹*((1/2:ℝ)/‖z‖)^N := by
   rw [← partial_entry M z N i j]
   apply (entry_difference_bound M (exterior z hz) (partialSumMap z N) i j).trans
-  apply (ContinuousMap.norm_le _ (by positivity)).2
+  have hpos : 0 < ‖z‖ := by linarith
+  have hnonneg : 0 ≤ (‖z‖-1/2)⁻¹*((1/2:ℝ)/‖z‖)^N :=
+    mul_nonneg (inv_nonneg.mpr (sub_pos.mpr hz).le)
+      (pow_nonneg (div_nonneg (by norm_num) hpos.le) N)
+  apply (ContinuousMap.norm_le _ hnonneg).2
   intro x
   change ‖(z-((x:ℝ):ℂ))⁻¹-partialSumMap z N x‖≤_
   rw [partial_pointwise]
