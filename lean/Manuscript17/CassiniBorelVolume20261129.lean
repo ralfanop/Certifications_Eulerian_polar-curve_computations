@@ -34,8 +34,8 @@ theorem disk_borel (s : Set (ℝ × ℝ)) (hs : MeasurableSet s) :
   unfold polarVolume
   rw [withDensity_apply _ (polarPoint_measurable hs),
       Measure.restrict_restrict (polarPoint_measurable hs)]
-  rw [← lintegral_indicator ((polarPoint_measurable hs).inter
-    (measurableSet_Ioo.prod measurableSet_Ioo))]
+  have hDom : MeasurableSet polarDomain := measurableSet_Ioo.prod measurableSet_Ioo
+  rw [← lintegral_indicator ((polarPoint_measurable hs).inter hDom)]
   rw [← lintegral_indicator polarCoord.open_target.measurableSet]
   apply lintegral_congr
   intro p
