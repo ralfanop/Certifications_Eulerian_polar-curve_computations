@@ -38,7 +38,7 @@ theorem actual_log_barrier {a s : ℝ} (ha : 0<a) (has : a<s) (hs : s<1/2) :
   have hmono : MonotoneOn F (Icc a s) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc a s)
     · exact fun x hx => (hd x hx).continuousAt.continuousWithinAt
-    · exact fun x hx => (hd x hx).differentiableAt.differentiableWithinAt
+    · exact fun x hx => (hd x (interior_subset hx)).differentiableAt.differentiableWithinAt
     · intro x hx
       rw [interior_Icc] at hx
       rw [(hd x ⟨hx.1.le,hx.2.le⟩).deriv]
