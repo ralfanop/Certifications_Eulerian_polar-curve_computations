@@ -9,7 +9,7 @@ theorem geometric_scaled_all_orders {ρ : ℝ} (hρ : 0<ρ) (hρ1 : ρ<1) (N : �
     ∃ C : ℝ, 0≤C ∧ ∀ (M : ℕ) (e : ℝ), 4≤M → 0<e →
       (M:ℝ)*e^2=1 → ρ^(M-4)*(M:ℝ)*e⁻¹≤C*e^(2*N) := by
   obtain ⟨B,hB⟩ := bounded_pow_mul_geom hρ.le hρ1 (N+2)
-  have hB0 : 0≤B := (by positivity : 0≤(1:ℝ)^(N+2)*ρ^1).trans (hB 1)
+  have hB0 : 0≤B := (by positivity : 0≤((1:ℕ):ℝ)^(N+2)*ρ^1).trans (hB 1)
   refine ⟨B/ρ^4,by positivity,?_⟩
   intro M e hM he hMe
   have hm : 0<(M:ℝ) := by exact_mod_cast (show 0<M by omega)
@@ -46,7 +46,7 @@ theorem actual_fourier_outer_all_orders {σ δ : ℝ} (hσ : 0≤σ)
     (hδ : 0<δ) (hδ1 : δ≤1) (N r : ℕ) (hr : r≤2) :
     ∃ C : ℝ, 0≤C ∧ ∀ (s e : ℝ) (M : ℕ), |s|≤σ → 4≤M →
       0<e → (M:ℝ)*e^2=1 →
-      ‖∫ z in {z : ℝ | δ<|e*z|}, ((z:ℂ)*I)^r*χ s (e*z)^M‖ ≤ C*e^(2*N) := by
+      ‖∫ z in {z : ℝ | δ < |e*z|}, ((z:ℂ)*I)^r*χ s (e*z)^M‖ ≤ C*e^(2*N) := by
   obtain ⟨ρ,hρ0,hρ1,hρ⟩ := exists_rho hσ hδ hδ1
   have hρp : 0<ρ := by linarith
   obtain ⟨D,hD,hgeom⟩ := geometric_scaled_all_orders hρp hρ1 N
@@ -58,7 +58,7 @@ theorem actual_fourier_outer_all_orders {σ δ : ℝ} (hσ : 0≤σ)
     by_contra! h
     have hh : 1<e^2 := by nlinarith
     nlinarith [mul_le_mul_of_nonneg_right hm1 (sq_nonneg e)]
-  let S : Set ℝ := {z | δ<|e*z|}
+  let S : Set ℝ := {z | δ < |e*z|}
   let f : ℝ → ℂ := fun z => ((z:ℂ)*I)^r*χ s (e*z)^M
   let A : ℝ := ρ^(M-4)*(M:ℝ)*K
   have hA : 0≤A := by dsimp [A,K]; positivity

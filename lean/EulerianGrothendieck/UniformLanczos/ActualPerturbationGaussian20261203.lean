@@ -89,7 +89,8 @@ theorem gaussian_exponential_remainder {σ : ℝ} (hσ : 0≤σ) (N L : ℕ) :
         (mul_le_mul_of_nonneg_left hu hK) (sq_nonneg _)
       _ ≤ _ := mul_le_mul_of_nonneg_right hkδ (sq_nonneg _)
   rw [norm_mul,Complex.norm_exp]
-  have hRe : (-((κ 2 s*z^2/2:ℝ):ℂ)).re = -(κ 2 s*z^2/2) := by simp
+  have hRe : (-((κ 2 s*z^2/2:ℝ):ℂ)).re = -(κ 2 s*z^2/2) := by
+    exact Complex.neg_re _ |>.trans (congrArg Neg.neg (Complex.ofReal_re (κ 2 s*z^2/2)))
   rw [hRe]
   have hE := exponential_polynomial_remainder s z e (N+1) L
   change ‖Complex.exp P-(exponentialPolynomial s z (N+1) L).eval (e:ℂ)‖≤_ at hE
