@@ -1,7 +1,7 @@
 # Phase 7 — 3 December 2026: exact conditional models for §§5.6 and 6.5 (candidate)
 
 Pull request: branch \`peters2024-freephase-bisection-20261203\`.
-Module \`Peters56_65Repairs.lean\` contains 10 new Lean declarations,
+Module \`Peters56_65Repairs.lean\` contains 12 new Lean declarations,
 subject to exact-HEAD remote compilation and axiom audit.
 
 **Theorem 5.6:** \`oneDimFreeAction m T a b = m*(b-a)^2/(2*T)\`
