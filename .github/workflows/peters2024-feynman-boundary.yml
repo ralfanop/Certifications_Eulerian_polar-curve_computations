@@ -1,0 +1,65 @@
+name: Peters 2024 Feynman oscillatory boundary (focused Lean audit)
+on:
+  pull_request:
+    paths:
+      - 'formalizations/peters2024/FeynmanOscillatoryBoundary.lean'
+      - 'formalizations/peters2024/lakefile.toml'
+      - '.github/workflows/peters2024-feynman-boundary.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  free-boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: formalizations/peters2024
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.28.0'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors --connect-timeout 20 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build only the oscillatory-boundary module
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake exe cache get Mathlib.Analysis.SpecialFunctions.Pow.Continuity Mathlib.Tactic.FunProp Mathlib.Tactic.Ring
+          lake build FeynmanOscillatoryBoundary
+          lake env lean FeynmanOscillatoryBoundary.lean | tee audit.log
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '8f9d9cff6bd728b17a24e163c9402775d9e6a365'
+      - name: Audit exact boundary declarations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+          import re
+          src = pathlib.Path("FeynmanOscillatoryBoundary.lean").read_text()
+          log = pathlib.Path("audit.log").read_text()
+          expected = set(re.findall(r"^#print axioms ([\w.]+)\s*$", src, re.M))
+          observed = {}
+          for m in re.finditer(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", log):
+              observed[m.group(1)] = {s.strip() for s in (m.group(2) or "").split(",") if s.strip()}
+          assert len(expected) == 9, f"Expected 9 declarations, got {len(expected)}"
+          assert expected <= observed.keys(), f"Missing declaration audits: {expected - observed.keys()}"
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name in expected:
+              assert observed[name] <= allowed, (name, observed[name] - allowed)
+          assert "sorryAx" not in log
+          print(f"PASS: {len(expected)} exact boundary declarations; standard axioms only")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peters2024-feynman-boundary-audit
+          path: formalizations/peters2024/audit.log
+          if-no-files-found: warn
