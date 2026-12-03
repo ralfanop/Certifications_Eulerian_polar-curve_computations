@@ -55,7 +55,9 @@ theorem weierstrass_agnesi (X Y : ℝ) (h : Y^2=X^3-432) :
   unfold agnesi
   rw [div_pow, hs]
   have hd : 1+Y^2/432 ≠ 0 := by positivity
-  field_simp [hx,hd] <;> nlinarith [h]
+  have he : 1+Y^2/432 = X^3/432 := by linarith
+  rw [he]
+  field_simp [hx]
 
 /-- The translated p-circle substitution holds for arbitrary positive real p. -/
 theorem p_circle (a b p : ℝ) (hp : 0 < p) (hb : 0 < 1+b)
@@ -108,8 +110,8 @@ theorem astroid_integral :
         (fun t : ℝ => Real.cos t^2*Real.sin t^2)).intervalIntegrable _ _)
   rw [h]
   have hs : Real.sin (4*(2*Real.pi))=0 := by
-    rw [show 4*(2*Real.pi)=(8:ℝ)*Real.pi by ring]
-    norm_num [Real.sin_nat_mul_pi]
+    rw [show 4*(2*Real.pi)=(8:ℕ)*Real.pi by push_cast; ring]
+    exact Real.sin_nat_mul_pi 8
   rw [hs]
   simp
   ring
