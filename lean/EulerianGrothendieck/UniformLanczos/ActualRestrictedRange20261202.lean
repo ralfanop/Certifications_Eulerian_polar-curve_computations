@@ -106,7 +106,10 @@ theorem direct_first_tail_bound (M k : ℕ) (hM : 4≤M)
         have hn : -x∈Icc s (1/2:ℝ) := ⟨by linarith [hx.2],by linarith [hx.1]⟩
         rw [← heven x]
         exact hb (-x) hn)
-    simpa [intervalIntegral.integral_const,smul_eq_mul,show -s- -(1/2:ℝ)=1/2-s by ring] using h
+    rw [intervalIntegral.integral_const, smul_eq_mul] at h
+    have hlen : -s - -(1/2:ℝ) = 1/2-s := by ring
+    rw [hlen] at h
+    exact h
   have hsplit := support_tail_split (fun x => p x^2*gM M x)
     ((hp.pow 2).mul hg) (fun x hx => by
       change p x ^ 2 * gM M x = 0
