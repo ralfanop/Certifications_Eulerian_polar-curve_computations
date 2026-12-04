@@ -1,0 +1,108 @@
+{
+  "baseline": "f3bc49046798a91b345508149f930007df643090",
+  "lean": "leanprover/lean4:v4.28.0",
+  "mathlib": "8f9d9cff6bd728b17a24e163c9402775d9e6a365",
+  "hamSandwich": "76202dbbb6610ffcebbccfbf7a56f833a4c2a376",
+  "modules": {
+    "Peters2024": {
+      "blob": "a37b7c83d1d7de586f9f9e21269ce448fa4aacaa",
+      "audit_entries": 32
+    },
+    "BorsukCore": {
+      "blob": "086bbce0dbe3b5f0be1e8749f332f9b5ad8e9d72",
+      "audit_entries": 3
+    },
+    "BorsukBridge": {
+      "blob": "c9f8a7412b485efcebed8080e053ea17c230d7cc",
+      "audit_entries": 9
+    },
+    "BisectionRepairs": {
+      "blob": "67657abf64ec916ce91306c5f00fe8be6c0ead4e",
+      "audit_entries": 3
+    },
+    "HomotopyRealization": {
+      "blob": "6a442a0194816be7bc0072d239bd9d6e38645162",
+      "audit_entries": 4
+    },
+    "WoodhouseContinuity": {
+      "blob": "f6d5e419ee417bf5f02f6ce3a405bad655d00b53",
+      "audit_entries": 6
+    },
+    "SurfaceHomotopy": {
+      "blob": "6d630fb8bd53fa43e71064a1c4cb4c3dde1ccb3d",
+      "audit_entries": 3
+    },
+    "FeynmanKernelContinuity": {
+      "blob": "7ab118e8e4401c62da866f489d24c5e9c9f858b6",
+      "audit_entries": 2
+    },
+    "PetersApplications": {
+      "blob": "363e6748eee87690ae6c61e912752d7bd3ca6bfd",
+      "audit_entries": 3
+    },
+    "BorsukUlamTwo": {
+      "blob": "14cddc752c850a43c77ef06d25c9e673b676d299",
+      "audit_entries": 9
+    },
+    "PetersApplicationsDim2": {
+      "blob": "c1662e959479e2b0db8638e6ca6493426461129a",
+      "audit_entries": 3
+    },
+    "WoodhouseIncidence": {
+      "blob": "66eebe0d1ad31d31b6e6186fe204ad82266eac1a",
+      "audit_entries": 11
+    },
+    "WoodhouseJadczyk": {
+      "blob": "275585ce3cbca763442f708dc5ddaacc58f31b1b",
+      "audit_entries": 28
+    },
+    "JadczykNullGeodesic": {
+      "blob": "e334efa201b524eda01627ea5e9378eabc1f9385",
+      "audit_entries": 32
+    },
+    "Peters56_65Repairs": {
+      "blob": "08e0e5040845a175703d040abe4a6aeb99885391",
+      "audit_entries": 12
+    },
+    "FreeKernelAntipodal": {
+      "blob": "6e81399b1c0e1c30501ce2d7f1e10ddf60434a94",
+      "audit_entries": 7
+    },
+    "FeynmanGaussianSlice": {
+      "blob": "402f625b02999275bf669f3340b72afda834dd8f",
+      "audit_entries": 8
+    },
+    "FeynmanStrongL2Dominated": {
+      "blob": "20b903d89dd44077f4a7b5a79c3882a11b298dd5",
+      "audit_entries": 3
+    },
+    "FeynmanOscillatoryBoundary": {
+      "blob": "cf27b7053ae9be0782f68cbc28142dddc59a2eaa",
+      "audit_entries": 9
+    },
+    "FeynmanFreePlancherel": {
+      "blob": "e1d47316ed1d7721b8f334cc77275375fbc5ac00",
+      "audit_entries": 12
+    },
+    "PetersPacketAmplitude": {
+      "blob": "20efb0380b2b096ecc4a51fc523e9b11a7198c42",
+      "audit_entries": 4
+    },
+    "PetersHeatPacketApplication": {
+      "blob": "f27f357a52dfa67a06e559e14b8c404ea0cbdf14",
+      "audit_entries": 6
+    },
+    "PetersWoodhouseTrajectory": {
+      "blob": "a7c0bb51da01a8ceb50afe3512e1bdc4830611f2",
+      "audit_entries": 11
+    },
+    "PetersSpecificEndpoints": {
+      "blob": "49628033fb9bd7033c20956be9a0576883e76e2f",
+      "audit_entries": 4
+    },
+    "PetersSphereRotation": {
+      "blob": "ab79252dc2543920b2208ec8cba0dd721f4dbb18",
+      "audit_entries": 4
+    }
+  }
+}
