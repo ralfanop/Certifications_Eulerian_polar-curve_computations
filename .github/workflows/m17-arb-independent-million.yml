@@ -1,0 +1,50 @@
+name: M17 independent Arb million-place rerun
+on:
+  pull_request:
+    paths:
+      - 'numerics/arb/m17_independent_million_20261203.py'
+      - '.github/workflows/m17-arb-independent-million.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'numerics/arb/m17_independent_million_20261203.py'
+      - '.github/workflows/m17-arb-independent-million.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact head and pinned backend
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD | tee m17-independent-million-head.log
+          python -m pip install 'python-flint==0.9.0'
+      - name: Preserve original certified script
+        run: |
+          set -euo pipefail
+          git show c1d3f32d12cffe9f90129b35b55f9e2d9ded835d:numerics/arb/m17_cassini_area_million.py > /tmp/m17-original.py
+          cmp /tmp/m17-original.py numerics/arb/m17_cassini_area_million.py
+      - name: Certify and validate exact decimal endpoints
+        run: |
+          set -euo pipefail
+          python -I numerics/arb/m17_independent_million_20261203.py | tee m17-independent-million.log
+          grep -F 'SUCCESS M17 INDEPENDENT MILLION-PLACE CHECK' m17-independent-million.log
+          sha256sum m17-independent-million-certificate.json | tee m17-independent-million-sha256.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m17-independent-million-exact-decimal-certificate
+          path: |
+            m17-independent-million-certificate.json
+            m17-independent-million*.log
+          if-no-files-found: error
