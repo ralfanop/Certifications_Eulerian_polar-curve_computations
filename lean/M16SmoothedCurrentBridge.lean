@@ -66,8 +66,7 @@ theorem current_directional_deriv (e : ℝ) (s v : Spin) :
   have h1 := (hasDerivAt_id (0:ℝ)).smul_const (currentVariation e s v)
   have h2 := ((hasDerivAt_id (0:ℝ)).pow 2).smul_const (current e v)
   have h := ((hasDerivAt_const (0:ℝ) (current e s)).add h1).add h2
-  simpa only [id_eq,Pi.add_apply,one_smul,zero_add,Nat.reduceSubDiff,
-    Nat.cast_ofNat, pow_one,mul_zero,zero_mul,zero_smul,add_zero] using h
+  simpa [id_eq] using h
 
 /-- Contraction of the current derivative with a genuine one-form.
 The factor two is specific to the real-linear current in M16. -/
@@ -152,7 +151,8 @@ theorem background_radius_positive (M : E →L[ℝ] F) (H : E →L[ℝ] E)
 
 /-- Apply the already certified geometric graph theorem to the
 specific compact, real-linear smoothed current coupling of §9.5.
-The two classical spectral families are explicit input data. The
+The classical spectral families are explicit input data. The realified
+spinor space has doubled complexified multiplicity, indexed by Fin 2. The
 complexified off-diagonal relation and its norm estimate are derived
 from the actual coupling definitions, not separately assumed. -/
 theorem smoothed_geometric_disk
@@ -160,7 +160,8 @@ theorem smoothed_geometric_disk
     (M : E →L[ℝ] F) (H : E →L[ℝ] E) (e : ℝ)
     (hH : ContinuousLinearMap.adjoint H = H)
     (hK : IsCompactOperator (H : E → E))
-    (v : HodgeIndex → Complexification E) (w : DiracIndex → Complexification F)
+    (v : HodgeIndex → Complexification E)
+    (w : (DiracIndex × Fin 2) → Complexification F)
     (hv : Orthonormal ℂ v) (hw : Orthonormal ℂ w)
     (hdv : ⊤ ≤ (Submodule.span ℂ (Set.range v)).topologicalClosure)
     (hdw : ⊤ ≤ (Submodule.span ℂ (Set.range w)).topologicalClosure)
@@ -168,7 +169,7 @@ theorem smoothed_geometric_disk
     (GD : Submodule ℂ (Complexification F × Complexification F))
     (hA : IsClosed (GA : Set _)) (hD : IsClosed (GD : Set _))
     (heA : ∀ j, (v j,(hodgeEigen j : ℂ) • v j) ∈ GA)
-    (heD : ∀ j, (w j,(diracEigen j : ℂ) • w j) ∈ GD)
+    (heD : ∀ j, (w j,(diracEigen j.1 : ℂ) • w j) ∈ GD)
     (hsA : ∀ p q : Complexification E × Complexification E, p ∈ GA → q ∈ GA →
       inner ℂ p.1 q.2 = inner ℂ p.2 q.1)
     (hsD : ∀ p q : Complexification F × Complexification F, p ∈ GD → q ∈ GD →
@@ -187,9 +188,9 @@ theorem smoothed_geometric_disk
             (couplingXC M H e u.2,couplingYC M H e u.1))) z R := by
   obtain ⟨hx,hy⟩ := coupling_complex_compact M H e hK
   refine ⟨hx,hy,?_⟩
-  exact eigenfamily_block_disk v w hv hw hdv hdw hodgeEigen diracEigen GA GD
+  exact eigenfamily_block_disk v w hv hw hdv hdw hodgeEigen (fun j => diracEigen j.1) GA GD
     hA hD heA heD hsA hsD
-    (fun j => (hodgeEigen_lower j).trans (le_abs_self _)) diracEigen_lower
+    (fun j => (hodgeEigen_lower j).trans (le_abs_self _)) (fun j => diracEigen_lower j.1)
     VA VD (couplingXC M H e) (couplingYC M H e)
     (le_of_eq (coupling_complex_norm M H e hH)) z hz
 
