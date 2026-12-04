@@ -1,0 +1,65 @@
+name: Peters 2024 specific sphere endpoints and Woodhouse subarc audit
+on:
+  pull_request:
+    paths:
+      - 'formalizations/peters2024/PetersSpecificEndpoints.lean'
+      - 'formalizations/peters2024/lakefile.toml'
+      - '.github/workflows/peters2024-specific-endpoints.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  specific-endpoints:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: formalizations/peters2024
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.28.0'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors --connect-timeout 20 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build article-specific endpoint and contour proofs
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake exe cache get Mathlib
+          lake build FreeKernelAntipodal
+          lake env lean PetersSpecificEndpoints.lean | tee audit.log
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '8f9d9cff6bd728b17a24e163c9402775d9e6a365'
+      - name: Audit exact declarations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re
+          s = pathlib.Path("PetersSpecificEndpoints.lean").read_text()
+          log = pathlib.Path("audit.log").read_text()
+          exp = set(re.findall(r"^#print axioms ([\w.]+)\s*$", s, re.M))
+          got = {}
+          for m in re.finditer(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", log):
+              got[m.group(1)] = {a.strip() for a in (m.group(2) or "").split(",") if a.strip()}
+          assert len(exp) == 4, (len(exp), exp)
+          assert exp <= got.keys(), exp - got.keys()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for n in exp:
+              assert got[n] <= allowed, (n, got[n] - allowed)
+          assert "sorryAx" not in log
+          print("PASS: 4 exact article-specific declarations; standard axioms only")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peters2024-specific-endpoints-axiom-audit
+          path: formalizations/peters2024/audit.log
+          if-no-files-found: warn
