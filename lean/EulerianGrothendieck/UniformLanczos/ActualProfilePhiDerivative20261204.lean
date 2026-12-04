@@ -71,12 +71,11 @@ theorem phi_hasDerivAt {a : ℝ} (ha : 0<a) (ha2 : a<1/2) :
     have hx := UniformLanczos.mul_sin_mem (hball u hu) hθ'
     have hs := UniformLanczos.sin_mem_Icc hθ'
     dsimp [F',Dc]
-    rw [UniformLanczos.clamp_eq hb0 hx,norm_mul,Real.norm_eq_abs,
-      Real.norm_eq_abs,abs_of_nonneg hs.1]
+    rw [UniformLanczos.clamp_eq hb0 hx, abs_mul, abs_of_nonneg hs.1]
     have hh := hK (u*Real.sin θ) hx
     rw [Real.norm_eq_abs] at hh
     calc
-      _ ≤ |D (u*Real.sin θ)|*1 := mul_le_mul_of_nonneg_left hs.2 (abs_nonneg _)
+      _ ≤ |D (u*Real.sin θ)| * 1 := mul_le_mul_of_nonneg_left hs.2 (abs_nonneg _)
       _ ≤ _ := by rw [mul_one]; exact hh.trans (le_abs_self _)
   have hKint : Integrable (fun _ : ℝ => |K|) μ :=
     (continuous_const.intervalIntegrable 0 (Real.pi/2)).1
