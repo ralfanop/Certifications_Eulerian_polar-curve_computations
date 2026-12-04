@@ -169,9 +169,9 @@ theorem core_field_energy_lower (h : ℝ) (a1 a2 : Plane → ℝ) (f : Field)
   have hkin : Integrable (kineticDensity h a1 a2 f) volume := by
     unfold kineticDensity
     exact ((hg1.continuous.norm.pow 2).integrable_of_hasCompactSupport
-      (hc1.comp_left (g:=fun y : ℂ => ‖y‖^2) (by simp))).add
+      (by simpa only [Function.comp_def, Pi.pow_apply] using hc1.comp_left (g:=fun y : ℂ => ‖y‖^2) (by simp))).add
       ((hg2.continuous.norm.pow 2).integrable_of_hasCompactSupport
-        (hc2.comp_left (g:=fun y : ℂ => ‖y‖^2) (by simp)))
+        (by simpa only [Function.comp_def, Pi.pow_apply] using hc2.comp_left (g:=fun y : ℂ => ‖y‖^2) (by simp)))
   have hcomm := integrated_mag_commutator h a1 a2 f ha1 ha2 hf hc
   change (∫ x,c x)-(∫ x,d x)=_ at hcomm
   rw [← integral_sub hi hj] at hcomm
@@ -196,7 +196,10 @@ theorem core_field_energy_lower (h : ℝ) (a1 a2 : Plane → ℝ) (f : Field)
       fun x => kineticDensity h a1 a2 f x-(c x-d x).im := by
     funext x
     exact norm_sq_covariant_sum _ _
-  rw [hid,integral_sub hkin (Complex.imCLM.integrable_comp (hi.sub hj)),him'] at hnonneg
+  have himint : Integrable (fun x : Plane => (c x-d x).im) volume := by
+    simpa only [Function.comp_def, Complex.imCLM_apply, Pi.sub_apply] using
+      Complex.imCLM.integrable_comp (hi.sub hj)
+  rw [hid,integral_sub hkin himint,him'] at hnonneg
   exact sub_nonneg.mp hnonneg
 
 /-- Trace/half-time Hilbert-Schmidt identity on any actual Hilbert
