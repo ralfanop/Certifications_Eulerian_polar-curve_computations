@@ -68,13 +68,15 @@ theorem singularSum_traceNorm {n : ℕ} (u v : Fin n → HC) (s : Fin n → ℝ)
 
 theorem comp_rankOne (A : Op) (x y : HC) :
     A.comp (rankOne x y) = rankOne (A x) y := by
-  ext z
+  apply ContinuousLinearMap.ext
+  intro z
   change A (inner ℂ y z • x) = inner ℂ y z • A x
   exact map_smul A _ _
 
 theorem rankOne_comp (A : Op) (x y : HC) :
     (rankOne x y).comp A = rankOne x (A.adjoint y) := by
-  ext z
+  apply ContinuousLinearMap.ext
+  intro z
   change inner ℂ y (A z) • x = inner ℂ (A.adjoint y) z • x
   rw [ContinuousLinearMap.adjoint_inner_left]
 
@@ -82,7 +84,8 @@ theorem sandwich_singularSum {n : ℕ} (A B : Op) (u v : Fin n → HC)
     (s : Fin n → ℝ) :
     A.comp ((singularSum u v s).comp B) =
       ∑ i, rankOne ((s i : ℂ) • A (u i)) (B.adjoint (v i)) := by
-  ext z
+  apply ContinuousLinearMap.ext
+  intro z
   unfold singularSum
   change A ((∑ i, rankOne ((s i : ℂ) • u i) (v i)) (B z)) =
     (∑ i, rankOne ((s i : ℂ) • A (u i)) (B.adjoint (v i))) z
@@ -108,7 +111,9 @@ theorem sandwich_traceNorm_le {n : ℕ} (A B : Op) (u v : Fin n → HC)
   have ha := A.le_opNorm (u i)
   have hb := B.adjoint.le_opNorm (v i)
   rw [hu.norm_eq_one,mul_one] at ha
-  rw [hv.norm_eq_one,mul_one,ContinuousLinearMap.norm_adjoint] at hb
+  rw [hv.norm_eq_one,mul_one] at hb
+  have hn : ‖B.adjoint‖ = ‖B‖ := ContinuousLinearMap.adjoint.norm_map B
+  rw [hn] at hb
   rw [norm_smul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hs i)]
   calc
     s i * ‖A (u i)‖ * ‖B.adjoint (v i)‖ ≤ s i * ‖A‖ * ‖B‖ :=
