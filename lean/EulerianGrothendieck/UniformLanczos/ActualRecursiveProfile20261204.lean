@@ -92,7 +92,10 @@ theorem recursive_formula (G : GFunctional)
     rw [stage_agrees G q (k+1) (by omega)]
     rw [hG (stage G q) (profile G) α (q-k) (fun l hl => stage_agrees G q l (by omega))]
   change stage G (q+1) (q+1) α=_
-  simp only [stage,if_pos rfl,stepValue]
+  have hs : stage G (q+1) (q+1) = stepValue G (stage G q) q := by
+    simp [stage]
+  rw [hs]
+  unfold stepValue
   rw [htop,h0,hsum]
 
 /-- The actual candidate spectral functional is the real part of the
