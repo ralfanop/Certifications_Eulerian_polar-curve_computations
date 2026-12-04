@@ -3,7 +3,7 @@ on:
   pull_request:
     paths:
       - 'lean/Manuscript15/EulerianOctantSeries20261204.lean'
-      - '.github/workflows/m15-octant-series-20261204-20261203.yml'
+      - '.github/workflows/m15-octant-series-20261204.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
           log=Path('/tmp/m15-octant-series-20261204.log').read_text()
           assert not re.search(r'\b(sorry|sorryAx|admit|native_decide|unsafe)\b|^\s*axiom\s',src,re.M)
           names=re.findall(r'^#print axioms\s+(\S+)\s*$',src,re.M)
-          assert len(names)==4 and len(set(names))==4
+          assert len(names)==12 and len(set(names))==12
           for name in names:
               m=re.search(re.escape("'"+name+"'")+r' depends on axioms: \[([^\]]*)\]',log,re.S)
               if m:
