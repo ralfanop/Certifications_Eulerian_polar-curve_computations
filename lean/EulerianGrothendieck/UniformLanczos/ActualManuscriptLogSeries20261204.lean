@@ -53,8 +53,7 @@ theorem log_jet_eval (s h : ℝ) (N : ℕ) :
     congr 1
     apply Finset.sum_congr rfl
     intro j hj
-    change (((j+1:ℕ):ℝ)⁻¹:ℂ)*(1-(d:ℂ))^(j+1)=_
-    push_cast
+    dsimp only [d]
     rw [div_eq_mul_inv]
     ring
   rw [he,Complex.ofReal_re]
@@ -144,6 +143,7 @@ theorem uniform_log_jet {σ : ℝ} (hσ : 0≤σ) (N : ℕ) (hN : 1≤N) :
     change |Real.log d- -(∑ j ∈ range N,(1-d)^(j+1)/((j+1:ℕ):ℝ))|≤_
     rw [show Real.log d- -(∑ j ∈ range N,(1-d)^(j+1)/((j+1:ℕ):ℝ))=
         (∑ j ∈ range N,(1-d)^(j+1)/((j+1:ℕ):ℝ))+Real.log d by ring]
+    simp only [Nat.cast_add, Nat.cast_one]
     calc
       _ ≤ |1-d|^(N+1)/(1-|1-d|) := ht
       _ ≤ 2*|1-d|^(N+1) := by
@@ -151,9 +151,9 @@ theorem uniform_log_jet {σ : ℝ} (hσ : 0≤σ) (N : ℕ) (hN : 1≤N) :
         nlinarith [pow_nonneg (abs_nonneg (1-d)) (N+1)]
       _ ≤ 2*(A*h)^(N+1) := mul_le_mul_of_nonneg_left
         (pow_le_pow_left₀ (abs_nonneg _) h0 _) (by norm_num)
-      _ ≤ _ := by
-        rw [mul_pow]
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hh hh1 (by omega))
+      _ = (2*A^(N+1))*h^(N+1) := by rw [mul_pow]; ring
+      _ ≤ (2*A^(N+1))*h^N :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hh hh1 (show N≤N+1 by omega))
           (by positivity)
   rw [← hcast]
   change |Real.log y-((logJet s N).eval (h:ℂ)).re|≤_
