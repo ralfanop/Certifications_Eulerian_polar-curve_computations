@@ -36,7 +36,10 @@ def sectionData (T : Op) (d : PositiveSpectralData T) (n : ℕ) :
     PositiveSpectralData (spectralSection T d n) where
   basis := d.basis
   eig := fun i => if i < n then d.eig i else 0
-  eigen := Manuscript13.EllisTraceNorm20261129.spectralSection_eigen T d n
+  eigen := by
+    intro i
+    rw [Manuscript13.EllisTraceNorm20261129.spectralSection_eigen T d n]
+    by_cases hi : i < n <;> simp [hi]
   nonneg := by intro i; split <;> simp [d.nonneg]
   summable := by
     apply Summable.of_nonneg_of_le _ _ d.summable
@@ -55,8 +58,7 @@ theorem sectionClass_tendsto (T : TC) (d : PositiveSpectralData T.1) :
     rw [norm_sub_rev]
     change ProbabilisticTheory.traceNorm (T - sectionClass T d n).1
       (T - sectionClass T d n).2 = _
-    simp only [ProbabilisticTheory.TraceClass.sub_operator]
-    rfl
+    simp only [ProbabilisticTheory.TraceClass.sub_operator] <;> rfl
   simp_rw [he]
   exact cfc_tail_norm_tendsto T.1 d
 
@@ -83,8 +85,9 @@ theorem ellisFredholm_bound (D : TC → ℂ) (hD : ClassicalFredholm D)
       1 < (D (ellisTraceClass a κ ha hk)).re ∧
       (D (ellisTraceClass a κ ha hk)).re ≤ Real.exp (Real.pi/(4*a*κ)) := by
   rw [ellisFredholm_value D hD a κ ha hk]
-  simpa only [Complex.ofReal_im,Complex.ofReal_re,true_and] using
-    (weighted_fredholm_bound a κ ha hk)
+  constructor
+  · exact Complex.ofReal_im _
+  · simpa only [Complex.ofReal_re] using (weighted_fredholm_bound a κ ha hk)
 
 /-- Arbitrary approximants in genuine trace norm, not required to be
 positive, normal, commuting or spectral truncations. For finite-rank
