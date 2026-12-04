@@ -35,11 +35,9 @@ theorem thm_5_6_round_radial_nonantipodal
     norm_num at ho
   have hanti : e 0 ≠ -e 1 := by
     intro h
-    have ho := hb.2 (show (0 : Fin (2 + 1)) ≠ 1 by decide)
-    have hs : inner ℝ (e 0) (e 0) = 0 := by
-      conv_lhs => rw [h]
-      rw [real_inner_neg_left, hb.2 (show (1 : Fin (2 + 1)) ≠ 0 by decide), neg_zero]
-    rw [real_inner_self_eq_norm_sq, hb.1 0] at hs
+    have hs := congrArg (fun x => inner ℝ x (e 1)) h
+    rw [hb.2 (show (0 : Fin (2 + 1)) ≠ 1 by decide), real_inner_neg_left,
+      real_inner_self_eq_norm_sq, hb.1 1] at hs
     norm_num at hs
   letI := sphere_pathConnected 2 (by decide)
   refine ⟨a, a', b, ?_, ?_, ?_, ?_, ?_, PathConnectedSpace.joined a b,
