@@ -1,6 +1,6 @@
 name = "Peters2024Audit"
 version = "0.2.0"
-defaultTargets = ["Peters2024", "BorsukCore", "BorsukBridge", "BisectionRepairs", "HomotopyRealization", "WoodhouseContinuity", "SurfaceHomotopy", "FeynmanKernelContinuity", "PetersApplications", "BorsukUlamTwo", "PetersApplicationsDim2", "WoodhouseIncidence", "WoodhouseJadczyk", "JadczykNullGeodesic", "Peters56_65Repairs", "FreeKernelAntipodal", "FeynmanGaussianSlice", "FeynmanStrongL2Dominated", "FeynmanOscillatoryBoundary", "FeynmanFreePlancherel", "PetersPacketAmplitude", "PetersHeatPacketApplication", "PetersWoodhouseTrajectory"]
+defaultTargets = ["Peters2024", "BorsukCore", "BorsukBridge", "BisectionRepairs", "HomotopyRealization", "WoodhouseContinuity", "SurfaceHomotopy", "FeynmanKernelContinuity", "PetersApplications", "BorsukUlamTwo", "PetersApplicationsDim2", "WoodhouseIncidence", "WoodhouseJadczyk", "JadczykNullGeodesic", "Peters56_65Repairs", "FreeKernelAntipodal", "FeynmanGaussianSlice", "FeynmanStrongL2Dominated", "FeynmanOscillatoryBoundary", "FeynmanFreePlancherel", "PetersPacketAmplitude", "PetersHeatPacketApplication", "PetersWoodhouseTrajectory", "PetersSpecificEndpoints", "PetersSphereRotation"]
 
 [[require]]
 name = "mathlib"
@@ -81,3 +81,9 @@ name = "PetersHeatPacketApplication"
 
 [[lean_lib]]
 name = "PetersWoodhouseTrajectory"
+
+[[lean_lib]]
+name = "PetersSpecificEndpoints"
+
+[[lean_lib]]
+name = "PetersSphereRotation"
