@@ -37,7 +37,7 @@ theorem thm_5_6_round_radial_nonantipodal
     intro h
     have hs : inner ℝ (e 0) (e 1) = inner ℝ (-e 1) (e 1) :=
       congrArg (fun x => inner ℝ x (e 1)) h
-    rw [hb.2 (show (0 : Fin (2 + 1)) ≠ 1 by decide), real_inner_neg_left,
+    rw [hb.2 (show (0 : Fin (2 + 1)) ≠ 1 by decide), inner_neg_left,
       real_inner_self_eq_norm_sq, hb.1 1] at hs
     norm_num at hs
   letI := sphere_pathConnected 2 (by decide)
