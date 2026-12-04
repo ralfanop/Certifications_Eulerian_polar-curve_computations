@@ -49,8 +49,8 @@ theorem heatPacketColumn_ne_zero [μ.IsOpenPosMeasure]
   have h : heatPacketSection p hp a = 0 :=
     (ContinuousMap.toLp_injective (p := 2) (𝕜 := ℂ) μ)
       (by simpa [heatPacketColumn] using hz)
-  exact hd a (by simpa [heatPacketSection] using
-    congrArg (fun f : C(Sphere 2, ℂ) => f a) h)
+  have he := congrArg (fun f : C(Sphere 2, ℂ) => f a) h
+  exact hd a (by simpa [heatPacketSection] using he)
 
 /-- The normalized column has unit L² norm. -/
 theorem sphereHeatPacket_norm [μ.IsOpenPosMeasure]
