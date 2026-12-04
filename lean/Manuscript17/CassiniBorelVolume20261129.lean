@@ -50,7 +50,7 @@ theorem disk_borel (s : Set (ℝ × ℝ)) (hs : MeasurableSet s) :
       by_cases hS : polarPoint p ∈ s
       · rw [Set.indicator_of_mem (show p ∈ polarPoint ⁻¹' s ∩ polarDomain from ⟨hS,hpD⟩)]
         dsimp [f]
-        rw [Set.indicator_of_mem ⟨hS,hd'⟩, ← ENNReal.ofReal_mul h.1.le, polar_density p ⟨h.1,hr⟩]
+        rw [Set.indicator_of_mem (show polarPoint p ∈ s ∩ disk from ⟨hS,hd'⟩), ← ENNReal.ofReal_mul h.1.le, polar_density p ⟨h.1,hr⟩]
       · rw [Set.indicator_of_notMem (show p ∉ polarPoint ⁻¹' s ∩ polarDomain from fun h' => hS h'.1)]
         dsimp [f]
         rw [Set.indicator_of_notMem (show polarPoint p ∉ s ∩ disk from fun h' => hS h'.1), mul_zero]
