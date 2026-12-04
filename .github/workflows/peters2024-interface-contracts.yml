@@ -1,0 +1,102 @@
+name: Peters 2024 downstream interface contracts
+on:
+  pull_request:
+    paths:
+      - 'formalizations/peters2024/interface_contract_manifest.json'
+      - 'formalizations/peters2024/audit_exported_interface.py'
+      - '.github/workflows/peters2024-interface-contracts.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  interface:
+    name: interface (${{ matrix.module }})
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - Peters2024
+          - BorsukCore
+          - BorsukBridge
+          - BisectionRepairs
+          - HomotopyRealization
+          - WoodhouseContinuity
+          - SurfaceHomotopy
+          - FeynmanKernelContinuity
+          - PetersApplications
+          - BorsukUlamTwo
+          - PetersApplicationsDim2
+          - WoodhouseIncidence
+          - WoodhouseJadczyk
+          - JadczykNullGeodesic
+          - Peters56_65Repairs
+          - FreeKernelAntipodal
+          - FeynmanGaussianSlice
+          - FeynmanStrongL2Dominated
+          - FeynmanOscillatoryBoundary
+          - FeynmanFreePlancherel
+          - PetersPacketAmplitude
+          - PetersHeatPacketApplication
+          - PetersWoodhouseTrajectory
+          - PetersSpecificEndpoints
+          - PetersSphereRotation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    defaults:
+      run:
+        working-directory: formalizations/peters2024
+    env:
+      MODULE: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Check exact HEAD and immutable certified source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.28.0'
+          python3 audit_exported_interface.py prepare "$MODULE" PetersInterfaceConsumer.lean
+      - name: Install pinned Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors --connect-timeout 20 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build existing dependency and verify pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '8f9d9cff6bd728b17a24e163c9402775d9e6a365'
+          test "$(git -C .lake/packages/HamSandwich rev-parse HEAD)" = '76202dbbb6610ffcebbccfbf7a56f833a4c2a376'
+          # Also support the pre-consolidation main, where the two newly merged
+          # endpoint modules exist but have not yet been registered by #1034.
+          if grep -Fxq "name = \"$MODULE\"" lakefile.toml; then
+            lake build "$MODULE"
+          else
+            case "$MODULE" in
+              PetersSpecificEndpoints) lake build FreeKernelAntipodal ;;
+              PetersSphereRotation) lake build Peters2024 ;;
+              *) echo "Unregistered module $MODULE" >&2; exit 1 ;;
+            esac
+            mkdir -p .lake/build/lib/lean
+            lake env lean -o ".lake/build/lib/lean/$MODULE.olean" "$MODULE.lean"
+          fi
+      - name: Audit exported types and axioms from downstream import
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean PetersInterfaceConsumer.lean | tee interface-audit.log
+          python3 audit_exported_interface.py verify "$MODULE" interface-audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peters2024-interface-${{ matrix.module }}
+          path: |
+            formalizations/peters2024/PetersInterfaceConsumer.lean
+            formalizations/peters2024/interface-audit.log
+          if-no-files-found: warn
