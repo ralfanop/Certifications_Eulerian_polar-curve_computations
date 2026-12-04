@@ -4,6 +4,7 @@ import UniformLanczos.Lemma56
 
 noncomputable section
 open Complex Set Filter
+open scoped Topology
 open UniformLanczos.Lemma56
 open EulerianBridge.Saddle.ActualSaddleLogDerivative20261203
 namespace EulerianBridge.Saddle.ActualNormalizedLogDensity20261204
