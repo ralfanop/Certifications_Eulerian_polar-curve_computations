@@ -95,6 +95,7 @@ theorem canonical_f_one_manuscript {x : ℝ} (hx : x∈Ioo (-(1/2):ℝ) (1/2)) :
     canonicalF 1 x=deriv (fun y : ℝ => κ 2 (UL.Ip y)) x/(2*κ 2 (UL.Ip x)) := by
   rw [canonical_f_one]
   have hd := (hasDerivAt_κ 2 (UL.Ip x)).comp x (hasDerivAt_Ip hx)
+  change L1 (UL.Ip x) = deriv (κ 2 ∘ UL.Ip) x / (2 * κ 2 (UL.Ip x))
   rw [hd.deriv]
   unfold L1
   field_simp [(κ_two_pos (UL.Ip x)).ne']
