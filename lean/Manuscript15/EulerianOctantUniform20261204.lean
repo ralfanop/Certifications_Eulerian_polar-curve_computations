@@ -29,7 +29,7 @@ theorem multiplier_error (h t : ℝ) (hh : 0 < h) :
   linarith only [hs,show h^2*|t|^3/24*h=h^3*|t|^3/24 by ring]
 
 theorem agnesi_difference_bound (x y : ℝ) :
-    |agnesi x-agnesi y| ≤ |x-y|*(|x|+|y|) := by
+    |agnesi x-agnesi y| ≤ |x-y| * (|x|+|y|) := by
   have hx : 0 < 1+x^2 := by positivity
   have hy : 0 < 1+y^2 := by positivity
   have hd : 0 < (1+x^2)*(1+y^2) := mul_pos hx hy
@@ -42,7 +42,7 @@ theorem agnesi_difference_bound (x y : ℝ) :
   have h2 : 1 ≤ (1+x^2)*(1+y^2) := by
     nlinarith only [sq_nonneg x,sq_nonneg y,mul_nonneg (sq_nonneg x) (sq_nonneg y)]
   calc
-    |x-y|*|y+x| ≤ |x-y|*(|x|+|y|) := by
+    |x-y| * |y+x| ≤ |x-y| * (|x|+|y|) := by
       apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
       simpa only [add_comm y x] using h1
     _ ≤ _ := by
@@ -54,7 +54,7 @@ theorem resolvent_error (h t : ℝ) (hh : 0 < h) :
   rw [discrete_symbol_agnesi]
   change |agnesi (multiplier h t)-agnesi t| ≤ _
   calc
-    _ ≤ |multiplier h t-t|*(|multiplier h t|+|t|) :=
+    _ ≤ |multiplier h t-t| * (|multiplier h t|+|t|) :=
       agnesi_difference_bound _ _
     _ ≤ (h^2*|t|^3/24)*(|t|+|t|) :=
       mul_le_mul (multiplier_error h t hh)
