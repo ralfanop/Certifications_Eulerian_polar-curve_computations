@@ -13,7 +13,7 @@ Lean 4.28.0; Mathlib 8f9d9cff6bd728b17a24e163c9402775d9e6a365; HamSandwich 76202
 | #1032 | 86aca732dcf600076f202e3460b065b8ce5a6ad5 | 6 heat-packet application declarations | f16dda1b51f56c5b8abf1ae700325621b78368d6 |
 | #1033 | 6b3179474ed28ed9348c7387d1e205578a6abb18 | 11 Woodhouse/trajectory declarations | c510063837a1c30ad691a16dc3f0e57300d64119 |
 
-## Pending integration (not yet certified on synchronized HEADs)
+## Integrated endpoint modules
 
 The two branches are synchronized to the baseline above without modifying the underlying previously audited source blobs. Prior focused successes do not substitute for the exact new HEAD audits.
 
@@ -22,7 +22,7 @@ The two branches are synchronized to the baseline above without modifying the un
 | #1024 | 8d72e547ab30148767f81543d2ba57effe530c76 | 47386812991 | 47386812936 |
 | #1030 | c7e622927ca86cdf4422cf66490a4bbf42427271 | 47386854013 | 47386853936 |
 
-After both pass all jobs and merge, register PetersSpecificEndpoints and PetersSphereRotation in lakefile.toml, the existing cumulative workflow, and audit_ci.py. Expected base declaration count: 204 (196+8), to be measured, not pre-certified. Retain the separate bridge count. No new independent classical-theorem proof or specialized workflow is needed.
+Both focused and cumulative workflows passed on the synchronized HEADs above. Merge commits: #1024 c76d1a88a582a41b63bd2dac3976ac7ad58e81e4; #1030 f3bc49046798a91b345508149f930007df643090. This consolidation registers both modules in Lake, the cumulative workflow and audit_ci.py. Expected base declaration count: 204 (196+8), to be measured, not pre-certified. Retain the separate bridge count. No new independent classical-theorem proof or specialized workflow is needed.
 
 ## Scope of article certification
 
@@ -34,7 +34,7 @@ After both pass all jobs and merge, register PetersSpecificEndpoints and PetersS
 | 5.4–5.5 | Antipodal equality for continuous observables | Unrestricted arbitrary-map claim is false. |
 | 5.6 | Free-line Abel/Plancherel model, genuine L² packet amplitudes, normalized classical heat columns and rotation covariance under explicit hypotheses (#1017, #1031, #1032) | Not a pointwise unsmeared real-time kernel proof on arbitrary curved surfaces. Actual Hamiltonian and its symmetry must be specified. |
 | Def. 6.1, 6.2–6.3 | Actual unit-circle integral; explicit continuous model xi=x+iy, tau=2+z on S², radius >=1, antipodal/path application (#1033) | Model is a chosen global affine assignment, not a uniquely prescribed parametrization or identification of S² with the real alpha-plane space. |
-| 6.5 and Remark 6.6 | Equal reflected angular subarcs under symmetry of the pulled-back integrand (#1033); earlier midpoint criterion and scalar/collinear repairs | General complex subarc bisection is not implied by continuity or equal lengths. The precise Woodhouse counterexample in #1024 is pending integration. |
+| 6.5 and Remark 6.6 | Equal reflected angular subarcs under symmetry of the pulled-back integrand (#1033); earlier midpoint criterion and scalar/collinear repairs | General complex subarc bisection is not implied by continuity or equal lengths. The precise Woodhouse counterexample in #1024 is integrated. |
 
 ## Classical inputs and no-duplication policy
 

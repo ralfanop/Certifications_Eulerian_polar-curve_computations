@@ -23,14 +23,13 @@ additional Lean axioms.
 | #1031 | d9949f1139021ffca2e0139d5942f2e1ad7d4996 | 47334284786, 47334284356 | f6d335d999b2396ceb88a129dacbe30af3dcf1e9 |
 | #1032 | 86aca732dcf600076f202e3460b065b8ce5a6ad5 | 47380080878 | f16dda1b51f56c5b8abf1ae700325621b78368d6 |
 | #1033 | 6b3179474ed28ed9348c7387d1e205578a6abb18 | 47383644257, base job 145218077756 | c510063837a1c30ad691a16dc3f0e57300d64119 |
-| #1024 | 3d85a9c372147ba0820aa9f61f720385cb64445d | 47368392133 (focused) | Pending updated-HEAD cumulative verification, new HEAD 8d72e547ab30148767f81543d2ba57effe530c76 |
-| #1030 | e1277bfa972971362378f7d4db5b45b05154a12c | 47368330589 (focused) | Pending updated-HEAD cumulative verification, new HEAD c7e622927ca86cdf4422cf66490a4bbf42427271 |
+| #1024 | 8d72e547ab30148767f81543d2ba57effe530c76 | 47386812991, 47386812936 | c76d1a88a582a41b63bd2dac3976ac7ad58e81e4 |
+| #1030 | c7e622927ca86cdf4422cf66490a4bbf42427271 | 47386854013, 47386853936 | f3bc49046798a91b345508149f930007df643090 |
 
 Base audit #1033 reported PASS: 196 exact declarations; standard axioms only.
 This count is the base audit's distinct declaration count, not the number
 of original paper theorems or independent discoveries. The two outstanding
-modules each have four separately audited declarations. Their integration
-and inclusion in the cumulative manifest are still pending. Do not add them
+modules each have four separately audited declarations. Both modules are merged and registered in the proposed cumulative manifest; exact-HEAD cumulative verification is pending. Do not add them
 to the permanent base count before successful build and audit. The existing
 14 Arb numerical checks are unchanged.
 
@@ -45,9 +44,9 @@ to the permanent base count before successful build and audit. The existing
 | 5.2 | Peters2024.trajectory_projection; lemma_5_2_feynman_family_bound | Actual joint time-position map needs continuity; a finite joint Lipschitz bound suffices. |
 | 5.4–5.5 | BorsukUlamTwo.thm_5_4_dim2 and thm_5_5_dim2 | Continuity of the observable is essential; arbitrary-map version of 5.4 is false. |
 | 5.6 | FeynmanFreePlancherel; PetersPacketAmplitude; PetersHeatPacketApplication | Free Euclidean-line strong convergence, and rigorous spherical L² packet transition amplitudes. The scalar heat kernel and classical evolution are inputs. This is a corrected smeared formulation, not identification of the printed unsmeared path integral. |
-| 5.6, Remark 5.7 | PetersSpecificEndpoints; PetersSphereRotation (focused audits, integration pending) | Explicit nonantipodal endpoints for radial/covariant kernels; existing pointwise Abel limits inherit equality. Actual covariance and existence of the indicated limits are required. |
+| 5.6, Remark 5.7 | PetersSpecificEndpoints; PetersSphereRotation (focused audits passed, merged) | Explicit nonantipodal endpoints for radial/covariant kernels; existing pointwise Abel limits inherit equality. Actual covariance and existence of the indicated limits are required. |
 | Def. 6.1, 6.2–6.3 | WoodhouseContinuity; PetersApplicationsDim2; PetersWoodhouseTrajectory | Exact printed integrand and normalization; a continuous global event assignment xi=x+iy, tau=2+z in sphere coordinates gives a concrete model and radius at least one. The paper does not uniquely specify this assignment. |
-| 6.5, Remark 6.6 | BisectionRepairs; Peters56_65Repairs; PetersWoodhouseTrajectory; PetersSpecificEndpoints (pending integration) | Complex contour splitting requires the cumulative curve to reach its chord midpoint. Actual reflected angular integrands admit an equal split; arbitrary complex subarc splitting is false. The specific obstruction uses f(w,bar w,z)=z and endpoints 1 and i. |
+| 6.5, Remark 6.6 | BisectionRepairs; Peters56_65Repairs; PetersWoodhouseTrajectory; PetersSpecificEndpoints (merged) | Complex contour splitting requires the cumulative curve to reach its chord midpoint. Actual reflected angular integrands admit an equal split; arbitrary complex subarc splitting is false. The specific obstruction uses f(w,bar w,z)=z and endpoints 1 and i. |
 
 ## Classical sources and exact remaining limitations
 
