@@ -110,10 +110,10 @@ theorem coupling_complex_adjoint (M : E →L[ℝ] F) (H : E →L[ℝ] E) (e : �
       (-2:ℂ) • ContinuousLinearMap.adjoint (couplingYC M H e) := by
   unfold couplingXC couplingYC
   rw [adjoint_complexify,coupling_adjoint M H e hH]
-  ext u
+  apply ContinuousLinearMap.ext
+  intro u
   apply Prod.ext <;>
-    simp [smul_fst,smul_snd,Complex.neg_re,Complex.neg_im,
-      Complex.ofNat_re,Complex.ofNat_im]
+    norm_num [smul_fst,smul_snd]
 
 theorem coupling_complex_norm (M : E →L[ℝ] F) (H : E →L[ℝ] E) (e : ℝ)
     (hH : ContinuousLinearMap.adjoint H = H) :
