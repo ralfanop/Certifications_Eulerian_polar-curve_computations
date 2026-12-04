@@ -58,7 +58,7 @@ theorem resolvent_error (h t : ℝ) (hh : 0 < h) :
       agnesi_difference_bound _ _
     _ ≤ (h^2*|t|^3/24)*(|t|+|t|) :=
       mul_le_mul (multiplier_error h t hh)
-        (add_le_add_right (multiplier_abs_le h t hh) _)
+        (add_le_add (multiplier_abs_le h t hh) (le_refl |t|))
         (add_nonneg (abs_nonneg _) (abs_nonneg _)) (by positivity)
     _ = _ := by ring
 
