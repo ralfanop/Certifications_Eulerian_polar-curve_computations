@@ -30,12 +30,13 @@ theorem thm_5_6_round_radial_nonantipodal
   have hne (i j : Fin (2 + 1)) (hij : i ≠ j) :
       e i ≠ e j := by
     intro h
-    have ho := hb.2 hij
+    have ho : inner ℝ (e i) (e j) = 0 := hb.2 hij
     rw [← h, real_inner_self_eq_norm_sq, hb.1 i] at ho
     norm_num at ho
   have hanti : e 0 ≠ -e 1 := by
     intro h
-    have hs := congrArg (fun x => inner ℝ x (e 1)) h
+    have hs : inner ℝ (e 0) (e 1) = inner ℝ (-e 1) (e 1) :=
+      congrArg (fun x => inner ℝ x (e 1)) h
     rw [hb.2 (show (0 : Fin (2 + 1)) ≠ 1 by decide), real_inner_neg_left,
       real_inner_self_eq_norm_sq, hb.1 1] at hs
     norm_num at hs
@@ -118,7 +119,7 @@ theorem thm_6_5_actual_woodhouse_quarter_circle {X : Type*}
       woodhouseAngularSubarc ξ τ (fun q => q.2.2) p s (Real.pi / 2) := by
   apply thm_6_5_actual_woodhouse_no_split
   · simp [circleMap]
-  · simp [circleMap, Complex.exp_mul_I, Real.cos_pi_div_two, Real.sin_pi_div_two]
+  · simp [circleMap, Complex.exp_mul_I]
 
 end
 end Peters2024
