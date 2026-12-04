@@ -41,7 +41,9 @@ theorem roundQuarterTurn_initial :
   rw [LinearIsometryEquiv.trans_apply, OrthonormalBasis.equiv_apply_basis]
   have hswap : Equiv.swap (0 : Fin 3) 1 0 = 1 := Equiv.swap_apply_left _ _
   rw [hswap]
-  simp [roundBasis, EuclideanSpace.basisFun_apply, EuclideanSpace.single]
+  simp only [roundBasis, EuclideanSpace.basisFun_apply, ← EuclideanSpace.toLp_single,
+    LinearIsometryEquiv.piLpCongrRight_single,
+    if_neg (by decide : (1 : Fin 3) ≠ 0), LinearIsometryEquiv.refl_apply]
 
 theorem roundQuarterTurn_intermediate :
     roundQuarterTurnSphere (roundAxis 2) = roundAxis 2 := by
@@ -51,7 +53,9 @@ theorem roundQuarterTurn_intermediate :
   rw [LinearIsometryEquiv.trans_apply, OrthonormalBasis.equiv_apply_basis]
   have hswap : Equiv.swap (0 : Fin 3) 1 2 = 2 := by decide
   rw [hswap]
-  simp [roundBasis, EuclideanSpace.basisFun_apply, EuclideanSpace.single]
+  simp only [roundBasis, EuclideanSpace.basisFun_apply, ← EuclideanSpace.toLp_single,
+    LinearIsometryEquiv.piLpCongrRight_single,
+    if_neg (by decide : (2 : Fin 3) ≠ 0), LinearIsometryEquiv.refl_apply]
 
 /-- §5.6: rotational covariance, rather than an assumed radial formula,
 is sufficient for the particular distinct initial points and common
