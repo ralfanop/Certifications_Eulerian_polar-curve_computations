@@ -86,10 +86,14 @@ theorem uniform_log_derivative_series {b : ℝ} (hb : b<1/2) (N : ℕ) (hN : 1�
     cases N with
     | zero => omega
     | succ n =>
-      dsimp [Q,T]
+      have hz : logDerivativeCoeff 0 x = 0 := by simp [logDerivativeCoeff]
+      have hs : ∀ j : ℕ, logDerivativeCoeff (j+1) x = -canonicalF (j+1+1) x := by
+        intro j
+        simp [logDerivativeCoeff]
+      dsimp only [Q,T]
       rw [Finset.sum_range_succ',Finset.sum_range_succ']
-      simp only [logDerivativeCoeff,Nat.succ_ne_zero,if_false,if_pos rfl,pow_zero,mul_one,
-        zero_mul,add_zero,canonical_f_one,neg_mul,Finset.sum_neg_distrib]
+      simp only [hs,hz,Nat.zero_add,pow_zero,mul_one,zero_mul,add_zero,
+        zero_add,canonical_f_one,neg_mul,Finset.sum_neg_distrib]
       ring
   have hcalc : (M:ℝ)*(UL.Ip x-P)+L1 (UL.Ip x)=Q := by
     rw [hP,hQ]
