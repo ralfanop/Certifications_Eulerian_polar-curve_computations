@@ -43,8 +43,11 @@ theorem central_series (w : ℂ) (hw : ‖w‖ < 1) :
       (fun _ => w^2-0)) =
       (fun m : ℕ => (Nat.centralBinom m : ℂ)/4^m*w^(2*m)) := by
     funext m
-    simp [FormalMultilinearSeries.ofScalars, List.prod_ofFn, pow_mul, smul_eq_mul,
-      show (1/2:ℂ)+(m:ℂ)-1=(m:ℂ)-1/2 by ring, central_half_choose]
+    have hc : Ring.choose ((2:ℂ)⁻¹ + (m:ℂ) - 1) m =
+        (Nat.centralBinom m : ℂ)/4^m := by
+      rw [show (2:ℂ)⁻¹ + (m:ℂ) - 1 = (m:ℂ)-1/2 by ring]
+      exact central_half_choose m
+    simp [FormalMultilinearSeries.ofScalars, pow_mul, smul_eq_mul, hc]
   rw [← he]
   exact h
 
