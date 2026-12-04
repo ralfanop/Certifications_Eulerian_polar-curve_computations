@@ -67,7 +67,7 @@ theorem real_denominator_constant (s : ℝ) (N : ℕ) :
 
 /-- All powers beyond the requested order vanish coefficientwise;
 this is the exact formal log-series truncation, not an estimate. -/
-theorem log_power_vanish (s : ℝ) (N m j : ℕ) (hj : j<m) :
+theorem log_power_vanish (s : ℝ) (N m j : ℕ) (hj : j < m) :
     ((1-realDenominator s N)^m).coeff j=0 := by
   have hd : X^1 ∣ 1-realDenominator s N := by
     apply Polynomial.X_pow_dvd_iff.mpr
