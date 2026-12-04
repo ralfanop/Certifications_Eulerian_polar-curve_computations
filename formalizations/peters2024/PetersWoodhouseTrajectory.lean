@@ -26,14 +26,25 @@ def petersWoodhouseTau (p : Sphere 2) : ℂ :=
   ((2 + p.val 2 : ℝ) : ℂ)
 
 theorem continuous_petersWoodhouseXi : Continuous petersWoodhouseXi := by
-  exact (Complex.continuous_ofReal.comp ((PiLp.continuous_apply (0 : Fin 3)).comp
+  exact (Complex.continuous_ofReal.comp ((PiLp.continuous_apply (p := 2) (β := fun _ : Fin 3 => ℝ) (0 : Fin 3)).comp
     continuous_subtype_val)).add
-    ((Complex.continuous_ofReal.comp ((PiLp.continuous_apply (1 : Fin 3)).comp
+    ((Complex.continuous_ofReal.comp ((PiLp.continuous_apply (p := 2) (β := fun _ : Fin 3 => ℝ) (1 : Fin 3)).comp
       continuous_subtype_val)).mul continuous_const)
 
 theorem continuous_petersWoodhouseTau : Continuous petersWoodhouseTau := by
   exact Complex.continuous_ofReal.comp (continuous_const.add
-    ((PiLp.continuous_apply (2 : Fin 3)).comp continuous_subtype_val))
+    ((PiLp.continuous_apply (p := 2) (β := fun _ : Fin 3 => ℝ) (2 : Fin 3)).comp continuous_subtype_val))
+
+/-- The specific choice gives positive radius at every spherical point. -/
+theorem petersWoodhouse_radius_ge_one (p : Sphere 2) :
+    1 ≤ ‖petersWoodhouseTau p‖ := by
+  have hnorm : ‖p.val‖ = 1 := mem_sphere_zero_iff_norm.mp p.property
+  have hz : |p.val 2| ≤ 1 := by
+    simpa only [Real.norm_eq_abs, hnorm] using PiLp.norm_apply_le p.val (2 : Fin 3)
+  have hl := (abs_le.mp hz).1
+  rw [petersWoodhouseTau, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (by linarith : 0 ≤ 2 + p.val 2)]
+  linarith
 
 /-- The actual initial-plane circle is the Woodhouse incidence circle,
 not the spherical parameter space itself. Reuse the prior exact theorem. -/
@@ -139,6 +150,7 @@ end Peters2024
 
 #print axioms Peters2024.continuous_petersWoodhouseXi
 #print axioms Peters2024.continuous_petersWoodhouseTau
+#print axioms Peters2024.petersWoodhouse_radius_ge_one
 #print axioms Peters2024.petersWoodhouse_initial_circle
 #print axioms Peters2024.thm_6_2_petersWoodhouseCoordinates
 #print axioms Peters2024.cor_6_3_petersWoodhouseCoordinates
