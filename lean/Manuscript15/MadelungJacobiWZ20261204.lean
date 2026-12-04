@@ -44,8 +44,9 @@ theorem coefficient_sign (r k : ℕ) :
     have hk' : (k+1)%2 = (k%2+1)%2 := by omega
     rw [hr',hk',hr,hk] at he
     norm_num at he
-    rw [← Int.neg_one_pow_mod_two]
-    simp [he,Nat.dvd_iff_mod_eq_zero,hr,hk]
+    have hsplit : (r+1)*(k+1) = 2*(((r+1)*(k+1))/2)+((r+1)*(k+1))%2 := by omega
+    rw [hsplit, pow_add, pow_mul]
+    norm_num [he,Nat.dvd_iff_mod_eq_zero,hr,hk]
 
 /-- The arithmetic bijection in the coefficient calculation: double an
 even divisor whose complementary divisor is even. -/
