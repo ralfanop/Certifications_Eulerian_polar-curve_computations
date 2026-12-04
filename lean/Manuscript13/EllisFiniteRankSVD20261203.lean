@@ -69,7 +69,8 @@ theorem initialGram_eigen_positive (T : Op) (v : initialSpace T)
     (he : initialGram T v = (lam : ℂ) • v) : 0 < lam := by
   have hA : initialRestriction T v ≠ 0 := by
     intro hz
-    have hv0 : v = 0 := (initialRestriction_injective T) (by simpa using hz)
+    have hz' : initialRestriction T v = initialRestriction T 0 := by simpa only [map_zero] using hz
+    have hv0 : v = 0 := (initialRestriction_injective T) hz'
     rw [hv0,norm_zero] at hv
     norm_num at hv
   have h : inner ℂ v (initialGram T v) =
@@ -130,7 +131,8 @@ theorem finiteRank_singularSystem (T : Op) [FiniteDimensional ℂ T.range] :
       field_simp [show (s i : ℂ) ≠ 0 by exact_mod_cast (hs i).ne']
     · simp [hij]
   refine ⟨n,u,v,s,hu,hv,hs,?_⟩
-  ext x
+  apply ContinuousLinearMap.ext
+  intro x
   let p : W := W.orthogonalProjectionOnto x
   have hp : initialRestriction T p = T x := initialProjection_reconstruct T x
   have hsum := congrArg (initialRestriction T) (e.sum_repr' p)
