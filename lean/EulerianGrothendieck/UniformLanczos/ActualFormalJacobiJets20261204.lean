@@ -48,10 +48,10 @@ theorem array_symmetric (b : Profiles) (α : ℝ) (q : ℕ) (i j : ℤ) :
   unfold formalArray
   by_cases h : j=i-1
   · have h' : ¬ i=j-1 := by omega
-    simp [h,h']
+    rw [if_pos h, if_neg h', if_pos h]
   · by_cases h' : i=j-1
-    · simp [h,h']
-    · simp [h,h']
+    · rw [if_neg h, if_pos h', if_pos h']
+    · rw [if_neg h, if_neg h', if_neg h', if_neg h]
 
 /-- Literal Fourier kernel of the frozen constant-bond resolvent.
 The proof identifying this integral with the operator inverse on a
@@ -119,7 +119,8 @@ theorem contour_prefix (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ)
   congr 1
   apply intervalIntegral.integral_congr
   intro t ht
-  congr 1
+  dsimp only
+  apply congrArg (fun w : ℂ => w * deriv (γ α) t)
   apply Finset.sum_congr rfl
   intro k hk
   rw [resolvent_prefix b c α (γ α t) (q-k) (fun l hl => h l (by omega))]
