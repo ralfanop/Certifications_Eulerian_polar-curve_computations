@@ -48,13 +48,13 @@ jobs:
           got = {}
           for m in re.finditer(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", log):
               got[m.group(1)] = {a.strip() for a in (m.group(2) or "").split(",") if a.strip()}
-          assert len(exp) == 6, (len(exp), exp)
+          assert len(exp) == 7, (len(exp), exp)
           assert exp <= got.keys(), exp - got.keys()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for n in exp:
               assert got[n] <= allowed, (n, got[n] - allowed)
           assert "sorryAx" not in log
-          print("PASS: 6 exact article-specific declarations; standard axioms only")
+          print("PASS: 7 exact article-specific declarations; standard axioms only")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
