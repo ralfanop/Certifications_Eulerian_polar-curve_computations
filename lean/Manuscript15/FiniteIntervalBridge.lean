@@ -55,8 +55,9 @@ theorem signed_enclosure (a : ℕ → ℚ) (j N : ℕ) (r lo hi : ℚ)
   unfold leftEnd rightEnd signedRatio
   push_cast
   rcases lt_or_gt_of_ne ha' with h|h
-  · have h1 := div_le_div_of_nonpos_right hH h.le
-    have h2 := div_le_div_of_nonpos_right hL h.le
+  · have h1 := mul_le_mul_of_nonpos_right hH (inv_nonpos.mpr h.le)
+    have h2 := mul_le_mul_of_nonpos_right hL (inv_nonpos.mpr h.le)
+    rw [← div_eq_mul_inv, ← div_eq_mul_inv] at h1 h2
     exact ⟨(min_le_right _ _).trans h1,h2.trans (le_max_left _ _)⟩
   · have h1 := div_le_div_of_nonneg_right hL h.le
     have h2 := div_le_div_of_nonneg_right hH h.le
