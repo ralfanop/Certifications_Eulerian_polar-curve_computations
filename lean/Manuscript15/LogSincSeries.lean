@@ -3,6 +3,7 @@ import Mathlib
 noncomputable section
 open Filter Set
 open scoped Topology
+set_option maxHeartbeats 2000000
 
 namespace Manuscript15.LogSinc
 
@@ -16,7 +17,9 @@ theorem q_lt_one (u : ℝ) (hu : 0 < u) (hp : u < Real.pi) (n : ℕ) :
     q u n < 1 := by
   have h : u/Real.pi < 1 := (div_lt_one Real.pi_pos).2 hp
   have h0 : 0 ≤ u/Real.pi := by positivity
-  have hn : (1:ℝ) ≤ (n:ℝ)+1 := by positivity
+  have hn : (1:ℝ) ≤ (n:ℝ)+1 := by
+    have hn0 : (0:ℝ) ≤ (n:ℝ) := Nat.cast_nonneg n
+    linarith
   have hsq : (u/Real.pi)^2 < ((n:ℝ)+1)^2 := by
     nlinarith
   exact (div_lt_one (by positivity)).2 hsq
@@ -24,6 +27,7 @@ theorem q_lt_one (u : ℝ) (hu : 0 < u) (hp : u < Real.pi) (n : ℕ) :
 theorem q_summable (u : ℝ) : Summable (q u) := by
   have h := (hasSum_zeta_two).summable
   have hs := (summable_nat_add_iff 1).2 h
+  change Summable (fun n : ℕ => q u n)
   simpa [q, div_eq_mul_inv, Nat.cast_add, Nat.cast_one] using
     hs.mul_left ((u/Real.pi)^2)
 
@@ -43,11 +47,11 @@ theorem log_sinc_product (u : ℝ) (hu : 0 < u) (hp : u < Real.pi) :
   have hcomplex := tendsto_euler_sin_prod' (x := ((u/Real.pi:ℝ):ℂ))
     (by exact_mod_cast (div_ne_zero hu.ne' Real.pi_ne_zero))
   have hcomp := Complex.continuous_re.continuousAt.tendsto.comp hcomplex
-  have hlim : Tendsto (fun n : ℕ => ∏ i ∈ Finset.range n, 1-q u i) atTop
+  have hlim : Tendsto (fun n : ℕ => ∏ i ∈ Finset.range n, (1-q u i)) atTop
       (𝓝 (Real.sinc u)) := by
     convert hcomp using 1
     · funext n
-      have hcast : ((∏ i ∈ Finset.range n, 1-q u i : ℝ):ℂ) =
+      have hcast : ((∏ i ∈ Finset.range n, (1-q u i) : ℝ):ℂ) =
           ∏ i ∈ Finset.range n, (1+sineTerm ((u/Real.pi:ℝ):ℂ) i) := by
         push_cast
         apply Finset.prod_congr rfl
@@ -77,6 +81,7 @@ theorem term_row_hasSum (u : ℝ) (hu : 0 < u) (hp : u < Real.pi) (n : ℕ) :
   have h : |q u n| < 1 := by
     rw [abs_of_nonneg (q_nonneg u n)]
     exact q_lt_one u hu hp n
+  change HasSum (fun k : ℕ => term u n k) _
   simpa [term, Nat.cast_add, Nat.cast_one] using Real.hasSum_pow_div_log_of_abs_lt_one h
 
 theorem term_double_summable (u : ℝ) (hu : 0 < u) (hp : u < Real.pi) :
@@ -104,8 +109,9 @@ theorem log_sinc_series (u : ℝ) (hu : 0 < u) (hp : u < Real.pi) :
       ∑' k : ℕ, ((u/Real.pi)^(2*(k+1))/((k:ℝ)+1)) *
         ∑' n : ℕ, 1/((n:ℝ)+1)^(2*(k+1)) := by
   have h := term_double_summable u hu hp
-  have hc : ∀ k, Summable (fun n => term u n k) :=
-    fun k => h.comp_injective (fun n m hnm => congrArg Prod.fst hnm)
+  have hc (k : ℕ) : Summable (fun n : ℕ => term u n k) := by
+    have hi : Function.Injective (fun n : ℕ => (n,k)) := fun n m hnm => congrArg Prod.fst hnm
+    exact h.comp_injective hi
   rw [log_sinc_product u hu hp]
   calc
     (∑' n, -Real.log (1-q u n)) = ∑' n, ∑' k, term u n k := by
@@ -131,7 +137,8 @@ theorem sinc_le_gaussian (u : ℝ) (hu : 0 < u) (hp : u < Real.pi) :
   have hbs := hb.summable
   have he : (∑' n : ℕ, 1/((n:ℝ)+1)^2) = Real.pi^2/6 := by
     have h := hbs.sum_add_tsum_nat_add 1
-    simpa [hb.tsum_eq, Nat.cast_add, Nat.cast_one] using h
+    rw [hb.tsum_eq] at h
+    simpa [Nat.cast_add, Nat.cast_one] using h
   have hqeq : (∑' n, q u n) = u^2/6 := by
     unfold q
     simp_rw [div_eq_mul_inv, ← one_div]
