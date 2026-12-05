@@ -14,7 +14,12 @@ theorem phase_derivative_zero (b j : ℝ) (hj : 0 < j) :
   have hd := (hasDerivAt_const (0:ℝ) (j^2+b^2)).sub ((hasDerivAt_id (0:ℝ)).pow 2)
   have hq := hn.div hd (by simpa using h)
   have hh := ((Real.hasDerivAt_arctan _).comp 0 hq).neg
-  convert hh using 1 <;> simp [phaseTerm,Function.comp_def] <;> ring_nf <;> field_simp [h] <;> ring
+  convert hh using 1
+  · funext x
+    simp [phaseTerm,Function.comp_def]
+  · simp [Function.comp_def]
+    field_simp [h]
+    <;> ring
 theorem phase_zero_beta (j e : ℝ) : phaseTerm 0 j e=0 := by simp [phaseTerm]
 theorem denominator_real (b e j : ℝ) :
     (((j:ℂ)^2+((b:ℂ)+(e:ℂ)*Complex.I)^2)).re=j^2+b^2-e^2 := by
