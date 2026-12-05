@@ -56,7 +56,7 @@ theorem woodhouseAngularSubarc_gaugeAdd {X : Type*}
       (∫ θ in a..b, g θ) + (∫ θ in a..b, c * h θ) :=
     intervalIntegral.integral_add (hg.intervalIntegrable a b) (hch.intervalIntegrable a b)
   have hmul : (∫ θ in a..b, c * h θ) = c * (∫ θ in a..b, h θ) :=
-    intervalIntegral.integral_const_mul
+    intervalIntegral.integral_const_mul c h
   rw [he, hi, hmul]
   change (2 * (Real.pi : ℂ))⁻¹ *
       ((∫ θ in a..b, g θ) + c * (∫ θ in a..b, h θ)) =
