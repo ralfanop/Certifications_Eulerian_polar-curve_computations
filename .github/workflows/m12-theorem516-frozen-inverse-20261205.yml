@@ -1,8 +1,9 @@
-name: M12 Theorem 5.16 actual frozen inverse (Fourier-Plancherel)
+name: M12 Theorem 5.16 actual inverse and exact defect
 on:
   pull_request:
     paths:
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516FrozenInverse20261205.lean'
+      - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516DefectIdentity20261205.lean'
       - '.github/workflows/m12-theorem516-frozen-inverse-20261205.yml'
   workflow_dispatch:
 permissions:
@@ -34,16 +35,18 @@ jobs:
           lake exe cache get
           lake build UniformLanczos.ActualResolventAssembly20261205 EulerianGrothendieck.JacobiGeneralContourComposition20261201
           lake env lean UniformLanczos/Theorem516FrozenInverse20261205.lean 2>&1 | tee /tmp/m12-theorem516-frozen-inverse.log
+          lake build UniformLanczos.Theorem516FrozenInverse20261205 UniformLanczos.ActualJetConvolution20261205
+          lake env lean UniformLanczos/Theorem516DefectIdentity20261205.lean 2>&1 | tee -a /tmp/m12-theorem516-frozen-inverse.log
           python3 - <<'PY'
           import re
           from pathlib import Path
-          src=Path('UniformLanczos/Theorem516FrozenInverse20261205.lean').read_text()
+          src=Path('UniformLanczos/Theorem516FrozenInverse20261205.lean').read_text()+'\n'+Path('UniformLanczos/Theorem516DefectIdentity20261205.lean').read_text()
           log=Path('/tmp/m12-theorem516-frozen-inverse.log').read_text()
           assert not re.search(r'^\s*(axiom|opaque)\b|\b(sorry|admit|native_decide)\b',src,re.M)
           assert 'sorryAx' not in log and 'Lean.ofReduceBool' not in log
           assert not re.search(r'\.lean:\d+:\d+: error',log)
           names=re.findall(r'^#print axioms (\S+)$',src,re.M)
-          assert len(names)==10 and len(set(names))==10
+          assert len(names)==14 and len(set(names))==14
           for name in names:
               m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",log)
               if m:
