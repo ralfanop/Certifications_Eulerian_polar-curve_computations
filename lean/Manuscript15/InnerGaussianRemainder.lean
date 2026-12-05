@@ -41,6 +41,7 @@ theorem truncPower30_zero (a : ℕ → ℝ) (h0 : a 0=0) (h1 : a 1=0) (t : ℝ) 
   unfold truncPower
   apply Finset.sum_eq_zero
   intro n hn
+  have hn' := Finset.mem_range.mp hn
   rw [powerCoeff_low a h0 h1 30 n (by omega : n<2*30), zero_mul]
 
 theorem delta_nonneg (a : ℕ → ℝ) (ha : ∀ n,0≤a n) (hs : Summable a)
@@ -104,8 +105,11 @@ theorem inner_pointwise (a : ℕ → ℝ) (ha : ∀ n,0≤a n) (hs : Summable a)
       ((∑ k ∈ range 30,(-M)^k/(k.factorial:ℝ)*(f a t)^k)-truncExp a M t) := by ring
   rw [he]
   refine h.trans ?_
-  rw [show (31:ℕ)=30+1 by rfl, Finset.sum_range_succ]
-  linarith [hT.trans h30']
+  rw [show -(M*f a t) = -M*f a t by ring] at hT
+  have hh := add_le_add (hT.trans h30') hP
+  rw [show (31:ℕ)=30+1 by rfl,
+    Finset.sum_range_succ (f := fun k => M^k/(k.factorial:ℝ)*delta a U k*t^(30+k)) 30]
+  linarith
 
 def weight (a : ℕ → ℝ) (U M : ℝ) (k : ℕ) : ℝ :=
   M^k/(k.factorial:ℝ)*delta a U k
@@ -155,6 +159,9 @@ theorem inner_integral_bound (a : ℕ → ℝ) (ha : ∀ n,0≤a n) (hs : Summab
     intro k hk
     dsimp [K,weight,Manuscript15.SincExterior.gaussianKernel]
     have hd := delta_nonneg a ha hs U hU k
+    have hu : 0≤u^(2*(30+k)+2) := by
+      rw [show 2*(30+k)+2=(30+k+1)*2 by omega, pow_mul]
+      positivity
     positivity
   calc
     (∫ u : ℝ in Ioo 0 1, err a M u) ≤
