@@ -32,7 +32,8 @@ theorem lp_coercive (f : Linfty) (c : ℝ) (hf : ∀ᵐ x ∂volume, c ≤ (f x)
   change c*(⟪u x,u x⟫_ℂ).re ≤ (⟪u x,(multiplier f u) x⟫_ℂ).re
   rw [he]
   have hself : (⟪u x,u x⟫_ℂ).re = ‖u x‖^2 := by
-    exact (norm_sq_eq_re_inner (u x)).symm
+    change RCLike.re ⟪u x,u x⟫_ℂ = ‖u x‖^2
+    exact (norm_sq_eq_re_inner (𝕜:=ℂ) (u x)).symm
   rw [hself]
   exact mul_le_mul_of_nonneg_right hx (sq_nonneg _)
 theorem coercive_pencil (f g : Linfty) (c : ℝ)
