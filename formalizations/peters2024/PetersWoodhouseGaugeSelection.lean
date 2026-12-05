@@ -12,6 +12,7 @@ bisects every arc, or prove the fixed-representative statement.
 -/
 namespace Peters2024
 noncomputable section
+set_option maxHeartbeats 1000000
 open Metric MeasureTheory Set Complex
 
 def woodhouseGaugeAdd (f : ℂ × ℂ × ℂ → ℂ) (c : ℂ) :
@@ -23,8 +24,11 @@ private theorem continuous_fixed_woodhouse_density {X : Type*}
       Complex.I * woodhouseIntegrand ξ τ f p (circleMap 0 1 θ)) := by
   have h := continuous_woodhouse_angular (X := Unit)
     (fun _ => ξ p) (fun _ => τ p) f continuous_const continuous_const hf
-  exact h.comp (continuous_const.prodMk continuous_id :
+  have hc := h.comp (continuous_const.prodMk continuous_id :
     Continuous (fun θ : ℝ => ((), θ)))
+  change Continuous (fun θ : ℝ => Complex.I *
+    woodhouseIntegrand (fun _ : Unit => ξ p) (fun _ : Unit => τ p) f () (circleMap 0 1 θ)) at hc
+  simpa only [woodhouseIntegrand] using hc
 
 /-- Actual angular contour integral is affine in the permitted gauge. -/
 theorem woodhouseAngularSubarc_gaugeAdd {X : Type*}
@@ -47,9 +51,11 @@ theorem woodhouseAngularSubarc_gaugeAdd {X : Type*}
     simp only [woodhouseIntegrand, woodhouseGaugeAdd, g, h]
     ring
   unfold woodhouseAngularSubarc
-  rw [he, intervalIntegral.integral_add (hg.intervalIntegrable a b)
-    ((continuous_const.mul hh).intervalIntegrable a b),
-    intervalIntegral.integral_const_mul]
+  have hch : Continuous (fun θ : ℝ => c * h θ) := continuous_const.mul hh
+  have hi : (∫ θ in a..b, g θ + c * h θ) =
+      (∫ θ in a..b, g θ) + (∫ θ in a..b, c * h θ) :=
+    intervalIntegral.integral_add (hg.intervalIntegrable a b) (hch.intervalIntegrable a b)
+  rw [he, hi, intervalIntegral.integral_const_mul]
   change (2 * (Real.pi : ℂ))⁻¹ *
       ((∫ θ in a..b, g θ) + c * (∫ θ in a..b, h θ)) =
     (2 * (Real.pi : ℂ))⁻¹ * (∫ θ in a..b, g θ) +
@@ -133,7 +139,7 @@ theorem thm_6_5_woodhouse_gauge_unique {X : Type*}
   let c : ℂ := -D/G
   have hsolve : ∀ d : ℂ,
       woodhouseSubarcDefect ξ τ (woodhouseGaugeAdd f d) p a s b =
-        D + d*G := woodhouseSubarcDefect_gaugeAdd ξ τ f hf · p a s b
+        D + d*G := fun d => woodhouseSubarcDefect_gaugeAdd ξ τ f hf d p a s b
   have hc : D+c*G = 0 := by
     dsimp [c]
     rw [div_mul_cancel₀ _ hG]
