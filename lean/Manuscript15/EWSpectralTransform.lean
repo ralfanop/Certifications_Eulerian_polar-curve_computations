@@ -3,8 +3,8 @@ noncomputable section
 open MeasureTheory Finset
 open scoped Interval
 namespace Manuscript15.EWSpectralTransform
-theorem log_det_finite {ι : Type*} (s : Finset ι) (λ : ι → ℝ) (h : ∀ i ∈ s, 0 ≤ λ i) :
-    ∏ i ∈ s, (1+λ i) ≤ Real.exp (∑ i ∈ s, λ i) := by
+theorem log_det_finite {ι : Type*} (s : Finset ι) (lam : ι → ℝ) (h : ∀ i ∈ s, 0 ≤ lam i) :
+    ∏ i ∈ s, (1+lam i) ≤ Real.exp (∑ i ∈ s, lam i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
@@ -12,14 +12,14 @@ theorem log_det_finite {ι : Type*} (s : Finset ι) (λ : ι → ℝ) (h : ∀ i
     rw [Finset.prod_insert hi,Finset.sum_insert hi,Real.exp_add]
     have hi0 := h i (Finset.mem_insert_self _ _)
     apply mul_le_mul
-    · linarith [Real.add_one_le_exp (λ i)]
+    · linarith [Real.add_one_le_exp (lam i)]
     · exact ih (fun j hj => h j (Finset.mem_insert_of_mem hj))
     · exact Finset.prod_nonneg fun j hj => by linarith [h j (Finset.mem_insert_of_mem hj)]
     · positivity
 theorem trace_exponential_bound (I a η : ℝ) (ha : 0 < a) (hη : 0 < η) (hI : I < 2/a) :
     Real.exp (I/(2*η)) < Real.exp (1/(a*η)) := by
   apply Real.exp_lt_exp.mpr
-  have hh : (2/a)/(2*η)=1/(a*η) := by field_simp [ha.ne',hη.ne']; ring
+  have hh : (2/a)/(2*η)=1/(a*η) := by field_simp [ha.ne',hη.ne'] <;> ring
   rw [← hh]
   exact div_lt_div_of_pos_right hI (by positivity)
 theorem transform_derivative (V : ℝ → ℝ) (hV : Continuous V) (p : ℝ) :
