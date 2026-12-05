@@ -124,7 +124,7 @@ theorem actual_profile_cancellation (f : ℕ → ℂ → ℂ)
   have hs := quarter_response_slope hpos hlt
   calc
     _ = (quarterResponse (b 0 α) + b 0 α * deriv quarterResponse (b 0 α)) * b (n+1) α := by ring
-    _ = _ := by rw [hs]
+    _ = _ := by rw [hs]; rfl
 
 end UniformLanczos.ActualContourAffine20261205
 #print axioms UniformLanczos.ActualContourAffine20261205.contour_integrand_top_difference
