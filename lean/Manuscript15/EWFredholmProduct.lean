@@ -17,12 +17,16 @@ theorem product_exponential (e : ℕ → ℝ) (he : ∀ n, 0 ≤ e n) (hs : Summ
   have h := (Real.continuous_exp.tendsto _).comp (log_summable e he hs).hasSum
   change Tendsto (fun s : Finset ℕ => Real.exp (∑ n ∈ s, Real.log (1+e n)))
     atTop (𝓝 (Real.exp (∑' n,Real.log (1+e n)))) at h
-  convert h using 1
-  funext s
-  rw [Real.exp_sum]
-  apply Finset.prod_congr rfl
-  intro n hn
-  rw [Real.exp_log (by linarith [he n])]
+  change Tendsto (fun s : Finset ℕ => ∏ n ∈ s, (1+e n)) atTop _
+  have heq : (fun s : Finset ℕ => Real.exp (∑ n ∈ s, Real.log (1+e n))) =
+      (fun s : Finset ℕ => ∏ n ∈ s, (1+e n)) := by
+    funext s
+    rw [Real.exp_sum]
+    apply Finset.prod_congr rfl
+    intro n hn
+    rw [Real.exp_log (by linarith [he n])]
+  rw [heq] at h
+  exact h
 theorem determinant_le_trace (e : ℕ → ℝ) (he : ∀ n, 0 ≤ e n) (hs : Summable e) :
     (∏' n, (1+e n)) ≤ Real.exp (∑' n,e n) := by
   rw [(product_exponential e he hs).tprod_eq]
@@ -30,11 +34,12 @@ theorem determinant_le_trace (e : ℕ → ℝ) (he : ∀ n, 0 ≤ e n) (hs : Sum
   exact (log_summable e he hs).tsum_le_tsum (fun n => (log_term_bound (e n) (he n)).2) hs
 theorem determinant_gt_one (e : ℕ → ℝ) (he : ∀ n, 0 ≤ e n) (hs : Summable e)
     (k : ℕ) (hk : 0 < e k) : 1 < ∏' n, (1+e n) := by
-  rw [(product_exponential e he hs).tprod_eq,← Real.exp_zero]
-  apply Real.exp_lt_exp.mpr
-  have hlog : 0 < Real.log (1+e k) := Real.log_pos (by linarith)
-  have hle := (log_summable e he hs).le_tsum k (fun n hn => (log_term_bound (e n) (he n)).1)
-  exact hlog.trans_le hle
+  rw [(product_exponential e he hs).tprod_eq]
+  have hzero : 0 < ∑' n, Real.log (1+e n) := by
+    have hlog : 0 < Real.log (1+e k) := Real.log_pos (by linarith)
+    have hle := (log_summable e he hs).le_tsum k (fun n hn => (log_term_bound (e n) (he n)).1)
+    exact hlog.trans_le hle
+  simpa only [Real.exp_zero] using Real.exp_lt_exp.mpr hzero
 theorem determinant_bound (e : ℕ → ℝ) (he : ∀ n, 0 ≤ e n) (hs : Summable e)
     (a eta I : ℝ) (ha : 0 < a) (heta : 0 < eta) (hI : I < 2/a)
     (htrace : ∑' n,e n=I/(2*eta)) :
