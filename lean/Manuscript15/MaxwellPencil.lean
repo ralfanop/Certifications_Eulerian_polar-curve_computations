@@ -20,7 +20,7 @@ theorem inverse_lapse_holomorphic (psi : ℝ) : Differentiable ℂ (fun mu => in
   unfold invLapse
   fun_prop
 
-theorem margin_positive (mu : ℂ) (h : |mu.im|<1/4) : 0<margin mu := by
+theorem margin_positive (mu : ℂ) (h : |mu.im|<1/4) : 0 < margin mu := by
   unfold margin
   apply mul_pos (Real.exp_pos _)
   apply Real.cos_pos_of_mem_Ioo
@@ -62,8 +62,7 @@ theorem lapse_real_lower (mu : ℂ) (h : |mu.im|<1/4) (psi : ℝ)
   rw [Complex.exp_re]
   simp only [Complex.mul_re,Complex.mul_im,Complex.neg_re,Complex.neg_im,Complex.ofReal_re,
     Complex.ofReal_im,mul_zero,sub_zero,zero_add,zero_mul,Real.cos_neg,neg_mul]
-  rw [← neg_mul,Real.cos_neg]
-  simpa [abs_neg,Real.cos_neg,neg_mul] using exp_cos_lower (-mu.re) (-mu.im) psi (by simpa using h) hp hp'
+  simpa only [abs_neg,mul_neg,neg_mul,neg_neg,Real.cos_neg] using exp_cos_lower (-mu.re) (-mu.im) psi (by simpa using h) hp hp'
 
 theorem inv_lapse_real_lower (mu : ℂ) (h : |mu.im|<1/4) (psi : ℝ)
     (hp : 0≤psi) (hp' : psi≤2*Real.pi) : margin mu ≤ (invLapse mu psi).re := by
