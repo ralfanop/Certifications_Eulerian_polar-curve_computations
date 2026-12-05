@@ -13,11 +13,11 @@ theorem multiplier_energy (f : Linfty) (u : L2) :
     change ⟪u x,(f x) • (u x)⟫_ℂ = _
     rw [inner_smul_right]
   rw [he,inner_self_eq_norm_sq_to_K]
-  simp [Complex.mul_re]
+  simp [← Complex.ofReal_pow,Complex.mul_re]
 theorem lp_coercive (f : Linfty) (c : ℝ) (hf : ∀ᵐ x ∂volume, c ≤ (f x).re) (u : L2) :
     c*‖u‖^2 ≤ (⟪u,multiplier f u⟫_ℂ).re := by
-  have hi := (MeasureTheory.L2.integrable_inner u u)
-  have hj := (MeasureTheory.L2.integrable_inner u (multiplier f u))
+  have hi := (MeasureTheory.L2.integrable_inner (𝕜:=ℂ) u u)
+  have hj := (MeasureTheory.L2.integrable_inner (𝕜:=ℂ) u (multiplier f u))
   have hnorm : ‖u‖^2 = ∫ x : ℝ, (⟪u x,u x⟫_ℂ).re := by
     rw [← integral_re hi,← MeasureTheory.L2.inner_def]
     exact norm_sq_eq_re_inner u
@@ -25,7 +25,7 @@ theorem lp_coercive (f : Linfty) (c : ℝ) (hf : ∀ᵐ x ∂volume, c ≤ (f x)
   apply integral_mono_ae (hi.re.const_mul _) hj.re
   filter_upwards [hf,multiplier_energy f u] with x hx he
   rw [he,inner_self_eq_norm_sq_to_K]
-  simp only [Complex.ofReal_re]
+  simp only [← Complex.ofReal_pow,Complex.ofReal_re]
   exact mul_le_mul_of_nonneg_right hx (sq_nonneg _)
 theorem coercive_pencil (f g : Linfty) (c : ℝ)
     (hf : ∀ᵐ x ∂volume, c ≤ (f x).re) (hg : ∀ᵐ x ∂volume, c ≤ (g x).re) (u : H1) :
