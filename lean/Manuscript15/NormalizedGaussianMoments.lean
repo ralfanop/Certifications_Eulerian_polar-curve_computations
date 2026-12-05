@@ -31,6 +31,7 @@ theorem moment_gamma (b : ℝ) (hb : 0 < b) (r : ℕ) :
       dsimp [a]
       push_cast
       ring
+    dsimp only
     rw [hp]
     norm_num [Real.rpow_one, Real.rpow_two, smul_eq_mul, pow_succ]
     ring
