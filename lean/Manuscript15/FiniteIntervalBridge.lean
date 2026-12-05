@@ -44,7 +44,7 @@ def signedRatio (a : ℕ → ℚ) (j N : ℕ) (r : ℚ) : ℝ :=
 
 theorem signed_enclosure (a : ℕ → ℚ) (j N : ℕ) (r lo hi : ℚ)
     (ha : a j≠0) (hx : (lo:ℝ)≤normalized r ∧ normalized r≤(hi:ℝ)) :
-    (leftEnd a j N lo hi:ℝ)≤signedRatio a j N r ∧
+    (leftEnd a j N lo hi:ℝ)≤ signedRatio a j N r ∧
       signedRatio a j N r≤(rightEnd a j N lo hi:ℝ) := by
   have ha' : (a j:ℝ)≠0 := by exact_mod_cast ha
   have hN : 0≤(N:ℝ)^j := by positivity
@@ -67,7 +67,7 @@ def absUpper (l h : ℚ) : ℚ := max |l| |h|
 
 theorem abs_enclosure (l h : ℚ) (x : ℝ)
     (hx : (l:ℝ)≤x ∧ x≤(h:ℝ)) :
-    (absLower l h:ℝ)≤|x| ∧ |x|≤(absUpper l h:ℝ) := by
+    (absLower l h:ℝ)≤ |x| ∧ |x| ≤ (absUpper l h:ℝ) := by
   unfold absLower absUpper
   push_cast
   constructor
@@ -77,7 +77,7 @@ theorem abs_enclosure (l h : ℚ) (x : ℝ)
       exact hh.trans (neg_le_abs _))
   · apply abs_le.mpr
     constructor
-    · have hl : -max |(l:ℝ)| |(h:ℝ)|≤(l:ℝ) := by
+    · have hl : -max |(l:ℝ)| |(h:ℝ)| ≤ (l:ℝ) := by
         have h1 := neg_le_neg (le_max_left |(l:ℝ)| |(h:ℝ)|)
         exact h1.trans (neg_abs_le _)
       exact hl.trans hx.1
@@ -87,7 +87,7 @@ theorem abs_enclosure (l h : ℚ) (x : ℝ)
 theorem finite_below_one (a : ℕ → ℚ) (j N : ℕ) (r lo hi : ℚ)
     (ha : a j≠0) (hx : (lo:ℝ)≤normalized r ∧ normalized r≤(hi:ℝ))
     (hc : absUpper (leftEnd a j N lo hi) (rightEnd a j N lo hi)<1) :
-    |signedRatio a j N r|<1 := by
+    |signedRatio a j N r| < 1 := by
   have h := (abs_enclosure _ _ _ (signed_enclosure a j N r lo hi ha hx)).2
   exact h.trans_lt (by exact_mod_cast hc)
 
@@ -106,7 +106,7 @@ theorem finite_separation (a : ℕ → ℚ) (j N Nstar : ℕ)
 theorem finite_above_one (a : ℕ → ℚ) (j N : ℕ) (r lo hi : ℚ)
     (ha : a j≠0) (hx : (lo:ℝ)≤normalized r ∧ normalized r≤(hi:ℝ))
     (hc : 1<absLower (leftEnd a j N lo hi) (rightEnd a j N lo hi)) :
-    1<|signedRatio a j N r| := by
+    1 < |signedRatio a j N r| := by
   exact (show (1:ℝ)<(absLower (leftEnd a j N lo hi) (rightEnd a j N lo hi):ℝ) by
     exact_mod_cast hc).trans_le
     (abs_enclosure _ _ _ (signed_enclosure a j N r lo hi ha hx)).1
