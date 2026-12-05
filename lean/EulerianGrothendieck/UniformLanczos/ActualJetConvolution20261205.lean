@@ -46,19 +46,18 @@ theorem finite_column_low_degrees (b : Profiles) (α : ℝ) (z : ℂ)
       s.filter (fun p => p.1+p.2=l) =
         (Finset.antidiagonal l).filter (fun p : ℕ × ℕ => 0 < p.1) := by
     ext p
-    have hl' := mem_range.mp hl
-    simp only [s,mem_filter,mem_product,mem_range,Finset.mem_antidiagonal]
+    have hl' := Finset.mem_range.mp hl
+    simp only [s,mem_filter,mem_product,Finset.mem_range,Finset.mem_antidiagonal]
     omega
   have hset : s.filter (fun p => p.1+p.2 ∈ range N) =
       ((range N) ×ˢ (range N)).filter (fun p => 0 < p.1 ∧ p.1+p.2 < N) := by
     ext p
-    simp only [s,mem_filter,mem_product,mem_range]
+    simp only [s,mem_filter,mem_product,Finset.mem_range]
     tauto
   have hlow : (∑ k ∈ range N, ∑ q ∈ range N,
       if 0 < k ∧ k+q < N then insertionTerm b α z h i j k q else 0) =
       ∑ p ∈ s.filter (fun p => p.1+p.2 ∈ range N), F p := by
     rw [hset,Finset.sum_filter,Finset.sum_product]
-    rfl
   have hgroup := Finset.sum_fiberwise_eq_sum_filter s (range N)
     (fun p : ℕ × ℕ => p.1+p.2) F
   rw [hlow,← hgroup]
@@ -67,7 +66,7 @@ theorem finite_column_low_degrees (b : Profiles) (α : ℝ) (z : ℂ)
       if 0 < l then (h:ℂ)^l*resolventJet b α z l i j else 0 := by
     rw [hfiber l hl]
     cases l with
-    | zero => simp [F]
+    | zero => simp [F, Finset.filter_singleton]
     | succ n =>
       rw [if_pos (Nat.zero_lt_succ n)]
       exact positive_degree_convolution b α z h i j n
