@@ -56,9 +56,12 @@ theorem weighted_action_bound (K : ℤ → ℤ → ℂ) (u : ℤ → ℝ) (x : �
     ‖localAction K u x i‖ ≤ rowFactor A c p q*B*D*W i^(p+q) := by
   let Q : ℝ := 2*A*B*D*2^(p+q)*W i^(p+q)*C c (p+q)
   have hW (m : ℤ) : 0 ≤ W m := (zero_le_one.trans (W_ge_one m))
+  have hWi : 0 ≤ W i := hW i
   have hQ : 0 ≤ Q := by dsimp [Q]; unfold C; positivity
   have hb (m : ℤ) : ‖K i m*((u m:ℂ)*x (m-1)+(u (m+1):ℂ)*x (m+1))‖ ≤
       Q*((1+d i m)^2)⁻¹ := by
+    have hWm : 0 ≤ W m := hW m
+    have hdm : 0 ≤ d i m := d_nonneg i m
     have hu0 : ‖(u m:ℂ)‖ ≤ B*(2*W m)^q := by
       have he : W m ≤ 2*W m := by linarith [hW m]
       have h := (hu m).trans (mul_le_mul_of_nonneg_left
@@ -151,7 +154,7 @@ theorem localized_error_iteration {ι : Type*} (h : ι → ℝ)
         refine (he s i).trans ?_
         exact mul_le_mul (mul_le_mul_of_nonneg_left
           (pow_le_pow_of_le_one hs0 hs1 hn) hD1)
-          (pow_le_pow_right₀ (W_ge_one i) hp) (by positivity) (by positivity)
+          (pow_le_pow_right₀ (W_ge_one i) hp) (pow_nonneg (hW i) _) (by positivity)
       have hstep := weighted_action_bound (K s) (u s) (E s)
         A c (h s*B) (L*(h s)^n) (p+n*q) q hA hc
         (by positivity) (by positivity) (hK s) (hu s) (hLbound s) i
