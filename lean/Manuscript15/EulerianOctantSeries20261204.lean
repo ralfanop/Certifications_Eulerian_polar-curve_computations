@@ -121,7 +121,7 @@ theorem fourier_factor (p : ℂ[X]) (n k : ℕ) (hn : 1 ≤ n) (theta : ℂ) :
   rw [hnk, Nat.cast_add, Nat.add_zero, row_eval, row]
   rw [show -Complex.I*(((n-1:ℕ):ℂ)+(k:ℂ))*theta/2 =
     -Complex.I*((n-1:ℕ):ℂ)*theta/2 + -Complex.I*(k:ℂ)*theta/2 by ring,
-    Complex.exp_add, centered_exp_power, ← centered_exp_multiplier, mul_pow]
+    Complex.exp_add, centered_exp_power theta k, ← centered_exp_multiplier, mul_pow]
   ring
 
 theorem fourier_quotient (p : ℂ[X]) (n k : ℕ) (hn : 1 ≤ n) (theta : ℂ)
