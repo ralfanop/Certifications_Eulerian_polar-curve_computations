@@ -57,7 +57,7 @@ theorem scalar_bond_taylor (f : ℝ → ℝ) (a h : ℝ) (m : ℤ) (n : ℕ)
   calc
     _ ≤ W m^(n+1)*D*h^(n+1) :=
       mul_le_mul_of_nonneg_right
-        (mul_le_mul hm' hb' (abs_nonneg _) (pow_nonneg (by positivity : 0 ≤ W m) _))
+        (mul_le_mul hm' hb' (abs_nonneg _) (pow_nonneg (zero_le_one.trans (W_ge_one m)) _))
         (pow_nonneg hh _)
     _ = D*h^(n+1)*W m^(n+1) := by ring
     _ ≤ _ := by
@@ -129,7 +129,7 @@ theorem literal_bond_taylor_bound (b : Profiles) (a h : ℝ) (m : ℤ) (N : ℕ)
     _ ≤ ∑ k ∈ range N, |h^k*(b k (a+(m:ℝ)*h) -
         ∑ l ∈ range (N-k),h^l*((m:ℝ)^l/(l.factorial:ℝ))*iteratedDeriv l (b k) a)| := by
       simpa only [Real.norm_eq_abs] using
-        (norm_sum_le (s:=range N) (f:=fun k => h^k*(b k (a+(m:ℝ)*h) -
+        (norm_sum_le (range N) (fun k => h^k*(b k (a+(m:ℝ)*h) -
           ∑ l ∈ range (N-k),h^l*((m:ℝ)^l/(l.factorial:ℝ))*iteratedDeriv l (b k) a)))
     _ ≤ ∑ _k ∈ range N,D*h^N*W m^N := by
       apply Finset.sum_le_sum
