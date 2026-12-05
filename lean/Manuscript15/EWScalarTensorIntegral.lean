@@ -53,8 +53,9 @@ theorem coupling_unique (M : ℝ) (hM : M ≠ 0) (D F : ℝ → ℝ)
   have hM2 : 0 < M^2 := by positivity
   have hLog (x : ℝ) : HasDerivAt (fun y => Real.log (F y)) (D x) x := by
     have hd := (Real.hasDerivAt_log (hF x).ne').comp x (hode x)
-    convert hd using 1
-    field_simp [(hF x).ne'] <;> ring
+    have he : (F x)⁻¹ * (D x * F x) = D x := by
+      field_simp [(hF x).ne']
+    simpa only [Function.comp_def, he] using hd
   have hLogLim : Tendsto (fun x => Real.log (F x)) atTop (𝓝 (Real.log (M^2))) :=
     (Real.continuousAt_log hM2.ne').tendsto.comp hlim
   funext x
