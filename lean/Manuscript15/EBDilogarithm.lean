@@ -14,7 +14,8 @@ def resolvent (a m z : ℝ) : ℝ := ∑' n : ℕ, invariant a m (n+1)*z^n
 
 theorem coeff_summable : Summable coeff := by
   have hs := (summable_nat_add_iff 2).2 hasSum_zeta_two.summable
-  simpa [coeff,Nat.cast_add] using hs
+  change Summable (fun n : ℕ => 1/((n:ℝ)+2)^2)
+  simpa [Nat.cast_add] using hs
 
 theorem coeff_sum : (∑' n, coeff n) = Real.pi^2/6-1 := by
   let f : ℕ → ℝ := fun n => 1/(n:ℝ)^2
@@ -57,8 +58,7 @@ theorem dilog_split (z : ℝ) (hz : |z| < 1) : dilog z=z+z^2*tail z := by
   rw [(dilog_summable z hz).tsum_eq_zero_add,← tsum_mul_left]
   norm_num
   congr 1
-  apply tsum_congr
-  intro n
+  funext n
   unfold coeff
   push_cast
   rw [show n+1+1=n+2 by omega,pow_add]
