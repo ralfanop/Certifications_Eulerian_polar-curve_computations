@@ -72,17 +72,17 @@ theorem first_lobe (M : ℕ) (hM : 0<M) :
       apply setIntegral_mono_of_nonneg
       · intro u hu
         have hu0 : 0<u := lt_trans (by norm_num : (0:ℝ)<1) hu.1
-        have hs : 0<Real.sinc u := Real.sinc_pos (by rwa [abs_of_pos hu0])
+        have hs : 0<Real.sinc u := Real.sinc_pos (by rw [abs_of_pos hu0]; exact hu.2)
         positivity
       · intro u hu
         have hu0 : 0<u := lt_trans (by norm_num : (0:ℝ)<1) hu.1
-        have hs : 0<Real.sinc u := Real.sinc_pos (by rwa [abs_of_pos hu0])
+        have hs : 0<Real.sinc u := Real.sinc_pos (by rw [abs_of_pos hu0]; exact hu.2)
         have h := pow_le_pow_left₀ hs.le
           (Manuscript15.LogSinc.sinc_le_gaussian u hu0 hu.2) M
         rw [← Real.exp_nat_mul] at h
         unfold gaussianKernel
         norm_num
-        rw [show (-(M:ℝ)/6)*u^2 = (M:ℝ)*(-u^2/6) by ring]
+        rw [show -((M:ℝ)/6*u^2) = (M:ℝ)*(-u^2/6) by ring]
         exact mul_le_mul_of_nonneg_left h (sq_nonneg u)
       · exact hI.mono_set hsub
     _ ≤ ∫ u : ℝ in Ioi 1, gaussianKernel ((M:ℝ)/6) 0 u :=
@@ -91,7 +91,7 @@ theorem first_lobe (M : ℕ) (hM : 0<M) :
       have h := normalized_gaussian_tail ((M:ℝ)/6) hb 0
       unfold D
       norm_num at h
-      rw [show -(M:ℝ)/6/2 = -(M:ℝ)/12 by ring] at h
+      rw [show -((M:ℝ)/6)/2 = -(M:ℝ)/12 by ring] at h
       convert h using 1 <;> ring
 
 /-- A deliberately weaker denominator bound (M² rather than M^(3/2)) suffices. -/
@@ -144,7 +144,7 @@ theorem far_tail (M : ℕ) (hM : 2048≤M) (he : Even M) :
   have hsmall : 2*(M:ℝ)*Real.exp (3-(M:ℝ)) ≤ Real.exp (-(M:ℝ)/12) := by
     rw [sub_eq_add_neg,Real.exp_add,show -(M:ℝ)/12=11*(M:ℝ)/12+ -(M:ℝ) by ring,
       Real.exp_add]
-    rw [mul_assoc]
+    rw [show 2*((M:ℝ)*(Real.exp 3*Real.exp (-(M:ℝ)))) = (2*(M:ℝ)*Real.exp 3)*Real.exp (-(M:ℝ)) by ring]
     apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
     exact (mul_le_mul_of_nonneg_left hex3 (by positivity)).trans (by convert hex using 1 <;> ring)
   have hD := D_mul_sq_ge_one (M:ℝ) hm
