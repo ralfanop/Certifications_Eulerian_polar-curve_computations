@@ -32,6 +32,15 @@ jobs:
         run: |
           set -euo pipefail
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.24.0'
+          # Stage the tracked, unmodified root-project operator modules in the pinned subproject.
+          mkdir -p EulerianGrothendieck
+          for module in JacobiGeneralContourComposition20261201 JacobiGeneralContourJets20261201 JacobiHigherJetSpatialRemoval20261201 JacobiResolventWeights20261127 JacobiNormalizedCauchy20261130 JacobiAnalyticResolvent20261130 JacobiLocalJetCutoff20261130 JacobiStrongCompressions20261127 JacobiDKBilateral20261127 JacobiFrechet20261127 KreinBilateralJacobi20261127 JacobiCauchyResolventCoefficients20261129 JacobiPropagation20261127 RecurrenceAllOrder20261127 JacobiFourier20261127 JacobiExpFrechet20261127 JacobiDuhamel20261127; do
+            src="$module.lean"
+            dst="EulerianGrothendieck/$module.lean"
+            git ls-files --error-unmatch "$src" >/dev/null
+            if test -e "$dst"; then cmp "$src" "$dst"; else cp "$src" "$dst"; fi
+            cmp "$src" "$dst"
+          done
           lake exe cache get
           lake build UniformLanczos.ActualResolventAssembly20261205 EulerianGrothendieck.JacobiGeneralContourComposition20261201
           lake env lean UniformLanczos/Theorem516FrozenInverse20261205.lean 2>&1 | tee /tmp/m12-theorem516-frozen-inverse.log
