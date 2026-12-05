@@ -29,7 +29,10 @@ theorem opposite_kinetic_sign (M V K X : ℝ) (hM : 0 < M) (h : K<V) (hX : 0 < X
   nlinarith [mul_pos (sq_pos_of_pos hM) (sub_pos.mpr h)]
 theorem throat_kinetic (M V X : ℝ) : kinetic M V V X=0 := by simp [kinetic,N]
 theorem coefficient_positive (M a j q : ℝ) (hM : 0 < M) (ha : 0 < a) (hj : 1 < j) (hq : q ≠ 0) :
-    0 < 16*(2*j-2)*M^2*a^2/(q^2*j^2) := by positivity
+    0 < 16*(2*j-2)*M^2*a^2/(q^2*j^2) := by
+  have h : 0 < 2*j-2 := by linarith
+  have hj0 : 0 < j := by linarith
+  positivity
 theorem fixed_scale_unique (a b q r : ℝ) (ha : 0 < a) (hb : 0 < b) (hq : q ≠ 0) (hr : r ≠ 0)
     (h1 : a^2/q^2=b^2/r^2) (h2 : fieldInvariant q a=fieldInvariant r b) :
     a=b ∧ q^2=r^2 := by
@@ -48,27 +51,27 @@ theorem fixed_scale_unique (a b q r : ℝ) (ha : 0 < a) (hb : 0 < b) (hq : q ≠
   have hh' : a^2*(r^2-q^2)=0 := by linear_combination he
   have hz := (mul_eq_zero.mp hh').resolve_left (pow_ne_zero _ ha.ne')
   exact ⟨rfl, (sub_eq_zero.mp hz).symm⟩
-theorem dilation_iterate (D : ℝ → ℝ) (λ y : ℝ) (hλ : 0 ≤ λ) (hλ1 : λ ≤ 1)
-    (hy : 0 ≤ y) (h : ∀ x ∈ Set.Icc 0 y, D x=D (λ*x)) (n : ℕ) :
-    D y=D (λ^n*y) := by
+theorem dilation_iterate (D : ℝ → ℝ) (lam y : ℝ) (hlam : 0 ≤ lam) (hlam1 : lam ≤ 1)
+    (hy : 0 ≤ y) (h : ∀ x ∈ Set.Icc 0 y, D x=D (lam*x)) (n : ℕ) :
+    D y=D (lam^n*y) := by
   induction n with
   | zero => simp
   | succ n ih =>
-    have hn : λ^n*y ∈ Set.Icc 0 y := ⟨by positivity,by
-      have hh := pow_le_one₀ hλ hλ1 (n:=n)
+    have hn : lam^n*y ∈ Set.Icc 0 y := ⟨by positivity,by
+      have hh := pow_le_one₀ hlam hlam1 (n:=n)
       nlinarith [mul_le_mul_of_nonneg_right hh hy]⟩
     rw [ih,h _ hn]
     congr 1
     ring
-theorem dilation_obstruction (D : ℝ → ℝ) (λ y : ℝ) (hλ : 0 ≤ λ) (hλ1 : λ < 1)
-    (hy : 0 ≤ y) (h : ∀ x ∈ Set.Icc 0 y, D x=D (λ*x))
+theorem dilation_obstruction (D : ℝ → ℝ) (lam y : ℝ) (hlam : 0 ≤ lam) (hlam1 : lam < 1)
+    (hy : 0 ≤ y) (h : ∀ x ∈ Set.Icc 0 y, D x=D (lam*x))
     (ht : ContinuousAt D 0) : D y=D 0 := by
-  have hh : Tendsto (fun n : ℕ => λ^n*y) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hλ hλ1).mul_const y
+  have hh : Tendsto (fun n : ℕ => lam^n*y) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hlam hlam1).mul_const y
   have hlim := ht.tendsto.comp hh
-  have hc : (fun n : ℕ => D (λ^n*y)) = fun _ => D y := by
+  have hc : (fun n : ℕ => D (lam^n*y)) = fun _ => D y := by
     funext n
-    exact (dilation_iterate D λ y hλ hλ1.le hy h n).symm
+    exact (dilation_iterate D lam y hlam hlam1.le hy h n).symm
   rw [hc] at hlim
   exact tendsto_nhds_unique hlim tendsto_const_nhds
 theorem maxwell_obstruction (L : ℝ → ℝ) (h : Tendsto L atTop (𝓝 0)) :
