@@ -22,7 +22,8 @@ theorem exact_D (a h p q b : ℝ) (ha : a ≠ 0) (hh : h ≠ 0) (hp : p ≠ 0)
   have hs : Real.sqrt (1+p^2) ≠ 0 := (Real.sqrt_pos.2 hpos).ne'
   have hsq := Real.sq_sqrt hpos.le
   field_simp [ha,hh,hp,hs,hpos.ne']
-  nlinarith
+  rw [hsq, hb]
+  ring
 theorem log_rate (a : ℝ) (ha : 0 < a) :
     Tendsto (fun R : ℝ => Real.log (R/a)/R) atTop (𝓝 0) := by
   have h := Real.isLittleO_log_id_atTop
@@ -31,7 +32,8 @@ theorem log_rate (a : ℝ) (ha : 0 < a) :
     simpa [div_eq_mul_inv,mul_comm] using
       (tendsto_id.const_mul_atTop (inv_pos.mpr ha))
   have hh := (ht.comp he).div_const a
-  apply hh.congr' 
+  rw [zero_div] at hh
+  apply hh.congr'
   filter_upwards [eventually_ne_atTop (0:ℝ)] with R hR
   simp only [Function.comp_apply]
   field_simp [ha.ne',hR] <;> ring
