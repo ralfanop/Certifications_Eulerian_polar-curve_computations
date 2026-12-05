@@ -54,7 +54,7 @@ theorem log_curvature (n : ℕ) (hn : 2≤n) (x : ℝ) (hx : 0≤x) :
       ((hasDerivAt_id x).add_const (n:ℝ)) (ne_of_gt hp)
   have hd' : HasDerivAt (fun t : ℝ => ((n-1:ℕ):ℝ)/(t+n))
       ((0*(x+n)-((n-1:ℕ):ℝ)*1)/(x+n)^2) x := by
-    convert hd using 1
+    convert hd using 1 <;> rfl
   rw [hd'.deriv]
   simp only [zero_mul,zero_sub,mul_one]
   field_simp [hc,ne_of_gt hp]
