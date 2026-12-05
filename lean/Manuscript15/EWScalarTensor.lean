@@ -18,10 +18,10 @@ theorem coupling_ode (M : ℝ) (I : ℝ → ℝ) (x d : ℝ)
   convert hh using 1 <;> simp [coupling] <;> ring
 theorem reconstruction_equations (a F V K r F1 F2 : ℝ) (ha : a ≠ 0)
     (hang : F*(K-V)=r*F1) :
-    let kin := -a^2*(2*F*V+F2)
-    let pot := -(F2+2*r*F1)/2
-    -2*F*V=kin/a^2+F2 ∧
-      F*(K-2*V)=kin/(2*a^2)+pot+F2+2*r*F1 := by
+    let kin : ℝ := -a^2*(2*F*V+F2);
+    let pot : ℝ := -(F2+2*r*F1)/2;
+    (-2*F*V=kin/a^2+F2 ∧
+      F*(K-2*V)=kin/(2*a^2)+pot+F2+2*r*F1) := by
   dsimp
   constructor
   · field_simp [ha] <;> ring
