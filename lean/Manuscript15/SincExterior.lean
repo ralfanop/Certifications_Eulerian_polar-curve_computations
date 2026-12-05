@@ -39,7 +39,8 @@ theorem sinc_exterior (M : ℕ) (hM : 3 < M) :
       rw [integral_Ioi_rpow_of_lt ha Real.pi_pos]
       rw [show (2:ℝ)-(M:ℝ)+1 = 3-(M:ℝ) by ring]
       have hn : (M:ℝ)-3 ≠ 0 := by linarith
-      field_simp [hn] <;> ring
+      have hn' : 3-(M:ℝ) ≠ 0 := by linarith
+      field_simp [hn, hn'] <;> ring
 
 theorem sinc_even_exterior (M : ℕ) (hM : 3 < M) (he : Even M) :
     (∫ u : ℝ in Ioi Real.pi, u^2 * (Real.sinc u)^M) ≤
@@ -56,8 +57,11 @@ def gaussianKernel (b : ℝ) (r : ℕ) (u : ℝ) : ℝ :=
 
 theorem gaussianKernel_integrable (b : ℝ) (hb : 0 < b) (r : ℕ) :
     IntegrableOn (gaussianKernel b r) (Ioi 0) := by
-  have hs : (-1:ℝ) < ((2*r+2:ℕ):ℝ) := by positivity
-  simpa only [gaussianKernel, Real.rpow_natCast] using
+  have hs : (-1:ℝ) < ((2*r+2:ℕ):ℝ) := by
+    have h : (0:ℝ) ≤ ((2*r+2:ℕ):ℝ) := Nat.cast_nonneg _
+    linarith
+  unfold gaussianKernel
+  simpa only [Real.rpow_natCast] using
     (integrableOn_rpow_mul_exp_neg_mul_sq hb hs)
 
 theorem gaussianKernel_pointwise (b : ℝ) (hb : 0 ≤ b) (r : ℕ)
@@ -85,7 +89,7 @@ theorem gaussian_exterior (b : ℝ) (hb : 0 < b) (r : ℕ) :
   have hI := gaussianKernel_integrable (b/2) (by positivity) r
   have hsub : Ioi (1:ℝ) ⊆ Ioi 0 := by
     intro u hu
-    exact lt_trans (by norm_num) hu
+    exact lt_trans (show (0:ℝ) < 1 by norm_num) (show (1:ℝ) < u from hu)
   have hpos : ∀ u ∈ Ioi (0:ℝ), 0 ≤ gaussianKernel (b/2) r u := by
     intro u hu
     have hu0 : 0 < u := hu
@@ -107,7 +111,8 @@ theorem gaussian_exterior (b : ℝ) (hb : 0 < b) (r : ℕ) :
     _ ≤ _ := by
       apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
       apply setIntegral_mono_set hI
-      · rw [ae_restrict_iff' measurableSet_Ioi]
+      · change ∀ᵐ u ∂(volume.restrict (Ioi (0:ℝ))), 0 ≤ gaussianKernel (b/2) r u
+        rw [ae_restrict_iff' measurableSet_Ioi]
         exact ae_of_all _ hpos
       · exact ae_of_all _ hsub
 
