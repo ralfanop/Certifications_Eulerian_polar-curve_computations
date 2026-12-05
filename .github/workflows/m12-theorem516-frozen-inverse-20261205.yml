@@ -41,6 +41,43 @@ jobs:
             if test -e "$dst"; then cmp "$src" "$dst"; else cp "$src" "$dst"; fi
             cmp "$src" "$dst"
           done
+          # The existing bilateral operator imports M16's certified diagonal L2 realization.
+          mkdir -p Manuscript16
+          src="../Manuscript16/V166L2SpectralInverse.lean"
+          dst="Manuscript16/V166L2SpectralInverse.lean"
+          git ls-files --error-unmatch "$src" >/dev/null
+          if test -e "$dst"; then cmp "$src" "$dst"; else cp "$src" "$dst"; fi
+          cmp "$src" "$dst"
+          if ! grep -q '^name = "Manuscript16"          lake build UniformLanczos.ActualResolventAssembly20261205 EulerianGrothendieck.JacobiGeneralContourComposition20261201
+          lake env lean UniformLanczos/Theorem516FrozenInverse20261205.lean 2>&1 | tee /tmp/m12-theorem516-frozen-inverse.log
+          lake build UniformLanczos.Theorem516FrozenInverse20261205 UniformLanczos.ActualJetConvolution20261205
+          lake env lean UniformLanczos/Theorem516DefectIdentity20261205.lean 2>&1 | tee -a /tmp/m12-theorem516-frozen-inverse.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          src=Path('UniformLanczos/Theorem516FrozenInverse20261205.lean').read_text()+'\n'+Path('UniformLanczos/Theorem516DefectIdentity20261205.lean').read_text()
+          log=Path('/tmp/m12-theorem516-frozen-inverse.log').read_text()
+          assert not re.search(r'^\s*(axiom|opaque)\b|\b(sorry|admit|native_decide)\b',src,re.M)
+          assert 'sorryAx' not in log and 'Lean.ofReduceBool' not in log
+          assert not re.search(r'\.lean:\d+:\d+: error',log)
+          names=re.findall(r'^#print axioms (\S+)$',src,re.M)
+          assert len(names)==15 and len(set(names))==15
+          for name in names:
+              m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",log)
+              if m:
+                  assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},name
+              else:
+                  assert "'"+name+"' does not depend on any axioms" in log,name
+              print('AXIOM AUDIT SUCCESS',name)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-theorem516-frozen-inverse-audit
+          path: /tmp/m12-theorem516-frozen-inverse.log
+ lakefile.toml; then
+            printf '\n[[lean_lib]]\nname = "Manuscript16"\nroots = ["Manuscript16.V166L2SpectralInverse"]\n' >> lakefile.toml
+          fi
           lake exe cache get
           lake build UniformLanczos.ActualResolventAssembly20261205 EulerianGrothendieck.JacobiGeneralContourComposition20261201
           lake env lean UniformLanczos/Theorem516FrozenInverse20261205.lean 2>&1 | tee /tmp/m12-theorem516-frozen-inverse.log
