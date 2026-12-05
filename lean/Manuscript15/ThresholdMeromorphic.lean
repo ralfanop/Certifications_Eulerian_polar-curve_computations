@@ -8,7 +8,7 @@ def d (l j : ℕ) : ℂ := ((j+l+1 : ℕ) : ℂ)
 def term (l : ℕ) (excluded : Option ℕ) (z : ℂ) (j : ℕ) : ℂ :=
   if excluded=some j then 0 else z^2/(d l j)^2
 def product (l : ℕ) (excluded : Option ℕ) (z : ℂ) : ℂ :=
-  ∏' j : ℕ, 1+term l excluded z j
+  ∏' j : ℕ, (1+term l excluded z j)
 def threshold (l : ℕ) (z : ℂ) : ℂ := (product l none z)⁻¹
 
 theorem d_ne (l j : ℕ) : d l j ≠ 0 := by
@@ -33,7 +33,8 @@ theorem term_bound (l : ℕ) (excluded : Option ℕ) (z : ℂ) (j : ℕ) (R : �
   · rw [norm_div,norm_pow,norm_pow]
     have hd : ‖d l j‖ = (j:ℝ)+l+1 := by
       unfold d
-      simp [Nat.cast_add]
+      rw [Complex.norm_natCast]
+      push_cast
     rw [hd]
     exact div_le_div_of_nonneg_right (by nlinarith [norm_nonneg z]) (sq_nonneg _)
 
@@ -50,6 +51,7 @@ theorem product_multipliable (l : ℕ) (excluded : Option ℕ) (z : ℂ) :
 theorem product_normal (l : ℕ) (excluded : Option ℕ) (R : ℝ) (hR : 0 ≤ R) :
     HasProdLocallyUniformlyOn (fun j z => 1+term l excluded z j)
       (product l excluded) (Metric.ball (0:ℂ) R) := by
+  unfold product
   apply (summable_bound l R).hasProdLocallyUniformlyOn_one_add Metric.isOpen_ball
   · exact Eventually.of_forall (fun j z hz => term_bound l excluded z j R hR (by
       simpa [Metric.mem_ball,dist_zero_right] using (show dist z 0<R from hz).le))
@@ -64,9 +66,12 @@ theorem product_entire (l : ℕ) (excluded : Option ℕ) :
   have hR : 0≤R := by dsimp [R]; positivity
   have hz : z ∈ Metric.ball (0:ℂ) R := by simp [R,Metric.mem_ball,dist_zero_right]
   have h := (product_normal l excluded R hR).differentiableOn
-    (Eventually.of_forall fun j => by
-      unfold term
-      split_ifs <;> fun_prop) Metric.isOpen_ball
+    (Eventually.of_forall fun s => by
+      simpa only [Finset.prod_fn] using
+        (DifferentiableOn.finsetProd (s:=s) (fun j _ => by
+          change DifferentiableOn ℂ (fun z : ℂ => 1+term l excluded z j) (Metric.ball 0 R)
+          unfold term
+          by_cases hj : excluded = some j <;> simp only [hj,ite_true,ite_false] <;> fun_prop))) Metric.isOpen_ball
   exact (h z hz).differentiableAt (Metric.isOpen_ball.mem_nhds hz)
 
 theorem product_nonzero (l : ℕ) (excluded : Option ℕ) (z : ℂ)
@@ -174,15 +179,15 @@ theorem simple_zero (l k : ℕ) (r : ℂ) (hr : r^2= -(d l k)^2) :
     simp only [zpow_one,smul_eq_mul]
     have he : 1+z^2/(d l k)^2=(z-r)*((z+r)/(d l k)^2) := by
       field_simp [hd]
-      linear_combination -hr
+      linear_combination hr
     rw [he]
     ring
 
 theorem simple_pole (l k : ℕ) (r : ℂ) (hr : r^2= -(d l k)^2) :
     meromorphicOrderAt (threshold l) r = -1 := by
-  unfold threshold
+  change meromorphicOrderAt (product l none)⁻¹ r = -1
   rw [meromorphicOrderAt_inv,simple_zero l k r hr]
-  rfl
+  <;> rfl
 end Manuscript15.ThresholdMeromorphic
 #print axioms Manuscript15.ThresholdMeromorphic.d_ne
 #print axioms Manuscript15.ThresholdMeromorphic.summable_bound
