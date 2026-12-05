@@ -61,8 +61,9 @@ theorem scalar_bond_taylor (f : ℝ → ℝ) (a h : ℝ) (m : ℤ) (n : ℕ)
         (pow_nonneg hh _)
     _ = D*h^(n+1)*W m^(n+1) := by ring
     _ ≤ _ := by
-      simpa only [mul_one] using mul_le_mul_of_nonneg_left hfct (by positivity :
-        0 ≤ D*h^(n+1)*W m^(n+1))
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left hfct
+        (mul_nonneg (mul_nonneg hD (pow_nonneg hh _))
+          (pow_nonneg (zero_le_one.trans (W_ge_one m)) _))
 
 /-- The exact triangular product is regrouped by total degree to give
 the literal bondJet, without any infinite power-series assertion. -/
