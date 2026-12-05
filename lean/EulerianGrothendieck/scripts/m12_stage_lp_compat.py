@@ -87,3 +87,8 @@ new = """(ε := (1:ℝ)) (F' := integrandD w) (bound := fun t => ‖w t‖ * |t|
     zero_lt_one (Eventually.of_forall hm) hi hdm"""
 assert u.count(old) == 1
 q.write_text(u.replace(old, new))
+
+# Mathlib 4.24 uses EMetric.ball for extended-metric balls.
+u = q.read_text()
+assert u.count("Metric.eball") == 4
+q.write_text(u.replace("Metric.eball", "EMetric.ball"))
