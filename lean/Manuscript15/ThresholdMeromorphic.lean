@@ -34,7 +34,7 @@ theorem term_bound (l : ℕ) (excluded : Option ℕ) (z : ℂ) (j : ℕ) (R : �
     have hd : ‖d l j‖ = (j:ℝ)+l+1 := by
       unfold d
       rw [Complex.norm_natCast]
-      push_cast
+      push_cast <;> rfl
     rw [hd]
     exact div_le_div_of_nonneg_right (by nlinarith [norm_nonneg z]) (sq_nonneg _)
 
@@ -68,7 +68,7 @@ theorem product_entire (l : ℕ) (excluded : Option ℕ) :
   have h := (product_normal l excluded R hR).differentiableOn
     (Eventually.of_forall fun s => by
       simpa only [Finset.prod_fn] using
-        (DifferentiableOn.finsetProd (s:=s) (fun j _ => by
+        (DifferentiableOn.finsetProd (u:=s) (fun j _ => by
           change DifferentiableOn ℂ (fun z : ℂ => 1+term l excluded z j) (Metric.ball 0 R)
           unfold term
           by_cases hj : excluded = some j <;> simp only [hj,ite_true,ite_false] <;> fun_prop))) Metric.isOpen_ball
@@ -90,13 +90,15 @@ theorem product_split (l k : ℕ) (z : ℂ) :
   rw [← he] at h
   unfold product
   rw [Multipliable.tprod_eq_mul_tprod_ite' k h]
-  simp only [term,Option.none_ne_some,if_false]
-  congr 1
-  apply tprod_congr
-  intro j
-  by_cases hj : j=k
-  · subst j; simp [term]
-  · simp [hj,Ne.symm hj,term]
+  have heq : (∏' j : ℕ, if j=k then 1 else 1+term l none z j) =
+      (∏' j : ℕ, (1+term l (some k) z j)) := by
+    apply tprod_congr
+    intro j
+    by_cases hj : j=k
+    · subst j; simp [term]
+    · simp [hj,Ne.symm hj,term]
+  rw [heq]
+  simp [term]
 
 theorem threshold_meromorphic (l : ℕ) (z : ℂ) :
     MeromorphicAt (threshold l) z := by
