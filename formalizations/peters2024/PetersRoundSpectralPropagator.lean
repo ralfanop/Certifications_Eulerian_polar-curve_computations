@@ -1,5 +1,6 @@
 import PetersRoundFreeDynamics
-import PetersPacketAmplitude
+import PetersHeatPacketApplication
+import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -105,8 +106,7 @@ theorem roundSpectralEvolution_repr {μ : Measure (Sphere 2)}
     B.repr (roundSpectralEvolution B ε t f) i =
       roundWeight ε t i.1 * B.repr f i := by
   change B.repr (B.repr.symm (roundMultiply ε t (B.repr f))) i = _
-  rw [LinearIsometryEquiv.apply_symm_apply]
-  rfl
+  rw [LinearIsometryEquiv.apply_symm_apply] <;> rfl
 
 /-- Article-specific transition amplitude of the constructed propagator,
 not of an arbitrary unspecified continuous linear map. -/
@@ -187,6 +187,116 @@ theorem thm_5_6_round_spectral_endpoints
   rw [roundBasis.orthonormal.2 (show (2 : Fin 3) ≠ 0 by decide),
     roundBasis.orthonormal.2 (show (2 : Fin 3) ≠ 1 by decide)]
 
+/-- Classical heat-column coefficient, in the same harmonic basis. -/
+def roundHeatCoefficient (σ : ℝ) (l : ℕ) : ℂ :=
+  (Real.exp (-σ * roundEnergy l) : ℂ)
+
+private theorem roundHeatCoefficient_real (σ : ℝ) (l : ℕ) :
+    star (roundHeatCoefficient σ l) = roundHeatCoefficient σ l := by
+  simp [roundHeatCoefficient]
+
+private theorem roundWeight_heat_columns (ε σ t : ℝ) (l : ℕ)
+    (hε : 0 ≤ ε) (hσ : 0 ≤ σ) :
+    roundHeatCoefficient σ l * (roundWeight ε t l * roundHeatCoefficient σ l) =
+      roundWeight (ε+2*σ) t l := by
+  unfold roundHeatCoefficient roundWeight
+  rw [max_eq_left hε, max_eq_left (show 0 ≤ ε+2*σ by linarith)]
+  simp only [Complex.ofReal_exp]
+  have h : Complex.exp ((-σ * roundEnergy l : ℝ) : ℂ) *
+      Complex.exp ((-σ * roundEnergy l : ℝ) : ℂ) *
+      Complex.exp ((-ε * roundEnergy l : ℝ) : ℂ) =
+      Complex.exp ((-(ε+2*σ) * roundEnergy l : ℝ) : ℂ) := by
+    rw [← Complex.exp_add, ← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  calc
+    _ = (Complex.exp ((-σ * roundEnergy l : ℝ) : ℂ) *
+        Complex.exp ((-σ * roundEnergy l : ℝ) : ℂ) *
+        Complex.exp ((-ε * roundEnergy l : ℝ) : ℂ)) *
+        Complex.exp (((-t * roundEnergy l : ℝ) : ℂ) * Complex.I) := by ring
+    _ = _ := by rw [h]
+
+/-- Identify the actual L² amplitude of the constructed evolution
+between two classical heat-kernel columns with the pointwise damped
+geometric spectral kernel. The coefficient hypothesis is precisely
+the classical heat-kernel spectral expansion, in the same basis B.
+The two heat columns supply total damping 2σ; no extra damping is
+required on the real-time operator itself. -/
+theorem roundSpectralEvolution_heatColumn_kernel {μ : Measure (Sphere 2)}
+    [IsFiniteMeasure μ]
+    (B : HilbertBasis RoundIndex ℂ (SphereL2 μ))
+    (Y : (l : ℕ) → Fin (2*l+1) → Sphere 2 → ℂ)
+    (p : Sphere 2 × Sphere 2 → ℂ) (hp : Continuous p)
+    (ε σ t : ℝ) (hε : 0 ≤ ε) (hσ : 0 < σ)
+    (hq : ∀ (a : Sphere 2) (i : RoundIndex),
+      B.repr (heatPacketColumn μ p hp a) i =
+        roundHeatCoefficient σ i.1 * star (Y i.1 i.2 a))
+    (b a : Sphere 2) :
+    inner ℂ (heatPacketColumn μ p hp b)
+      (roundSpectralEvolution B ε t (heatPacketColumn μ p hp a)) =
+      roundSpectralKernel Y (ε+2*σ) t b a := by
+  let q := heatPacketColumn μ p hp
+  let f : RoundIndex → ℂ := fun i => star (B.repr (q b) i) *
+    (roundWeight ε t i.1 * B.repr (q a) i)
+  have hterm : f = fun i => inner ℂ (q b) (B i) *
+      inner ℂ (B i) (roundSpectralEvolution B ε t (q a)) := by
+    funext i
+    have hl : star (B.repr (q b) i) = inner ℂ (q b) (B i) := by
+      rw [B.repr_apply_apply]
+      exact inner_conj_symm (q b) (B i)
+    have hr : inner ℂ (B i) (roundSpectralEvolution B ε t (q a)) =
+        roundWeight ε t i.1 * B.repr (q a) i := by
+      rw [← B.repr_apply_apply, roundSpectralEvolution_repr]
+    unfold f
+    rw [hl, hr]
+  have hs : Summable f := by
+    rw [hterm]
+    exact B.summable_inner_mul_inner _ _
+  change inner ℂ (q b) (roundSpectralEvolution B ε t (q a)) = _
+  rw [roundSpectralEvolution_amplitude]
+  change (∑' i, f i) = _
+  rw [hs.tsum_sigma]
+  unfold roundSpectralKernel
+  apply tsum_congr
+  intro l
+  rw [tsum_fintype, roundHarmonicProjector, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  change star (B.repr (q b) ⟨l,j⟩) *
+      (roundWeight ε t l * B.repr (q a) ⟨l,j⟩) =
+      roundWeight (ε+2*σ) t l * (Y l j b * star (Y l j a))
+  change star (B.repr (heatPacketColumn μ p hp b) ⟨l,j⟩) *
+      (roundWeight ε t l * B.repr (heatPacketColumn μ p hp a) ⟨l,j⟩) = _
+  rw [hq, hq, star_mul, roundHeatCoefficient_real, star_star]
+  calc
+    _ = (roundHeatCoefficient σ l *
+        (roundWeight ε t l * roundHeatCoefficient σ l)) *
+        (Y l j b * star (Y l j a)) := by ring
+    _ = _ := by rw [roundWeight_heat_columns ε σ t l hε hσ.le]
+
+/-- The actual real-time L² amplitudes at the non-antipodal endpoints,
+using the same heat-kernel spectral coefficients and addition theorem. -/
+theorem thm_5_6_round_spectral_heat_amplitudes {μ : Measure (Sphere 2)}
+    [IsFiniteMeasure μ]
+    (B : HilbertBasis RoundIndex ℂ (SphereL2 μ))
+    (Y : (l : ℕ) → Fin (2*l+1) → Sphere 2 → ℂ)
+    (hadd : ∀ l b a, roundHarmonicProjector Y l b a =
+      ((((2*(l : ℝ)+1)/(4*Real.pi))*
+        roundLegendre l (inner ℝ b.val a.val) : ℝ) : ℂ))
+    (p : Sphere 2 × Sphere 2 → ℂ) (hp : Continuous p)
+    (σ t : ℝ) (hσ : 0 < σ)
+    (hq : ∀ (a : Sphere 2) (i : RoundIndex),
+      B.repr (heatPacketColumn μ p hp a) i =
+        roundHeatCoefficient σ i.1 * star (Y i.1 i.2 a)) :
+    inner ℂ (heatPacketColumn μ p hp (roundAxis 2))
+      (roundSpectralEvolution B 0 t (heatPacketColumn μ p hp (roundAxis 0))) =
+    inner ℂ (heatPacketColumn μ p hp (roundAxis 2))
+      (roundSpectralEvolution B 0 t (heatPacketColumn μ p hp (roundAxis 1))) := by
+  rw [roundSpectralEvolution_heatColumn_kernel B Y p hp 0 σ t le_rfl hσ hq,
+    roundSpectralEvolution_heatColumn_kernel B Y p hp 0 σ t le_rfl hσ hq]
+  exact (thm_5_6_round_spectral_endpoints Y hadd (0+2*σ) t).1
+
 /-- The round-sphere spectrum consists of even integers. Hence at
 dimensionless positive time π the exact real-time phase is one. -/
 theorem roundWeight_revival (ε : ℝ) (l : ℕ) :
@@ -252,6 +362,8 @@ end Peters2024
 #print axioms Peters2024.roundSpectralEvolution_amplitude
 #print axioms Peters2024.roundSpectralKernel_eq_zonal
 #print axioms Peters2024.thm_5_6_round_spectral_endpoints
+#print axioms Peters2024.roundSpectralEvolution_heatColumn_kernel
+#print axioms Peters2024.thm_5_6_round_spectral_heat_amplitudes
 #print axioms Peters2024.roundWeight_revival
 #print axioms Peters2024.roundSpectralKernel_revival
 #print axioms Peters2024.thm_5_6_round_revival_abel
