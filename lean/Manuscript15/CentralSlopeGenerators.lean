@@ -48,7 +48,7 @@ theorem generator_derivative :
 /-- Exact coefficient recurrence in polynomial form, before Gaussian integration. -/
 theorem polynomial_recurrence (j : ℕ) :
     p (j+1) * ((j:Polynomial ℚ)+1) =
-      ∑ ij ∈ Nat.antidiagonal j,
+      ∑ ij ∈ Finset.antidiagonal j,
         p ij.1 * (Polynomial.monomial (ij.2+2) (-lam (ij.2+2)) *
           ((ij.2:Polynomial ℚ)+1)) := by
   have h := congrArg (PowerSeries.coeff j) generator_derivative
@@ -110,7 +110,6 @@ theorem analytic_shift_factor (a b x : ℝ) (k : ℕ) (hx : |b*x| < 1) :
   convert h using 1
   · funext m
     simp [binomialSeries, FormalMultilinearSeries.ofScalars]
-  · ring
 
 end Manuscript15.CentralSlopeGenerators
 
