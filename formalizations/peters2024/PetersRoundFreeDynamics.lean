@@ -57,15 +57,18 @@ theorem roundFree_hasDerivAt_position (x : Sphere 2) (v : RoundAmbient) (t : ℝ
     HasDerivAt (roundFreePosition x v) (roundFreeVelocity x v t) t := by
   by_cases h : v = 0
   · subst v
-    simpa [roundFreePosition, roundFreeVelocity] using
-      (hasDerivAt_const t x.val)
+    have he : roundFreePosition x 0 = fun _ => x.val := by
+      funext u
+      simp [roundFreePosition]
+    rw [he]
+    simpa [roundFreeVelocity] using (hasDerivAt_const t x.val)
   · have hr : ‖v‖ ≠ 0 := norm_ne_zero_iff.mpr h
     have hc : HasDerivAt (fun s : ℝ => Real.cos (s * ‖v‖))
         (-Real.sin (t * ‖v‖) * ‖v‖) t :=
-      (Real.hasDerivAt_cos (t * ‖v‖)).comp t (hasDerivAt_mul_const ‖v‖)
+      (hasDerivAt_mul_const (x := t) ‖v‖).cos
     have hs : HasDerivAt (fun s : ℝ => Real.sin (s * ‖v‖))
         (Real.cos (t * ‖v‖) * ‖v‖) t :=
-      (Real.hasDerivAt_sin (t * ‖v‖)).comp t (hasDerivAt_mul_const ‖v‖)
+      (hasDerivAt_mul_const (x := t) ‖v‖).sin
     have he : roundFreePosition x v =
         fun s => Real.cos (s * ‖v‖) • x.val + (Real.sin (s * ‖v‖) / ‖v‖) • v := by
       funext s
@@ -86,15 +89,18 @@ theorem roundFree_hasDerivAt_velocity (x : Sphere 2) (v : RoundAmbient) (t : ℝ
       (-(‖v‖ ^ 2) • roundFreePosition x v t) t := by
   by_cases h : v = 0
   · subst v
-    simpa [roundFreePosition, roundFreeVelocity] using
-      (hasDerivAt_const t (0 : RoundAmbient))
+    have he : roundFreeVelocity x 0 = fun _ => (0 : RoundAmbient) := by
+      funext u
+      simp [roundFreeVelocity]
+    rw [he]
+    simpa using (hasDerivAt_const t (0 : RoundAmbient))
   · have hr : ‖v‖ ≠ 0 := norm_ne_zero_iff.mpr h
     have hc : HasDerivAt (fun s : ℝ => Real.cos (s * ‖v‖))
         (-Real.sin (t * ‖v‖) * ‖v‖) t :=
-      (Real.hasDerivAt_cos (t * ‖v‖)).comp t (hasDerivAt_mul_const ‖v‖)
+      (hasDerivAt_mul_const (x := t) ‖v‖).cos
     have hs : HasDerivAt (fun s : ℝ => Real.sin (s * ‖v‖))
         (Real.cos (t * ‖v‖) * ‖v‖) t :=
-      (Real.hasDerivAt_sin (t * ‖v‖)).comp t (hasDerivAt_mul_const ‖v‖)
+      (hasDerivAt_mul_const (x := t) ‖v‖).sin
     have hd := ((hs.const_mul (-‖v‖)).smul_const x.val).add (hc.smul_const v)
     have he : -(‖v‖ ^ 2) * (Real.sin (t * ‖v‖) / ‖v‖) =
         -Real.sin (t * ‖v‖) * ‖v‖ := by field_simp <;> ring
