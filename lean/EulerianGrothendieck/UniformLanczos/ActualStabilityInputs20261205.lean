@@ -36,7 +36,7 @@ theorem actual_adjacent_upper (M : ℕ) (hM : 4 ≤ M) (n : ℕ) :
     · exact (moment_square_pos M hM _ hz).le
   have he : (u-a•q)*(u-a•q) =
       u*u-(2*a)•(u*q)+(a^2)•(q*q) := by
-    simp [Polynomial.smul_eq_C_mul, map_mul, map_pow] <;> ring
+    simp [Polynomial.smul_eq_C_mul, map_mul, map_pow] <;> norm_num <;> ring
   rw [he, map_add, map_sub, map_smul, map_smul, smul_eq_mul, smul_eq_mul, huq,hqq] at hsq
   change a ≤ 1/2
   have ha : 0 < a := actual_bond_pos M hM n
@@ -104,7 +104,8 @@ theorem hybrid_difference_summable (M : ℕ) (hM : 4 ≤ M)
   change |c m-higherHybrid M j L c m| * (Cf*((1+d k m)^(3*(n+1)+2))⁻¹) ≤ _
   calc
     _ ≤ 1*(Cf*((1+d k m)^(3*(n+1)+2))⁻¹) :=
-      mul_le_mul_of_nonneg_right habs (by positivity)
+      mul_le_mul_of_nonneg_right habs (mul_nonneg hCf (inv_nonneg.mpr
+        (pow_nonneg (by linarith [d_nonneg k m]) _)))
     _ ≤ _ := by rw [one_mul]; exact mul_le_mul_of_nonneg_left hpow hCf
 
 end UniformLanczos.ActualStabilityInputs20261205
