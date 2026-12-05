@@ -116,14 +116,10 @@ theorem grid_sound (n L H : ℕ)
     ((L:ℚ)/(S:ℚ):ℝ)≤normalized (r n) ∧
       normalized (r n)≤((H:ℚ)/(S:ℚ):ℝ) := by
   have hg := square_grid (r n) piLo piHi L H S (by norm_num [S]) hl hh
-  apply normalized_enclosure
-  · unfold r radicand
-    positivity
-  · positivity
-  · positivity
-  · exact pi_enclosure
-  · exact hg.1
-  · exact hg.2
+  have he := normalized_enclosure (r n) piLo piHi ((L:ℚ)/(S:ℚ)) ((H:ℚ)/(S:ℚ))
+  have hr : 0 ≤ r n := by unfold r radicand; positivity
+  have h := he hr (by positivity) (by positivity) pi_enclosure hg.1 hg.2
+  simpa only [Rat.cast_div] using h
 
 end Manuscript15.MachinGrid
 
