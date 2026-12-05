@@ -63,20 +63,23 @@ theorem gamma_first : gamma 1=75 ∧ gamma 2=1225/8 := by norm_num [gamma]
 theorem first_three (a m : ℝ) (ha : 0≤a) (hm : 0≤ m) :
     a=Real.sqrt ((9*invariant a m 2-4*invariant a m 1)/5) ∧
     m=6/Real.sqrt 5*Real.sqrt (invariant a m 1-invariant a m 2) := by
-  have h1 := reconstruct_scale a m 1 ha (by norm_num)
-  have h2 := reconstruct_mass a m 1 hm (by norm_num)
-  norm_num [scaleSq,massSq] at h1 h2
+  have hs : (9*invariant a m 2-4*invariant a m 1)/5 = a^2 := by
+    unfold invariant
+    norm_num
+    <;> ring
+  have hm2 : invariant a m 1-invariant a m 2 = (5/36:ℝ)*m^2 := by
+    unfold invariant
+    norm_num
+    <;> ring
   constructor
-  · exact h1.symm
-  · have hd : 0≤invariant a m 1-invariant a m 2 := by
-      unfold invariant
+  · rw [hs,Real.sqrt_sq ha]
+  · rw [hm2,Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 5/36),Real.sqrt_sq hm]
+    have h5 : Real.sqrt 5 ≠ 0 := by positivity
+    have hroot : Real.sqrt (5/36:ℝ) = Real.sqrt 5/6 := by
+      rw [Real.sqrt_div (by norm_num : (0:ℝ) ≤ 5)]
       norm_num
-      nlinarith [sq_nonneg m]
-    have h2' : Real.sqrt ((36/5:ℝ)*(invariant a m 1-invariant a m 2))=m := by
-      simpa [massSq] using reconstruct_mass a m 1 hm (by norm_num)
-    rw [Real.sqrt_mul (by norm_num : (0:ℝ)≤36/5),Real.sqrt_div (by norm_num : (0:ℝ)≤36)] at h2'
-    norm_num at h2'
-    exact h2'.symm
+    rw [hroot]
+    field_simp [h5]
 
 theorem scale_error (l i j di dj ei ej : ℝ) (hl : 1≤l)
     (hi : |di| ≤ ei) (hj : |dj| ≤ ej) :
