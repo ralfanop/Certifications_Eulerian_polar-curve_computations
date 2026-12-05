@@ -40,7 +40,7 @@ def ProfileConditions (b : Profiles) (f : ℕ → ℂ → ℂ)
         ((bondJet b a k m:ℂ)*resolventJet b a (γ a t) (q-k) (m-1) j +
          (bondJet b a k (m+1):ℂ)*resolventJet b a (γ a t) (q-k) (m+1) j))) ∧
   (∀ a > 0, ∀ q < N, (contourG f γ b a q).im = 0) ∧
-  (∀ a > 0, ∀ q, q+1 < N,
+  (∀ a : ℝ, 0 < a → ∀ q : ℕ, q+1 < N →
     (contourG f γ (withoutTop b (q+1)) a (q+1)).im = 0 ∧
     b (q+1) a =
       -(b 0 a*actualG f γ (withoutTop b (q+1)) a (q+1) +
