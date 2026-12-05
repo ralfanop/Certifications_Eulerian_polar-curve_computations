@@ -19,9 +19,14 @@ theorem lp_coercive (f : Linfty) (c : ℝ) (hf : ∀ᵐ x ∂volume, c ≤ (f x)
   have hi := (MeasureTheory.L2.integrable_inner (𝕜:=ℂ) u u)
   have hj := (MeasureTheory.L2.integrable_inner (𝕜:=ℂ) u (multiplier f u))
   have hnorm : ‖u‖^2 = ∫ x : ℝ, (⟪u x,u x⟫_ℂ).re := by
-    rw [← integral_re hi,← MeasureTheory.L2.inner_def]
-    exact norm_sq_eq_re_inner u
-  rw [hnorm,MeasureTheory.L2.inner_def,← integral_re hj,← integral_const_mul]
+    have h : ‖u‖^2 = RCLike.re ⟪u,u⟫_ℂ := norm_sq_eq_re_inner u
+    rw [MeasureTheory.L2.inner_def,integral_re hi] at h
+    exact h
+  have hj' : (⟪u,multiplier f u⟫_ℂ).re = ∫ x : ℝ, (⟪u x,(multiplier f u) x⟫_ℂ).re := by
+    change RCLike.re ⟪u,multiplier f u⟫_ℂ = _
+    rw [MeasureTheory.L2.inner_def,integral_re hj]
+    rfl
+  rw [hnorm,hj',← integral_const_mul]
   apply integral_mono_ae (hi.re.const_mul _) hj.re
   filter_upwards [hf,multiplier_energy f u] with x hx he
   rw [he,inner_self_eq_norm_sq_to_K]
