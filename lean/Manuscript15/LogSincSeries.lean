@@ -57,6 +57,7 @@ theorem log_sinc_product (u : ℝ) (hu : 0 < u) (hp : u < Real.pi) :
         apply Finset.prod_congr rfl
         intro i hi
         simp [q, sineTerm, sub_eq_add_neg, neg_div]
+      change _ = (∏ i ∈ Finset.range n, (1+sineTerm ((u/Real.pi:ℝ):ℂ) i)).re
       rw [← hcast, Complex.ofReal_re]
     · have he : (Real.pi:ℂ)*((u/Real.pi:ℝ):ℂ) = (u:ℂ) := by
         push_cast
@@ -109,9 +110,6 @@ theorem log_sinc_series (u : ℝ) (hu : 0 < u) (hp : u < Real.pi) :
       ∑' k : ℕ, ((u/Real.pi)^(2*(k+1))/((k:ℝ)+1)) *
         ∑' n : ℕ, 1/((n:ℝ)+1)^(2*(k+1)) := by
   have h := term_double_summable u hu hp
-  have hc (k : ℕ) : Summable (fun n : ℕ => term u n k) := by
-    have hi : Function.Injective (fun n : ℕ => (n,k)) := fun n m hnm => congrArg Prod.fst hnm
-    exact h.comp_injective hi
   rw [log_sinc_product u hu hp]
   calc
     (∑' n, -Real.log (1-q u n)) = ∑' n, ∑' k, term u n k := by
@@ -119,7 +117,7 @@ theorem log_sinc_series (u : ℝ) (hu : 0 < u) (hp : u < Real.pi) :
       intro n
       exact (term_row_hasSum u hu hp n).tsum_eq.symm
     _ = ∑' k, ∑' n, term u n k :=
-      (h.tsum_comm' (fun n => (term_row_hasSum u hu hp n).summable) hc).symm
+      (Summable.tsum_comm h).symm
     _ = _ := tsum_congr (term_column u)
 
 /-- The first-lobe Gaussian majorant follows from the nonnegative log-series,
