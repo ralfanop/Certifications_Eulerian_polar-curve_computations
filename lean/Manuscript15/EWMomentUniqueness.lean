@@ -36,7 +36,10 @@ theorem square_coeff_injective (m v : ℕ → ℝ) (hm : m 0=1) (hv : v 0=1)
 theorem normalized_moments_injective (m v : ℕ → ℝ)
     (h : ∀ n, m n/((Nat.factorial (2*n)):ℝ)=v n/((Nat.factorial (2*n)):ℝ)) : m=v := by
   funext n
-  exact (div_right_inj' (by positivity : ((Nat.factorial (2*n)):ℝ) ≠ 0)).mp (h n)
+  have hd : ((Nat.factorial (2*n)):ℝ) ≠ 0 := by positivity
+  have he := h n
+  field_simp [hd] at he
+  exact he
 theorem inverse_jet_injective (m v : ℕ → ℝ) (P : ℕ → (ℕ → ℝ) → ℝ)
     (hP : ∀ n f g, (∀ k<n, f k=g k) → P n f=P n g)
     (h : ∀ n, ((2*n+2:ℕ):ℝ)*(2*n+1)*m n+P n m=
