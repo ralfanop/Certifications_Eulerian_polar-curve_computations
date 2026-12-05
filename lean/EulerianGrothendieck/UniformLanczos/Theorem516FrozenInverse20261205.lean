@@ -45,10 +45,10 @@ theorem circle_den_at_real (a : ℝ) (z : ℂ) (t : ℝ) :
 theorem circle_den_ne (a : ℝ) (z : ℂ)
     (hz : ∀ t : ℝ, z ≠ ((2*a*Real.cos t:ℝ):ℂ)) (x : TCircle) :
     circleDen a z x ≠ 0 := by
-  induction x using QuotientAddGroup.induction_on with
-  | _ t =>
-    rw [circle_den_at_real]
-    exact sub_ne_zero.mpr (hz t)
+  induction x using QuotientAddGroup.induction_on
+  rename_i t
+  rw [circle_den_at_real]
+  exact sub_ne_zero.mpr (hz t)
 
 def multiplierColumn (a : ℝ) (z : ℂ) (j : ℤ)
     (hz : ∀ t : ℝ, z ≠ ((2*a*Real.cos t:ℝ):ℂ)) : C(TCircle,ℂ) where
@@ -97,7 +97,7 @@ circle. This is an application of Fourier calculus to the actual bonds,
 not another proof of Fourier or Plancherel. -/
 theorem inverse_column_equation (a : ℝ) (ha : 0 ≤ a) (ha2 : a ≤ 1/2)
     (z : ℂ) (j : ℤ) (hz : ∀ t : ℝ, z ≠ ((2*a*Real.cos t:ℝ):ℂ)) :
-    (z • (1:Op)-J (frozenBonds a ha ha2))*inverseColumn a z j hz =
+    (z • (1:Op)-J (frozenBonds a ha ha2)) (inverseColumn a z j hz) =
       lp.single 2 j 1 := by
   let f := multiplierColumn a z j hz
   let μ : Measure TCircle := haarAddCircle
@@ -118,7 +118,8 @@ theorem inverse_column_equation (a : ℝ) (ha : 0 ≤ a) (ha2 : a ≤ 1/2)
     have hh := congrArg (fun v : H => v (-i)) h
     rw [show (@fourierBasis (2*Real.pi) _) (-j) =
         ContinuousMap.toLp (E:=ℂ) 2 haarAddCircle ℂ (fourier (-j)) by
-          rw [← coe_fourierBasis]; rfl] at hh
+          change (@fourierBasis (2*Real.pi) _) (-j) = fourierLp 2 (-j)
+          exact congrFun coe_fourierBasis (-j)] at hh
     rw [fourierBasis_repr,fourierCoeff_toLp,fourierCoeff] at hh
     simp only [neg_neg,smul_eq_mul] at hh
     change (∫ t : TCircle, fourier i t*fourier (-j) t ∂μ) = _
