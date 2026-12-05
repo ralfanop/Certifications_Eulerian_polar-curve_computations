@@ -38,13 +38,15 @@ theorem difference_strict (ν : Measure ℝ)
     (by
       have he : Function.support (fun x : ℝ => x^l*(1-x)^k) =ᵐ[ν] univ := by
         filter_upwards [hpos] with x hx
-        simp [Function.mem_support,hx.ne']
-      rw [measure_congr he,measure_univ_ne_zero.mpr hν]
+        change (x^l*(1-x)^k ≠ 0) = True
+        exact propext (iff_true_intro hx.ne')
+      rw [measure_congr he]
+      exact pos_iff_ne_zero.mpr (fun h => hν (measure_univ_eq_zero.mp h))
       )
 theorem atom_cancels (a : ℝ) (f : ℕ → ℝ) (k l : ℕ) :
     difference (fun n => a+f n) (k+1) l=difference f (k+1) l := by
   induction k generalizing l with
-  | zero => simp [difference]; ring
+  | zero => simp [difference]
   | succ k ih => simp only [difference_succ (fun n => a+f n) (k+1),difference_succ f (k+1),ih]
 end Manuscript15.HausdorffDifferences
 #print axioms Manuscript15.HausdorffDifferences.difference_zero
