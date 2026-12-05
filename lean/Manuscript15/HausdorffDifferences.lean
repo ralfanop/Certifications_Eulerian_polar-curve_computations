@@ -41,7 +41,7 @@ theorem difference_strict (ν : Measure ℝ)
         change (x^l*(1-x)^k ≠ 0) = True
         exact propext (iff_true_intro hx.ne')
       rw [measure_congr he]
-      exact pos_iff_ne_zero.mpr (fun h => hν (measure_univ_eq_zero.mp h))
+      exact pos_iff_ne_zero.mpr (fun h => hν (by simpa using h))
       )
 theorem atom_cancels (a : ℝ) (f : ℕ → ℝ) (k l : ℕ) :
     difference (fun n => a+f n) (k+1) l=difference f (k+1) l := by
