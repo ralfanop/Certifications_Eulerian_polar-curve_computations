@@ -168,7 +168,7 @@ theorem approx_exterior (M : ℝ) (hM : 2048≤M)
   refine (mul_le_mul_of_nonneg_left (hHalf r) (by positivity)).trans ?_
   have hm := (div_eq_iff (ne_of_gt (moment_pos (M/6) (by positivity) 0))).mp
     (moment_normalized (M/6) (by positivity) r)
-  rw [hm,div_pow,one_pow]
+  rw [hm, show (1/(M/6))^r = 1/(M/6)^r by rw [div_pow, one_pow]]
   have heq :
       |((p j).coeff r:ℝ)| * (M/6)^r/M^j*
         (Real.exp (-M/12)*2^(r+2)*(1/(M/6)^r*Manuscript15.NormalizedGaussianMoments.G r*moment (M/6) 0))
