@@ -9,7 +9,7 @@ theorem throat (j : ℕ) : h j 0=1 := by simp [h]
 theorem even_weight (u : ℝ) : weight (-u)=weight u := by
   by_cases hu : u=0
   · simp [hu]
-  · simp [weight,hu,neg_div,Real.sinh_neg]
+  · simp [weight,hu,neg_div,Real.sinh_neg,div_neg]
 theorem even_profile (j : ℕ) (u : ℝ) : h j (-u)=h j u := by
   simp [h,even_weight]
 theorem profile_lower (j : ℕ) (u : ℝ) : 1 ≤ h j u := by
