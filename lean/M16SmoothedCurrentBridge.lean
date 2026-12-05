@@ -66,6 +66,9 @@ theorem current_directional_deriv (e : ℝ) (s v : Spin) :
   have h1 := (hasDerivAt_id (0:ℝ)).smul_const (currentVariation e s v)
   have h2 := ((hasDerivAt_id (0:ℝ)).pow 2).smul_const (current e v)
   have h := ((hasDerivAt_const (0:ℝ) (current e s)).add h1).add h2
+  change HasDerivAt (((fun _ : ℝ => current e s) +
+    (fun t : ℝ => t • currentVariation e s v)) +
+    (fun t : ℝ => t^2 • current e v)) (currentVariation e s v) 0
   simpa [id_eq] using h
 
 /-- Contraction of the current derivative with a genuine one-form.
@@ -113,7 +116,9 @@ theorem coupling_complex_adjoint (M : E →L[ℝ] F) (H : E →L[ℝ] E) (e : �
   apply ContinuousLinearMap.ext
   intro u
   apply Prod.ext <;>
-    norm_num [smul_fst,smul_snd]
+    simp only [complexify_fst,complexify_snd,ContinuousLinearMap.smul_apply,
+      smul_fst,smul_snd]
+    <;> norm_num
 
 theorem coupling_complex_norm (M : E →L[ℝ] F) (H : E →L[ℝ] E) (e : ℝ)
     (hH : ContinuousLinearMap.adjoint H = H) :
@@ -132,7 +137,7 @@ theorem coupling_complex_compact (M : E →L[ℝ] F) (H : E →L[ℝ] E) (e : �
 theorem coupling_background_bound (M : E →L[ℝ] F) (H : E →L[ℝ] E)
     (e h p : ℝ) (hh : 0 ≤ h) (hp : 0 ≤ p)
     (hm : ∀ a, ‖M (H a)‖ ≤ h*p*‖a‖) :
-    ‖couplingYC M H e‖ ≤ |e|*h*p := by
+    ‖couplingYC M H e‖ ≤ |e| * h * p := by
   unfold couplingYC
   rw [norm_complexify]
   simpa only [mul_assoc] using couplingY_bound M H e (h*p) (mul_nonneg hh hp) hm
@@ -143,10 +148,11 @@ theorem background_radius_positive (M : E →L[ℝ] F) (H : E →L[ℝ] E)
     (e h p a d : ℝ) (hh : 0 ≤ h) (hp : 0 ≤ p)
     (ha : 0 < a) (hd : 0 < d)
     (hm : ∀ u, ‖M (H u)‖ ≤ h*p*‖u‖)
-    (hg : 2*|e|^2*h^2*p^2 < a*d) :
+    (hg : 2 * |e| ^ 2 * h^2 * p^2 < a*d) :
     0 < M16Krein.gapRadius a d ‖couplingYC M H e‖ := by
   apply M16Krein.gap_radius_positive a d _ ha hd
-  exact background_gap _ e h p a d (norm_nonneg _) hh hp
+  exact background_gap (‖couplingYC M H e‖) e h p a d
+    (by unfold couplingYC; rw [norm_complexify]; exact norm_nonneg _) hh hp
     (coupling_background_bound M H e h p hh hp hm) hg
 
 /-- Apply the already certified geometric graph theorem to the
@@ -167,7 +173,8 @@ theorem smoothed_geometric_disk
     (hdw : ⊤ ≤ (Submodule.span ℂ (Set.range w)).topologicalClosure)
     (GA : Submodule ℂ (Complexification E × Complexification E))
     (GD : Submodule ℂ (Complexification F × Complexification F))
-    (hA : IsClosed (GA : Set _)) (hD : IsClosed (GD : Set _))
+    (hA : IsClosed (GA : Set (Complexification E × Complexification E)))
+    (hD : IsClosed (GD : Set (Complexification F × Complexification F)))
     (heA : ∀ j, (v j,(hodgeEigen j : ℂ) • v j) ∈ GA)
     (heD : ∀ j, (w j,(diracEigen j.1 : ℂ) • w j) ∈ GD)
     (hsA : ∀ p q : Complexification E × Complexification E, p ∈ GA → q ∈ GA →
@@ -183,7 +190,8 @@ theorem smoothed_geometric_disk
     ∃ R : Complexification E × Complexification F →L[ℂ]
         Complexification E × Complexification F,
       GraphResolvent
-        (perturb (diagonalGraph (perturb (GA : Set _) VA) (perturb (GD : Set _) VD))
+        (perturb (diagonalGraph (perturb (GA : Set (Complexification E × Complexification E)) VA)
+          (perturb (GD : Set (Complexification F × Complexification F)) VD))
           (fun u : Complexification E × Complexification F =>
             (couplingXC M H e u.2,couplingYC M H e u.1))) z R := by
   obtain ⟨hx,hy⟩ := coupling_complex_compact M H e hK
