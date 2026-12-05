@@ -86,8 +86,7 @@ theorem complex_bijective (A : H →L[ℂ] H) (c : ℝ) (hc : 0 < c)
     intro v
     have hh := hb.continuousLinearEquivOfBilin_apply u v
     change ⟪e u,v⟫_ℝ = ⟪A u,v⟫_ℝ at hh
-    rw [real_inner_comm v (e u),real_inner_comm v (A u)]
-    exact hh
+    exact (real_inner_comm (e u) v).trans (hh.trans (real_inner_comm v (A u)))
   exact ⟨fun x y hxy => e.injective (by simpa only [he] using hxy),
     fun y => ⟨e.symm y,by rw [← he]; exact e.apply_symm_apply y⟩⟩
 
