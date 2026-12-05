@@ -18,8 +18,8 @@ theorem lam_zeta (l : ℕ) (hl : l ≠ 0) :
   have hp : Real.pi ^ (2*l) ≠ 0 := by positivity
   have hf : ((2*l).factorial:ℝ) ≠ 0 := by positivity
   have hn : (l:ℝ) ≠ 0 := by exact_mod_cast hl
-  simp only [lam, Rat.cast_div, Rat.cast_mul, Rat.cast_pow, Rat.cast_neg,
-    Rat.cast_one, Rat.cast_ofNat, Rat.cast_natCast]
+  unfold lam
+  push_cast
   field_simp [hp, hf, hn] <;> ring
 
 /-- Formal exponent in h, with polynomial variable Y=y². -/
@@ -81,7 +81,7 @@ theorem shifted_coeff (a b : ℚ) (j : ℕ) :
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro k hk
-  have hkj : k ≤ j := by omega
+  have hkj : k ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
   simp only [PowerSeries.coeff_C_mul, shiftedSeries,
     PowerSeries.coeff_X_pow_mul', if_pos hkj, PowerSeries.coeff_rescale,
     PowerSeries.binomialSeries_coeff, smul_eq_mul, mul_one]
