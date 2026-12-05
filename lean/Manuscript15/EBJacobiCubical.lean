@@ -52,7 +52,10 @@ theorem log_curvature (n : ℕ) (hn : 2≤n) (x : ℝ) (hx : 0≤x) :
   rw [he.deriv_eq]
   have hd := (hasDerivAt_const x ((n-1:ℕ):ℝ)).div
       ((hasDerivAt_id x).add_const (n:ℝ)) (ne_of_gt hp)
-  rw [hd.deriv]
+  have hd' : HasDerivAt (fun t : ℝ => ((n-1:ℕ):ℝ)/(t+n))
+      ((0*(x+n)-((n-1:ℕ):ℝ)*1)/(x+n)^2) x := by
+    convert hd using 1
+  rw [hd'.deriv]
   simp only [zero_mul,zero_sub,mul_one]
   field_simp [hc,ne_of_gt hp]
   <;> ring
@@ -89,8 +92,8 @@ theorem jacobi_sum_zero (N : ℕ) :
   | zero => norm_num [jacobiTerm]
   | succ N ih =>
     rw [Finset.sum_range_succ,ih]
-    push_cast
     unfold jacobiTerm
+    push_cast
     ring
 
 theorem jacobi_sum_one (N : ℕ) :
@@ -100,8 +103,8 @@ theorem jacobi_sum_one (N : ℕ) :
   | zero => norm_num [jacobiTerm]
   | succ N ih =>
     rw [Finset.sum_range_succ,ih]
-    push_cast
     unfold jacobiTerm
+    push_cast
     ring
 
 /-- Pointwise comparison of the exact logarithmic weight with both Jacobi weights. -/
@@ -114,7 +117,7 @@ theorem jacobi_weights (x : ℝ) (hx : 0<x) (hx1 : x≤1) :
   constructor
   · exact mul_le_mul_of_nonneg_left (by linarith) hx.le
   · have h := mul_le_mul_of_nonneg_left h2 hx.le
-    have he : x*(x⁻¹-1)=1-x := by field_simp [ne_of_gt hx]; ring
+    have he : x*(x⁻¹-1)=1-x := by field_simp [ne_of_gt hx] <;> ring
     rwa [he] at h
 
 def lower (m : ℝ) (N : ℕ) : ℝ :=
@@ -135,7 +138,7 @@ theorem jacobi_reciprocals (m : ℝ) (N : ℕ) :
     m^2/(∑ j ∈ range (N+1),jacobiTerm 0 j)=upper m N := by
   rw [jacobi_sum_one,jacobi_sum_zero]
   unfold lower upper
-  constructor <;> ring
+  constructor <;> field_simp <;> ring
 
 end Manuscript15.EBJacobiCubical
 
