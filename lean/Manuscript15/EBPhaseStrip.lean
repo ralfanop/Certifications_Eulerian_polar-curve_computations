@@ -35,11 +35,11 @@ theorem phase_uniform_iff (a : ℝ) (ha : 0 ≤ a) :
     · nlinarith [mul_pos (sub_pos.mpr h) Real.pi_pos]
     · nlinarith [mul_le_mul_of_nonneg_left (psi_lt x).le ha]
 theorem ks_strip (eta : ℝ) :
-    (∃ e : ℝ, 0 < e ∧ ∀ x, 4*|eta|*psi x ≤ Real.pi-e) ↔ |eta| < 1/8 := by
+    (∃ e : ℝ, 0 < e ∧ ∀ x, 4*|eta| * psi x ≤ Real.pi-e) ↔ |eta| < 1/8 := by
   rw [phase_uniform_iff (4*|eta|) (by positivity)]
   constructor <;> intro h <;> linarith
 theorem maxwell_strip (eta : ℝ) :
-    (∃ e : ℝ, 0 < e ∧ ∀ x, 2*|eta|*psi x ≤ Real.pi-e) ↔ |eta| < 1/4 := by
+    (∃ e : ℝ, 0 < e ∧ ∀ x, 2*|eta| * psi x ≤ Real.pi-e) ↔ |eta| < 1/4 := by
   rw [phase_uniform_iff (2*|eta|) (by positivity)]
   constructor <;> intro h <;> linarith
 theorem endpoint_strict (x : ℝ) : (1/2:ℝ)*psi x < Real.pi := by
