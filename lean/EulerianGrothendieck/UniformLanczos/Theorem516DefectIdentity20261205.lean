@@ -29,7 +29,7 @@ theorem action_column_sum (K : Kernel) (u : ℤ → ℝ) (x : ℕ → ℤ → �
       apply tsum_congr
       intro m
       unfold term
-      simp only [Finset.mul_sum,← Finset.sum_add_distrib]
+      rw [Finset.mul_sum,Finset.mul_sum,← Finset.sum_add_distrib,Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro q hq
       ring
@@ -61,18 +61,19 @@ theorem action_bond_sum (K : Kernel) (u r : ℤ → ℝ) (L : ℕ → ℤ → �
       unfold term
       rw [hu m,hu (m+1)]
       push_cast
-      simp only [add_mul,Finset.sum_mul,Finset.mul_sum]
-      rw [show K i m*(↑(r m)*x (m-1)+↑(r (m+1))*x (m+1)) +
-          ∑ k ∈ s, (c k:ℂ)*(K i m*((L k m:ℂ)*x (m-1)+(L k (m+1):ℂ)*x (m+1))) =
-          K i m*(↑(r m)*x (m-1)+↑(r (m+1))*x (m+1)) +
-            K i m*((∑ k ∈ s,(c k:ℂ)*(L k m:ℂ)*x (m-1))+
-              ∑ k ∈ s,(c k:ℂ)*(L k (m+1):ℂ)*x (m+1)) by
+      calc
+        _ = K i m*((r m:ℂ)*x (m-1)+(r (m+1):ℂ)*x (m+1))+
+          K i m*(∑ k ∈ s,(c k:ℂ)*(L k m:ℂ)*x (m-1)+
+            (c k:ℂ)*(L k (m+1):ℂ)*x (m+1)) := by
+          rw [Finset.sum_add_distrib]
+          simp only [Finset.sum_mul]
+          ring
+        _ = _ := by
+          rw [Finset.mul_sum]
           congr 1
-          rw [Finset.mul_sum,← Finset.sum_add_distrib,Finset.mul_sum]
           apply Finset.sum_congr rfl
           intro k hk
-          ring]
-      ring
+          ring
     _ = (∑' m : ℤ,term K r x i m)+
           ∑' m : ℤ,∑ k ∈ s,(c k:ℂ)*term K (L k) x i m :=
       hr.tsum_add hf
@@ -117,7 +118,7 @@ theorem actual_defect_identity (b : Profiles) (α : ℝ) (z : ℂ)
     (hCol : ∀ m, ‖finiteColumn b α z h N j m‖ ≤ E*W m^N)
     (hRes : ∀ m, ‖entry (resolvent (J v) z) m j‖ ≤ T) :
     entry (resolvent (J v) z) i j-finiteColumn b α z h N j i =
-      defectTail (frozenKernel a z) r (bondJet b α ·)
+      defectTail (frozenKernel a z) r (fun k => bondJet b α k)
         (fun q m => resolventJet b α z q m j)
         (finiteColumn b α z h N j) h N i +
         localAction (frozenKernel a z) (fun m => v.1 m-a)
@@ -145,6 +146,7 @@ theorem actual_defect_identity (b : Profiles) (α : ℝ) (z : ℂ)
       (hBond k (mem_range.mp hk)) (hJet q (mem_range.mp hq))
   have hu : ∀ m, u m=r m+∑ k ∈ range N,w k*L k m := by
     intro m
+    change v.1 m-a = _
     rw [hTaylor m]
     congr 1
     apply Finset.sum_congr rfl
