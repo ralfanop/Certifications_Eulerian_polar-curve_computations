@@ -105,7 +105,7 @@ theorem scaled_tail (N r : ℝ) (j : ℕ) (hN : 2048 ≤ N) (hj : j ≤ 21)
   have hs (k : ℕ) (hk : j ≤ k) (c : ℝ) :
       N^j * (c/N^k) = c/N^(k-j) := by
     conv_lhs => rw [← Nat.sub_add_cancel hk, pow_add]
-    field_simp [ne_of_gt hp]
+    field_simp [ne_of_gt hp] <;> ring
   calc
     N^j * |r| ≤ N^j * (5*10^37/N^30 + 10*Real.exp (-N/12)) :=
       mul_le_mul_of_nonneg_left hr (by positivity)
