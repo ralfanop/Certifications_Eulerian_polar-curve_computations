@@ -58,13 +58,18 @@ theorem coefficient_error (a : ℕ → ℝ) (F : ℝ → ℝ) (N : ℝ) (j : ℕ
     have hm : N^j * N * remainder a F 30 N / N =
         N^(30-j)*N^j*remainder a F 30 N/N^(30-j) := by
       field_simp [ne_of_gt hp] <;> ring
-    rw [hm]
-    congr 1
-    · ring
-    · apply Finset.sum_congr rfl
+    have hs : (∑ i ∈ Finset.range (29-j), N^j*N*(a (j+1+i)/N^(j+1+i))/N) =
+        ∑ i ∈ Finset.range (29-j), a (j+1+i)/N^(1+i) := by
+      apply Finset.sum_congr rfl
       intro i hi
-      rw [show j+1+i=j+(1+i) by omega, pow_add]
+      have hpow : N^(j+1+i) = N^j*N^(1+i) := by
+        rw [← pow_add]
+        congr 1
+        omega
+      rw [hpow]
       field_simp [ne_of_gt hp] <;> ring
+    rw [hm, hs]
+    ring
   rw [he]
   have hmono (k : ℕ) : (2048:ℝ)^k ≤ N^k := pow_le_pow_left₀ ht.le hN k
   have hterm (i : ℕ) : |a (j+1+i)/N^(1+i)| ≤
@@ -79,7 +84,7 @@ theorem coefficient_error (a : ℕ → ℝ) (F : ℝ → ℝ) (N : ℝ) (j : ℕ
         ∑ i ∈ Finset.range (29-j), |a (j+1+i)/N^(1+i)| := by
       refine (abs_add_le _ _).trans ?_
       rw [abs_div, abs_of_pos (pow_pos hp _)]
-      exact add_le_add_left (Finset.abs_sum_le_sum_abs _ _) _
+      exact add_le_add_right (Finset.abs_sum_le_sum_abs _ _) _
     _ ≤ (5*10^37 + (10*(Nat.factorial 170:ℝ)*12^170)/N^140)/N^(30-j) +
       ∑ i ∈ Finset.range (29-j), |a (j+1+i)|/(2048:ℝ)^(1+i) := by
       apply add_le_add
@@ -135,8 +140,8 @@ theorem strict_envelope (a : ℕ → ℝ) (F : ℝ → ℝ) (j : ℕ) (N : ℝ)
 /-- Absolute envelope on the infinite tail, with no additive exponential term. -/
 theorem absolute_envelope (a : ℕ → ℝ) (F : ℝ → ℝ) (j : ℕ) (N : ℝ)
     (hN : 0 < N) (ha : a j*a (j+1)<0)
-    (h1 : |scaled a F j N-a j|<|a j|)
-    (h2 : |scaled a F (j+1) N-a (j+1)|<|a (j+1)|) :
+    (h1 : |scaled a F j N-a j| < |a j|)
+    (h2 : |scaled a F (j+1) N-a (j+1)| < |a (j+1)|) :
     |remainder a F j N| < |a j|/N^j := by
   obtain ⟨hpos,hlt⟩ := strict_envelope a F j N hN ha h1 h2
   have h := abs_lt.mpr (show -1 < scaled a F j N/a j ∧ _ from ⟨by linarith,hlt⟩)
