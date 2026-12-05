@@ -17,7 +17,8 @@ def spectralTail (l : ℕ) (mu : ℝ) : ℝ :=
 theorem logTerm_nonneg (l : ℕ) (mu : ℝ) (j : ℕ) : 0 ≤ logTerm l mu j := by
   unfold logTerm
   apply Real.log_nonneg
-  positivity
+  have h : 0 ≤ mu^2/((j:ℝ)+l+1)^2 := by positivity
+  linarith
 
 theorem logTerm_bound (l : ℕ) (mu : ℝ) (j : ℕ) :
     logTerm l mu j ≤ mu^2/((j:ℝ)+l+1)^2 := by
@@ -52,7 +53,9 @@ theorem logTerm_strict (l : ℕ) (x y : ℝ) (hx : 0 ≤ x) (hxy : x < y) (j : �
   have hsq : x^2 < y^2 := by nlinarith
   unfold logTerm
   apply Real.log_lt_log (by positivity)
-  exact add_lt_add_left (div_lt_div_of_pos_right hsq (by positivity)) 1
+  have hden : 0 < ((j:ℝ)+l+1)^2 := by positivity
+  have h := div_lt_div_of_pos_right hsq hden
+  linarith
 
 theorem spectralTail_strict (l : ℕ) : StrictAntiOn (spectralTail l) (Ici 0) := by
   intro x hx y hy hxy
@@ -80,7 +83,10 @@ theorem normalizedThreshold_strict (l : ℕ) (C : ℝ) (hC : 0<C) :
   have hp' : 0 < 1+y^2/((l:ℝ)+1)^2 := by positivity
   have hs : x^2 ≤ y^2 := by nlinarith [show 0≤x from hx,show 0≤y from hy]
   have hb : 1+x^2/((l:ℝ)+1)^2 ≤ 1+y^2/((l:ℝ)+1)^2 :=
-    add_le_add_left (div_le_div_of_nonneg_right hs (by positivity)) 1
+    by
+      have hden : 0 ≤ ((l:ℝ)+1)^2 := by positivity
+      have h := div_le_div_of_nonneg_right hs hden
+      linarith
   unfold normalizedThreshold
   refine (div_le_div_of_nonneg_left (mul_nonneg hC.le (spectralTail_pos l y).le)
     (by positivity : 0 < (1+x^2/((l:ℝ)+1)^2)^((l:ℝ)+1/2))
@@ -107,7 +113,7 @@ theorem recover_scale_mass (l : ℕ) (a b m n : ℝ)
     calc
       _ = a^2+m^2/((l:ℝ)+1)^2 := by rw [he]; ring
       _ = b^2+n^2/((l:ℝ)+1)^2 := hI
-      _ = _ := by field_simp [ne_of_gt hb]; ring
+      _ = _ := by field_simp [ne_of_gt hb] <;> ring
   have hsq := mul_right_cancel₀ (ne_of_gt hfac) hh
   have hab : a=b := by nlinarith
   exact ⟨hab,by rw [hab] at hmn; exact mul_right_cancel₀ (ne_of_gt hb) hmn⟩
