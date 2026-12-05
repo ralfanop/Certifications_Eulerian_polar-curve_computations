@@ -5,10 +5,10 @@ open scoped Topology
 namespace Manuscript15.ThresholdMeromorphic
 
 def d (l j : ℕ) : ℂ := ((j+l+1 : ℕ) : ℂ)
-def term (l : ℕ) (omit : Option ℕ) (z : ℂ) (j : ℕ) : ℂ :=
-  if omit=some j then 0 else z^2/(d l j)^2
-def product (l : ℕ) (omit : Option ℕ) (z : ℂ) : ℂ :=
-  ∏' j : ℕ, 1+term l omit z j
+def term (l : ℕ) (excluded : Option ℕ) (z : ℂ) (j : ℕ) : ℂ :=
+  if excluded=some j then 0 else z^2/(d l j)^2
+def product (l : ℕ) (excluded : Option ℕ) (z : ℂ) : ℂ :=
+  ∏' j : ℕ, 1+term l excluded z j
 def threshold (l : ℕ) (z : ℂ) : ℂ := (product l none z)⁻¹
 
 theorem d_ne (l j : ℕ) : d l j ≠ 0 := by
@@ -23,9 +23,9 @@ theorem summable_bound (l : ℕ) (R : ℝ) :
   push_cast
   ring
 
-theorem term_bound (l : ℕ) (omit : Option ℕ) (z : ℂ) (j : ℕ) (R : ℝ)
+theorem term_bound (l : ℕ) (excluded : Option ℕ) (z : ℂ) (j : ℕ) (R : ℝ)
     (hR : 0 ≤ R) (hz : ‖z‖ ≤ R) :
-    ‖term l omit z j‖ ≤ R^2/((j:ℝ)+l+1)^2 := by
+    ‖term l excluded z j‖ ≤ R^2/((j:ℝ)+l+1)^2 := by
   unfold term
   split_ifs
   · simp
@@ -37,41 +37,41 @@ theorem term_bound (l : ℕ) (omit : Option ℕ) (z : ℂ) (j : ℕ) (R : ℝ)
     rw [hd]
     exact div_le_div_of_nonneg_right (by nlinarith [norm_nonneg z]) (sq_nonneg _)
 
-theorem term_summable (l : ℕ) (omit : Option ℕ) (z : ℂ) :
-    Summable (fun j => ‖term l omit z j‖) :=
+theorem term_summable (l : ℕ) (excluded : Option ℕ) (z : ℂ) :
+    Summable (fun j => ‖term l excluded z j‖) :=
   Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-    (fun j => term_bound l omit z j ‖z‖ (norm_nonneg _) le_rfl)
+    (fun j => term_bound l excluded z j ‖z‖ (norm_nonneg _) le_rfl)
     (summable_bound l ‖z‖)
 
-theorem product_multipliable (l : ℕ) (omit : Option ℕ) (z : ℂ) :
-    Multipliable (fun j => 1+term l omit z j) :=
-  multipliable_one_add_of_summable (term_summable l omit z)
+theorem product_multipliable (l : ℕ) (excluded : Option ℕ) (z : ℂ) :
+    Multipliable (fun j => 1+term l excluded z j) :=
+  multipliable_one_add_of_summable (term_summable l excluded z)
 
-theorem product_normal (l : ℕ) (omit : Option ℕ) (R : ℝ) (hR : 0 ≤ R) :
-    HasProdLocallyUniformlyOn (fun j z => 1+term l omit z j)
-      (product l omit) (Metric.ball (0:ℂ) R) := by
+theorem product_normal (l : ℕ) (excluded : Option ℕ) (R : ℝ) (hR : 0 ≤ R) :
+    HasProdLocallyUniformlyOn (fun j z => 1+term l excluded z j)
+      (product l excluded) (Metric.ball (0:ℂ) R) := by
   apply (summable_bound l R).hasProdLocallyUniformlyOn_one_add Metric.isOpen_ball
-  · exact Eventually.of_forall (fun j z hz => term_bound l omit z j R hR (by
+  · exact Eventually.of_forall (fun j z hz => term_bound l excluded z j R hR (by
       simpa [Metric.mem_ball,dist_zero_right] using (show dist z 0<R from hz).le))
   · intro j
     unfold term
     split_ifs <;> fun_prop
 
-theorem product_entire (l : ℕ) (omit : Option ℕ) :
-    Differentiable ℂ (product l omit) := by
+theorem product_entire (l : ℕ) (excluded : Option ℕ) :
+    Differentiable ℂ (product l excluded) := by
   intro z
   let R := ‖z‖+1
   have hR : 0≤R := by dsimp [R]; positivity
   have hz : z ∈ Metric.ball (0:ℂ) R := by simp [R,Metric.mem_ball,dist_zero_right]
-  have h := (product_normal l omit R hR).differentiableOn
+  have h := (product_normal l excluded R hR).differentiableOn
     (Eventually.of_forall fun j => by
       unfold term
       split_ifs <;> fun_prop) Metric.isOpen_ball
   exact (h z hz).differentiableAt (Metric.isOpen_ball.mem_nhds hz)
 
-theorem product_nonzero (l : ℕ) (omit : Option ℕ) (z : ℂ)
-    (h : ∀ j, 1+term l omit z j ≠ 0) : product l omit z ≠ 0 :=
-  tprod_one_add_ne_zero_of_summable h (term_summable l omit z)
+theorem product_nonzero (l : ℕ) (excluded : Option ℕ) (z : ℂ)
+    (h : ∀ j, 1+term l excluded z j ≠ 0) : product l excluded z ≠ 0 :=
+  tprod_one_add_ne_zero_of_summable h (term_summable l excluded z)
 
 theorem product_split (l k : ℕ) (z : ℂ) :
     product l none z = (1+z^2/(d l k)^2)*product l (some k) z := by
@@ -119,7 +119,7 @@ theorem factor_roots (l j : ℕ) (z : ℂ) :
   have he : (1+z^2/(d l j)^2)*(d l j)^2=
       (z-d l j*Complex.I)*(z+d l j*Complex.I) := by
     field_simp [hd]
-    linear_combination -hI
+    linear_combination hI
   constructor
   · intro h
     rw [h,zero_mul] at he
@@ -158,8 +158,8 @@ theorem simple_zero (l k : ℕ) (r : ℂ) (hr : r^2= -(d l k)^2) :
   have hr0 : r ≠ 0 := by
     intro h
     rw [h,zero_pow (by norm_num : (2:ℕ)≠0)] at hr
-    exact pow_ne_zero 2 hd (by linear_combination -hr)
-  apply (MeromorphicAt.meromorphicOrderAt_eq_int_iff
+    exact pow_ne_zero 2 hd (neg_eq_zero.mp hr.symm)
+  apply (meromorphicOrderAt_eq_int_iff
     ((product_entire l none).analyticAt r).meromorphicAt).2
   refine ⟨fun z => ((z+r)/(d l k)^2)*product l (some k) z, ?_, ?_, ?_⟩
   · exact (by fun_prop : AnalyticAt ℂ (fun z : ℂ => (z+r)/(d l k)^2) r).mul
@@ -174,7 +174,7 @@ theorem simple_zero (l k : ℕ) (r : ℂ) (hr : r^2= -(d l k)^2) :
     simp only [zpow_one,smul_eq_mul]
     have he : 1+z^2/(d l k)^2=(z-r)*((z+r)/(d l k)^2) := by
       field_simp [hd]
-      linear_combination hr
+      linear_combination -hr
     rw [he]
     ring
 
