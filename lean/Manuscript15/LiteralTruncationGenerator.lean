@@ -60,7 +60,7 @@ theorem exponent_shift (M t : ℝ) (hM : 0<M) :
         Polynomial.coe_eval₂RingHom,Polynomial.eval₂_monomial, map_neg]
       rw [show (algebraMap ℚ ℝ) (lam (n+2)) = (lam (n+2):ℝ) by rfl,
         lambda_beta (n+2) (by omega)]
-      rw [div_pow, mul_pow, div_pow, one_pow, pow_succ M (n+1)]
+      rw [div_pow, div_pow, mul_pow, one_pow, pow_succ M (n+1)]
       field_simp [ne_of_gt hM]
       <;> ring
 
