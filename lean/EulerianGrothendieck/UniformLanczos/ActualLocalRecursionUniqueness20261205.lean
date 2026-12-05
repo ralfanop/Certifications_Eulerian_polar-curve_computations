@@ -12,7 +12,7 @@ namespace UniformLanczos.ActualLocalRecursionUniqueness20261205
 The proof does not require agreement of arbitrary global extensions. -/
 theorem bond_prefix_positive (b c : Profiles) (α : ℝ) (hα : α ∈ Ioi 0)
     (q : ℕ) (m : ℤ)
-    (h : ∀ k ≤ q, EqOn (b k) (c k) (Ioi 0)) :
+    (h : ∀ k ≤ q, EqOn (b k) (c k) (Set.Ioi (0:ℝ))) :
     bondJet b α q m = bondJet c α q m := by
   unfold bondJet
   apply Finset.sum_congr rfl
@@ -22,7 +22,7 @@ theorem bond_prefix_positive (b c : Profiles) (α : ℝ) (hα : α ∈ Ioi 0)
 
 theorem resolvent_prefix_positive (b c : Profiles) (α : ℝ)
     (hα : α ∈ Ioi 0) (z : ℂ) (q : ℕ)
-    (h : ∀ k ≤ q, EqOn (b k) (c k) (Ioi 0)) :
+    (h : ∀ k ≤ q, EqOn (b k) (c k) (Set.Ioi (0:ℝ))) :
     resolventJet b α z q = resolventJet c α z q := by
   induction q using Nat.strong_induction_on with
   | h q ih =>
@@ -48,7 +48,7 @@ theorem resolvent_prefix_positive (b c : Profiles) (α : ℝ)
 
 theorem contour_prefix_positive (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ)
     (b c : Profiles) (α : ℝ) (hα : α ∈ Ioi 0) (q : ℕ)
-    (h : ∀ k ≤ q, EqOn (b k) (c k) (Ioi 0)) :
+    (h : ∀ k ≤ q, EqOn (b k) (c k) (Set.Ioi (0:ℝ))) :
     contourG f γ b α q = contourG f γ c α q := by
   unfold contourG
   congr 1
@@ -67,7 +67,7 @@ the contour-deformation result, not a global extension assumption. -/
 theorem recursive_unique_fixed_contour (b c : Profiles) (f : ℕ → ℂ → ℂ)
     (γ : ℝ → ℝ → ℂ) (N : ℕ)
     (hb : ProfileConditions b f γ N) (hc : ProfileConditions c f γ N) :
-    ∀ q < N, EqOn (b q) (c q) (Ioi 0) := by
+    ∀ q < N, EqOn (b q) (c q) (Set.Ioi (0:ℝ)) := by
   obtain ⟨_,hb0,_,_,_,_,hbrec⟩ := hb
   obtain ⟨_,hc0,_,_,_,_,hcrec⟩ := hc
   intro q hq
@@ -79,11 +79,11 @@ theorem recursive_unique_fixed_contour (b c : Profiles) (f : ℕ → ℂ → ℂ
     | zero =>
       exact (hb0 α ha).trans (hc0 α ha).symm
     | succ n =>
-      have hp : ∀ k < n+1, EqOn (b k) (c k) (Ioi 0) :=
+      have hp : ∀ k < n+1, EqOn (b k) (c k) (Set.Ioi (0:ℝ)) :=
         fun k hk => ih k hk (hk.trans hq)
       have hzero : b 0 α = c 0 α := hp 0 (by omega) hα
       have ht : ∀ k ≤ n+1, EqOn (withoutTop b (n+1) k)
-          (withoutTop c (n+1) k) (Ioi 0) := by
+          (withoutTop c (n+1) k) (Set.Ioi (0:ℝ)) := by
         intro k hk x hx
         by_cases he : k=n+1
         · simp [withoutTop,he]
