@@ -144,7 +144,7 @@ theorem far_tail (M : ℕ) (hM : 2048≤M) (he : Even M) :
   have hsmall : 2*(M:ℝ)*Real.exp (3-(M:ℝ)) ≤ Real.exp (-(M:ℝ)/12) := by
     rw [sub_eq_add_neg,Real.exp_add,show -(M:ℝ)/12=11*(M:ℝ)/12+ -(M:ℝ) by ring,
       Real.exp_add]
-    rw [show 2*((M:ℝ)*(Real.exp 3*Real.exp (-(M:ℝ)))) = (2*(M:ℝ)*Real.exp 3)*Real.exp (-(M:ℝ)) by ring]
+    rw [show 2*(M:ℝ)*(Real.exp 3*Real.exp (-(M:ℝ))) = (2*(M:ℝ)*Real.exp 3)*Real.exp (-(M:ℝ)) by ring]
     apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
     exact (mul_le_mul_of_nonneg_left hex3 (by positivity)).trans (by convert hex using 1 <;> ring)
   have hD := D_mul_sq_ge_one (M:ℝ) hm
