@@ -1,0 +1,24 @@
+name: "M15 optimal central-slope remainders through order 20"
+on:
+  pull_request:
+    paths:
+      - 'certificates/m15/optimal_remainders_20/**'
+      - '.github/workflows/m15-optimal-remainders-20.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-rational:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay exact arithmetic certificate
+        run: |
+          set -euo pipefail
+          python3 certificates/m15/optimal_remainders_20/m15_optimal_remainders_20.py | tee /tmp/m15-optimal-remainders-20.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15-optimal-remainders-20
+          path: /tmp/m15-optimal-remainders-20.log
