@@ -8,7 +8,13 @@ theorem growth (u w : ℝ) (hu : u ≠ 0) (hw : 1 < w) :
   have hh : 1 < w^2 := by nlinarith
   have hg := tendsto_pow_atTop_atTop_of_one_lt hh
   have hpos : 0 < u^2/2 := by positivity
-  simpa only [pow_mul] using (hg.const_mul_atTop hpos).const_add_atTop 1
+  have hg' : Tendsto (fun n : ℕ => u^2/2*(w^2)^n) atTop atTop := hg.const_mul_atTop hpos
+  apply tendsto_atTop.2
+  intro b
+  filter_upwards [tendsto_atTop.1 hg' b] with n hn
+  rw [pow_mul]
+  change b ≤ 1+u^2/2*(w^2)^n
+  linarith
 theorem inverse_distance_error (a H ℓ e : ℝ) (ha : 0 < a)
     (h : a*(H-1) ≤ ℓ) (h' : ℓ ≤ a*(H-1)+e) :
     |a*H-(a+ℓ)| ≤ e := by
