@@ -27,9 +27,11 @@ theorem sign_square_bound {ι : Type*} (s : Finset ι) (θ : ι → ℝ) :
     dsimp [p,n]
     nlinarith [sq_abs (θ i)]
   have hP : (∑ i ∈ s,p i)=(P s θ+S s θ)/2 := by
-    simp [p,P,S,div_eq_mul_inv,Finset.sum_mul,Finset.sum_add_distrib]
+    simp only [p,P,S,div_eq_mul_inv]
+    rw [← Finset.sum_mul,Finset.sum_add_distrib]
   have hN : (∑ i ∈ s,n i)=(P s θ-S s θ)/2 := by
-    simp [n,P,S,div_eq_mul_inv,Finset.sum_mul,Finset.sum_sub_distrib]
+    simp only [n,P,S,div_eq_mul_inv]
+    rw [← Finset.sum_mul,Finset.sum_sub_distrib]
   rw [hq]
   rw [hP] at hps
   rw [hN] at hns
@@ -54,9 +56,14 @@ theorem full_square_bound {ι : Type*} (s : Finset ι) (θ : ι → ℝ) (D : �
   have hp : 0≤P s θ := Finset.sum_nonneg fun _ _ => abs_nonneg _
   have hc : 1≤D/(D-2) := (le_div_iff₀ (by linarith)).2 (by linarith)
   have hc0 : 0≤D/(D-2) := by linarith
-  have h1 := mul_nonneg (sub_nonneg.mpr hc) (mul_nonneg hc0 (sq_nonneg (S s θ)))
+  let c : ℝ := D/(D-2)
+  change 1≤c at hc
+  change 0≤c at hc0
+  change ((P s θ)^2+c*(S s θ)^2)/4 ≤ (P s θ+c*|S s θ|)^2/4
+  rw [← sq_abs (S s θ)]
+  have h1 := mul_nonneg (sub_nonneg.mpr hc) (mul_nonneg hc0 (sq_nonneg |S s θ|))
   have h2 := mul_nonneg hp (mul_nonneg hc0 (abs_nonneg (S s θ)))
-  nlinarith [sq_abs (S s θ)]
+  nlinarith [h1,h2]
 
 theorem strict_full_bound {ι : Type*} (s : Finset ι) (θ : ι → ℝ) (D : ℝ) (hD : 2<D)
     (h : fullPhase s θ D < Real.pi) : Real.sqrt (distSq s θ D)<Real.pi/2 := by
@@ -82,7 +89,7 @@ theorem volume_shape_isometry (D N u shape : ℝ) :
 theorem volume_shape_coefficient (D N u shape : ℝ) (hD : D≠2) :
     (N*u^2+shape)/2+(N*u)^2/(2*(D-2)) =
     N*(D+N-2)/(2*(D-2))*u^2+shape/2 := by
-  field_simp [show D-2≠0 by linarith]
+  field_simp [sub_ne_zero.mpr hD]
   <;> ring
 
 theorem reflected_determinant_lift (N u : ℝ) : N*reflect N u= -(N*u) := by
