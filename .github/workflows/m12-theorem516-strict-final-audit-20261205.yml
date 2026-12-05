@@ -40,6 +40,67 @@ jobs:
             if test -e "$dst"; then cmp "$src" "$dst"; else cp "$src" "$dst"; fi
             cmp "$src" "$dst"
           done
+          # The existing bilateral operator imports M16's certified diagonal L2 realization.
+          mkdir -p Manuscript16
+          src="../Manuscript16/V166L2SpectralInverse.lean"
+          dst="Manuscript16/V166L2SpectralInverse.lean"
+          git ls-files --error-unmatch "$src" >/dev/null
+          if test -e "$dst"; then cmp "$src" "$dst"; else cp "$src" "$dst"; fi
+          cmp "$src" "$dst"
+          if ! grep -q '^name = "Manuscript16"          lake build UniformLanczos.ActualLogCoefficientExtraction20261204 \
+            UniformLanczos.ActualAffineResponse20261205 \
+            UniformLanczos.ActualContourAffine20261205 \
+            UniformLanczos.ActualLocalizedAffine20261205 \
+            UniformLanczos.ActualProfileFreudCancellation20261205 \
+            UniformLanczos.ActualLocalizedRemainder20261205 \
+            UniformLanczos.ActualFourierCauchy20261205 \
+            UniformLanczos.ActualFiniteJetDefect20261205 \
+            UniformLanczos.ActualProfileRegularity20261205 \
+            UniformLanczos.ActualStabilityInputs20261205 \
+            UniformLanczos.ActualUniformAssembly20261205 \
+            UniformLanczos.Theorem516Contract20261205 \
+            UniformLanczos.ActualLocalRecursionUniqueness20261205 \
+            UniformLanczos.Theorem516DefectIdentity20261205 \
+            UniformLanczos.Theorem516Final20261205
+      - name: Check exact unconditional acceptance type and transitive axioms
+        working-directory: lean/EulerianGrothendieck
+        run: |
+          set -euo pipefail
+          cat > /tmp/M12Theorem516FinalGate.lean <<'LEAN'
+          import UniformLanczos.Theorem516Contract20261205
+          import UniformLanczos.Theorem516Final20261205
+
+          example : UniformLanczos.Theorem516Contract20261205.FinalStatement :=
+            UniformLanczos.Theorem516Final20261205.theorem_5_16
+
+          #print axioms UniformLanczos.Theorem516Final20261205.theorem_5_16
+          LEAN
+          lake env lean /tmp/M12Theorem516FinalGate.lean 2>&1 | tee /tmp/m12-theorem516-final-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          final=Path('UniformLanczos/Theorem516Final20261205.lean').read_text()
+          log=Path('/tmp/m12-theorem516-final-audit.log').read_text()
+          assert re.search(r'^\s*theorem\s+theorem_5_16\b',final,re.M), 'Missing actual theorem'
+          assert not re.search(r'^\s*(axiom|opaque)\b|\b(sorry|admit|native_decide)\b',final,re.M)
+          assert 'sorryAx' not in log and 'Lean.ofReduceBool' not in log
+          assert not re.search(r'\.lean:\d+:\d+: error',log)
+          name='UniformLanczos.Theorem516Final20261205.theorem_5_16'
+          m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",log)
+          if m:
+              assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'}
+          else:
+              assert "'"+name+"' does not depend on any axioms" in log
+          print('EXACT FINAL TYPE AND TRANSITIVE AXIOM AUDIT PASSED',name)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-theorem516-final-audit
+          path: /tmp/m12-theorem516-final-audit.log
+ lakefile.toml; then
+            printf '\n[[lean_lib]]\nname = "Manuscript16"\nroots = ["Manuscript16.V166L2SpectralInverse"]\n' >> lakefile.toml
+          fi
           lake exe cache get
           lake build UniformLanczos.ActualLogCoefficientExtraction20261204 \
             UniformLanczos.ActualAffineResponse20261205 \
