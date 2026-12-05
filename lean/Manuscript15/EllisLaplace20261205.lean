@@ -34,15 +34,21 @@ theorem v_derivative (n : ℕ) (x : ℝ) :
   have hc := hx.cos
   unfold v w
   rw [show 2 * (n + 1) = 2 * n + 2 by omega]
-  convert ((hs.pow (2 * n + 1)).mul hc).const_mul ((n : ℝ) + 1) using 1 <;>
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one,
-      Nat.add_sub_cancel, pow_succ] <;>
+  convert ((hs.pow (2 * n + 1)).mul hc).const_mul ((n : ℝ) + 1) using 1
+  all_goals
+    simp only [Pi.mul_apply, Pi.pow_apply, Nat.cast_add, Nat.cast_mul,
+      Nat.cast_ofNat, Nat.cast_one, Nat.add_sub_cancel, pow_succ]
     first
     | ring
-    | linear_combination (-((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 2 *
-        Real.sin (x / 2) ^ (2 * n)) * Real.sin_sq_add_cos_sq (x / 2)
-    | linear_combination (((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 2 *
-        Real.sin (x / 2) ^ (2 * n)) * Real.sin_sq_add_cos_sq (x / 2)
+    | have ht : Real.cos (x / 2)^2 = 1 - Real.sin (x / 2)^2 := by
+        linarith [Real.sin_sq_add_cos_sq (x / 2)]
+      linear_combination (((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 2 *
+        Real.sin (x / 2) ^ (2 * n)) * (Eq.symm ht)
+    | have ht : Real.cos (x / 2)^2 = 1 - Real.sin (x / 2)^2 := by
+        linarith [Real.sin_sq_add_cos_sq (x / 2)]
+      linear_combination (((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 2 *
+        Real.sin (x / 2) ^ (2 * n)) * ht
+
 
 def primitive (n : ℕ) (s x : ℝ) : ℝ :=
   Real.exp (-s * x) * (v n x + s * w (n + 1) x)
@@ -56,7 +62,7 @@ theorem primitive_derivative (n : ℕ) (s x : ℝ) :
     simpa using (hasDerivAt_id x).const_mul (-s)
   unfold primitive
   convert he.exp.mul ((v_derivative n x).add ((w_succ_derivative n x).const_mul s))
-    using 1 <;> ring
+    using 1 <;> simp only [Pi.add_apply] <;> ring
 
 theorem primitive_zero (n : ℕ) (s : ℝ) : primitive n s 0 = 0 := by
   simp [primitive, v, w, Nat.mul_succ, pow_succ]
