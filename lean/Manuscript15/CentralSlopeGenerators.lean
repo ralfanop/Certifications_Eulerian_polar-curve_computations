@@ -48,7 +48,7 @@ theorem generator_derivative :
 /-- Exact coefficient recurrence in polynomial form, before Gaussian integration. -/
 theorem polynomial_recurrence (j : ℕ) :
     p (j+1) * ((j:Polynomial ℚ)+1) =
-      ∑ ij ∈ Finset.antidiagonal j,
+      ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal j,
         p ij.1 * (Polynomial.monomial (ij.2+2) (-lam (ij.2+2)) *
           ((ij.2:Polynomial ℚ)+1)) := by
   have h := congrArg (PowerSeries.coeff j) generator_derivative
