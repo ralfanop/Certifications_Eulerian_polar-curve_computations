@@ -70,8 +70,16 @@ theorem literal_cauchy_exchange (f : ℂ → ℂ) (γ : ℝ → ℂ)
     rw [he, intervalIntegral.integral_const_mul]
     unfold scalarCauchy
     ring
-  have hswap := intervalIntegral_intervalIntegral_swap
-    (F:=F) hprod
+  have ht : (0:ℝ) ≤ 1 := by norm_num
+  have hθ : -Real.pi ≤ Real.pi := by linarith [Real.pi_pos]
+  have hp : Integrable (Function.uncurry F)
+      ((volume.restrict (Ioc (0:ℝ) 1)).prod (volume.restrict (Ioc (-Real.pi) Real.pi))) := by
+    rw [Measure.prod_restrict]
+    simpa only [F, uIoc_of_le ht, uIoc_of_le hθ] using hprod
+  have hswap : (∫ t in (0:ℝ)..1, ∫ θ in (-Real.pi)..Real.pi, F t θ) =
+      ∫ θ in (-Real.pi)..Real.pi, ∫ t in (0:ℝ)..1, F t θ := by
+    simp only [intervalIntegral.integral_of_le ht, intervalIntegral.integral_of_le hθ]
+    exact MeasureTheory.integral_integral_swap hp
   simp_rw [hrow, hcol] at hswap
   rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hswap
   exact hswap
@@ -94,7 +102,7 @@ theorem literal_cauchy_evaluation (f : ℂ → ℂ) (γ : ℝ → ℂ)
   congr 1
   apply intervalIntegral.integral_congr
   intro θ hθ
-  rw [hC θ hθ]
+  exact congrArg (fun z : ℂ => w θ*z) (hC θ hθ)
 
 theorem contour_zero_multiplier (f : ℕ → ℂ → ℂ)
     (γ : ℝ → ℝ → ℂ) (b : Profiles) (α : ℝ) :
