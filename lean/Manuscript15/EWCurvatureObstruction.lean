@@ -35,7 +35,7 @@ theorem log_rate (a : ℝ) (ha : 0 < a) :
   rw [zero_div] at hh
   apply hh.congr'
   filter_upwards [eventually_ne_atTop (0:ℝ)] with R hR
-  simp only [Function.comp_apply]
+  simp only [Function.comp_apply, id_eq]
   field_simp [ha.ne',hR] <;> ring
 theorem incompatible_rates (f g : ℝ → ℝ) (c C : ℝ) (hc : 0 < c) (hC : 0 ≤ C)
     (hg : Tendsto g atTop (𝓝 0))
