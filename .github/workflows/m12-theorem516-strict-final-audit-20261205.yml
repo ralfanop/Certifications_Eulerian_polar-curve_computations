@@ -44,6 +44,8 @@ jobs:
             UniformLanczos.ActualStabilityInputs20261205 \
             UniformLanczos.ActualUniformAssembly20261205 \
             UniformLanczos.Theorem516Contract20261205 \
+            UniformLanczos.ActualLocalRecursionUniqueness20261205 \
+            UniformLanczos.Theorem516DefectIdentity20261205 \
             UniformLanczos.Theorem516Final20261205
       - name: Check exact unconditional acceptance type and transitive axioms
         working-directory: lean/EulerianGrothendieck
