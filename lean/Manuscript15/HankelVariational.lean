@@ -46,7 +46,7 @@ theorem weight_upper (x : ℝ) (hx : 0 < x) :
     x*Real.log (1/x) ≤ 1-x := by
   have h := Real.log_le_sub_one_of_pos (one_div_pos.mpr hx)
   have hm := mul_le_mul_of_nonneg_left h hx.le
-  have he : x*(1/x-1)=1-x := by field_simp [hx.ne']; ring
+  have he : x*(1/x-1)=1-x := by field_simp [hx.ne'] <;> ring
   rwa [he] at hm
 theorem weight_order (x p : ℝ) (hx : 0 < x) (hx1 : x ≤ 1) :
     x*(1-x)*p^2 ≤ x*Real.log (1/x)*p^2 ∧
