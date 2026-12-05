@@ -34,19 +34,17 @@ theorem v_derivative (n : ℕ) (x : ℝ) :
   have hc := hx.cos
   unfold v w
   rw [show 2 * (n + 1) = 2 * n + 2 by omega]
+  have ht : Real.cos (x / 2)^2 = 1 - Real.sin (x / 2)^2 := by
+    linarith [Real.sin_sq_add_cos_sq (x / 2)]
   convert ((hs.pow (2 * n + 1)).mul hc).const_mul ((n : ℝ) + 1) using 1
   all_goals
-    simp only [Pi.mul_apply, Pi.pow_apply, Nat.cast_add, Nat.cast_mul,
+    simp only [Pi.pow_apply, Nat.cast_add, Nat.cast_mul,
       Nat.cast_ofNat, Nat.cast_one, Nat.add_sub_cancel, pow_succ]
     first
-    | ring
-    | have ht : Real.cos (x / 2)^2 = 1 - Real.sin (x / 2)^2 := by
-        linarith [Real.sin_sq_add_cos_sq (x / 2)]
-      linear_combination (((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 2 *
+    | (ring; done)
+    | linear_combination (((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 2 *
         Real.sin (x / 2) ^ (2 * n)) * (Eq.symm ht)
-    | have ht : Real.cos (x / 2)^2 = 1 - Real.sin (x / 2)^2 := by
-        linarith [Real.sin_sq_add_cos_sq (x / 2)]
-      linear_combination (((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 2 *
+    | linear_combination (((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 2 *
         Real.sin (x / 2) ^ (2 * n)) * ht
 
 
