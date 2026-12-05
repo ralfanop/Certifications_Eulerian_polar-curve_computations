@@ -42,7 +42,11 @@ theorem asymptotic_polynomial_uniqueness (p : ℝ[X]) (N H : ℕ) (C : ℝ)
       rw [he] at hh
       have htN : t^N=1/(M:ℝ)^N := by dsimp [t]; rw [inv_pow,one_div]
       have hs : t^N=t^j*t^(N-j) := by rw [← pow_add,Nat.add_sub_of_le hj.le]
-      rw [← htN,hs] at hh
+      have hCeq : C / (M:ℝ)^N = C*(t^j*t^(N-j)) := by
+        calc
+          _ = C*(1/(M:ℝ)^N) := by ring
+          _ = _ := by rw [← htN,hs]
+      rw [hCeq] at hh
       have hh' : |r.eval t|≤C*t^(N-j) := by
         apply (mul_le_mul_left (pow_pos ht j)).mp
         calc
@@ -89,7 +93,7 @@ theorem integrated_log_coefficient_identity (N j : ℕ) (hN : 1≤N) (hj : j<N)
     dsimp [r]; linarith [le_max_right |a| |b|,max_lt haabs hbabs])
   have hsubset : uIcc a b ⊆ Icc (-r) r := by
     intro x hx
-    change min a b≤x ∧ x≤max a b at hx
+    change min a b ≤ x ∧ x ≤ max a b at hx
     exact ⟨(le_min har.1 hbr.1).trans hx.1,hx.2.trans (max_le har.2 hbr.2)⟩
   have hopen : uIcc a b ⊆ Ioo (-(1/2):ℝ) (1/2) := by
     intro x hx
@@ -191,7 +195,7 @@ theorem ell_hasDerivAt (N j : ℕ) (hN : 1≤N) (hj : j<N) {x : ℝ}
     have hI := integrated_log_coefficient_identity N j hN hj hx hy'
     have hsub : uIcc x y ⊆ Icc (-r) r := by
       intro z hz
-      change min x y≤z ∧ z≤max x y at hz
+      change min x y ≤ z ∧ z ≤ max x y at hz
       exact ⟨(le_min hx'.1.le hy.1.le).trans hz.1,hz.2.trans (max_le hx'.2.le hy.2.le)⟩
     have hcon : (∫ t in x..y,f t)=∫ t in x..y,logDerivativeCoeff j t :=
       intervalIntegral.integral_congr (fun t ht => hfe t (hsub ht))
