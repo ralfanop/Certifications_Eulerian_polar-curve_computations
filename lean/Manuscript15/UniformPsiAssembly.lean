@@ -4,7 +4,8 @@ import Manuscript15.LiteralTruncationGenerator
 import Manuscript15.GaussianCoefficientFunctional
 
 noncomputable section
-open Set MeasureTheory Finset
+open Set MeasureTheory
+open Finset (range)
 open Manuscript15.ActualSincInnerBound
 open Manuscript15.CentralSlopeGenerators
 open Manuscript15.NormalizedGaussianMoments
@@ -29,7 +30,7 @@ theorem approx_eq_sum (M : ℝ) (hM : 0<M) (u : ℝ) :
   apply Finset.sum_congr rfl
   intro j hj
   unfold Manuscript15.GaussianCoefficientFunctional.kernel
-  rw [show -(M*u^2)/6 = -(M/6*u^2) by ring,
+  rw [show -M*u^2/6 = -(M/6)*u^2 by ring,
     show M*u^2/6=M/6*u^2 by ring]
   ring
 
@@ -67,7 +68,7 @@ theorem split_halfline (g : ℝ → ℝ) (a b : ℝ) (hab : a<b)
     (∫ u in Ioi a, g u) = (∫ u in Ioo a b, g u)+(∫ u in Ioi b, g u) := by
   have he : Ioc a b ∪ Ioi b = Ioi a := by
     ext u
-    simp only [mem_union,mem_Ioc,mem_Ioi]
+    simp only [Set.mem_union,Set.mem_Ioc,Set.mem_Ioi]
     constructor
     · rintro (h'|h')
       · exact h'.1
@@ -89,7 +90,8 @@ theorem actual_integrable (M : ℕ) (hM : 3<M) :
   have h1 : IntegrableOn (actualKernel M) (Ioc 0 Real.pi) :=
     ((actual_continuous M).continuousOn.integrableOn_Icc).mono_set Ioc_subset_Icc_self
   have h2 : IntegrableOn (actualKernel M) (Ioi Real.pi) := by
-    have ha : (2:ℝ)-(M:ℝ)< -1 := by exact_mod_cast (show (3:ℤ)<(M:ℤ) by exact_mod_cast hM)
+    have hm : (3:ℝ)<M := by exact_mod_cast hM
+    have ha : (2:ℝ)-(M:ℝ)< -1 := by linarith
     have hi := integrableOn_Ioi_rpow_of_lt ha Real.pi_pos
     apply hi.mono' (actual_continuous M).aestronglyMeasurable
     rw [ae_restrict_iff' measurableSet_Ioi]
@@ -101,7 +103,7 @@ theorem actual_integrable (M : ℕ) (hM : 3<M) :
       exact Manuscript15.SincExterior.sinc_integrand_le M u hu0)
   have he : Ioc (0:ℝ) Real.pi ∪ Ioi Real.pi = Ioi 0 := by
     ext u
-    simp only [mem_union,mem_Ioc,mem_Ioi]
+    simp only [Set.mem_union,Set.mem_Ioc,Set.mem_Ioi]
     constructor
     · rintro (h|h)
       · exact h.1
@@ -135,8 +137,8 @@ theorem approx_exterior (M : ℝ) (hM : 2048≤M)
     unfold K
     ring
   have hI (j r : ℕ) : IntegrableOn (K j r) (Ioi 1) :=
-    ((Manuscript15.SincExterior.gaussianKernel_integrable (M/6) (by positivity) r).const_mul _).mono_set
-      (fun u hu => lt_trans (by norm_num : (0:ℝ)<1) hu)
+    ((Manuscript15.SincExterior.gaussianKernel_integrable (M/6) (by positivity) r).mono_set
+      (fun u hu => lt_trans (by norm_num : (0:ℝ)<1) hu)).const_mul _
   have hJ (j : ℕ) : IntegrableOn (fun u => ∑ r ∈ (p j).support,K j r u) (Ioi 1) :=
     integrable_finsetSum _ (fun r _ => hI j r)
   rw [show approxKernel M = (fun u => ∑ j ∈ range 30,∑ r ∈ (p j).support,K j r u) from funext he,
@@ -156,6 +158,7 @@ theorem approx_exterior (M : ℝ) (hM : 2048≤M)
     abs_of_pos (pow_pos hp _)]
   have hnon : 0≤∫ u : ℝ in Ioi 1, Manuscript15.SincExterior.gaussianKernel (M/6) r u := by
     apply integral_nonneg_of_ae
+    change ∀ᵐ u ∂(volume.restrict (Set.Ioi (1:ℝ))), 0 ≤ Manuscript15.SincExterior.gaussianKernel (M/6) r u
     rw [ae_restrict_iff' measurableSet_Ioi]
     exact ae_of_all _ (fun u hu => by
       have hu0 : 0<u := lt_trans (by norm_num : (0:ℝ)<1) hu
@@ -167,15 +170,15 @@ theorem approx_exterior (M : ℝ) (hM : 2048≤M)
     (moment_normalized (M/6) (by positivity) r)
   rw [hm,div_pow,one_pow]
   have heq :
-      |((p j).coeff r:ℝ)|*(M/6)^r/M^j*
+      |((p j).coeff r:ℝ)| * (M/6)^r/M^j*
         (Real.exp (-M/12)*2^(r+2)*(1/(M/6)^r*Manuscript15.NormalizedGaussianMoments.G r*moment (M/6) 0))
        = (Real.exp (-M/12)*D M)*
-          (|((p j).coeff r:ℝ)|*Manuscript15.NormalizedGaussianMoments.G r*2^(r+2)/M^j) := by
+          (|((p j).coeff r:ℝ)| * Manuscript15.NormalizedGaussianMoments.G r*2^(r+2)/M^j) := by
     unfold D
     field_simp [ne_of_gt hp]
     <;> ring
   rw [heq]
-  apply mul_le_mul_of_nonneg_left _ (by unfold D; positivity [moment_pos (M/6) (by positivity) 0])
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg (Real.exp_pos _).le (moment_pos (M/6) (by positivity) 0).le)
   exact div_le_div_of_nonneg_left (by unfold Manuscript15.NormalizedGaussianMoments.G; positivity)
     (by positivity) (pow_le_pow_left₀ (by norm_num) hM j)
 
@@ -218,10 +221,11 @@ theorem uniform_Psi (M : ℕ) (hM : 2048≤M) (he : Even M)
     ((∫ u : ℝ in Ioo 0 1, actualKernel M u)-(∫ u : ℝ in Ioo 0 1, approxKernel M u))
     ((∫ u : ℝ in Ioo 1 Real.pi, actualKernel M u)+(∫ u : ℝ in Ioi Real.pi, actualKernel M u)-
       (∫ u : ℝ in Ioi 1, approxKernel M u))
-  have htail := abs_sub_le
+  have htail := abs_add_le
     ((∫ u : ℝ in Ioo 1 Real.pi, actualKernel M u)+(∫ u : ℝ in Ioi Real.pi, actualKernel M u))
-    (∫ u : ℝ in Ioi 1, approxKernel M u)
-  rw [abs_of_nonneg (add_nonneg (hn _) (hn _))] at htail
+    (-(∫ u : ℝ in Ioi 1, approxKernel M u))
+  rw [← sub_eq_add_neg, abs_neg] at htail
+  rw [abs_of_nonneg (add_nonneg (hn (Ioo 1 Real.pi)) (hn (Ioi Real.pi)))] at htail
   have hinner' : |(∫ u : ℝ in Ioo 0 1, actualKernel M u)-(∫ u : ℝ in Ioo 0 1, approxKernel M u)| ≤
       D M/(M:ℝ)^30*Manuscript15.InnerGaussianRemainder.A Manuscript15.LogCoeffMajorant.beta Manuscript15.LogCoeffMajorant.U := hinner
   have hsum := h.trans (add_le_add hinner' (htail.trans (add_le_add (add_le_add hL hF) hpoly)))
