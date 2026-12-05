@@ -31,3 +31,21 @@ s = s.replace(c + tail, d + "".join("  " + line + "\n" for line in tail.splitlin
       · exact (lp.memℓp ((M : ℂ) • x)).summable hp
 """, 1)
 p.write_text(s)
+
+# The root project has a different elaboration budget. In the pinned
+# environment the opposite scalar action in powerD exceeds the default
+# 20,000 typeclass heartbeats. Increase only the elaboration budgets of
+# the staged operator modules; do not change any mathematical statement.
+for module in sorted(Path("EulerianGrothendieck").glob("*.lean")):
+    original = Path(module.name)
+    if not original.is_file():
+        continue
+    staged = module.read_text()
+    assert staged == original.read_text(), module
+    lines = staged.splitlines(keepends=True)
+    imports = [i for i, line in enumerate(lines) if line.startswith("import ")]
+    assert imports, module
+    i = imports[-1] + 1
+    lines[i:i] = ["\nset_option maxHeartbeats 6000000\n",
+                  "set_option synthInstance.maxHeartbeats 1000000\n"]
+    module.write_text("".join(lines))
