@@ -45,12 +45,12 @@ theorem reconstruct_scale (a m l : ℝ) (ha : 0≤a) (hl : 1≤l) :
     Real.sqrt (scaleSq l (invariant a m l) (invariant a m (l+1)))=a := by
   rw [reconstruct_scaleSq a m l hl,Real.sqrt_sq ha]
 
-theorem reconstruct_mass (a m l : ℝ) (hm : 0≤m) (hl : 1≤l) :
+theorem reconstruct_mass (a m l : ℝ) (hm : 0≤ m) (hl : 1≤l) :
     Real.sqrt (massSq l (invariant a m l) (invariant a m (l+1)))=m := by
   rw [reconstruct_massSq a m l hl,Real.sqrt_sq hm]
 
 theorem inverse_unique (a m a' m' l : ℝ)
-    (ha : 0≤a) (hm : 0≤m) (ha' : 0≤a') (hm' : 0≤m') (hl : 1≤l)
+    (ha : 0≤a) (hm : 0≤ m) (ha' : 0≤a') (hm' : 0≤ m') (hl : 1≤l)
     (h1 : invariant a m l=invariant a' m' l)
     (h2 : invariant a m (l+1)=invariant a' m' (l+1)) :
     a=a' ∧ m=m' := by
@@ -60,7 +60,7 @@ theorem inverse_unique (a m a' m' l : ℝ)
 
 theorem gamma_first : gamma 1=75 ∧ gamma 2=1225/8 := by norm_num [gamma]
 
-theorem first_three (a m : ℝ) (ha : 0≤a) (hm : 0≤m) :
+theorem first_three (a m : ℝ) (ha : 0≤a) (hm : 0≤ m) :
     a=Real.sqrt ((9*invariant a m 2-4*invariant a m 1)/5) ∧
     m=6/Real.sqrt 5*Real.sqrt (invariant a m 1-invariant a m 2) := by
   have h1 := reconstruct_scale a m 1 ha (by norm_num)
@@ -72,11 +72,11 @@ theorem first_three (a m : ℝ) (ha : 0≤a) (hm : 0≤m) :
       unfold invariant
       norm_num
       nlinarith [sq_nonneg m]
-    have he : (2:ℝ)^2*3^2/5=36/5 := by norm_num
-    rw [he] at h2
-    rw [Real.sqrt_mul (by norm_num : (0:ℝ)≤36/5),Real.sqrt_div (by norm_num : (0:ℝ)≤36)] at h2
-    norm_num at h2
-    exact h2.symm
+    have h2' : Real.sqrt ((36/5:ℝ)*(invariant a m 1-invariant a m 2))=m := by
+      simpa [massSq] using reconstruct_mass a m 1 hm (by norm_num)
+    rw [Real.sqrt_mul (by norm_num : (0:ℝ)≤36/5),Real.sqrt_div (by norm_num : (0:ℝ)≤36)] at h2'
+    norm_num at h2'
+    exact h2'.symm
 
 theorem scale_error (l i j di dj ei ej : ℝ) (hl : 1≤l)
     (hi : |di| ≤ ei) (hj : |dj| ≤ ej) :
@@ -141,8 +141,9 @@ theorem finite_ratio_error (x y eta : ℝ) (he0 : 0≤eta) (he1 : eta<1)
   have hU := Real.sqrt_le_sqrt hu
   have hL := Real.sqrt_le_sqrt hl
   have hA : 1≤Real.sqrt ((1+eta)/(1-eta)) := by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_le_sqrt ((le_div_iff₀ hmin).2 (by linarith))
+    calc
+      1 = Real.sqrt 1 := Real.sqrt_one.symm
+      _ ≤ Real.sqrt ((1+eta)/(1-eta)) := Real.sqrt_le_sqrt ((le_div_iff₀ hmin).2 (by linarith))
   have hprod : Real.sqrt ((1+eta)/(1-eta))*Real.sqrt ((1-eta)/(1+eta))=1 := by
     rw [← Real.sqrt_mul (by positivity : 0≤(1+eta)/(1-eta))]
     have he : (1+eta)/(1-eta)*((1-eta)/(1+eta))=1 := by
