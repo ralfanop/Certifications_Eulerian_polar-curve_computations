@@ -13,7 +13,7 @@ def coefficientLinear : BCF →ₗ[ℂ] Linfty :=
     ((ContinuousMap.toAEEqFunLinearMap volume).comp
       (BoundedContinuousFunction.toContinuousMapLinearMap ℝ ℂ ℂ))
     (fun f => (Lp.mem_Lp_iff_memLp).2 (by
-      exact (BoundedContinuousFunction.memLp_top (μ:=volume) f).congr
+      exact (show MemLp (⇑f) ⊤ (volume : Measure ℝ) from BoundedContinuousFunction.memLp_top f).ae_eq
         (f.toContinuousMap.coeFn_toAEEqFun volume).symm))
 
 theorem coefficient_ae_linear (f : BCF) :
@@ -21,7 +21,9 @@ theorem coefficient_ae_linear (f : BCF) :
   AEEqFun.coeFn_mk f _
 
 theorem coefficient_bound (f : BCF) : ‖coefficientLinear f‖ ≤ ‖f‖ := by
-  apply Lp.norm_le_of_ae_bound_top (norm_nonneg f)
+  rw [Lp.norm_def,eLpNorm_exponent_top (Lp.aestronglyMeasurable _)]
+  apply ENNReal.toReal_le_of_le_ofReal (norm_nonneg f)
+  apply eLpNormEssSup_le_of_ae_bound
   filter_upwards [coefficient_ae_linear f] with x hx
   rw [hx]
   exact BoundedContinuousFunction.norm_coe_le_norm f x
