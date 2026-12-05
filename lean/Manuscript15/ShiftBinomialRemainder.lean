@@ -73,7 +73,7 @@ theorem signed_term (a z : ℝ) (n : ℕ) :
 /-- Actual generalized binomial remainder, bounded by the first omitted coefficient. -/
 theorem shift_remainder (a z : ℝ) (ha : 1 ≤ a) (hz : 0 ≤ z) (h : a*z < 1) (m : ℕ) :
     |(1+z)^(-a)-∑ n ∈ range m, Ring.choose (-a) n*z^n| ≤
-      |Ring.choose (-a) m|*z^m := by
+      |Ring.choose (-a) m| * z^m := by
   have hz1 : z < 1 := by
     have h' := mul_nonneg (sub_nonneg.mpr ha) hz
     nlinarith
@@ -90,7 +90,7 @@ theorem shift_remainder (a z : ℝ) (ha : 1 ≤ a) (hz : 0 ≤ z) (h : a*z < 1) 
     (term_antitone a z ha hz h.le) (term_summable a z ha hz h) m
   simp_rw [signed_term] at herr
   rw [hs.tsum_eq] at herr
-  have habs : term a z m = |Ring.choose (-a) m|*z^m := by
+  have habs : term a z m = |Ring.choose (-a) m| * z^m := by
     rw [← abs_of_nonneg (term_nonneg a z (by linarith) hz m)]
     unfold term
     simp [abs_mul, abs_pow, abs_of_nonneg hz]
@@ -102,7 +102,7 @@ theorem parity_shift_remainder (a b N : ℝ) (k : ℕ)
     (hN : 2048 ≤ N) (hk : k<30) :
     |(1+b/N)^(-a-(k:ℝ))-
       ∑ m ∈ range (30-k), Ring.choose (-a-(k:ℝ)) m*(b/N)^m| ≤
-      |Ring.choose (-a-(k:ℝ)) (30-k)|*(b/N)^(30-k) := by
+      |Ring.choose (-a-(k:ℝ)) (30-k)| * (b/N)^(30-k) := by
   have hp : 0 < N := by linarith
   have hk' : (k:ℝ)<30 := by exact_mod_cast hk
   have hkn : (0:ℝ)≤k := Nat.cast_nonneg _
