@@ -171,6 +171,47 @@ theorem thm_6_5_woodhouse_gauge_midpoint {X : Type*}
   exact ⟨c, (a+b)/2, by linarith, by linarith,
     woodhouseIntegral_gaugeAdd ξ τ f hf c, hc⟩
 
+/-- The fixed-representative reading of §6.5, for a real-valued
+twistor function, with nonzero total integral on the prescribed arc.
+No change of gauge is made. Nonvanishing rules out the endpoint-only
+solutions allowed by the closed-interval fixed-phase theorem.
+Woodhouse (1992), p.199, §3 includes real-valued conjugate-pair
+twistor functions. The real-valued and nonvanishing hypotheses
+cannot be silently dropped from this corrected statement. -/
+theorem thm_6_5_woodhouse_real_fixed_strict {X : Type*}
+    (ξ τ : X → ℂ) (f : ℂ × ℂ × ℂ → ℂ) (hf : Continuous f)
+    (hreal : ∀ q : ℂ × ℂ × ℂ, (f q).im = 0)
+    (p : X) (a b : ℝ) (hab : a < b)
+    (htotal : woodhouseAngularSubarc ξ τ f p a b ≠ 0) :
+    ∃ s : ℝ, a < s ∧ s < b ∧
+      woodhouseAngularSubarc ξ τ f p a s =
+        woodhouseAngularSubarc ξ τ f p s b := by
+  let r : ℝ → ℝ := fun θ =>
+    (Complex.I * woodhouseIntegrand ξ τ f p (circleMap 0 1 θ)).im
+  have hr : Continuous r := Complex.continuous_im.comp
+    (continuous_fixed_woodhouse_density ξ τ f p hf)
+  have hphase (θ : ℝ) : Complex.I *
+      woodhouseIntegrand ξ τ f p (circleMap 0 1 θ) =
+      Complex.I * (r θ : ℂ) := by
+    apply Complex.ext
+    · simp [r, Complex.mul_re, Complex.mul_im, woodhouseIntegrand, hreal]
+    · simp [r, Complex.mul_re, Complex.mul_im]
+  obtain ⟨s, hs, he⟩ := thm_6_5_woodhouse_fixed_phase ξ τ f p
+    a b hab.le Complex.I r hr hphase
+  have hz (u : ℝ) : woodhouseAngularSubarc ξ τ f p u u = 0 := by
+    simp [woodhouseAngularSubarc]
+  have has : a < s := by
+    apply lt_of_le_of_ne hs.1
+    intro h
+    rw [← h, hz] at he
+    exact htotal he.symm
+  have hsb : s < b := by
+    apply lt_of_le_of_ne hs.2
+    intro h
+    rw [h, hz] at he
+    exact htotal he
+  exact ⟨s, has, hsb, he⟩
+
 end
 end Peters2024
 
@@ -180,3 +221,4 @@ end Peters2024
 #print axioms Peters2024.woodhouse_gauge_defect_ne_zero
 #print axioms Peters2024.thm_6_5_woodhouse_gauge_unique
 #print axioms Peters2024.thm_6_5_woodhouse_gauge_midpoint
+#print axioms Peters2024.thm_6_5_woodhouse_real_fixed_strict
