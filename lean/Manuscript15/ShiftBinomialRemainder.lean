@@ -106,12 +106,19 @@ theorem parity_shift_remainder (a b N : ℝ) (k : ℕ)
   have hp : 0 < N := by linarith
   have hk' : (k:ℝ)<30 := by exact_mod_cast hk
   have hkn : (0:ℝ)≤k := Nat.cast_nonneg _
-  rcases ha with rfl|rfl <;> rcases hb with rfl|rfl
-  all_goals
-    have h := shift_remainder (a := _+(k:ℝ)) (z := _/N)
-      (by linarith) (by positivity)
-      (by rw [mul_div_assoc, div_lt_one hp]; linarith) (30-k)
-    simpa [neg_add] using h
+  have ha1 : 1 ≤ a := by rcases ha with h|h <;> linarith
+  have ha2 : a ≤ 5/2 := by rcases ha with h|h <;> linarith
+  have hb1 : 0 ≤ b := by rcases hb with h|h <;> linarith
+  have hb2 : b ≤ 3 := by rcases hb with h|h <;> linarith
+  have hz : (a+(k:ℝ))*(b/N) < 1 := by
+    rw [← mul_div_assoc, div_lt_one hp]
+    have hbound : (a+(k:ℝ))*b ≤ (5/2+30:ℝ)*3 :=
+      mul_le_mul (by linarith) hb2 hb1 (by norm_num)
+    linarith
+  have h := shift_remainder (a+(k:ℝ)) (b/N) (by linarith)
+    (div_nonneg hb1 hp.le) hz (30-k)
+  have he : -(a+(k:ℝ)) = -a-(k:ℝ) := by ring
+  simpa only [he] using h
 
 end Manuscript15.ShiftBinomialRemainder
 
