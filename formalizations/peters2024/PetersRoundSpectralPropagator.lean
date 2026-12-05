@@ -193,7 +193,8 @@ def roundHeatCoefficient (σ : ℝ) (l : ℕ) : ℂ :=
 
 private theorem roundHeatCoefficient_real (σ : ℝ) (l : ℕ) :
     star (roundHeatCoefficient σ l) = roundHeatCoefficient σ l := by
-  simp [roundHeatCoefficient]
+  change (starRingEnd ℂ) ((Real.exp (-σ * roundEnergy l) : ℝ) : ℂ) = _
+  exact Complex.conj_ofReal _
 
 private theorem roundWeight_heat_columns (ε σ t : ℝ) (l : ℕ)
     (hε : 0 ≤ ε) (hσ : 0 ≤ σ) :
@@ -303,12 +304,12 @@ theorem roundWeight_revival (ε : ℝ) (l : ℕ) :
     roundWeight ε Real.pi l = roundWeight ε 0 l := by
   obtain ⟨k, hk⟩ := Nat.even_mul_succ_self l
   have hnat : l*(l+1) = 2*k := by omega
-  have hλ : roundEnergy l = 2*(k : ℝ) := by
+  have henergy : roundEnergy l = 2*(k : ℝ) := by
     unfold roundEnergy
     exact_mod_cast hnat
   have he : (((-Real.pi * roundEnergy l : ℝ) : ℂ) * Complex.I) =
       -((k : ℂ) * (2*(Real.pi : ℂ)*Complex.I)) := by
-    rw [hλ]
+    rw [henergy]
     push_cast
     ring
   rw [roundWeight, roundWeight, he, Complex.exp_neg,
@@ -345,7 +346,7 @@ theorem thm_5_6_round_revival_abel
     intro h
     have he := congrArg Subtype.val h
     change roundBasis 2 = roundBasis i at he
-    have hn := roundBasis.orthonormal.2 hi
+    have hn : inner ℝ (roundBasis 2) (roundBasis i) = 0 := roundBasis.orthonormal.2 hi
     rw [← he, real_inner_self_eq_norm_sq, roundBasis.orthonormal.1 2] at hn
     norm_num at hn
   simp only [roundSpectralKernel_revival]
