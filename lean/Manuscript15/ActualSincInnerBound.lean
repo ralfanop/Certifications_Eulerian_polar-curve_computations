@@ -37,7 +37,8 @@ theorem logTerm_succ (u : ℝ) (k : ℕ) :
   rw [show k+1+1=k+2 by omega, if_pos (by omega : 2≤k+2)]
   rw [zeta_shift (k+2) (by omega), div_pow, pow_mul, pow_mul]
   push_cast
-  ring
+  have hk : (k:ℝ)+2 ≠ 0 := by positivity
+  field_simp [Real.pi_ne_zero, hk] <;> ring
 
 /-- Remove the Gaussian quadratic term from the actual convergent log-sinc series. -/
 theorem log_sinc_split (u : ℝ) (hu : 0<u) (hu1 : u≤1) :
