@@ -166,6 +166,75 @@ theorem frozen_kernel_actual_inverse (a : ℝ) (ha : 0 ≤ a) (ha2 : a ≤ 1/2)
   rw [← inverse_column_literal a z j i hz]
   exact congrArg (fun x : H => x i) h
 
+
+/-- Uniform decay of the *literal* Fourier kernel now follows from
+the certified bounded Jacobi localization theorem. -/
+theorem literal_frozen_uniform_decay (C : ℝ) (hC : 0 ≤ C) :
+    ∃ c : ℝ, 0 < c ∧ ∀ (a : ℝ) (ha : 0 ≤ a) (ha2 : a ≤ 1/2)
+      (z : ℂ), (∀ t : ℝ, z ≠ ((2*a*Real.cos t:ℝ):ℂ)) →
+      z ∈ resolventSet ℂ (J (frozenBonds a ha ha2)) →
+      ‖resolvent (J (frozenBonds a ha ha2)) z‖ ≤ C →
+      ∀ i j : ℤ, ‖frozenKernel a z i j‖ ≤ 2*C*Real.exp (-c*d i j) := by
+  obtain ⟨c,hc,hdec⟩ := uniform_resolvent_entry_decay C hC
+  refine ⟨c,hc,?_⟩
+  intro a ha ha2 z hsym hres hn i j
+  rw [frozen_kernel_actual_inverse a ha ha2 z hsym hres]
+  have hi := resolvent_inverse_equations (J (frozenBonds a ha ha2)) z hres
+  exact hdec _ _ z hn hi.1 hi.2 i j
+
+/-- Reindex the already certified operator matrix representation into
+the absolute lattice coordinate of the manuscript's insertion. -/
+theorem absolute_kernel_apply (T : Op) (x : H) (i : ℤ) :
+    T x i = ∑' m : ℤ, entry T i m*x m := by
+  rw [operator_apply_kernel T x i]
+  let e : ℤ ≃ ℤ :=
+    ⟨fun m => i+m,fun m => m-i,by intro m; omega,by intro m; omega⟩
+  exact e.tsum_eq (fun m => entry T i m*x m)
+
+/-- Actual resolvent identity in the literal Fourier coordinates.
+The right-hand side is the exact nearest-neighbor insertion, not a
+formal operator product or an assumed equation for the remainder. -/
+theorem actual_resolvent_column_identity
+    (a : ℝ) (ha : 0 ≤ a) (ha2 : a ≤ 1/2) (v : Bonds)
+    (z : ℂ) (hsym : ∀ t : ℝ, z ≠ ((2*a*Real.cos t:ℝ):ℂ))
+    (h0 : z ∈ resolventSet ℂ (J (frozenBonds a ha ha2)))
+    (h1 : z ∈ resolventSet ℂ (J v)) (i j : ℤ) :
+    entry (resolvent (J v) z) i j =
+      frozenKernel a z i j +
+        localAction (frozenKernel a z) (fun m => v.1 m-a)
+          (fun m => entry (resolvent (J v) z) m j) i := by
+  let u := frozenBonds a ha ha2
+  let R0 := resolvent (J u) z
+  let R1 := resolvent (J v) z
+  let V := J v-J u
+  have hi := resolvent_inverse_equations (J u) z h0
+  have hj := resolvent_inverse_equations (J v) z h1
+  have hV : (z • (1:Op)-(J u+(1:ℂ) • V))*R1=1 := by
+    rw [one_smul,show J u+V=J v by unfold V; abel]
+    exact hj.1
+  have h := M12CauchyResolventCoefficients.resolvent_perturbation
+    (J u) V R0 R1 z 1 hi.2 hV
+  rw [one_smul] at h
+  have hh := congrArg (fun T : Op => entry T i j) h
+  change entry R1 i j = entry R0 i j +
+    R0 (V (R1 (lp.single 2 j 1))) i at hh
+  have hK (k l : ℤ) : entry R0 k l = frozenKernel a z k l :=
+    (frozen_kernel_actual_inverse a ha ha2 z hsym h0 k l).symm
+  rw [hh,hK i j,absolute_kernel_apply]
+  congr 1
+  unfold localAction
+  apply tsum_congr
+  intro m
+  rw [hK i m]
+  congr 1
+  change J v (R1 (lp.single 2 j 1)) m -
+    J u (R1 (lp.single 2 j 1)) m = _
+  rw [J_apply,J_apply]
+  change (v.1 m:ℂ)*entry R1 (m-1) j+(v.1 (m+1):ℂ)*entry R1 (m+1) j -
+    ((a:ℂ)*entry R1 (m-1) j+(a:ℂ)*entry R1 (m+1) j) = _
+  push_cast
+  ring
+
 end UniformLanczos.Theorem516FrozenInverse20261205
 #print axioms UniformLanczos.Theorem516FrozenInverse20261205.mode_at_real
 #print axioms UniformLanczos.Theorem516FrozenInverse20261205.circle_den_at_real
@@ -174,3 +243,6 @@ end UniformLanczos.Theorem516FrozenInverse20261205
 #print axioms UniformLanczos.Theorem516FrozenInverse20261205.inverse_column_literal
 #print axioms UniformLanczos.Theorem516FrozenInverse20261205.inverse_column_equation
 #print axioms UniformLanczos.Theorem516FrozenInverse20261205.frozen_kernel_actual_inverse
+#print axioms UniformLanczos.Theorem516FrozenInverse20261205.literal_frozen_uniform_decay
+#print axioms UniformLanczos.Theorem516FrozenInverse20261205.absolute_kernel_apply
+#print axioms UniformLanczos.Theorem516FrozenInverse20261205.actual_resolvent_column_identity
