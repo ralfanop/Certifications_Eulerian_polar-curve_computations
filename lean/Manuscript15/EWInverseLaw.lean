@@ -18,8 +18,9 @@ theorem triangular_square (m : ℕ → ℝ) (hm : m 0=1) (n : ℕ) (hn : 0 < n) 
   have h : n-1+1=n := by omega
   have hs : (∑ x ∈ range n, m x*m (n-x)) =
       (∑ i ∈ range (n-1), m (i+1)*m (n-(i+1))) + m 0*m (n-0) := by
-    conv_lhs => rw [← h]
-    exact Finset.sum_range_succ' _ _
+    calc
+      (∑ x ∈ range n, m x*m (n-x)) = ∑ x ∈ range (n-1+1), m x*m (n-x) := by rw [h]
+      _ = _ := by rw [Finset.sum_range_succ']
   rw [hs]
   simp [hm]
   ring
