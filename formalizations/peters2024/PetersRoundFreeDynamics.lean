@@ -180,6 +180,24 @@ theorem roundFreeH_two_endpoints :
       one_smul]
   exact ⟨h 0 (by decide), h 1 (by decide)⟩
 
+/-- The two actual initial positions used in §5.6 are distinct and
+non-antipodal, not merely abstract points supplied by Borsuk–Ulam. -/
+theorem roundFree_initial_endpoints_nonantipodal :
+    roundAxis 0 ≠ roundAxis 1 ∧ roundAxis 0 ≠ -roundAxis 1 := by
+  have ho : inner ℝ (roundBasis 0) (roundBasis 1) = 0 :=
+    roundBasis.orthonormal.2 (by decide : (0 : Fin 3) ≠ 1)
+  constructor
+  · intro h
+    have he := congrArg Subtype.val h
+    change roundBasis 0 = roundBasis 1 at he
+    rw [he, real_inner_self_eq_norm_sq, roundBasis.orthonormal.1 1] at ho
+    norm_num at ho
+  · intro h
+    have he := congrArg Subtype.val h
+    change roundBasis 0 = -roundBasis 1 at he
+    rw [he, inner_neg_left, real_inner_self_eq_norm_sq, roundBasis.orthonormal.1 1] at ho
+    norm_num at ho
+
 end
 end Peters2024
 
@@ -193,3 +211,4 @@ end Peters2024
 #print axioms Peters2024.continuous_roundInitialVelocity
 #print axioms Peters2024.lemma_5_2_round_free
 #print axioms Peters2024.roundFreeH_two_endpoints
+#print axioms Peters2024.roundFree_initial_endpoints_nonantipodal
