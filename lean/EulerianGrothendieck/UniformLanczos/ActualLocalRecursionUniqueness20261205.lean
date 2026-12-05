@@ -10,7 +10,7 @@ namespace UniformLanczos.ActualLocalRecursionUniqueness20261205
 
 /-- Equality on the positive proportional-index domain suffices.
 The proof does not require agreement of arbitrary global extensions. -/
-theorem bond_prefix_positive (b c : Profiles) (α : ℝ) (hα : α ∈ Ioi 0)
+theorem bond_prefix_positive (b c : Profiles) (α : ℝ) (hα : α ∈ Set.Ioi (0:ℝ))
     (q : ℕ) (m : ℤ)
     (h : ∀ k ≤ q, EqOn (b k) (c k) (Set.Ioi (0:ℝ))) :
     bondJet b α q m = bondJet c α q m := by
@@ -21,7 +21,7 @@ theorem bond_prefix_positive (b c : Profiles) (α : ℝ) (hα : α ∈ Ioi 0)
   rw [(h k hkq).iteratedDeriv_of_isOpen isOpen_Ioi (q-k) hα]
 
 theorem resolvent_prefix_positive (b c : Profiles) (α : ℝ)
-    (hα : α ∈ Ioi 0) (z : ℂ) (q : ℕ)
+    (hα : α ∈ Set.Ioi (0:ℝ)) (z : ℂ) (q : ℕ)
     (h : ∀ k ≤ q, EqOn (b k) (c k) (Set.Ioi (0:ℝ))) :
     resolventJet b α z q = resolventJet c α z q := by
   induction q using Nat.strong_induction_on with
@@ -47,7 +47,7 @@ theorem resolvent_prefix_positive (b c : Profiles) (α : ℝ)
           (fun l hl => h l (hl.trans hk'))]
 
 theorem contour_prefix_positive (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ)
-    (b c : Profiles) (α : ℝ) (hα : α ∈ Ioi 0) (q : ℕ)
+    (b c : Profiles) (α : ℝ) (hα : α ∈ Set.Ioi (0:ℝ)) (q : ℕ)
     (h : ∀ k ≤ q, EqOn (b k) (c k) (Set.Ioi (0:ℝ))) :
     contourG f γ b α q = contourG f γ c α q := by
   unfold contourG
