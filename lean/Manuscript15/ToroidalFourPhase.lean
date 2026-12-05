@@ -7,7 +7,7 @@ def original (t : ℝ) (i : Fin 4) := if i=0 then -t else t
 def reflected (t : ℝ) (i : Fin 4) := if i=0 then -2*t else 0
 theorem original_phase (t : ℝ) : fullPhase (univ : Finset (Fin 4)) (original t) 4=8*|t| := by
   simp [fullPhase,P,S,original,Fin.sum_univ_succ,abs_neg]
-  rw [show -t+t+t+t=2*t by ring]
+  rw [show -t+3*t=2*t by ring]
   rw [abs_mul,abs_of_nonneg (by norm_num : (0:ℝ)≤2)]
   ring
 theorem reflected_phase (t : ℝ) : fullPhase (univ : Finset (Fin 4)) (reflected t) 4=6*|t| := by
