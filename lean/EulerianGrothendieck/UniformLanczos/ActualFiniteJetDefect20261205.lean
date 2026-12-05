@@ -117,7 +117,7 @@ theorem actual_defect_tail_bound (K : Kernel) (r : ℤ → ℝ)
   have hw : 0 ≤ W i^(N+N) := by
     exact pow_nonneg (by linarith [W_ge_one i]) _
   have hfirst := weighted_action_bound K r P A c (B*h^N) E N N
-    hA hc (by positivity) hE hK hr hP i
+    hA hc (mul_nonneg hB (pow_nonneg hh.1 _)) hE hK hr hP i
   have hterm : ∀ k < N, ∀ q < N,
       ‖if 0 < k ∧ N ≤ k+q then (h:ℂ)^(k+q)*localAction K (L k) (H q) i else 0‖
         ≤ h^N*Q*B*D*W i^(N+N) := by
@@ -132,7 +132,7 @@ theorem actual_defect_tail_bound (K : Kernel) (r : ℤ → ℝ)
           mul_le_mul (pow_le_pow_of_le_one hh.1 hh.2 he.2) hb (norm_nonneg _) (pow_nonneg hh.1 _)
         _ = _ := by ring
     · rw [if_neg he,norm_zero]
-      positivity
+      exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (pow_nonneg hh.1 _) hQ) hB) hD) hw
   have hsum : ‖∑ k ∈ range N, ∑ q ∈ range N,
       if 0 < k ∧ N ≤ k+q then (h:ℂ)^(k+q)*localAction K (L k) (H q) i else 0‖ ≤
       (N:ℝ)^2*(h^N*Q*B*D*W i^(N+N)) := by
