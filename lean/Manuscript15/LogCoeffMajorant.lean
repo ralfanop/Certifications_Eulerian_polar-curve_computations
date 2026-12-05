@@ -71,8 +71,8 @@ theorem geometric_tail50 :
       (2/(9:ℝ)^51)*(1/9:ℝ)^n := by
     rw [pow_add, div_pow, one_pow]
     ring
-  simp_rw [h]
-  rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num : 0≤(1/9:ℝ))
+  have he : (fun n : ℕ => 2/(9:ℝ)^(n+51)) = (fun n : ℕ => (2/(9:ℝ)^51)*(1/9:ℝ)^n) := funext h
+  rw [he, tsum_mul_left, tsum_geometric_of_lt_one (by norm_num : 0≤(1/9:ℝ))
     (by norm_num : (1/9:ℝ)<1)]
   norm_num
 
@@ -83,7 +83,7 @@ theorem beta_sum_bound : (∑' l : ℕ, beta l) ≤ U := by
   have hs := beta_summable.sum_add_tsum_nat_add 51
   rw [← hs]
   unfold U
-  apply add_le_add_left
+  apply add_le_add_right
   have h1 := (summable_nat_add_iff 51).2 beta_summable
   have h2 := (summable_nat_add_iff 51).2 geometric_summable
   have hh := h1.tsum_le_tsum (fun n => beta_le_geometric (n+51)) h2
