@@ -13,7 +13,14 @@ theorem scaled_kinetic_limit (a j : ℝ) (R V D Dp : ℝ → ℝ)
     Tendsto (fun x => R x^4*(a^2*(-2*V x-Dp x+(D x)^2/2)))
       atTop (𝓝 (-2*a^4/j^2)) := by
   have hh := (((hV.const_mul (-2)).sub hDp).add (hD.div_const 2)).const_mul (a^2)
-  convert hh using 1 <;> simp only [mul_zero, zero_div, sub_zero, add_zero] <;> ring
+  have hfun : (fun x => R x^4*(a^2*(-2*V x-Dp x+(D x)^2/2))) =
+      (fun x => a^2*(-2*(R x^4*V x)-R x^4*Dp x+R x^4*(D x)^2/2)) := by
+    funext x
+    ring
+  have hlim : a^2*(-2*(a^2/j^2)-0+0/2) = -2*a^4/j^2 := by ring
+  rw [hfun]
+  rw [← hlim]
+  exact hh
 
 theorem end_negative (a j : ℝ) (ha : 0 < a) (hj : 0 < j) (R K : ℝ → ℝ)
     (h : Tendsto (fun x => R x^4*K x) atTop (𝓝 (-2*a^4/j^2))) :
