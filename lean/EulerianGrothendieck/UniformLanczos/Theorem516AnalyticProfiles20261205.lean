@@ -22,12 +22,13 @@ theorem saddle_local_holomorphic (x : ℝ)
     ∃ S : ℂ → ℂ, AnalyticAt ℂ S (x:ℂ) ∧
       S (x:ℂ) = (UniformLanczos.Ip x:ℂ) ∧
       (∀ᶠ y in 𝓝 (x:ℂ), κc 1 (S y) = y) ∧
-      (∀ᶠ y in 𝓝 x, S (y:ℂ) = (UniformLanczos.Ip y:ℂ)) := by
+      (∀ᶠ y : ℝ in 𝓝 x, S (y:ℂ) = (UniformLanczos.Ip y:ℂ)) := by
   let u : ℂ := (UniformLanczos.Ip x:ℂ)
   have hu : u ∈ Udom := ofReal_mem_Udom _
   have hx' : κc 1 u = (x:ℂ) := by
     dsimp [u]
-    rw [κc_ofReal,Lp_Ip' hx]
+    rw [κc_ofReal]
+    exact congrArg (fun t : ℝ => (t:ℂ)) (Lp_Ip' hx)
   have hn : κc 2 u ≠ 0 := by
     dsimp [u]
     rw [κc_ofReal]
@@ -55,21 +56,23 @@ theorem saddle_local_holomorphic (x : ℝ)
   · have hc : ContinuousAt (fun y : ℝ => (UniformLanczos.Ip y:ℂ)) x :=
       Complex.continuous_ofReal.continuousAt.comp
         (UniformLanczos.Ip_continuousOn.continuousAt (Ioo_mem_nhds hx.1 hx.2))
-    have hmem : ∀ᶠ y in 𝓝 x, (UniformLanczos.Ip y:ℂ) ∈ e.source :=
+    have hmem : ∀ᶠ y : ℝ in 𝓝 x, (UniformLanczos.Ip y:ℂ) ∈ e.source :=
       hc.preimage_mem_nhds (e.open_source.mem_nhds hm)
     filter_upwards [hmem,Ioo_mem_nhds hx.1 hx.2] with y hy hiy
     have hev : e (UniformLanczos.Ip y:ℂ) = (y:ℂ) := by
       change κc 1 (UniformLanczos.Ip y:ℂ) = (y:ℂ)
-      rw [κc_ofReal,Lp_Ip' hiy]
-    rw [← hev]
-    exact e.left_inv hy
+      rw [κc_ofReal]
+      exact congrArg (fun t : ℝ => (t:ℂ)) (Lp_Ip' hiy)
+    calc
+      e.symm (y:ℂ) = e.symm (e (UniformLanczos.Ip y:ℂ)) := congrArg (fun z : ℂ => e.symm z) hev.symm
+      _ = (UniformLanczos.Ip y:ℂ) := e.left_inv hy
 
 /-- All saddle cumulants have the corresponding holomorphic germs.
 This identifies the actual functions, not arbitrary extensions. -/
 theorem saddle_cumulant_holomorphic (x : ℝ)
     (hx : x ∈ Set.Ioo (-(1/2):ℝ) (1/2)) (n : ℕ) :
     ∃ F : ℂ → ℂ, AnalyticAt ℂ F (x:ℂ) ∧
-      (∀ᶠ y in 𝓝 x, F (y:ℂ) = (κ n (UniformLanczos.Ip y):ℂ)) := by
+      (∀ᶠ y : ℝ in 𝓝 x, F (y:ℂ) = (κ n (UniformLanczos.Ip y):ℂ)) := by
   obtain ⟨S,hS,hs,_,hreal⟩ := saddle_local_holomorphic x hx
   refine ⟨fun z => κc n (S z),?_,?_⟩
   · have hm : S (x:ℂ) ∈ Udom := by rw [hs]; exact ofReal_mem_Udom _
@@ -127,13 +130,14 @@ theorem mrs_inverse_analytic
   apply hA.congr
   have hc : ContinuousAt UniformLanczos.Profile.ξ x :=
     UniformLanczos.Profile.ξ_continuousOn.continuousAt (Ioi_mem_nhds hx)
-  have hmem : ∀ᶠ y in 𝓝 x, UniformLanczos.Profile.ξ y ∈ e.source :=
+  have hmem : ∀ᶠ y : ℝ in 𝓝 x, UniformLanczos.Profile.ξ y ∈ e.source :=
     hc.preimage_mem_nhds (e.open_source.mem_nhds hm)
   filter_upwards [hmem,Ioi_mem_nhds hx] with y hy hy'
   have hev : e (UniformLanczos.Profile.ξ y) = y :=
     (UniformLanczos.Profile.ξ_spec hy').2
-  rw [← hev]
-  exact e.left_inv hy
+  calc
+    e.symm y = e.symm (e (UniformLanczos.Profile.ξ y)) := congrArg (fun t : ℝ => e.symm t) hev.symm
+    _ = UniformLanczos.Profile.ξ y := e.left_inv hy
 
 theorem mrs_leading_and_denominator
     (hH : AnalyticOnNhd ℝ UniformLanczos.Profile.H (Set.Ioo 0 (1/2:ℝ))) :
@@ -153,7 +157,9 @@ theorem mrs_leading_and_denominator
     exact (UniformLanczos.Profile.ξ_spec ha).1
   have hg : AnalyticAt ℝ (fun x => 2*leading x) a :=
     analyticAt_const.mul (hlead a ha)
-  exact analyticAt_const.mul ((hH.deriv _ hm).comp' hg)
+  have hcomp : AnalyticAt ℝ (fun x : ℝ => deriv UniformLanczos.Profile.H (2*leading x)) a :=
+    (hH.deriv _ hm).comp' hg
+  exact analyticAt_const.mul hcomp
 
 end UniformLanczos.Theorem516AnalyticProfiles20261205
 #print axioms UniformLanczos.Theorem516AnalyticProfiles20261205.saddle_local_holomorphic
