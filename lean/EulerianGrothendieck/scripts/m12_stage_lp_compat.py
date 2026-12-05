@@ -49,3 +49,29 @@ for module in sorted(Path("EulerianGrothendieck").glob("*.lean")):
     lines[i:i] = ["\nset_option maxHeartbeats 6000000\n",
                   "set_option synthInstance.maxHeartbeats 1000000\n"]
     module.write_text("".join(lines))
+
+# Mathlib f897ebcf takes the base field as an explicit argument to
+# NormedSpace.exp. Preserve the original scalar field of each expression.
+import re
+
+def explicit_exp(source, field):
+    # Never rewrite qualified Real.exp / Complex.exp or lemma names.
+    return re.sub(r"(?<![\w.])exp(?=\s+(?:\(|[A-Z]))", "NormedSpace.exp " + field, source)
+
+for name, field in (
+    ("JacobiDuhamel20261127", "ℝ"),
+    ("JacobiExpFrechet20261127", "ℝ"),
+    ("JacobiPropagation20261127", "ℂ"),
+):
+    q = Path("EulerianGrothendieck") / (name + ".lean")
+    u = q.read_text()
+    v = explicit_exp(u, field).replace("(exp :", "(NormedSpace.exp " + field + " :")
+    assert v != u, name
+    q.write_text(v)
+
+q = Path("EulerianGrothendieck/JacobiFourier20261127.lean")
+u = q.read_text()
+marker = "theorem jacobi_unitary"
+assert u.count(marker) == 1
+a, b = u.split(marker, 1)
+q.write_text(explicit_exp(a, "ℝ") + marker + explicit_exp(b, "ℂ"))
