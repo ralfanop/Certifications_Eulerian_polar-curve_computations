@@ -23,7 +23,8 @@ theorem kernel_expansion (P : Polynomial ℚ) (b u : ℝ) :
   apply Finset.sum_congr rfl
   intro r hr
   unfold Manuscript15.SincExterior.gaussianKernel
-  rw [mul_pow, ← pow_mul, pow_add]
+  rw [show (algebraMap ℚ ℝ) (P.coeff r) = (P.coeff r:ℝ) by rfl,
+    mul_pow, ← pow_mul, pow_add]
   ring
 
 theorem kernel_integrable (P : Polynomial ℚ) (b : ℝ) (hb : 0<b) :
@@ -53,7 +54,7 @@ theorem functional (P : Polynomial ℚ) (b : ℝ) (hb : 0<b) :
   intro r hr
   rw [integral_const_mul]
   change (P.coeff r:ℝ)*b^r*moment b r/moment b 0 = _
-  rw [mul_assoc, mul_div_assoc, moment_normalized b hb r]
+  rw [mul_assoc, mul_div_assoc, mul_div_assoc, moment_normalized b hb r]
   rw [div_pow, one_pow]
   field_simp [ne_of_gt hb] <;> ring
 
