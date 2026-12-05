@@ -50,6 +50,7 @@ jobs:
           if ! grep -Fxq 'name = "Manuscript16"' lakefile.toml; then
             printf '\n[[lean_lib]]\nname = "Manuscript16"\nroots = ["Manuscript16.V166L2SpectralInverse"]\n' >> lakefile.toml
           fi
+          python3 scripts/m12_stage_lp_compat.py
           lake exe cache get
           lake build UniformLanczos.ActualLogCoefficientExtraction20261204 \
             UniformLanczos.ActualAffineResponse20261205 \
