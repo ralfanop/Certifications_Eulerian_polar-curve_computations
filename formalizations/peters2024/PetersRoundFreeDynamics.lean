@@ -37,7 +37,7 @@ theorem roundFreePosition_mem (x : Sphere 2) (v : RoundAmbient)
   by_cases h : v = 0
   · simpa [roundFreePosition, h] using mem_sphere_zero_iff_norm.mp x.property
   · have hr : ‖v‖ ≠ 0 := norm_ne_zero_iff.mpr h
-    have hw : ‖‖v‖⁻¹ • v‖ = 1 := by
+    have hw : ‖(‖v‖⁻¹ : ℝ) • v‖ = 1 := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (norm_nonneg v)),
         inv_mul_cancel₀ hr]
     have hw' : inner ℝ x.val (‖v‖⁻¹ • v) = 0 := by
@@ -75,10 +75,9 @@ theorem roundFree_hasDerivAt_position (x : Sphere 2) (v : RoundAmbient) (t : ℝ
     have hcoef : Real.cos (t * ‖v‖) * ‖v‖ / ‖v‖ = Real.cos (t * ‖v‖) := by
       field_simp
     rw [hcoef] at hd
-    convert hd using 1
     unfold roundFreeVelocity
-    congr 2
-    ring
+    rw [show -Real.sin (t * ‖v‖) * ‖v‖ = -‖v‖ * Real.sin (t * ‖v‖) by ring] at hd
+    exact hd
 
 /-- The acceleration is radial, i.e. covariant acceleration on the round
 sphere is zero; this verifies the free constrained dynamics for this model. -/
