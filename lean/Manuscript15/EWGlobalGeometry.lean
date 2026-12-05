@@ -9,7 +9,7 @@ theorem throat (j : ℕ) : h j 0=1 := by simp [h]
 theorem even_weight (u : ℝ) : weight (-u)=weight u := by
   by_cases hu : u=0
   · simp [hu]
-  · simp [weight,hu,Real.sinh_neg]
+  · simp [weight,hu,neg_div,Real.sinh_neg]
 theorem even_profile (j : ℕ) (u : ℝ) : h j (-u)=h j u := by
   simp [h,even_weight]
 theorem profile_lower (j : ℕ) (u : ℝ) : 1 ≤ h j u := by
@@ -45,7 +45,9 @@ theorem first_member_radius (a u : ℝ) :
 theorem mass_aspect (a H p : ℝ) :
     (a*H)/2*(1-properSlope p^2) = a*H/(2*(1+p^2)) := by
   rw [slope_square]
-  ring
+  have hp : 0 < 1+p^2 := by positivity
+  field_simp [hp.ne']
+  <;> ring
 end Manuscript15.EWGlobalGeometry
 #print axioms Manuscript15.EWGlobalGeometry.throat
 #print axioms Manuscript15.EWGlobalGeometry.even_weight
