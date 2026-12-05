@@ -32,7 +32,9 @@ theorem powerCoeff_series (a : ℕ → ℝ) (k n : ℕ) :
   induction k generalizing n with
   | zero => simp [powerCoeff, PowerSeries.coeff_one, eq_comm]
   | succ k ih =>
-    rw [pow_succ, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ,
+    rw [pow_succ, PowerSeries.coeff_mul,
+      Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+        (fun i j => PowerSeries.coeff i ((PowerSeries.mk a)^k) * PowerSeries.coeff j (PowerSeries.mk a)) n,
       powerCoeff]
     apply Finset.sum_congr rfl
     intro i hi
@@ -44,7 +46,9 @@ theorem exponent_shift (M t : ℝ) (hM : 0<M) :
       PowerSeries.C (-M) * PowerSeries.rescale t Bseries := by
   ext n
   cases n with
-  | zero => simp [Bseries,beta]
+  | zero =>
+    rw [PowerSeries.coeff_zero_X_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_rescale]
+    simp [Bseries, beta]
   | succ n =>
     rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_rescale]
     unfold Bseries mappedExponent
@@ -53,7 +57,7 @@ theorem exponent_shift (M t : ℝ) (hM : 0<M) :
     | zero => simp [exponentSeries, evalMap, beta]
     | succ n =>
       simp only [exponentSeries,PowerSeries.coeff_mk,evalMap,
-        Polynomial.eval₂RingHom_apply,Polynomial.eval₂_monomial, map_neg]
+        Polynomial.coe_eval₂RingHom,Polynomial.eval₂_monomial, map_neg]
       rw [show (algebraMap ℚ ℝ) (lam (n+2)) = (lam (n+2):ℝ) by rfl,
         lambda_beta (n+2) (by omega)]
       rw [div_pow, mul_pow, div_pow, one_pow, pow_succ M (n+1)]
@@ -69,7 +73,9 @@ theorem mapped_power_coeff (M t : ℝ) (hM : 0<M) (k j : ℕ) :
   have hc := congrArg (PowerSeries.coeff (j+k)) h
   rw [PowerSeries.coeff_X_pow_mul, PowerSeries.coeff_C_mul,
     PowerSeries.coeff_rescale] at hc
-  simpa only [Bseries,powerCoeff_series] using hc
+  simp only [Bseries,powerCoeff_series] at hc
+  rw [hc]
+  ring
 
 /-- The exact finite coefficient formula for the literal formal exponential. -/
 theorem p_finite (j : ℕ) (hj : j<30) :
@@ -87,7 +93,9 @@ theorem p_finite (j : ℕ) (hj : j<30) :
     simp [exponentSeries]
   have horder := PowerSeries.le_order_pow_of_constantCoeff_eq_zero k h0
   have hz := (PowerSeries.nat_le_order_iff.mp horder) j (by omega)
-  exact hk (by rw [hz, smul_zero])
+  apply hk
+  change _ • PowerSeries.coeff j (exponentSeries^k) = 0
+  rw [hz, smul_zero]
 
 /-- Coefficientwise evaluation of the finite exponential polynomial in the manuscript. -/
 theorem p_scaled (M t : ℝ) (hM : 0<M) (j : ℕ) (hj : j<30) :
