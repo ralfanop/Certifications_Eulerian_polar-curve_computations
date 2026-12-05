@@ -41,7 +41,7 @@ def multiplier : Linfty →L[ℂ] L2 →L[ℂ] L2 :=
 
 theorem multiplier_ae (f : Linfty) (u : L2) :
     multiplier f u =ᵐ[volume] fun x => f x*u x := by
-  exact (ContinuousLinearMap.mul ℂ ℂ).coeFn_holder 2 f u
+  exact (ContinuousLinearMap.mul ℂ ℂ).coeFn_holder (r:=2) f u
 
 /-- Riesz representative of the weak pencil; pairing with a test vector is
 the distributional action on the conjugate test function. -/
@@ -84,7 +84,10 @@ theorem complex_bijective (A : H →L[ℂ] H) (c : ℝ) (hc : 0 < c)
     intro u
     apply ext_inner_left ℝ
     intro v
-    simpa [e,B,Ar] using hb.continuousLinearEquivOfBilin_apply u v
+    have hh := hb.continuousLinearEquivOfBilin_apply u v
+    change ⟪e u,v⟫_ℝ = ⟪A u,v⟫_ℝ at hh
+    rw [real_inner_comm v (e u),real_inner_comm v (A u)]
+    exact hh
   exact ⟨fun x y hxy => e.injective (by simpa only [he] using hxy),
     fun y => ⟨e.symm y,by rw [← he]; exact e.apply_symm_apply y⟩⟩
 
