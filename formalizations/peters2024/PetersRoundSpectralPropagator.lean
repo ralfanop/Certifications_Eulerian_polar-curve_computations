@@ -119,8 +119,13 @@ theorem roundSpectralEvolution_amplitude {μ : Measure (Sphere 2)}
   rw [← B.tsum_inner_mul_inner b (roundSpectralEvolution B ε t a)]
   apply tsum_congr
   intro i
-  rw [← B.repr_apply_apply, roundSpectralEvolution_repr, B.repr_apply_apply]
-  rw [inner_conj_symm]
+  have hl : inner ℂ b (B i) = star (B.repr b i) := by
+    rw [B.repr_apply_apply]
+    exact (inner_conj_symm b (B i)).symm
+  have hr : inner ℂ (B i) (roundSpectralEvolution B ε t a) =
+      roundWeight ε t i.1 * B.repr a i := by
+    rw [← B.repr_apply_apply, roundSpectralEvolution_repr]
+  rw [hl, hr]
 
 /-- The actual degree-l projector kernel in a classical orthonormal
 spherical harmonic family (m indexed by Fin(2l+1)). -/
