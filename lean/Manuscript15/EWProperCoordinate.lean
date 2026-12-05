@@ -21,7 +21,7 @@ theorem proper_distance_lower (a : ℝ) (ha : 0 < a) (p : ℝ → ℝ)
     dsimp [w]
     simpa using Real.sqrt_le_sqrt h
   have hmono' : v-u ≤ ∫ x in u..v, w x := by simpa using hmono
-  have hadd := intervalIntegral.integral_add_adjacent_intervals
+  have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
     (hw.intervalIntegrable 0 u) (hw.intervalIntegrable u v)
   have hm := mul_le_mul_of_nonneg_left hmono' ha.le
   change a*(v-u) ≤ a*(∫ x in 0..v, w x)-a*(∫ x in 0..u, w x)
