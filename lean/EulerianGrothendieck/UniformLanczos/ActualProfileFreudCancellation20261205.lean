@@ -22,7 +22,7 @@ theorem actual_product_coefficient (f : ℕ → ℂ → ℂ)
       ∑ k ∈ range (j+1), actualProfile f γ k α *
         actualG f γ (actualProfile f γ) α (j-k) := by
   unfold spectralPolynomial
-  rw [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ]
+  rw [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   apply Finset.sum_congr rfl
   intro k hk
   have hk' := Finset.mem_range.mp hk
