@@ -34,9 +34,9 @@ theorem square_coeff_injective (m v : ℕ → ℝ) (hm : m 0=1) (hv : v 0=1)
       rw [triangular m hm n hp,triangular v hv n hp,hsum] at he
       linarith
 theorem normalized_moments_injective (m v : ℕ → ℝ)
-    (h : ∀ n, m n/((2*n)!:ℝ)=v n/((2*n)!:ℝ)) : m=v := by
+    (h : ∀ n, m n/((Nat.factorial (2*n)):ℝ)=v n/((Nat.factorial (2*n)):ℝ)) : m=v := by
   funext n
-  exact (div_right_inj' (by positivity : ((2*n)!:ℝ) ≠ 0)).mp (h n)
+  exact (div_right_inj' (by positivity : ((Nat.factorial (2*n)):ℝ) ≠ 0)).mp (h n)
 theorem inverse_jet_injective (m v : ℕ → ℝ) (P : ℕ → (ℕ → ℝ) → ℝ)
     (hP : ∀ n f g, (∀ k<n, f k=g k) → P n f=P n g)
     (h : ∀ n, ((2*n+2:ℕ):ℝ)*(2*n+1)*m n+P n m=
@@ -54,8 +54,11 @@ theorem simple_sinc_zero :
   have hp : (Real.pi:ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   have hlin := (hasDerivAt_id (2*(Real.pi:ℂ))).div_const 2
   have hh := (Complex.hasDerivAt_sin _).comp _ hlin
-  convert hh.div hlin (by simpa using hp) using 1 <;>
-    simp [Function.comp_def,Complex.sin_pi,Complex.cos_pi,hp] <;> field_simp [hp] <;> ring
+  convert hh.div hlin (by simpa using hp) using 1
+  · funext z
+    rfl
+  · simp [Function.comp_def,Complex.sin_pi,Complex.cos_pi,hp]
+    field_simp [hp] <;> ring
 end Manuscript15.EWMomentUniqueness
 #print axioms Manuscript15.EWMomentUniqueness.triangular
 #print axioms Manuscript15.EWMomentUniqueness.square_coeff_injective
