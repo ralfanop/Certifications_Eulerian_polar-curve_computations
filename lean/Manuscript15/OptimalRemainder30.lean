@@ -28,7 +28,7 @@ theorem negExp_taylor (n : ℕ) (w : ℝ) (hw : 0 < w) :
     rw [iteratedDerivWithin_eq_iteratedDeriv hu (hc k).contDiffAt hz]
     change ((k.factorial:ℝ)⁻¹ * (w-0)^k) •
       iteratedDeriv k (fun t : ℝ => Real.exp ((-1:ℝ)*t)) 0 = _
-    rw [Real.iteratedDeriv_exp_const_mul]
+    rw [iteratedDeriv_exp_const_mul]
     simp only [mul_zero, Real.exp_zero, mul_one, sub_zero, smul_eq_mul, div_eq_mul_inv]
     ring
   obtain ⟨y, hy, he⟩ := taylor_mean_remainder_lagrange_iteratedDeriv
@@ -37,7 +37,7 @@ theorem negExp_taylor (n : ℕ) (w : ℝ) (hw : 0 < w) :
   change f w - negExpPolynomial n w =
     iteratedDeriv (n+1) (fun t : ℝ => Real.exp ((-1:ℝ)*t)) y *
       (w-0)^(n+1)/(Nat.factorial (n+1):ℝ) at he
-  rw [Real.iteratedDeriv_exp_const_mul] at he
+  rw [iteratedDeriv_exp_const_mul] at he
   simp only [f, neg_one_mul, sub_zero] at he
   rw [he]
   have hy0 : 0 ≤ y := by
@@ -72,7 +72,7 @@ theorem gaussian_tail_split (M u : ℝ) (hM : 0 ≤ M) (hu : 1 ≤ u) :
 /-- Exponential tail conversion, using the existing Mathlib power bound. -/
 theorem exp_neg_le_factorial_div (x : ℝ) (hx : 0 < x) (m : ℕ) :
     Real.exp (-x) ≤ (m.factorial:ℝ)/x^m := by
-  have h := Real.pow_div_factorial_le_exp hx.le m
+  have h := Real.pow_div_factorial_le_exp x hx.le m
   have hf : 0 < (m.factorial:ℝ) := by
     exact_mod_cast Nat.factorial_pos m
   have hp : 0 < x^m := pow_pos hx _
@@ -112,7 +112,7 @@ theorem scaled_tail (N r : ℝ) (j : ℕ) (hN : 2048 ≤ N) (hj : j ≤ 21)
     _ ≤ N^j * (5*10^37/N^30 +
           (10*(Nat.factorial 170:ℝ)*12^170)/N^170) := by
       exact mul_le_mul_of_nonneg_left
-        (add_le_add_left (exp_tail170 N hp) _) (by positivity)
+        (add_le_add_right (exp_tail170 N hp) _) (by positivity)
     _ = _ := by rw [mul_add, hs 30 h30, hs 170 h170]
 
 end Manuscript15.OptimalRemainder30
