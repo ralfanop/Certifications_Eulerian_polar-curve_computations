@@ -197,8 +197,88 @@ theorem actual_defect_identity (b : Profiles) (α : ℝ) (z : ℂ)
   rw [hactual,hsplit]
   ring
 
+
+/-- All-order uniform central approximation of the actual resolvent
+entry. The literal Fourier kernel localization, recursive summability,
+finite-column bound and defect equation are consequences of the
+preceding theorems, not hypotheses. The hypotheses are precisely
+uniform resolvent norm control and Taylor estimates of the bonds. -/
+theorem actual_uniform_resolvent_jet {ι : Type*}
+    (b : ι → Profiles) (α : ι → ℝ) (z : ι → ℂ) (h : ι → ℝ)
+    (v : ι → Bonds) (r : ι → ℤ → ℝ) (j : ℤ)
+    (N : ℕ) (hN : 0 < N) (C B : ℝ) (hC : 0 ≤ C) (hB : 0 ≤ B)
+    (hh : ∀ s, h s ∈ Icc (0:ℝ) 1)
+    (ha : ∀ s, 0 ≤ b s 0 (α s)) (ha2 : ∀ s, b s 0 (α s) ≤ 1/2)
+    (hSymbol : ∀ (s : ι) (t : ℝ),
+      z s ≠ ((2*b s 0 (α s)*Real.cos t:ℝ):ℂ))
+    (h0 : ∀ s, z s ∈ resolventSet ℂ
+      (J (frozenBonds (b s 0 (α s)) (ha s) (ha2 s))))
+    (h1 : ∀ s, z s ∈ resolventSet ℂ (J (v s)))
+    (hNorm0 : ∀ s, ‖resolvent
+      (J (frozenBonds (b s 0 (α s)) (ha s) (ha2 s))) (z s)‖ ≤ C)
+    (hNorm1 : ∀ s, ‖resolvent (J (v s)) (z s)‖ ≤ C)
+    (hBond : ∀ s q m, q ≤ N → |bondJet (b s) (α s) q m| ≤ B*W m^q)
+    (hu : ∀ s m, |(v s).1 m-b s 0 (α s)| ≤ (h s*B)*W m^1)
+    (hr : ∀ s m, |r s m| ≤ (B*(h s)^N)*W m^N)
+    (hTaylor : ∀ s m, (v s).1 m-b s 0 (α s) =
+      r s m+∑ k ∈ range N,
+        if 0 < k then (h s)^k*bondJet (b s) (α s) k m else 0) :
+    ∃ L : ℝ, 0 ≤ L ∧ ∀ s,
+      ‖entry (resolvent (J (v s)) (z s)) 0 j -
+        finiteColumn (b s) (α s) (z s) (h s) N j 0‖ ≤ L*(h s)^N := by
+  obtain ⟨c,hc,hdec⟩ := literal_frozen_uniform_decay C hC
+  have hA : 0 ≤ 2*C := by positivity
+  have hK : ∀ s i m, ‖frozenKernel (b s 0 (α s)) (z s) i m‖ ≤
+      2*C*Real.exp (-c*d i m) := by
+    intro s i m
+    exact hdec (b s 0 (α s)) (ha s) (ha2 s) (z s)
+      (hSymbol s) (h0 s) (hNorm0 s) i m
+  let R : ι → ℤ → ℂ := fun s m => entry (resolvent (J (v s)) (z s)) m j
+  let u : ι → ℤ → ℝ := fun s m => (v s).1 m-b s 0 (α s)
+  have hR : ∀ s m, ‖R s m‖ ≤ C :=
+    fun s m => (M12JacobiPropagation.entry_norm_le _ m j).trans (hNorm1 s)
+  obtain ⟨D,hD,hjet⟩ := actual_jet_growth b α z j (2*C) c B N
+    hA hc hB hK hBond
+  have hE : 0 ≤ (N:ℝ)*D := by positivity
+  have hw (m : ℤ) : 0 ≤ W m := zero_le_one.trans (W_ge_one m)
+  have hu' (s : ι) (m : ℤ) : |u s m| ≤ B*W m^N := by
+    calc
+      _ ≤ (h s*B)*W m^1 := hu s m
+      _ ≤ B*W m^1 := by
+        apply mul_le_mul_of_nonneg_right _ (pow_nonneg (hw m) _)
+        simpa only [one_mul] using mul_le_mul_of_nonneg_right (hh s).2 hB
+      _ ≤ B*W m^N := mul_le_mul_of_nonneg_left
+        (pow_le_pow_right₀ (W_ge_one m) (by omega)) hB
+  have hr' (s : ι) (m : ℤ) : |r s m| ≤ B*W m^N := by
+    have hp : (h s)^N ≤ 1 := by
+      simpa using pow_le_pow_left₀ (hh s).1 (hh s).2 N
+    exact (hr s m).trans (mul_le_mul_of_nonneg_right
+      (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hp hB)
+      (pow_nonneg (hw m) _))
+  have hBond' (s : ι) (k : ℕ) (hk : k < N) (m : ℤ) :
+      |bondJet (b s) (α s) k m| ≤ B*W m^N :=
+    (hBond s k m hk.le).trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_right₀ (W_ge_one m) hk.le) hB)
+  have hJet' (s : ι) (q : ℕ) (hq : q < N) (m : ℤ) :
+      ‖resolventJet (b s) (α s) (z s) q m j‖ ≤ D*W m^N :=
+    (hjet q hq.le s m).trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_right₀ (W_ge_one m) hq.le) hD)
+  have hCol (s : ι) (m : ℤ) :
+      ‖finiteColumn (b s) (α s) (z s) (h s) N j m‖ ≤ (N:ℝ)*D*W m^N :=
+    finite_column_growth (b s) (α s) (z s) (h s) D N m j (hh s) hD
+      (fun q hq => hjet q hq.le s m)
+  apply actual_central_remainder b α z h u r R j (2*C) c B C N
+    hA hc hB hC hh hK hBond hu hr hR
+  intro s i
+  exact actual_defect_identity (b s) (α s) (z s) (b s 0 (α s))
+    (ha s) (ha2 s) (v s) (h s) N hN (r s) i j rfl
+    (hSymbol s) (h0 s) (h1 s) (hTaylor s) (2*C) c B D C ((N:ℝ)*D)
+    hA hc hB hD hC hE (hK s) (hu' s) (hr' s) (hBond' s) (hJet' s)
+    (hCol s) (hR s)
+
 end UniformLanczos.Theorem516DefectIdentity20261205
 #print axioms UniformLanczos.Theorem516DefectIdentity20261205.action_column_sum
 #print axioms UniformLanczos.Theorem516DefectIdentity20261205.action_bond_sum
 #print axioms UniformLanczos.Theorem516DefectIdentity20261205.action_column_sub
 #print axioms UniformLanczos.Theorem516DefectIdentity20261205.actual_defect_identity
+#print axioms UniformLanczos.Theorem516DefectIdentity20261205.actual_uniform_resolvent_jet
