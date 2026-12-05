@@ -38,7 +38,8 @@ theorem radial_chain (a : ℝ) (ha : 0 < a) (h p : ℝ → ℝ) (u : ℝ)
     (hh : HasDerivAt h (p u) u) (dp : ℝ)
     (hp : HasDerivAt p dp u) :
     HasDerivAt (fun x => slope (p x)) (dp/(Real.sqrt (1+p u^2))^3) u := by
-  convert (slope_derivative (p u)).comp u hp using 1 <;> ring
+  simpa only [Function.comp_def, div_eq_mul_inv, one_mul, mul_comm] using
+    (slope_derivative (p u)).comp u hp
 theorem curvature_quotient (a h p q : ℝ) (ha : 0 < a) (hh : 0 < h) :
     1/((a*h)^2*(1+p^2))-q/(a*(1+p^2)^2)/(a*h) =
       (1+p^2-h*q)/(a^2*h^2*(1+p^2)^2) := by
