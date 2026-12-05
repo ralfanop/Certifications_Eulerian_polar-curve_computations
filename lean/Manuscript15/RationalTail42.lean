@@ -119,20 +119,20 @@ def shiftQ (a b : ℚ) (j : ℕ) : ℚ :=
   ∑ k ∈ range (j+1), cTab k*binomQ (-a-k) (j-k)*b^(j-k)
 
 theorem odd_shift_table (j : ℕ) (hj : j<30) : dTab j = shiftQ (3/2) 2 j := by
-  interval_cases j <;> decide
+  interval_cases j <;> norm_num [dTab, shiftQ, cTab, binomQ, Finset.sum_range_succ]
 
 theorem even_shift_table (j : ℕ) (hj : j<30) : eTab j = shiftQ (5/2) 3 j := by
-  interval_cases j <;> decide
+  interval_cases j <;> norm_num [eTab, shiftQ, cTab, binomQ, Finset.sum_range_succ]
 
 /-- All 21 odd inequalities, including the successive sign check. -/
 theorem odd_tail42 (j : ℕ) (h1 : 1≤j) (h2 : j≤21) :
     tailError dTab j < |dTab j| ∧ dTab j*dTab (j-1)<0 := by
-  interval_cases j <;> decide
+  interval_cases j <;> norm_num [tailError, dTab, Finset.sum_range_succ, Nat.factorial]
 
 /-- All 21 even inequalities, including the successive sign check. -/
 theorem even_tail42 (j : ℕ) (h1 : 1≤j) (h2 : j≤21) :
     tailError eTab j < |eTab j| ∧ eTab j*eTab (j-1)<0 := by
-  interval_cases j <;> decide
+  interval_cases j <;> norm_num [tailError, eTab, Finset.sum_range_succ, Nat.factorial]
 
 end Manuscript15.RationalTail42
 
