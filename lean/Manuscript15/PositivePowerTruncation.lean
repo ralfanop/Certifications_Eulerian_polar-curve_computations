@@ -51,8 +51,11 @@ theorem powerCoeff_weighted (a : ℕ → ℝ) (t : ℝ) (k n : ℕ) :
     apply Finset.sum_congr rfl
     intro i hi
     have hin : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-    rw [ih i, ← pow_add, Nat.add_sub_of_le hin]
-    <;> ring
+    rw [ih i]
+    calc
+      powerCoeff a k i * t^i * (a (n-i)*t^(n-i)) =
+          powerCoeff a k i * a (n-i) * (t^i*t^(n-i)) := by ring
+      _ = _ := by rw [← pow_add, Nat.add_sub_of_le hin]
 
 theorem powerCoeff_eval (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n)
     (h : Summable a) (t : ℝ) (ht : 0 ≤ t) (ht1 : t ≤ 1) (k : ℕ) :
@@ -60,7 +63,10 @@ theorem powerCoeff_eval (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n)
   have hh := powerCoeff_hasSum (fun n => a n*t^n)
     (fun n => mul_nonneg (ha n) (pow_nonneg ht _))
     (weighted_summable a ha h t ht ht1) k
-  exact hh.congr (fun n => powerCoeff_weighted a t k n)
+  have he : powerCoeff (fun i => a i*t^i) k = (fun n => powerCoeff a k n*t^n) :=
+    funext (powerCoeff_weighted a t k)
+  rw [he] at hh
+  exact hh
 
 /-- Positive power truncation: exact bound for every degree cutoff m. -/
 theorem power_tail (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n)
