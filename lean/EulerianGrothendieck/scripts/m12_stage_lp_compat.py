@@ -75,3 +75,15 @@ marker = "theorem jacobi_unitary"
 assert u.count(marker) == 1
 a, b = u.split(marker, 1)
 q.write_text(explicit_exp(a, "ℝ") + marker + explicit_exp(b, "ℂ"))
+
+# The pinned parametric integral theorem uses a ball of positive radius,
+# rather than an arbitrary neighborhood set. The globally valid
+# derivative bound permits the unit ball without additional hypotheses.
+u = q.read_text()
+u = u.replace("Unitary.mem_iff", "unitary.mem_iff")
+old = """(s := Set.univ) (F' := integrandD w) (bound := fun t => ‖w t‖ * |t|)
+    univ_mem (Eventually.of_forall hm) hi hdm"""
+new = """(ε := (1:ℝ)) (F' := integrandD w) (bound := fun t => ‖w t‖ * |t|)
+    zero_lt_one (Eventually.of_forall hm) hi hdm"""
+assert u.count(old) == 1
+q.write_text(u.replace(old, new))
