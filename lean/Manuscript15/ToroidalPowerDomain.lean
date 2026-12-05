@@ -28,7 +28,7 @@ theorem phase_add (s : Finset ι) (θ r : ι → ℝ) (c : ℝ) (hc : 0 ≤ c) (
   have ht := mul_le_mul_of_nonneg_left (abs_add_le (∑ i ∈ s,phase θ r z i) (∑ i ∈ s,phase θ r w i)) hc
   linarith
 theorem phase_homogeneous (s : Finset ι) (θ r : ι → ℝ) (c a : ℝ) (z : ℝ × ℝ) :
-    gauge s θ r c (a • z)=|a|*gauge s θ r c z := by
+    gauge s θ r c (a • z)=|a| * gauge s θ r c z := by
   have h : ∀ i, phase θ r (a • z) i=a*phase θ r z i := by
     intro i
     simp [phase]
@@ -48,8 +48,9 @@ theorem domain_convex (s : Finset ι) (θ r : ι → ℝ) (c : ℝ) (hc : 0 ≤ 
   have h2 := mul_nonneg hb (sub_nonneg.mpr hw.le)
   by_cases ha0 : a=0
   · have hb1 : b=1 := by linarith
-    rw [ha0,hb1] at h
-    linarith
+    subst a
+    subst b
+    simpa using hw
   · have hp := mul_pos (lt_of_le_of_ne ha (Ne.symm ha0)) (sub_pos.mpr hz)
     nlinarith [congrArg (fun x : ℝ => x*Real.pi) hab]
 end Manuscript15.ToroidalPowerDomain
