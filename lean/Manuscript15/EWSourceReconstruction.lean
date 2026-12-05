@@ -72,6 +72,7 @@ theorem dilation_obstruction (D : ℝ → ℝ) (lam y : ℝ) (hlam : 0 ≤ lam) 
   have hc : (fun n : ℕ => D (lam^n*y)) = fun _ => D y := by
     funext n
     exact (dilation_iterate D lam y hlam hlam1.le hy h n).symm
+  change Tendsto (fun n : ℕ => D (lam^n*y)) atTop (𝓝 (D 0)) at hlim
   rw [hc] at hlim
   exact tendsto_nhds_unique hlim tendsto_const_nhds
 theorem maxwell_obstruction (L : ℝ → ℝ) (h : Tendsto L atTop (𝓝 0)) :
