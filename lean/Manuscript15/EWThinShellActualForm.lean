@@ -31,12 +31,13 @@ theorem actual_form_error (V : ℝ → ℝ) (hV : ∀ x, 0 ≤ V x)
   have hI : Integrable (fun x => (V x:ℂ)*f x) := by
     apply (hVi.mul_const B).mono' (hVc.mul hf)
     filter_upwards [] with x
+    change ‖(V x:ℂ)*f x‖ ≤ V x * B
     rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hV x)]
     exact mul_le_mul_of_nonneg_left (hfb x) (hV x)
   have hIc : Integrable (fun x => (V x:ℂ)) := by
     apply hVi.mono' hVc
     filter_upwards [] with x
-    simp [Complex.norm_real,Real.norm_eq_abs,hV x]
+    rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hV x)]
   have hI0 := hIc.mul_const (f 0)
   have heq : (∫ x, (V x:ℂ)*f x) - (∫ x, (V x:ℂ)*f 0) =
       ∫ x, (V x:ℂ)*(f x-f 0) := by
@@ -51,9 +52,9 @@ theorem actual_form_error (V : ℝ → ℝ) (hV : ∀ x, 0 ≤ V x)
     rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hV x)]
     exact hdom x
   have hcast : (∫ x, (V x:ℂ)) = ((∫ x,V x):ℂ) := by
-    exact Complex.ofReal_integral.symm
+    exact integral_complex_ofReal
   have hsecond : ‖(∫ x, (V x:ℂ)*f 0)-(M:ℂ)*f 0‖ ≤
-      |(∫ x,V x)-M|*B := by
+      |(∫ x,V x)-M| * B := by
     rw [integral_mul_const,hcast,← sub_mul,norm_mul,← Complex.ofReal_sub,
       Complex.norm_real,Real.norm_eq_abs]
     exact mul_le_mul_of_nonneg_left (hfb 0) (abs_nonneg _)
