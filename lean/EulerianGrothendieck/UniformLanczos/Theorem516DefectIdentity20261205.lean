@@ -66,7 +66,7 @@ theorem action_bond_sum (K : Kernel) (u r : ℤ → ℝ) (L : ℕ → ℤ → �
           K i m*(∑ k ∈ s, ((c k:ℂ)*(L k m:ℂ)*x (m-1)+
             (c k:ℂ)*(L k (m+1):ℂ)*x (m+1))) := by
           rw [Finset.sum_add_distrib]
-          simp only [Finset.sum_mul]
+          simp only [← Finset.sum_mul]
           ring
         _ = _ := by
           rw [Finset.mul_sum]
