@@ -86,7 +86,7 @@ theorem extended_bond_uniform_margins (b : Profiles) (c : ℝ) (η : ContDiffBum
       _ = h*F (retract c η x) := by unfold F extended; rw [Finset.mul_sum]
       _ ≤ h*|C| := mul_le_mul_of_nonneg_left (hFC.trans (le_abs_self _)) hh
       _ ≤ h*(|C|+1) := mul_le_mul_of_nonneg_left (by linarith) hh
-      _ ≤ e := (le_div_iff₀ (by positivity : 0<|C|+1)).mp hh2
+      _ ≤ e := (le_div_iff₀ (by positivity : 0 < |C| + 1)).mp hh2
   have hsplit : (∑ k ∈ range (n+1),h^k*extended b c η k x) =
       R+extended b c η 0 x := by
     rw [Finset.sum_range_succ']
