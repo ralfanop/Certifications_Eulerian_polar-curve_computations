@@ -107,3 +107,37 @@ q = Path("EulerianGrothendieck/JacobiCauchyResolventCoefficients20261129.lean")
 u = q.read_text()
 assert u.count("intervalIntegral.integral_finsetSum") == 1
 q.write_text(u.replace("intervalIntegral.integral_finsetSum", "intervalIntegral.integral_finset_sum"))
+
+
+# Only five declarations of the already audited 4.35 operator chain
+# enter the literal frozen inverse proof. Compile these exact source
+# slices in the pinned 4.24 environment, with their original names,
+# rather than pulling in unrelated high-derivative API dependencies.
+# The complete original operator modules remain tracked and are
+# separately audited in their original toolchain. No theorem is
+# replaced by an axiom or omitted from those original audits.
+def exact_decl(module, name):
+    src = Path(module + ".lean").read_text()
+    m = re.search(r"^theorem " + re.escape(name) + r"\b[\s\S]*?(?=\n(?:theorem |def |abbrev |private theorem |end |/--|#print)|\Z)", src, re.M)
+    assert m, (module, name)
+    assert "sorry" not in m[0] and "admit" not in m[0]
+    return m[0].rstrip() + "\n\n"
+
+parts = ["import EulerianGrothendieck.JacobiResolventWeights20261127\n"
+         "import Mathlib.Analysis.Normed.Algebra.Spectrum\n"
+         "set_option maxHeartbeats 6000000\n"
+         "set_option synthInstance.maxHeartbeats 1000000\n"
+         "noncomputable section\nopen Filter Set Finset\n"
+         "open scoped Topology ENNReal\n"
+         "open M12BilateralJacobi M12JacobiResolventWeights\n"]
+for ns, module, names in [
+    ("M12AnalyticResolvent", "JacobiAnalyticResolvent20261130", ["resolvent_inverse_equations"]),
+    ("M12CauchyResolventCoefficients", "JacobiCauchyResolventCoefficients20261129", ["resolvent_perturbation"]),
+    ("M12GeneralContourJets", "JacobiGeneralContourJets20261201", ["uniform_decay_rate", "uniform_resolvent_entry_decay"]),
+    ("M12GeneralContourComposition", "JacobiGeneralContourComposition20261201", ["operator_apply_kernel"]),
+]:
+    parts.append("namespace " + ns + "\n")
+    for name in names:
+        parts.append(exact_decl(module, name))
+    parts.append("end " + ns + "\n")
+Path("EulerianGrothendieck/M12FrozenKernelPrerequisites20261206.lean").write_text("".join(parts))
