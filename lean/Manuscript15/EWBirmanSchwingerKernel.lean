@@ -14,17 +14,17 @@ theorem exponential_tail_integral (c : ℝ) (hc : 0 < c) (y : ℝ) :
     have hd := ((((hasDerivAt_id x).sub_const y).const_mul (-c)).exp.neg).div_const c
     have he : -(Real.exp (-c*(x-y))*(-c*1))/c=Real.exp (-c*(x-y)) := by
       field_simp [hc.ne'] <;> ring
-    simpa only [g,Function.comp_def,he] using hd
+    simpa only [g,Function.comp_def,Pi.neg_apply,id_eq,he] using hd
   have harg : Tendsto (fun x : ℝ => c*(x-y)) atTop atTop := by
     have hshift : Tendsto (fun x : ℝ => x-y) atTop atTop := by
-      exact tendsto_id.atTop_sub_const y
+      exact tendsto_atTop.2 (fun b => ⟨b+y, fun x hx => by dsimp; linarith⟩)
     exact hshift.const_mul_atTop hc
   have hexp : Tendsto (fun x => Real.exp (-c*(x-y))) atTop (𝓝 0) := by
     simpa only [Function.comp_def,neg_mul] using Real.tendsto_exp_neg_atTop_nhds_zero.comp harg
   have hlim : Tendsto g atTop (𝓝 0) := by simpa [g] using hexp.neg.div_const c
   have hi := integral_Ioi_of_hasDerivAt_of_nonneg' (a := y)
     (fun x _ => hg x) (fun x _ => (Real.exp_pos _).le) hlim
-  simpa [g] using hi
+  simpa [g, neg_div] using hi
 
 theorem factor_square_integral (η : ℝ) (hη : 0 < η) (V : ℝ → ℝ)
     (hV : ∀ x, 0 ≤ V x) (y : ℝ) :
@@ -47,7 +47,7 @@ theorem factor_iterated_square_integral (η : ℝ) (hη : 0 < η) (V : ℝ → �
     (hV : ∀ x, 0 ≤ V x) :
     (∫ y, ∫ x, (factor η V x y)^2)=(∫ y,V y)/(2*η) := by
   simp_rw [factor_square_integral η hη V hV]
-  exact integral_div_const (2*η) V
+  simp only [div_eq_mul_inv, integral_mul_const]
 
 end Manuscript15.EWBirmanSchwingerKernel
 
