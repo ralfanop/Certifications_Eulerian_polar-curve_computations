@@ -29,7 +29,7 @@ theorem cutoff_canonical_smooth (q : ℕ) (η : ContDiffBump (0:ℝ))
     have he : (fun y : ℝ => (0:ℝ)) =ᶠ[𝓝 x] fun y => η y*canonicalF q y := by
       filter_upwards [(isOpen_lt continuous_const (continuous_id.dist continuous_const)).mem_nhds hx'] with y hy
       rw [η.zero_of_le_dist (le_of_lt hy),zero_mul]
-    exact contDiffAt_const.congr_of_eventuallyEq he
+    exact contDiffAt_const.congr_of_eventuallyEq he.symm
 
 theorem cutoff_canonical_odd (q : ℕ) (η : ContDiffBump (0:ℝ))
     (hη : η.rOut < 1/2) (x : ℝ) :
@@ -79,7 +79,7 @@ theorem slope_smooth (η : ContDiffBump (0:ℝ)) (hη : η.rOut<1/2) :
     have he : (fun _ : ℝ => (1:ℝ)) =ᶠ[𝓝 x] slope η := by
       filter_upwards [(isOpen_lt continuous_const (continuous_id.dist continuous_const)).mem_nhds hx'] with y hy
       simp [slope,η.zero_of_le_dist (le_of_lt hy)]
-    exact contDiffAt_const.congr_of_eventuallyEq he
+    exact contDiffAt_const.congr_of_eventuallyEq he.symm
 
 def leadingPrimitive (η : ContDiffBump (0:ℝ)) (x : ℝ) : ℝ :=
   ∫ y in (0:ℝ)..x,slope η y
