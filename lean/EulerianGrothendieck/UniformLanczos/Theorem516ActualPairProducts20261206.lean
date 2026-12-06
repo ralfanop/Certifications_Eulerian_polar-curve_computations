@@ -175,7 +175,6 @@ theorem affine_pair_sum {n : ℕ} (x : Fin n → ℝ) (c p : ℝ) :
         simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
           Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have h1 := pairSum_identity (fun i => c+p*x i)
-  dsimp only at h1
   rw [hsum, hsq] at h1
   have h2 := congrArg (fun y : ℝ => p^2*y) (pairSum_identity x)
   nlinarith only [h1,h2]
