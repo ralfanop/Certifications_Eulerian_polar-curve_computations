@@ -46,7 +46,8 @@ theorem integrand_integrable (k : ℝ) (hk : 0 < k) (V : ℝ → ℝ)
   apply (hVi.mul_const ((1/k)*‖f‖)).mono'
     (hkc.aestronglyMeasurable.smul (hVi.aestronglyMeasurable.smul f.continuous.aestronglyMeasurable))
   filter_upwards [] with y
-  rw [integrand,norm_smul,norm_smul,Real.norm_eq_abs,Real.norm_eq_abs,abs_of_nonneg (hV y)]
+  change ‖kernel k x y • (V y • f y)‖ ≤ V y * ((1/k)*‖f‖)
+  rw [norm_smul,norm_smul,Real.norm_eq_abs,Real.norm_eq_abs,abs_of_nonneg (hV y)]
   have h := mul_le_mul (kernel_bound k hk x y) (f.norm_coe_le_norm y)
     (norm_nonneg _) (by positivity : 0 ≤ 1/k)
   calc
