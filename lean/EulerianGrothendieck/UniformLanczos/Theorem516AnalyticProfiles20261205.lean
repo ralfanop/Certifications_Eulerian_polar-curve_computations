@@ -158,7 +158,8 @@ theorem mrs_leading_and_denominator
   have hg : AnalyticAt ℝ (fun x => 2*leading x) a :=
     analyticAt_const.mul (hlead a ha)
   have hcomp : AnalyticAt ℝ (fun x : ℝ => deriv UniformLanczos.Profile.H (2*leading x)) a :=
-    (hH.deriv _ hm).comp' hg
+    AnalyticAt.comp' (g := deriv UniformLanczos.Profile.H)
+      (f := fun x : ℝ => 2*leading x) (hH.deriv _ hm) hg
   exact analyticAt_const.mul hcomp
 
 end UniformLanczos.Theorem516AnalyticProfiles20261205
