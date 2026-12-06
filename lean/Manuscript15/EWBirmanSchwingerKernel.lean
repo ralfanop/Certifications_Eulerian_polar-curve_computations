@@ -17,7 +17,11 @@ theorem exponential_tail_integral (c : ℝ) (hc : 0 < c) (y : ℝ) :
     simpa only [g,Function.comp_def,Pi.neg_apply,id_eq,he] using hd
   have harg : Tendsto (fun x : ℝ => c*(x-y)) atTop atTop := by
     have hshift : Tendsto (fun x : ℝ => x-y) atTop atTop := by
-      exact tendsto_atTop.2 (fun b => ⟨b+y, fun x hx => by dsimp; linarith⟩)
+      apply tendsto_atTop.2
+      intro b
+      filter_upwards [eventually_ge_atTop (b+y)] with x hx
+      dsimp
+      linarith
     exact hshift.const_mul_atTop hc
   have hexp : Tendsto (fun x => Real.exp (-c*(x-y))) atTop (𝓝 0) := by
     simpa only [Function.comp_def,neg_mul] using Real.tendsto_exp_neg_atTop_nhds_zero.comp harg
