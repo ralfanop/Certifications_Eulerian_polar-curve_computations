@@ -36,7 +36,8 @@ theorem axial_inverse (a : ℝ) (ha : 0 < a)
       field_simp [ha.ne',hpos.ne']
     have hd := (hU (L u)).comp u (hL u)
     rw [he] at hd
-    simpa only [Function.comp_def, Pi.sub_apply, id_eq, sub_self] using hd.sub (hasDerivAt_id u)
+    change HasDerivAt ((fun x : ℝ => axial a r (L x)) - id) 0 u
+    simpa only [Function.comp_def, sub_self] using hd.sub (hasDerivAt_id u)
   intro u
   have he := is_const_of_deriv_eq_zero (fun x => (hD x).differentiableAt)
     (fun x => (hD x).deriv) u 0
