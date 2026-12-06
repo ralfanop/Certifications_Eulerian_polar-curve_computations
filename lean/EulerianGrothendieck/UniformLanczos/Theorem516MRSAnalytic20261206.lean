@@ -114,7 +114,7 @@ theorem mrs_holomorphic_germ (a : ℝ) (ha : a ∈ Set.Ioo 0 (1/2:ℝ)) :
     have h := (hreal _ (UniformLanczos.Ip_mem hx'.1 (hx'.2.trans_lt hx.2))).2
     rw [canonical_f_zero] at h
     dsimp [F,g]
-    rw [← Complex.ofReal_mul,h,← Complex.ofReal_mul]
+    rw [← Complex.ofReal_mul,h,← Complex.ofReal_mul] <;> rfl
   unfold Hc UniformLanczos.Profile.H UniformLanczos.Hint
   rw [intervalIntegral.integral_of_le hπ,he,integral_complex_ofReal]
   push_cast <;> ring
