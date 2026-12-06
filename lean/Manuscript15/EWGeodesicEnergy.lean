@@ -14,7 +14,8 @@ theorem angular_momentum_derivative (R l v w : ℝ → ℝ) (t p : ℝ)
     norm_num
     field_simp [hR0] <;> ring
   convert hd using 1
-  simpa [Function.comp_def] using he.symm
+  · rfl
+  · simpa only [Function.comp_def] using he.symm
 
 theorem spatial_energy_derivative (R l v w : ℝ → ℝ) (t p : ℝ)
     (hR : HasDerivAt R p (l t)) (hl : HasDerivAt l (v t) t)
@@ -29,8 +30,9 @@ theorem spatial_energy_derivative (R l v w : ℝ → ℝ) (t p : ℝ)
     norm_num
     field_simp [hR0] <;> ring
   convert hd using 1
-  simp only [Function.comp_def] at *
-  linear_combination -he
+  · rfl
+  · simp only [Function.comp_def] at *
+    linear_combination -he
 
 theorem geodesic_conserved_quantities (R l v w p : ℝ → ℝ)
     (a b : ℝ) (hab : a < b)
