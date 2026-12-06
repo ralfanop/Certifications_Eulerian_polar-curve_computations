@@ -26,6 +26,7 @@ theorem primitive_matches (η : ContDiffBump (0:ℝ)) (hη : η.rOut<1/2)
       rw [Metric.mem_closedBall,Real.dist_eq,sub_zero]; exact hy')
     have hs : slope η y = deriv UniformLanczos.Ip y := by simp [slope,he]
     rw [hs]
+    change HasDerivAt EulerianBridge.Saddle.UL.Ip (deriv EulerianBridge.Saddle.UL.Ip y) y
     exact (hasDerivAt_Ip hp).differentiableAt.hasDerivAt
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     ((slope_smooth η hη).continuous.intervalIntegrable 0 x)
@@ -166,7 +167,7 @@ theorem finite_freud_monotone (η χ : ContDiffBump (0:ℝ))
       _ ≤ h*|D| := mul_le_mul_of_nonneg_left (hB.trans (le_abs_self _)) hh
       _ ≤ h*(|D|+1) := mul_le_mul_of_nonneg_left (by linarith) hh
       _ ≤ l/2 := by
-        have ht := (le_div_iff₀ (by positivity : 0<2*(|D|+1))).mp hh2
+        have ht := (le_div_iff₀ (by positivity : 0 < 2*(|D|+1))).mp hh2
         linarith
   have hL : l≤deriv (extension η χ 0) x := hmin hx'
   change 0<deriv (extension η χ 0) x+R
