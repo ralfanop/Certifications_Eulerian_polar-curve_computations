@@ -51,8 +51,8 @@ theorem actual_form_error (V : ℝ → ℝ) (hV : ∀ x, 0 ≤ V x)
     filter_upwards [] with x
     rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hV x)]
     exact hdom x
-  have hcast : (∫ x, (V x:ℂ)) = ((∫ x,V x):ℂ) := by
-    exact integral_complex_ofReal
+  have hcast : (∫ x : ℝ, (V x:ℂ) ∂volume) = Complex.ofReal (∫ x : ℝ, V x ∂volume) := by
+    exact integral_complex_ofReal (μ := volume) (f := V)
   have hsecond : ‖(∫ x, (V x:ℂ)*f 0)-(M:ℂ)*f 0‖ ≤
       |(∫ x,V x)-M| * B := by
     rw [integral_mul_const,hcast,← sub_mul,norm_mul,← Complex.ofReal_sub,
