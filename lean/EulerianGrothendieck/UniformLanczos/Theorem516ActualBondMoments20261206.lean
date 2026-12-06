@@ -45,7 +45,6 @@ theorem weighted_square {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
     · subst j
       simp_rw [increment_square]
       rw [average_const]
-      simp only [if_pos rfl]
       ring
     · rw [actual_pair_moment hn h, if_neg h]
       dsimp [c]
@@ -168,8 +167,10 @@ theorem actual_centered_mean_zero {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
     average (fun w : Walk n d => ∑ k, centeredCoordinate w k) = 0 := by
   rw [average_sum]
   simp_rw [actual_coordinate_mean]
-  rw [Fin.sum_univ_eq_sum_range]
-  exact centered_mean_zero n hn d
+  calc
+    _ = ∑ k ∈ range n, ((d/(n:ℝ))*((k:ℝ)+1/2)-d/2) :=
+      Fin.sum_univ_eq_sum_range (fun k : ℕ => (d/(n:ℝ))*((k:ℝ)+1/2)-d/2) n
+    _ = 0 := centered_mean_zero n hn d
 
 theorem actual_sum_coordinate_squares {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
     (hn : 1<n) :
@@ -178,7 +179,7 @@ theorem actual_sum_coordinate_squares {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
   rw [average_sum]
   simp_rw [actual_coordinate_square hn]
   unfold coordinateSquares
-  rw [Fin.sum_univ_eq_sum_range]
+  exact Fin.sum_univ_eq_sum_range (fun k : ℕ => coordinateSquare (n:ℝ) d (k:ℝ)) n
 
 theorem actual_open_coordinate_squares {n : ℕ} [Nonempty (Walk n 1)]
     (hn : 1<n) :
