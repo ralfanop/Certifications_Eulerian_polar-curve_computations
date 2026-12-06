@@ -15,7 +15,9 @@ theorem angular_momentum_derivative (R l v w : ℝ → ℝ) (t p : ℝ)
     field_simp [hR0] <;> ring
   convert hd using 1
   · rfl
-  · simpa only [Function.comp_def, Pi.pow_apply] using he.symm
+  · simp only [Function.comp_def, Pi.pow_apply]
+    norm_num at he ⊢
+    exact he.symm
 
 theorem spatial_energy_derivative (R l v w : ℝ → ℝ) (t p : ℝ)
     (hR : HasDerivAt R p (l t)) (hl : HasDerivAt l (v t) t)
