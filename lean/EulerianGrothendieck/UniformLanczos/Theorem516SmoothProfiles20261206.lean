@@ -102,7 +102,7 @@ theorem extended_derivative_bound (b : Profiles) (c : ℝ) (η : ContDiffBump c)
     ∃ D : ℝ, 0≤D ∧ ∀ x : ℝ, |iteratedDeriv n (extended b c η k) x|≤D := by
   have hs := extended_smooth b c η hpos hb k
   have hc : Continuous (iteratedDeriv n (extended b c η k)) :=
-    hs.continuous_iteratedDeriv n (by simp)
+    ContDiff.continuous_iteratedDeriv' n ((contDiff_infty.mp hs) n)
   obtain ⟨D,hD⟩ := (isCompact_closedBall c η.rOut).exists_bound_of_continuousOn hc.continuousOn
   let A := |D|+|iteratedDeriv n (fun _ : ℝ => b k c) c|
   refine ⟨A,by dsimp [A]; positivity,?_⟩
@@ -123,7 +123,19 @@ theorem extended_derivative_bound (b : Profiles) (c : ℝ) (η : ContDiffBump c)
     cases n with
     | zero => simp [A,iteratedDeriv_zero] <;> linarith [abs_nonneg D]
     | succ n =>
-      simp [A,iteratedDeriv_succ]
+      have hconst : ∀ m : ℕ, iteratedDeriv (m+1) (fun _ : ℝ => b k c) = 0 := by
+        intro m
+        induction m with
+        | zero =>
+          funext y
+          simp [iteratedDeriv_succ,iteratedDeriv_zero]
+        | succ m ih =>
+          rw [iteratedDeriv_succ,ih]
+          funext y
+          simp
+      dsimp [A]
+      rw [hconst n]
+      simp
 
 end UniformLanczos.Theorem516SmoothProfiles20261206
 #print axioms UniformLanczos.Theorem516SmoothProfiles20261206.retract_smooth
