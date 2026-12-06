@@ -92,3 +92,12 @@ q.write_text(u.replace(old, new))
 u = q.read_text()
 assert u.count("Metric.eball") == 4
 q.write_text(u.replace("Metric.eball", "EMetric.ball"))
+
+# The scalar field of exp_eq_tsum is implicit in the pinned revision.
+q = Path("EulerianGrothendieck/JacobiPropagation20261127.lean")
+u = q.read_text()
+for field in ("ℂ", "ℝ"):
+    old = "NormedSpace.exp_eq_tsum " + field
+    assert u.count(old) == 1
+    u = u.replace(old, "NormedSpace.exp_eq_tsum (𝕂 := " + field + ")")
+q.write_text(u)
