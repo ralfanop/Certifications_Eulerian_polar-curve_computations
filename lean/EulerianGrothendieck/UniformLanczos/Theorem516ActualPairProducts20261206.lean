@@ -255,22 +255,22 @@ theorem normalized_product_coefficients {n : ℕ} (s : Finset (Fin n))
       2*(∑ i ∈ s, q i) + (∑ i ∈ s, a i)^2 - (∑ i ∈ s, a i^2) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp
+  | empty => simp [Polynomial.coeff_one]
   | @insert i s hi ih =>
     rcases ih with ⟨h0,h1,h2⟩
     rw [Finset.prod_insert hi]
     refine ⟨?_,?_,?_⟩
     · rw [Polynomial.mul_coeff_zero,h0]
-      simp [normalizedBond, Polynomial.coeff_monomial]
+      simp [normalizedBond, Polynomial.coeff_monomial, Polynomial.coeff_one]
     · rw [Polynomial.mul_coeff_one,h0,h1,Finset.sum_insert hi]
-      simp [normalizedBond, Polynomial.coeff_monomial]
+      simp [normalizedBond, Polynomial.coeff_monomial, Polynomial.coeff_one]
       <;> ring
     · let P : ℝ[X] := ∏ j ∈ s, normalizedBond (a j) (q j)
       change 2*(normalizedBond (a i) (q i)*P).coeff 2 = _
       have hm : (normalizedBond (a i) (q i)*P).coeff 2 =
           P.coeff 2 + a i * P.coeff 1 + q i * P.coeff 0 := by
         rw [Polynomial.coeff_mul, Nat.antidiagonal_eq_map]
-        simp [Finset.sum_range_succ,normalizedBond,Polynomial.coeff_monomial]
+        simp [Finset.sum_range_succ,normalizedBond,Polynomial.coeff_monomial,Polynomial.coeff_one]
       change P.coeff 0 = 1 at h0
       change P.coeff 1 = _ at h1
       change 2*P.coeff 2 = _ at h2
