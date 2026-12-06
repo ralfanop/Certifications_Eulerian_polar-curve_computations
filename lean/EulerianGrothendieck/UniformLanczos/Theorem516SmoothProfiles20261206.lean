@@ -103,7 +103,7 @@ theorem extended_derivative_bound (b : Profiles) (c : ℝ) (η : ContDiffBump c)
   have hs := extended_smooth b c η hpos hb k
   have hc : Continuous (iteratedDeriv n (extended b c η k)) :=
     hs.continuous_iteratedDeriv n (by simp)
-  obtain ⟨D,hD⟩ := (isCompact_closedBall (x:=c) (r:=η.rOut)).exists_bound_of_continuousOn hc.continuousOn
+  obtain ⟨D,hD⟩ := (isCompact_closedBall c η.rOut).exists_bound_of_continuousOn hc.continuousOn
   let A := |D|+|iteratedDeriv n (fun _ : ℝ => b k c) c|
   refine ⟨A,by dsimp [A]; positivity,?_⟩
   intro x
@@ -121,7 +121,7 @@ theorem extended_derivative_bound (b : Profiles) (c : ℝ) (η : ContDiffBump c)
     have h := hE.iteratedDeriv_of_isOpen hU n hx'
     rw [h]
     cases n with
-    | zero => simp [A,iteratedDeriv_zero]; linarith [abs_nonneg D]
+    | zero => simp [A,iteratedDeriv_zero] <;> linarith [abs_nonneg D]
     | succ n =>
       simp [A,iteratedDeriv_succ]
 
