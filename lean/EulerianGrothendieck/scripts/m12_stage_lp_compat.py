@@ -138,6 +138,14 @@ for ns, module, names in [
 ]:
     parts.append("namespace " + ns + "\n")
     for name in names:
-        parts.append(exact_decl(module, name))
+        decl = exact_decl(module, name)
+        if name == "operator_apply_kernel":
+            # In pinned Mathlib, convert closes the definitional second goal.
+            # Retain the original theorem and first equality proof.
+            old = "    · rfl\n  let e : ℤ ≃ ℤ :="
+            new = "  let e : ℤ ≃ ℤ :="
+            assert decl.count(old) == 1
+            decl = decl.replace(old, new, 1)
+        parts.append(decl)
     parts.append("end " + ns + "\n")
 Path("EulerianGrothendieck/M12FrozenKernelPrerequisites20261206.lean").write_text("".join(parts))

@@ -15,7 +15,7 @@ theorem primitive_matches (η : ContDiffBump (0:ℝ)) (hη : η.rOut<1/2)
     leadingPrimitive η x = UniformLanczos.Ip x := by
   have hr : η.rIn<1/2 := η.rIn_lt_rOut.trans hη
   have hd (y : ℝ) (hy : y ∈ Set.uIcc (0:ℝ) x) :
-      HasDerivAt UniformLanczos.Ip (slope η y) y := by
+      HasDerivAt UniformLanczos.Ip (Theorem516SmoothFreud20261206.slope η y) y := by
     have hy' : |y|≤η.rIn := by
       apply abs_le.mpr
       rcases Set.mem_uIcc.mp hy with h|h
@@ -24,7 +24,7 @@ theorem primitive_matches (η : ContDiffBump (0:ℝ)) (hη : η.rOut<1/2)
     have hp : y ∈ Set.Ioo (-(1/2):ℝ) (1/2) := abs_lt.mp (hy'.trans_lt hr)
     have he : η y=1 := η.one_of_mem_closedBall (by
       rw [Metric.mem_closedBall,Real.dist_eq,sub_zero]; exact hy')
-    have hs : slope η y = deriv UniformLanczos.Ip y := by simp [slope,he]
+    have hs : Theorem516SmoothFreud20261206.slope η y = deriv UniformLanczos.Ip y := by simp [Theorem516SmoothFreud20261206.slope,he]
     rw [hs]
     change HasDerivAt EulerianBridge.Saddle.UL.Ip (deriv EulerianBridge.Saddle.UL.Ip y) y
     exact (hasDerivAt_Ip hp).differentiableAt.hasDerivAt
@@ -32,7 +32,7 @@ theorem primitive_matches (η : ContDiffBump (0:ℝ)) (hη : η.rOut<1/2)
     ((slope_smooth η hη).continuous.intervalIntegrable 0 x)
   simpa only [leadingPrimitive,UniformLanczos.Ip_zero,sub_zero] using h
 
-/-- Odd symmetrization of the primitive preserves its positive slope,
+/-- Odd symmetrization of the primitive preserves its positive Theorem516SmoothFreud20261206.slope,
 and the outer cutoff gives the compactly supported leading test term. -/
 def oddPrimitive (η : ContDiffBump (0:ℝ)) (x : ℝ) : ℝ :=
   (leadingPrimitive η x-leadingPrimitive η (-x))/2
@@ -72,8 +72,12 @@ theorem extension_literal (η χ : ContDiffBump (0:ℝ)) (hη : η.rOut<1/2)
   · subst q
     have ho := canonical_coeff_odd 0 (abs_lt.mp hx')
     rw [canonical_f_zero,canonical_f_zero] at ho
-    simp only [extension,if_pos rfl,heχ,one_mul,oddPrimitive,canonical_f_zero,
-      primitive_matches η hη x hx,primitive_matches η hη (-x) (by simpa only [abs_neg] using hx),ho]
+    change UniformLanczos.Ip (-x) = -UniformLanczos.Ip x at ho
+    rw [extension, if_pos rfl, heχ, one_mul, canonical_f_zero]
+    change oddPrimitive η x = UniformLanczos.Ip x
+    unfold oddPrimitive
+    rw [primitive_matches η hη x hx,
+      primitive_matches η hη (-x) (by simpa only [abs_neg] using hx), ho]
     ring
   · simp [extension,hq,he]
 
@@ -91,7 +95,7 @@ theorem leading_extension_positive (η χ : ContDiffBump (0:ℝ))
     0<deriv (extension η χ 0) x := by
   have hp := leading_primitive_derivative η hη x
   have hn := (leading_primitive_derivative η hη (-x)).comp x (hasDerivAt_neg x)
-  have hd : HasDerivAt (oddPrimitive η) ((slope η x+slope η (-x))/2) x := by
+  have hd : HasDerivAt (oddPrimitive η) ((Theorem516SmoothFreud20261206.slope η x+Theorem516SmoothFreud20261206.slope η (-x))/2) x := by
     convert (hp.sub hn).div_const 2 using 1 <;> simp [oddPrimitive,Function.comp_def] <;> ring
   have hx' : x ∈ Metric.ball (0:ℝ) χ.rIn := by
     rw [Metric.mem_ball,Real.dist_eq,sub_zero]

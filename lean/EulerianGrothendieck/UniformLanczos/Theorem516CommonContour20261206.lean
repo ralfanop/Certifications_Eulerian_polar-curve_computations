@@ -2,7 +2,7 @@ import UniformLanczos.Theorem515CommonHolomorphic20261206
 import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
-set_option maxHeartbeats 2000000
+set_option maxHeartbeats 12000000
 
 noncomputable section
 open Set Metric Finset
@@ -86,7 +86,11 @@ theorem ellipse_uniform_distance (r e : ℝ) (hr : 0≤r) (he : 0<e) :
   have hf : Continuous f := (((ellipse_smooth_closed r e).1.continuous.comp continuous_fst).sub
     (Complex.continuous_ofReal.comp continuous_snd)).norm
   obtain ⟨p,hp,hmin⟩ := hK.exists_isMinOn hne hf.continuousOn
-  refine ⟨f p, norm_pos_iff.mpr (sub_ne_zero.mpr (ellipse_avoids_band r e hr he _ _ hp.2)),?_⟩
+  have hnep : ellipse r e p.1 ≠ (p.2 : ℂ) :=
+    ellipse_avoids_band r e hr he p.1 p.2 hp.2
+  have hpos : 0 < ‖ellipse r e p.1 - (p.2 : ℂ)‖ :=
+    norm_pos_iff.mpr (sub_ne_zero.mpr hnep)
+  refine ⟨f p, hpos, ?_⟩
   intro t ht x hx
   exact hmin (show (t,x)∈K from ⟨ht,hx⟩)
 
