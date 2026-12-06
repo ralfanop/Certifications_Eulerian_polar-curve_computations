@@ -13,7 +13,10 @@ def step (b : Bool) : ℝ := if b then 1 else -1
 def Walk (n : ℕ) (d : ℝ) :=
   {w : Fin n → Bool // (∑ i, step (w i)) = d}
 
-instance (n : ℕ) (d : ℝ) : Fintype (Walk n d) := Fintype.ofFinite _
+instance (n : ℕ) (d : ℝ) : Fintype (Walk n d) := by
+  classical
+  unfold Walk
+  exact Fintype.ofFinite _
 
 def increment {n : ℕ} {d : ℝ} (w : Walk n d) (i : Fin n) : ℝ :=
   step (w.val i)
@@ -166,6 +169,10 @@ theorem actual_pair_moment {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
   have he := Finset.sum_erase_add (Finset.univ : Finset (Fin n))
     (fun k => average (fun w : Walk n d => increment w i * increment w k))
     (Finset.mem_univ i)
+  change (∑ k ∈ (Finset.univ : Finset (Fin n)).erase i,
+    average (fun w : Walk n d => increment w i * increment w k)) +
+    average (fun w : Walk n d => increment w i * increment w i) =
+    (∑ k : Fin n, average (fun w : Walk n d => increment w i * increment w k)) at he
   rw [hs,hd,h] at he
   have hn' : (1:ℝ) < n := by exact_mod_cast hn
   have hn0 : (n:ℝ) ≠ 0 := by linarith
