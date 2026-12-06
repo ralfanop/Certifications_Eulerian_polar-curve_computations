@@ -1,7 +1,8 @@
 import UniformLanczos.Theorem516ActualBondMoments20261206
 
 noncomputable section
-open Finset
+open Finset Polynomial
+open scoped Polynomial
 open UniformLanczos.Theorem516WalkMoments20261206
 open UniformLanczos.Theorem516ActualWalkAverages20261206
 open UniformLanczos.Theorem516ActualBondMoments20261206
@@ -237,6 +238,75 @@ theorem closed_second_insertion {n : ℕ} [Nonempty (Walk n 0)] (hn : 1<n)
   rw [actual_second_insertion hn, (closed_walk_second_moments n hn).1,
     (closed_walk_second_moments n hn).2]
 
+
+/-- The literal normalized quadratic bond jet, rather than a definition
+of its product coefficients in terms of insertion sums. -/
+def normalizedBond (a q : ℝ) : ℝ[X] :=
+  Polynomial.monomial 0 1 + Polynomial.monomial 1 a + Polynomial.monomial 2 q
+
+/-- Extract the first three coefficients of the actual product by using
+Mathlib's polynomial multiplication formula. The identity is valid
+also for the empty product and a one-factor product. -/
+theorem normalized_product_coefficients {n : ℕ} (s : Finset (Fin n))
+    (a q : Fin n → ℝ) :
+    (∏ i ∈ s, normalizedBond (a i) (q i)).coeff 0 = 1 ∧
+    (∏ i ∈ s, normalizedBond (a i) (q i)).coeff 1 = (∑ i ∈ s, a i) ∧
+    2*(∏ i ∈ s, normalizedBond (a i) (q i)).coeff 2 =
+      2*(∑ i ∈ s, q i) + (∑ i ∈ s, a i)^2 - (∑ i ∈ s, a i^2) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    rcases ih with ⟨h0,h1,h2⟩
+    rw [Finset.prod_insert hi]
+    refine ⟨?_,?_,?_⟩
+    · rw [Polynomial.mul_coeff_zero,h0]
+      simp [normalizedBond, Polynomial.coeff_monomial]
+    · rw [Polynomial.mul_coeff_one,h0,h1,Finset.sum_insert hi]
+      simp [normalizedBond, Polynomial.coeff_monomial]
+      <;> ring
+    · let P : ℝ[X] := ∏ j ∈ s, normalizedBond (a j) (q j)
+      change 2*(normalizedBond (a i) (q i)*P).coeff 2 = _
+      have hm : (normalizedBond (a i) (q i)*P).coeff 2 =
+          P.coeff 2 + a i * P.coeff 1 + q i * P.coeff 0 := by
+        rw [Polynomial.coeff_mul, Nat.antidiagonal_eq_map]
+        simp [Finset.sum_range_succ,normalizedBond,Polynomial.coeff_monomial]
+      change P.coeff 0 = 1 at h0
+      change P.coeff 1 = _ at h1
+      change 2*P.coeff 2 = _ at h2
+      rw [hm,h0,h1]
+      simp only [Finset.sum_insert hi]
+      nlinarith only [h2]
+
+/-- The polynomial belonging to an individual centered walk. -/
+def normalizedWalkProduct {n : ℕ} {d : ℝ}
+    (c p e v q : ℝ) (w : Walk n d) : ℝ[X] :=
+  ∏ i : Fin n, normalizedBond (c+p*centeredCoordinate w i)
+    (e+v*centeredCoordinate w i+q/2*centeredCoordinate w i^2)
+
+theorem normalized_walk_coeff_two {n : ℕ} {d : ℝ}
+    (c p e v q : ℝ) (w : Walk n d) :
+    (normalizedWalkProduct c p e v q w).coeff 2 =
+      (∑ i : Fin n, (e+v*centeredCoordinate w i+q/2*centeredCoordinate w i^2)) +
+      pairSum (fun i => c+p*centeredCoordinate w i) := by
+  have h := (normalized_product_coefficients (Finset.univ : Finset (Fin n))
+    (fun i => c+p*centeredCoordinate w i)
+    (fun i => e+v*centeredCoordinate w i+q/2*centeredCoordinate w i^2)).2.2
+  have hp := pairSum_identity (fun i => c+p*centeredCoordinate w i)
+  unfold normalizedWalkProduct
+  linarith only [h,hp]
+
+/-- Average the coefficient of the product itself, not the prescribed
+insertion polynomial. The actual open and closed moments then supply
+their explicit expressions. -/
+theorem normalized_walk_coeff_two_average {n : ℕ} {d : ℝ}
+    [Nonempty (Walk n d)] (hn : 1<n) (c p e v q : ℝ) :
+    average (fun w : Walk n d => (normalizedWalkProduct c p e v q w).coeff 2) =
+      (n:ℝ)*e + q/2*coordinateSquares n d +
+      ((n:ℝ)*((n:ℝ)-1)/2*c^2 + p^2*pairProducts n d) := by
+  simp_rw [normalized_walk_coeff_two]
+  rw [average_add,actual_second_insertion_average hn,actual_affine_pair_average hn]
+
 end UniformLanczos.Theorem516ActualPairProducts20261206
 
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.bondWeight_reverse
@@ -254,3 +324,7 @@ end UniformLanczos.Theorem516ActualPairProducts20261206
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.actual_second_insertion
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.open_second_insertion
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.closed_second_insertion
+
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.normalized_product_coefficients
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.normalized_walk_coeff_two
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.normalized_walk_coeff_two_average
