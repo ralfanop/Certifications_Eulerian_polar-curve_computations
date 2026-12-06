@@ -1,6 +1,8 @@
 name: M12 Theorem 5.16 actual inverse and exact defect
 on:
   pull_request:
+    branches-ignore:
+      - 'm12-theorem516-uniform-assembly-20261205'
     paths:
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516FrozenInverse20261205.lean'
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516DefectIdentity20261205.lean'

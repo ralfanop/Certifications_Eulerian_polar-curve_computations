@@ -1,6 +1,8 @@
 name: M12 Theorem 5.16 smooth profile and Freud extensions
 on:
   pull_request:
+    branches-ignore:
+      - 'm12-theorem516-uniform-assembly-20261205'
     paths:
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem515CanonicalParity20261206.lean'
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem515HolomorphicCoefficients20261206.lean'

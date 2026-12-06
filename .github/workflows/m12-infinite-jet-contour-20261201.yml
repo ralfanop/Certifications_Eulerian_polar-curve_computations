@@ -1,6 +1,8 @@
 name: M12 infinite jet removal and analytic Cauchy contour
 on:
   pull_request:
+    branches-ignore:
+      - 'm12-theorem516-uniform-assembly-20261205'
     paths:
       - 'lean/Manuscript16/V166L2SpectralInverse.lean'
       - 'lean/EulerianGrothendieck/KreinBilateralJacobi20261127.lean'

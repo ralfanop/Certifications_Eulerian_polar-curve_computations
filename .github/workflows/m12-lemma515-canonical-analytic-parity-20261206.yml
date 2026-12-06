@@ -1,6 +1,8 @@
 name: M12 Lemma 5.15 canonical holomorphic coefficients and oddness
 on:
   pull_request:
+    branches-ignore:
+      - 'm12-theorem516-uniform-assembly-20261205'
     paths:
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem515CanonicalParity20261206.lean'
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem515HolomorphicCoefficients20261206.lean'

@@ -1,6 +1,8 @@
 name: M12 cumulative integration and actual resolvent assembly
 on:
   pull_request:
+    branches-ignore:
+      - 'm12-theorem516-uniform-assembly-20261205'
     paths:
       - 'lean/EulerianGrothendieck/UniformLanczos/ActualResolventAssembly20261205.lean'
       - 'lean/EulerianGrothendieck/UniformLanczos/ActualLocalRecursionUniqueness20261205.lean'

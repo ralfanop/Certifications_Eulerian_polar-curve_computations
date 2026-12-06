@@ -1,0 +1,212 @@
+name: M12 seven acceptance checks
+on:
+  pull_request:
+    branches:
+      - 'm12-theorem516-uniform-assembly-20261205'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: m12-seven-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  saddlepoint:
+    name: M12-SADDLEPOINT-515
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchains
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Exact-head thematic acceptance
+        run: python3 scripts/m12_seven_ci/audit.py saddlepoint
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M12-SADDLEPOINT-515-audit
+          path: |
+            m12-seven-logs/
+            /tmp/m12-*.log
+          if-no-files-found: warn
+  recurrence:
+    name: M12-RECURRENCE-516
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchains
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Exact-head thematic acceptance
+        run: python3 scripts/m12_seven_ci/audit.py recurrence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M12-RECURRENCE-516-audit
+          path: |
+            m12-seven-logs/
+            /tmp/m12-*.log
+          if-no-files-found: warn
+  walks:
+    name: M12-WALKS-EXPLICIT-COEFFICIENTS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchains
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Exact-head thematic acceptance
+        run: python3 scripts/m12_seven_ci/audit.py walks
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M12-WALKS-EXPLICIT-COEFFICIENTS-audit
+          path: |
+            m12-seven-logs/
+            /tmp/m12-*.log
+          if-no-files-found: warn
+  krein:
+    name: M12-KREIN-EXACT
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchains
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Exact-head thematic acceptance
+        run: python3 scripts/m12_seven_ci/audit.py krein
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M12-KREIN-EXACT-audit
+          path: |
+            m12-seven-logs/
+            /tmp/m12-*.log
+          if-no-files-found: warn
+  metric:
+    name: M12-METRIC-521
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchains
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Exact-head thematic acceptance
+        run: python3 scripts/m12_seven_ci/audit.py metric
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M12-METRIC-521-audit
+          path: |
+            m12-seven-logs/
+            /tmp/m12-*.log
+          if-no-files-found: warn
+  arb:
+    name: M12-ARB-CERTIFICATES
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Exact-head thematic acceptance
+        run: python3 scripts/m12_seven_ci/audit.py arb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M12-ARB-CERTIFICATES-audit
+          path: |
+            m12-seven-logs/
+            /tmp/m12-*.log
+          if-no-files-found: warn
+  acceptance:
+    name: M12-FINAL-ACCEPTANCE
+    needs: [saddlepoint, recurrence, walks, krein, metric, arb]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+      M12_DEPENDENCIES_OK: ${{ needs.saddlepoint.result == 'success' && needs.recurrence.result == 'success' && needs.walks.result == 'success' && needs.krein.result == 'success' && needs.metric.result == 'success' && needs.arb.result == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchains
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Exact-head thematic acceptance
+        run: python3 scripts/m12_seven_ci/audit.py acceptance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M12-FINAL-ACCEPTANCE-audit
+          path: |
+            m12-seven-logs/
+            /tmp/m12-*.log
+          if-no-files-found: warn

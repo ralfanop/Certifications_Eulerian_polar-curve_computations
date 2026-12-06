@@ -1,6 +1,8 @@
 name: M12 complex weighted L2 unitary equivalence
 on:
   pull_request:
+    branches-ignore:
+      - 'm12-theorem516-uniform-assembly-20261205'
     paths:
       - 'lean/EulerianGrothendieck/UniformLanczos/ActualWeightedHilbert20261130.lean'
       - 'lean/EulerianGrothendieck/UniformLanczos/ActualComplexWeightedHilbert20261201.lean'
