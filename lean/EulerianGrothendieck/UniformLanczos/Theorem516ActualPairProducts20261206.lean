@@ -307,6 +307,101 @@ theorem normalized_walk_coeff_two_average {n : ℕ} {d : ℝ}
   simp_rw [normalized_walk_coeff_two]
   rw [average_add,actual_second_insertion_average hn,actual_affine_pair_average hn]
 
+
+/-- The actual unnormalized Taylor-bond product of the manuscript.
+Its constant term is the leading bond b at each step. -/
+def literalWalkProduct {n : ℕ} {d : ℝ}
+    (b c p e v q : ℝ) (w : Walk n d) : ℝ[X] :=
+  ∏ i : Fin n, (Polynomial.monomial 0 b +
+    Polynomial.monomial 1 (c+p*centeredCoordinate w i) +
+    Polynomial.monomial 2 (e+v*centeredCoordinate w i+q/2*centeredCoordinate w i^2))
+
+theorem literal_walk_normalization {n : ℕ} {d : ℝ}
+    {b : ℝ} (hb : b ≠ 0) (c p e v q : ℝ) (w : Walk n d) :
+    literalWalkProduct b c p e v q w =
+      Polynomial.C (b^n) * normalizedWalkProduct (c/b) (p/b) (e/b) (v/b) (q/b) w := by
+  unfold literalWalkProduct normalizedWalkProduct
+  rw [Polynomial.C_pow]
+  have hf (i : Fin n) :
+      Polynomial.monomial 0 b +
+      Polynomial.monomial 1 (c+p*centeredCoordinate w i) +
+      Polynomial.monomial 2 (e+v*centeredCoordinate w i+q/2*centeredCoordinate w i^2) =
+      Polynomial.C b * normalizedBond (c/b+p/b*centeredCoordinate w i)
+        (e/b+v/b*centeredCoordinate w i+(q/b)/2*centeredCoordinate w i^2) := by
+    unfold normalizedBond
+    rw [mul_add,mul_add]
+    simp only [Polynomial.C_mul_monomial,mul_one]
+    congr 1 <;> try (congr 1) <;> field_simp [hb] <;> ring
+  simp_rw [hf]
+  rw [Finset.prod_mul_distrib]
+  simp
+
+theorem normalized_walk_coeff_one {n : ℕ} {d : ℝ}
+    (c p e v q : ℝ) (w : Walk n d) :
+    (normalizedWalkProduct c p e v q w).coeff 1 =
+      (n:ℝ)*c+p*(∑ i, centeredCoordinate w i) := by
+  unfold normalizedWalkProduct
+  rw [(normalized_product_coefficients (Finset.univ : Finset (Fin n))
+    (fun i => c+p*centeredCoordinate w i)
+    (fun i => e+v*centeredCoordinate w i+q/2*centeredCoordinate w i^2)).2.1]
+  rw [Finset.sum_add_distrib,← Finset.mul_sum]
+  simp [nsmul_eq_mul]
+
+theorem literal_walk_first_average {n : ℕ} {d : ℝ}
+    [Nonempty (Walk n d)] (hn : 0<n) {b : ℝ} (hb : b ≠ 0)
+    (c p e v q : ℝ) :
+    average (fun w : Walk n d => (literalWalkProduct b c p e v q w).coeff 1) =
+      b^n*((n:ℝ)*(c/b)) := by
+  simp_rw [literal_walk_normalization hb,Polynomial.coeff_C_mul,
+    normalized_walk_coeff_one]
+  rw [average_mul_left,average_add,average_const,average_mul_left,
+    actual_centered_mean_zero hn]
+  ring
+
+/-- Open-walk coefficient underlying the Euler-derivative correction
+in eq:ul-high-b2, before holomorphic contour transport. -/
+theorem literal_open_second_average {n : ℕ} [Nonempty (Walk n 1)]
+    (hn : 1<n) {b : ℝ} (hb : b ≠ 0) (c p e v q : ℝ) :
+    average (fun w : Walk n 1 => (literalWalkProduct b c p e v q w).coeff 2) =
+      b^n*((n:ℝ)*(e/b)+(q/b)/2*(((n:ℝ)^2-1)/6)+
+      ((n:ℝ)*((n:ℝ)-1)/2*(c/b)^2+(p/b)^2*(((n:ℝ)-1)*((n:ℝ)^2-1)/24))) := by
+  simp_rw [literal_walk_normalization hb,Polynomial.coeff_C_mul]
+  rw [average_mul_left,normalized_walk_coeff_two_average hn,
+    (open_walk_second_moments n hn).1,(open_walk_second_moments n hn).2]
+
+/-- Closed-walk coefficient underlying eq:ul-krein-C2, prior to
+summing the exponential series. -/
+theorem literal_closed_second_average {n : ℕ} [Nonempty (Walk n 0)]
+    (hn : 1<n) {b : ℝ} (hb : b ≠ 0) (c p e v q : ℝ) :
+    average (fun w : Walk n 0 => (literalWalkProduct b c p e v q w).coeff 2) =
+      b^n*((n:ℝ)*(e/b)+(q/b)/2*((n:ℝ)*(2*n-1)/12)+
+      ((n:ℝ)*((n:ℝ)-1)/2*(c/b)^2+(p/b)^2*((n:ℝ)*((n:ℝ)^2-(n:ℝ)+1)/24))) := by
+  simp_rw [literal_walk_normalization hb,Polynomial.coeff_C_mul]
+  rw [average_mul_left,normalized_walk_coeff_two_average hn,
+    (closed_walk_second_moments n hn).1,(closed_walk_second_moments n hn).2]
+
+/-- Empty closed walk has no positive-degree coefficient. -/
+theorem literal_empty_walk_coeff (b c p e v q : ℝ) (w : Walk 0 0) :
+    (literalWalkProduct b c p e v q w).coeff 1 = 0 ∧
+    (literalWalkProduct b c p e v q w).coeff 2 = 0 := by
+  simp [literalWalkProduct,Polynomial.coeff_one]
+
+/-- A single open step is centered exactly at its bond midpoint. -/
+theorem singleton_open_coordinate (w : Walk 1 1) (i : Fin 1) :
+    centeredCoordinate w i = 0 := by
+  have hi : increment w (0 : Fin 1) = 1 := by
+    simpa only [Fin.sum_univ_one] using increment_sum w
+  have h : i = 0 := Subsingleton.elim _ _
+  subst i
+  simp [centeredCoordinate,linearStatistic,bondWeight,Fin.sum_univ_one,hi]
+  <;> norm_num
+
+theorem literal_single_open_walk_coeff (b c p e v q : ℝ) (w : Walk 1 1) :
+    (literalWalkProduct b c p e v q w).coeff 1 = c ∧
+    (literalWalkProduct b c p e v q w).coeff 2 = e := by
+  simp [literalWalkProduct,singleton_open_coordinate,Fin.prod_univ_one,
+    Polynomial.coeff_monomial]
+
 end UniformLanczos.Theorem516ActualPairProducts20261206
 
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.bondWeight_reverse
@@ -328,3 +423,12 @@ end UniformLanczos.Theorem516ActualPairProducts20261206
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.normalized_product_coefficients
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.normalized_walk_coeff_two
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.normalized_walk_coeff_two_average
+
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.literal_walk_normalization
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.normalized_walk_coeff_one
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.literal_walk_first_average
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.literal_open_second_average
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.literal_closed_second_average
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.literal_empty_walk_coeff
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.singleton_open_coordinate
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.literal_single_open_walk_coeff
