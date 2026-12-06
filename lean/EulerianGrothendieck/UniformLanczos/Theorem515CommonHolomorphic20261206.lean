@@ -104,7 +104,7 @@ theorem finite_common_extension (N : ℕ) :
         ∀ x : ℝ, x ∈ Interior → f q (x:ℂ)=(canonicalF q x:ℂ) := by
   classical
   choose V f ho ha hreal using canonical_common_extension
-  let U : Set ℂ := ⋂ q ∈ range N,V q
+  let U : Set ℂ := ⋂ q ∈ Finset.range N,V q
   refine ⟨U,f,?_,?_,?_⟩
   · exact isOpen_biInter_finset (fun q _ => ho q)
   · intro x hx
