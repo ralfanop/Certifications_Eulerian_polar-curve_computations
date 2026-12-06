@@ -4,6 +4,7 @@ on:
     paths:
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516FrozenInverse20261205.lean'
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516DefectIdentity20261205.lean'
+      - 'lean/EulerianGrothendieck/scripts/m12_stage_lp_compat.py'
       - '.github/workflows/m12-theorem516-frozen-inverse-20261205.yml'
   workflow_dispatch:
 permissions:
@@ -53,7 +54,7 @@ jobs:
           fi
           python3 scripts/m12_stage_lp_compat.py
           lake exe cache get
-          lake build UniformLanczos.ActualResolventAssembly20261205 EulerianGrothendieck.JacobiGeneralContourComposition20261201
+          lake build UniformLanczos.ActualResolventAssembly20261205 EulerianGrothendieck.M12FrozenKernelPrerequisites20261206
           lake env lean UniformLanczos/Theorem516FrozenInverse20261205.lean 2>&1 | tee /tmp/m12-theorem516-frozen-inverse.log
           lake build UniformLanczos.Theorem516FrozenInverse20261205 UniformLanczos.ActualJetConvolution20261205
           lake env lean UniformLanczos/Theorem516DefectIdentity20261205.lean 2>&1 | tee -a /tmp/m12-theorem516-frozen-inverse.log
