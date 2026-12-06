@@ -2,6 +2,8 @@ import UniformLanczos.Theorem515CommonHolomorphic20261206
 import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
+set_option maxHeartbeats 2000000
+
 noncomputable section
 open Set Metric Finset
 open UniformLanczos.Theorem515CommonHolomorphic20261206
@@ -17,7 +19,9 @@ theorem ellipse_smooth_closed (r e : ℝ) :
     ContDiff ℝ ⊤ (ellipse r e) ∧ ellipse r e 0 = ellipse r e 1 := by
   constructor
   · unfold ellipse
-    fun_prop
+    have h₁ : ContDiff ℝ ⊤ (fun t : ℝ => (r+e)*Real.cos (2*Real.pi*t)) := by fun_prop
+    have h₂ : ContDiff ℝ ⊤ (fun t : ℝ => e*Real.sin (2*Real.pi*t)) := by fun_prop
+    exact (Complex.ofRealCLM.contDiff.comp h₁).add ((Complex.ofRealCLM.contDiff.comp h₂).mul contDiff_const)
   · simp [ellipse, Real.cos_two_pi, Real.sin_two_pi]
 
 /-- The ellipse is in an explicit thickening of the real spectral
@@ -57,7 +61,9 @@ theorem ellipse_avoids_band (r e : ℝ) (hr : 0≤r) (he : 0<e)
   intro h
   have hi := congrArg Complex.im h
   have hre := congrArg Complex.re h
-  simp [ellipse,Complex.mul_im,Complex.mul_re] at hi hre
+  simp only [ellipse,Complex.add_im,Complex.add_re,Complex.mul_im,Complex.mul_re,
+    Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,
+    zero_mul,mul_zero,one_mul,mul_one,add_zero,zero_add,sub_zero] at hi hre
   have hs : Real.sin (2*Real.pi*t)=0 := (mul_eq_zero.mp hi).resolve_left he.ne'
   have htrig := Real.sin_sq_add_cos_sq (2*Real.pi*t)
   rw [hs] at htrig
