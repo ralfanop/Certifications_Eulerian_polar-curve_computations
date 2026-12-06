@@ -45,6 +45,7 @@ theorem weighted_square {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
     · subst j
       simp_rw [increment_square]
       rw [average_const]
+      try simp only [if_true]
       ring
     · rw [actual_pair_moment hn h, if_neg h]
       dsimp [c]

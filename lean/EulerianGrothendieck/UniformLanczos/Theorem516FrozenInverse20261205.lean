@@ -38,7 +38,8 @@ theorem circle_den_at_real (a : ℝ) (z : ℂ) (t : ℝ) :
   rw [mode_at_real,mode_at_real]
   simp only [Int.cast_one,Int.cast_neg,one_mul,neg_mul]
   rw [show -((t:ℂ)*I) = ((-t:ℝ):ℂ)*I by push_cast; ring]
-  rw [Complex.exp_mul_I,Complex.exp_mul_I,Real.cos_neg,Real.sin_neg]
+  rw [Complex.exp_mul_I,Complex.exp_mul_I]
+  simp only [Complex.ofReal_neg, Complex.cos_neg, Complex.sin_neg, ← Complex.ofReal_cos]
   push_cast
   ring
 

@@ -74,32 +74,68 @@ theorem ellipse_avoids_band (r e : ℝ) (hr : 0≤r) (he : 0<e)
     · right; linarith
   rcases hc with hc|hc <;> rw [hc] at hre <;> nlinarith [hx.1,hx.2]
 
-/-- Compactness supplies a strict common positive spectral separation,
-uniform in the ellipse parameter and every spectral point. -/
+/-- Explicit strict common spectral separation. Scaling the real and
+imaginary coordinates back to the unit circle yields the lower bound
+e²/(2(r+e)); no compact minimizer or unbounded elaboration is needed. -/
 theorem ellipse_uniform_distance (r e : ℝ) (hr : 0≤r) (he : 0<e) :
     ∃ d : ℝ, 0<d ∧ ∀ t∈Set.Icc (0:ℝ) 1, ∀ x∈Set.Icc (-r) r,
       d≤‖ellipse r e t-(x:ℂ)‖ := by
-  let K := Set.Icc (0:ℝ) 1 ×ˢ Set.Icc (-r) r
-  let f : ℝ × ℝ → ℝ := fun p => ‖ellipse r e p.1-(p.2:ℂ)‖
-  have hK : IsCompact K := isCompact_Icc.prod isCompact_Icc
-  have hne : K.Nonempty := ⟨(0,0),⟨by norm_num,⟨by linarith,hr⟩⟩⟩
-  have hEllipse : Continuous (ellipse r e) := by
-    unfold ellipse
-    fun_prop
-  have hLeft : Continuous (fun p : ℝ × ℝ => ellipse r e p.1) :=
-    hEllipse.comp continuous_fst
-  have hRight : Continuous (fun p : ℝ × ℝ => (p.2:ℂ)) :=
-    Complex.continuous_ofReal.comp continuous_snd
-  have hf : Continuous f := (hLeft.sub hRight).norm
-  obtain ⟨p,hp,hmin⟩ := hK.exists_isMinOn hne hf.continuousOn
-  have hnep : ellipse r e p.1 ≠ (p.2 : ℂ) :=
-    ellipse_avoids_band r e hr he p.1 p.2 hp.2
-  have hpos : 0 < ‖ellipse r e p.1 - (p.2 : ℂ)‖ :=
-    norm_pos_iff.mpr (sub_ne_zero.mpr hnep)
-  refine ⟨‖ellipse r e p.1 - (p.2:ℂ)‖, hpos, ?_⟩
+  have hR : 0 < r+e := by linarith
+  let δ : ℝ := e/(2*(r+e))
+  have hδ : 0 < δ := by
+    dsimp [δ]
+    positivity
+  have hδle : δ ≤ 1/2 := by
+    dsimp [δ]
+    apply (div_le_iff₀ (by positivity : 0 < 2*(r+e))).2
+    linarith
+  have hδeq : (r+e)*δ = e/2 := by
+    dsimp [δ]
+    field_simp [ne_of_gt hR] <;> ring
+  refine ⟨e*δ, mul_pos he hδ, ?_⟩
   intro t ht x hx
-  have htp : (t,x) ∈ K := ⟨ht,hx⟩
-  exact hmin htp
+  by_contra! hn
+  let u := Real.cos (2*Real.pi*t)
+  let v := Real.sin (2*Real.pi*t)
+  let w := ellipse r e t-(x:ℂ)
+  change ‖w‖ < e*δ at hn
+  have hre : w.re = (r+e)*u-x := by
+    simp [w,ellipse,u,Complex.mul_re]
+  have him : w.im = e*v := by
+    simp [w,ellipse,v,Complex.mul_im]
+  have hreal : |(r+e)*u-x| ≤ ‖w‖ := by
+    rw [← hre]
+    exact Complex.abs_re_le_norm w
+  have himag : |e*v| ≤ ‖w‖ := by
+    rw [← him]
+    exact Complex.abs_im_le_norm w
+  have hxabs : |x| ≤ r := abs_le.mpr hx
+  have hu : (r+e)*|u| ≤ ‖w‖+r := by
+    calc
+      _ = |(r+e)*u| := by rw [abs_mul,abs_of_nonneg hR.le]
+      _ = |((r+e)*u-x)+x| := by congr 1; ring
+      _ ≤ |(r+e)*u-x|+|x| := abs_add_le _ _
+      _ ≤ _ := add_le_add hreal hxabs
+  have hud : (r+e)*|u| < (r+e)*(1-δ) := by
+    calc
+      _ ≤ ‖w‖+r := hu
+      _ < e*δ+r := by linarith
+      _ ≤ e/2+r := add_le_add_right (mul_le_mul_of_nonneg_left hδle he.le) _
+      _ = _ := by linarith [hδeq]
+  have hu' : |u| < 1-δ := (mul_lt_mul_left hR).mp hud
+  have hv' : |v| < δ := by
+    apply (mul_lt_mul_left he).mp
+    calc
+      e*|v| = |e*v| := by rw [abs_mul,abs_of_nonneg he.le]
+      _ ≤ ‖w‖ := himag
+      _ < _ := hn
+  have htrig : |v|^2+|u|^2 = 1 := by
+    rw [sq_abs,sq_abs]
+    exact Real.sin_sq_add_cos_sq (2*Real.pi*t)
+  have hs : |v|+|u| < 1 := by linarith
+  have hp : 0 < (1-(|v|+|u|))*(1+(|v|+|u|)) :=
+    mul_pos (sub_pos.mpr hs) (by positivity)
+  nlinarith [mul_nonneg (abs_nonneg v) (abs_nonneg u)]
 
 /-- Existence of one common smooth closed geometric contour for all
 finite canonical coefficients and a compact spectral band. Winding
