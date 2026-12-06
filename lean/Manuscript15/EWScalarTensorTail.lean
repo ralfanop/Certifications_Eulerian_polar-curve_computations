@@ -22,7 +22,8 @@ theorem odd_tail_even (D : ℝ → ℝ) (hc : Continuous D)
     have hd := (hP (-x)).comp x (hasDerivAt_id x).neg
     have he : D (-x)*(-1)=D x := by rw [hodd]; ring
     rw [he] at hd
-    simpa only [Function.comp_def, Pi.neg_apply, Pi.sub_apply, id_eq, sub_self] using hd.sub (hP x)
+    change HasDerivAt ((fun y : ℝ => P (-y)) - P) 0 x
+    simpa only [Function.comp_def, Pi.neg_apply, id_eq, sub_self] using hd.sub (hP x)
   intro x
   have he := is_const_of_deriv_eq_zero (fun y => (hD y).differentiableAt)
     (fun y => (hD y).deriv) x 0
@@ -58,7 +59,8 @@ theorem integrated_curvature_inequality (D F g : ℝ → ℝ) (b L : ℝ)
   have hH (x : ℝ) (hx : x ∈ Ici b) :
       HasDerivAt H (g x/F x-D x) x := by
     have hh := ((Real.hasDerivAt_log (hF x hx).ne').comp x (hder x hx)).sub (hP x)
-    simpa only [H,Function.comp_def,Pi.sub_apply,div_eq_mul_inv,mul_comm] using hh
+    change HasDerivAt ((fun y : ℝ => Real.log (F y)) - P) (g x/F x-D x) x
+    simpa only [Function.comp_def,div_eq_mul_inv,mul_comm] using hh
   have hPlim : Tendsto P atTop (𝓝 J) :=
     intervalIntegral_tendsto_integral_Ioi b hDi tendsto_id
   have hLog : Tendsto (fun x => Real.log (F x)) atTop (𝓝 (Real.log L)) :=
