@@ -199,7 +199,8 @@ theorem canonical_local_holomorphic (q : ℕ) {x : ℝ}
     rw [hs,κc_ofReal]
     exact Complex.ofReal_ne_zero.mpr (κ_two_pos _).ne'
   refine ⟨fun z => (jetC (S z) (q+1)).coeff q,
-    (complex_jet_analytic _ hu hv (q+1) q).comp' hS,?_⟩
+    AnalyticAt.comp' (g := fun s : ℂ => (jetC s (q+1)).coeff q) (f := S)
+      (complex_jet_analytic _ hu hv (q+1) q) hS,?_⟩
   filter_upwards [hreal] with y hy
   rw [hy,complex_jet_literal]
   unfold canonicalF
