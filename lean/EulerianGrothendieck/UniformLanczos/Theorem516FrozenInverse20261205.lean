@@ -1,11 +1,11 @@
 import UniformLanczos.ActualResolventAssembly20261205
-import EulerianGrothendieck.JacobiGeneralContourComposition20261201
+import EulerianGrothendieck.M12FrozenKernelPrerequisites20261206
 import Mathlib.Analysis.Fourier.AddCircle
 
 noncomputable section
 open Complex Set MeasureTheory AddCircle
 open scoped ENNReal
-open M12BilateralJacobi M12AnalyticResolvent M12JacobiPropagation
+open M12BilateralJacobi M12AnalyticResolvent
 open M12GeneralContourComposition M12GeneralContourJets
 open UniformLanczos.ActualFormalJacobiJets20261204
 open UniformLanczos.ActualLocalizedRemainder20261205
