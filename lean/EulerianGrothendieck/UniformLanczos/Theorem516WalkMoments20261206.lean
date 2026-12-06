@@ -62,9 +62,10 @@ theorem coordinate_squares_formula (n : ℕ) (d : ℝ) :
       rawPair (n:ℝ) d*((n:ℝ)*(4*(n:ℝ)^2-1)/12) -
       (d^2/(n:ℝ))*((n:ℝ)^2/2)+(n:ℝ)*d^2/4 := by
   unfold coordinateSquares coordinateSquare
-  simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.mul_sum,
-    bond_weight_square_sum,bond_weight_total,bond_weight_total_square,
-    Finset.sum_const,Finset.card_range,nsmul_eq_mul]
+  rw [Finset.sum_add_distrib,Finset.sum_sub_distrib,Finset.sum_add_distrib]
+  rw [← Finset.mul_sum,← Finset.mul_sum,← Finset.mul_sum]
+  rw [bond_weight_square_sum,bond_weight_total_square,bond_weight_total]
+  simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul]
   ring
 
 /-- Open central-bond walk, displacement one: the two exact
@@ -106,7 +107,7 @@ theorem closed_walk_second_moments (n : ℕ) (hn : 1<n) :
 displacement: the linear correction vanishes by the exact triangular
 weight sum. -/
 theorem centered_mean_zero (n : ℕ) (hn : 0<n) (d : ℝ) :
-    (∑ k ∈ range n, (d/(n:ℝ))*((k:ℝ)+1/2)-d/2) = 0 := by
+    (∑ k ∈ range n, ((d/(n:ℝ))*((k:ℝ)+1/2)-d/2)) = 0 := by
   rw [Finset.sum_sub_distrib,← Finset.mul_sum,bond_weight_total]
   simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul]
   have h : (n:ℝ)≠0 := by exact_mod_cast hn.ne'
