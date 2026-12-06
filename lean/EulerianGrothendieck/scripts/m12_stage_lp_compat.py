@@ -101,3 +101,9 @@ for field in ("ℂ", "ℝ"):
     assert u.count(old) == 1
     u = u.replace(old, "NormedSpace.exp_eq_tsum (𝕂 := " + field + ")")
 q.write_text(u)
+
+# Pinned Mathlib retains the snake_case interval integral finite-sum lemma.
+q = Path("EulerianGrothendieck/JacobiCauchyResolventCoefficients20261129.lean")
+u = q.read_text()
+assert u.count("intervalIntegral.integral_finsetSum") == 1
+q.write_text(u.replace("intervalIntegral.integral_finsetSum", "intervalIntegral.integral_finset_sum"))
