@@ -116,7 +116,7 @@ def main(key):
         final_gate(key)
     elif key=="walks":
         pinned()
-        check_modules(["Theorem516WalkMoments20261206","Theorem516ActualWalkAverages20261206"],key)
+        check_modules(["Theorem516WalkMoments20261206","Theorem516ActualWalkAverages20261206","Theorem516ActualBondMoments20261206"],key)
         final_gate(key)
     elif key=="krein":
         pinned()
