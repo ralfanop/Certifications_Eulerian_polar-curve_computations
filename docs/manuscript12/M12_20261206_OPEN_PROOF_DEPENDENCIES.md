@@ -39,3 +39,21 @@ Classical theorems are to be imported from Mathlib or existing certified reposit
 - .github/workflows/m12-theorem516-smooth-extensions-20261206.yml: 2 jobs, 15 reported candidate declarations.
 
 These workflows compile actual Lean sources and check the transitive axioms. No unchecked placeholder or assumed mathematical conclusion is accepted. The register itself has no certification status.
+
+## Continuation — 6 December
+
+Recovered original (byte-identical) modules and exact prior workflows:
+- #848: ActualComplexWeightedHilbert20261201.lean, 24 reports, blob d265d3a9c98057b21ed2bfb290735b889dbb6473.
+- #831: JacobiFrechetSummedIdentification20261130.lean, 10 reports, blob 6716aecdd4a30001f462bdba6ee727b8fde2d6c7.
+- #873: JacobiInfiniteJetContour20261201.lean, 30 reports, blob 5c612e5649b8dd7439a1faf44b33428ad26b6146.
+Historical green results must be revalidated on the integrated checkout. The original 4.35 operator workflows are retained; this does not eliminate the 4.24 compatibility dependency of the final audit.
+
+New proof candidates (not certificates):
+- Theorem516ProfileBounds20261206: 2 declarations, uniform global Taylor remainder and strict positive bounded-bond margins.
+- Theorem516FreudAssembly20261206: 8 declarations, exact matching on the inner interval, smoothness, oddness, compact support, positive leading slope, literal finite symbol and uniform strict monotonicity.
+- Theorem515CommonHolomorphic20261206: 3 declarations, disk-overlap identity using Mathlib identity theorem, common extension and finite-order common domain.
+- Theorem516MRSAnalytic20261206: 3 declarations, actual MRS holomorphic integral germ by compactness and dominated differentiation, real analyticity, leading coefficient and denominator.
+
+The existing two matrix workflows each gained two independent jobs. All 16 new declarations remain candidates pending exact-HEAD success.
+
+Remaining even if these candidates become green: uniform seminorm bounds of the exact finite Freud symbol (all derivative orders), actual spectral contour construction and deformation (including winding, integral identities and analyticity of actual unbounded formal insertion sums), Fourier/Cauchy response identification and exact residual/stability assembly, full final quantified theorem, explicit b1/b2 and walk-moment identities, proportional metric expansion and explicit C1/C2, complete semantic audit of the other manuscript sections. No assertion that all remaining mathematical proofs are deposited.
