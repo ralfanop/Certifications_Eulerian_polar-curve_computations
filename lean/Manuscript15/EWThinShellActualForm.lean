@@ -25,7 +25,7 @@ theorem actual_form_error (V : ℝ → ℝ) (hV : ∀ x, 0 ≤ V x)
     (hg : Integrable g)
     (hdom : ∀ x, V x*‖f x-f 0‖ ≤ g x) :
     ‖(∫ x, (V x:ℂ)*f x) - (M:ℂ)*f 0‖ ≤
-      (∫ x, g x)+|(∫ x,V x)-M|*B := by
+      (∫ x, g x)+|(∫ x,V x)-M| * B := by
   have hVc : AEStronglyMeasurable (fun x => (V x:ℂ)) volume :=
     Complex.continuous_ofReal.comp_aestronglyMeasurable hVi.aestronglyMeasurable
   have hI : Integrable (fun x => (V x:ℂ)*f x) := by
