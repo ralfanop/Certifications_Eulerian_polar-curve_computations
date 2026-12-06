@@ -7,6 +7,7 @@ on:
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516AnalyticProfiles20261205.lean'
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem515CommonHolomorphic20261206.lean'
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516MRSAnalytic20261206.lean'
+      - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516CommonContour20261206.lean'
       - '.github/workflows/m12-lemma515-canonical-analytic-parity-20261206.yml'
   workflow_dispatch:
 permissions:
@@ -29,6 +30,9 @@ jobs:
           - module: Theorem516MRSAnalytic20261206
             count: 3
             dependencies: UniformLanczos.Theorem515CommonHolomorphic20261206 UniformLanczos.Theorem516AnalyticProfiles20261205
+          - module: Theorem516CommonContour20261206
+            count: 5
+            dependencies: UniformLanczos.Theorem515CommonHolomorphic20261206
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
