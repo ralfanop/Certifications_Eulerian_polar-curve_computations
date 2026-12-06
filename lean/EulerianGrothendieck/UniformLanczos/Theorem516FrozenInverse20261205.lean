@@ -37,7 +37,7 @@ theorem circle_den_at_real (a : ℝ) (z : ℂ) (t : ℝ) :
   unfold circleDen
   rw [mode_at_real,mode_at_real]
   simp only [Int.cast_one,Int.cast_neg,one_mul,neg_mul]
-  rw [show -(t:ℂ)*I = ((-t:ℝ):ℂ)*I by push_cast; ring]
+  rw [show -((t:ℂ)*I) = ((-t:ℝ):ℂ)*I by push_cast; ring]
   rw [Complex.exp_mul_I,Complex.exp_mul_I,Real.cos_neg,Real.sin_neg]
   push_cast
   ring
@@ -106,6 +106,7 @@ theorem inverse_column_equation (a : ℝ) (ha : 0 ≤ a) (ha2 : a ≤ 1/2)
     dsimp [y]
     rw [inverse_column_coeff,fourierCoeff]
     simp only [neg_neg,smul_eq_mul]
+    rfl
   have hInt (i : ℤ) : Integrable (fun t : TCircle => fourier i t*f t) μ := by
     have hcont : Continuous (fun t : TCircle => fourier i t*f t) :=
       (fourier i).continuous.mul f.continuous
@@ -120,6 +121,9 @@ theorem inverse_column_equation (a : ℝ) (ha : 0 ≤ a) (ha2 : a ≤ 1/2)
         ContinuousMap.toLp (E:=ℂ) 2 haarAddCircle ℂ (fourier (-j)) by
           change (@fourierBasis (2*Real.pi) _) (-j) = fourierLp 2 (-j)
           exact congrFun coe_fourierBasis (-j)] at hh
+    change (@fourierBasis (2*Real.pi) _).repr
+      (ContinuousMap.toLp (E:=ℂ) 2 haarAddCircle ℂ (fourier (-j))) (-i) =
+        (lp.single 2 (-j) (1:ℂ) : H) (-i) at hh
     rw [fourierBasis_repr,fourierCoeff_toLp,fourierCoeff] at hh
     simp only [neg_neg,smul_eq_mul] at hh
     change (∫ t : TCircle, fourier i t*fourier (-j) t ∂μ) = _
@@ -136,8 +140,13 @@ theorem inverse_column_equation (a : ℝ) (ha : 0 ≤ a) (ha2 : a ≤ 1/2)
   rw [hcoef i,hcoef (i-1),hcoef (i+1),← integral_const_mul,
     ← integral_const_mul,← integral_const_mul]
   rw [← integral_add ((hInt (i-1)).const_mul _) ((hInt (i+1)).const_mul _)]
-  rw [← integral_sub ((hInt i).const_mul _)
-    (((hInt (i-1)).const_mul _).add ((hInt (i+1)).const_mul _))]
+  have hsub := integral_sub ((hInt i).const_mul z)
+    (((hInt (i-1)).const_mul (a:ℂ)).add ((hInt (i+1)).const_mul (a:ℂ)))
+  change (∫ t : TCircle, z*(fourier i t*f t) -
+    ((a:ℂ)*(fourier (i-1) t*f t)+(a:ℂ)*(fourier (i+1) t*f t)) ∂μ) =
+    (∫ t : TCircle, z*(fourier i t*f t) ∂μ) -
+    (∫ t : TCircle, (a:ℂ)*(fourier (i-1) t*f t)+(a:ℂ)*(fourier (i+1) t*f t) ∂μ) at hsub
+  rw [← hsub]
   rw [← hmono i]
   apply integral_congr_ae
   filter_upwards [] with t
@@ -188,7 +197,7 @@ theorem absolute_kernel_apply (T : Op) (x : H) (i : ℤ) :
     T x i = ∑' m : ℤ, entry T i m*x m := by
   rw [operator_apply_kernel T x i]
   let e : ℤ ≃ ℤ :=
-    ⟨fun m => i+m,fun m => m-i,by intro m; omega,by intro m; omega⟩
+    ⟨fun m => i+m,fun m => m-i,by intro m; change i+m-i=m; omega,by intro m; change i+(m-i)=m; omega⟩
   exact e.tsum_eq (fun m => entry T i m*x m)
 
 /-- Actual resolvent identity in the literal Fourier coordinates.

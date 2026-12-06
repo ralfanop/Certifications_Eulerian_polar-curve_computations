@@ -10,7 +10,12 @@ namespace UniformLanczos.Theorem516FreudSeminorm20261206
 theorem finite_freud_smooth (η χ : ContDiffBump (0:ℝ)) (hη : η.rOut<1/2)
     (n : ℕ) (h : ℝ) : ContDiff ℝ ∞ (finiteFreud η χ n h) := by
   induction n with
-  | zero => simpa [finiteFreud] using extension_smooth η χ hη 0
+  | zero =>
+    have he : finiteFreud η χ 0 h = extension η χ 0 := by
+      funext y
+      simp [finiteFreud]
+    rw [he]
+    exact extension_smooth η χ hη 0
   | succ n ih =>
     have he : finiteFreud η χ (n+1) h =
         fun x => finiteFreud η χ n h x + h^(n+1)*extension η χ (n+1) x := by
@@ -39,7 +44,12 @@ theorem finite_freud_derivative (η χ : ContDiffBump (0:ℝ)) (hη : η.rOut<1/
       iteratedDeriv p (extension η χ 0) x +
         ∑ k ∈ range n,h^(k+1)*iteratedDeriv p (extension η χ (k+1)) x := by
   induction n with
-  | zero => simp [finiteFreud]
+  | zero =>
+    have he : finiteFreud η χ 0 h = extension η χ 0 := by
+      funext y
+      simp [finiteFreud]
+    rw [he]
+    simp
   | succ n ih =>
     have he : finiteFreud η χ (n+1) h = finiteFreud η χ n h +
         (fun y => h^(n+1)*extension η χ (n+1) y) := by
@@ -94,12 +104,13 @@ theorem finite_freud_global_seminorm (η χ : ContDiffBump (0:ℝ)) (hη : η.rO
       change x∉Metric.closedBall (0:ℝ) R at hx
       rw [Metric.mem_closedBall,Real.dist_eq,sub_zero] at hx
       exact lt_of_not_ge hx
-    let U : Set ℝ := {y | R<|y|}
+    let U : Set ℝ := {y | R < |y|}
     have ho : IsOpen U := isOpen_lt continuous_const continuous_abs
     have he : EqOn (finiteFreud η χ n h) (fun _ : ℝ => (0:ℝ)) U := by
       intro y hy
       exact finite_freud_support η χ n h y (le_of_lt hy)
-    rw [he.iteratedDeriv_of_isOpen ho p hx']
+    have hxU : x ∈ U := hx'
+    rw [he.iteratedDeriv_of_isOpen ho p hxU]
     have hz : iteratedDeriv p (fun _ : ℝ => (0:ℝ)) x = 0 := by
       simpa only [zero_mul] using (iteratedDeriv_const_mul
         (f:=fun _ : ℝ => (1:ℝ)) (n:=p) (x:=x) contDiffAt_const (0:ℝ))

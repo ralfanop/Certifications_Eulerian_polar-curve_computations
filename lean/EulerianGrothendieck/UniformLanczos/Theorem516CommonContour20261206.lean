@@ -83,16 +83,23 @@ theorem ellipse_uniform_distance (r e : ℝ) (hr : 0≤r) (he : 0<e) :
   let f : ℝ × ℝ → ℝ := fun p => ‖ellipse r e p.1-(p.2:ℂ)‖
   have hK : IsCompact K := isCompact_Icc.prod isCompact_Icc
   have hne : K.Nonempty := ⟨(0,0),⟨by norm_num,⟨by linarith,hr⟩⟩⟩
-  have hf : Continuous f := (((ellipse_smooth_closed r e).1.continuous.comp continuous_fst).sub
-    (Complex.continuous_ofReal.comp continuous_snd)).norm
+  have hEllipse : Continuous (ellipse r e) := by
+    unfold ellipse
+    fun_prop
+  have hLeft : Continuous (fun p : ℝ × ℝ => ellipse r e p.1) :=
+    hEllipse.comp continuous_fst
+  have hRight : Continuous (fun p : ℝ × ℝ => (p.2:ℂ)) :=
+    Complex.continuous_ofReal.comp continuous_snd
+  have hf : Continuous f := (hLeft.sub hRight).norm
   obtain ⟨p,hp,hmin⟩ := hK.exists_isMinOn hne hf.continuousOn
   have hnep : ellipse r e p.1 ≠ (p.2 : ℂ) :=
     ellipse_avoids_band r e hr he p.1 p.2 hp.2
   have hpos : 0 < ‖ellipse r e p.1 - (p.2 : ℂ)‖ :=
     norm_pos_iff.mpr (sub_ne_zero.mpr hnep)
-  refine ⟨f p, hpos, ?_⟩
+  refine ⟨‖ellipse r e p.1 - (p.2:ℂ)‖, hpos, ?_⟩
   intro t ht x hx
-  exact hmin (show (t,x)∈K from ⟨ht,hx⟩)
+  have htp : (t,x) ∈ K := ⟨ht,hx⟩
+  exact hmin htp
 
 /-- Existence of one common smooth closed geometric contour for all
 finite canonical coefficients and a compact spectral band. Winding
