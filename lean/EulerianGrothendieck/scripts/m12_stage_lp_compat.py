@@ -109,7 +109,7 @@ assert u.count("intervalIntegral.integral_finsetSum") == 1
 q.write_text(u.replace("intervalIntegral.integral_finsetSum", "intervalIntegral.integral_finset_sum"))
 
 
-# Only five declarations of the already audited 4.35 operator chain
+# Only six declarations of the already audited 4.35 operator chain
 # enter the literal frozen inverse proof. Compile these exact source
 # slices in the pinned 4.24 environment, with their original names,
 # rather than pulling in unrelated high-derivative API dependencies.
@@ -131,6 +131,7 @@ parts = ["import EulerianGrothendieck.JacobiResolventWeights20261127\n"
          "open scoped Topology ENNReal\n"
          "open M12BilateralJacobi M12JacobiResolventWeights\n"]
 for ns, module, names in [
+    ("M12JacobiPropagation", "JacobiPropagation20261127", ["entry_norm_le"]),
     ("M12AnalyticResolvent", "JacobiAnalyticResolvent20261130", ["resolvent_inverse_equations"]),
     ("M12CauchyResolventCoefficients", "JacobiCauchyResolventCoefficients20261129", ["resolvent_perturbation"]),
     ("M12GeneralContourJets", "JacobiGeneralContourJets20261201", ["uniform_decay_rate", "uniform_resolvent_entry_decay"]),

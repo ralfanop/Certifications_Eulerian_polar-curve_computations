@@ -50,12 +50,12 @@ theorem action_bond_sum (K : Kernel) (u r : ℤ → ℝ) (L : ℕ → ℤ → �
   have hscaled : ∀ k ∈ s, Summable (fun m : ℤ => (c k:ℂ)*term K (L k) x i m) :=
     fun k hk => (hs k hk).mul_left _
   have hf : Summable (fun m : ℤ => ∑ k ∈ s,(c k:ℂ)*term K (L k) x i m) :=
-    summable_finset_sum _ hscaled
+    summable_finsetSum _ hscaled
   change (∑' m : ℤ,term K u x i m) =
     (∑' m : ℤ,term K r x i m)+
       ∑ k ∈ s,(c k:ℂ)*(∑' m : ℤ,term K (L k) x i m)
   calc
-    _ = ∑' m : ℤ,term K r x i m+∑ k ∈ s,(c k:ℂ)*term K (L k) x i m := by
+    _ = ∑' m : ℤ, (term K r x i m+∑ k ∈ s,(c k:ℂ)*term K (L k) x i m) := by
       apply tsum_congr
       intro m
       unfold term
@@ -75,7 +75,7 @@ theorem action_bond_sum (K : Kernel) (u r : ℤ → ℝ) (L : ℕ → ℤ → �
           intro k hk
           ring
     _ = (∑' m : ℤ,term K r x i m)+
-          ∑' m : ℤ,∑ k ∈ s,(c k:ℂ)*term K (L k) x i m :=
+          (∑' m : ℤ,∑ k ∈ s,(c k:ℂ)*term K (L k) x i m) :=
       hr.tsum_add hf
     _ = _ := by
       rw [Summable.tsum_finsetSum hscaled]
