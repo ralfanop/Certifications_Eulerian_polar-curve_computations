@@ -161,7 +161,7 @@ theorem exponential_spectrum_even (u : Bonds) (t : ℝ) :
   let U : Opˣ := ⟨S0,S0,S0_square,S0_square⟩
   have hu : IsUnit S0 := ⟨U,rfl⟩
   have hz : S0 * algebraMap ℂ Op z = algebraMap ℂ Op z * S0 :=
-    (Algebra.commutes z S0).eq.symm
+    (Algebra.commutes z S0).symm
   have hc : S0*(algebraMap ℂ Op z-E u t)*S0 =
       algebraMap ℂ Op z-E u (-t) := by
     rw [mul_sub,sub_mul,hz,mul_assoc,S0_square,mul_one,
