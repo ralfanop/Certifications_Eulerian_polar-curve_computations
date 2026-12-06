@@ -181,6 +181,7 @@ theorem actual_jet_coeff_real (s : ℝ) (N j : ℕ) :
     unfold derivativeJet
     simp [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C,Polynomial.map_X,hq,T]
   have h := congrArg (fun p : ℂ[X] => p.coeff j) he
+  change ((derivativeJet s N).map T).coeff j = (derivativeJet s N).coeff j at h
   rw [Polynomial.coeff_map] at h
   have hi := congrArg Complex.im h
   change (star ((derivativeJet s N).coeff j)).im = _ at hi
@@ -205,7 +206,7 @@ theorem canonical_local_holomorphic (q : ℕ) {x : ℝ}
   rw [hy,complex_jet_literal]
   unfold canonicalF
   apply Complex.ext
-  · simp
+  · rfl
   · simp [actual_jet_coeff_real]
 
 theorem canonical_real_analytic (q : ℕ) :
