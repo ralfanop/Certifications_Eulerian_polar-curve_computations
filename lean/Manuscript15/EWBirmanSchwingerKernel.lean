@@ -20,7 +20,6 @@ theorem exponential_tail_integral (c : ℝ) (hc : 0 < c) (y : ℝ) :
       apply tendsto_atTop.2
       intro b
       filter_upwards [eventually_ge_atTop (b+y)] with x hx
-      dsimp
       linarith
     exact hshift.const_mul_atTop hc
   have hexp : Tendsto (fun x => Real.exp (-c*(x-y))) atTop (𝓝 0) := by
