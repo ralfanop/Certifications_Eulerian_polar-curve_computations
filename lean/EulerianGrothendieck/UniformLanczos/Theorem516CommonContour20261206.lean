@@ -100,9 +100,13 @@ theorem ellipse_uniform_distance (r e : ℝ) (hr : 0≤r) (he : 0<e) :
   let w := ellipse r e t-(x:ℂ)
   change ‖w‖ < e*δ at hn
   have hre : w.re = (r+e)*u-x := by
-    simp [w,ellipse,u,Complex.mul_re]
+    simp only [w,ellipse,u,Complex.sub_re,Complex.add_re,Complex.mul_re,
+      Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,
+      zero_mul,mul_zero,one_mul,mul_one,add_zero,zero_add,sub_zero]
   have him : w.im = e*v := by
-    simp [w,ellipse,v,Complex.mul_im]
+    simp only [w,ellipse,v,Complex.sub_im,Complex.add_im,Complex.mul_im,
+      Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,
+      zero_mul,mul_zero,one_mul,mul_one,add_zero,zero_add,sub_zero]
   have hreal : |(r+e)*u-x| ≤ ‖w‖ := by
     rw [← hre]
     exact Complex.abs_re_le_norm w
@@ -120,7 +124,7 @@ theorem ellipse_uniform_distance (r e : ℝ) (hr : 0≤r) (he : 0<e) :
     calc
       _ ≤ ‖w‖+r := hu
       _ < e*δ+r := by linarith
-      _ ≤ e/2+r := add_le_add_right (mul_le_mul_of_nonneg_left hδle he.le) _
+      _ ≤ e/2+r := by linarith [mul_le_mul_of_nonneg_left hδle he.le]
       _ = _ := by linarith [hδeq]
   have hu' : |u| < 1-δ := (mul_lt_mul_left hR).mp hud
   have hv' : |v| < δ := by

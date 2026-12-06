@@ -115,8 +115,8 @@ private theorem pairSum_identity {n : ℕ} (x : Fin n → ℝ) :
       _ = ∑ i : Fin n, ∑ j : Fin n, x i*x j := by
         rw [pow_two, Finset.sum_mul]
         simp_rw [Finset.mul_sum]
-      _ = ∑ i : Fin n, ∑ j : Fin n, (if i = j then x i^2 else 0) +
-          (if i < j then x i*x j else 0) + (if j < i then x j*x i else 0) := by
+      _ = ∑ i : Fin n, ∑ j : Fin n, ((if i = j then x i^2 else 0) +
+          (if i < j then x i*x j else 0) + (if j < i then x j*x i else 0)) := by
         apply Finset.sum_congr rfl
         intro i _
         apply Finset.sum_congr rfl
@@ -178,7 +178,6 @@ theorem affine_pair_sum {n : ℕ} (x : Fin n → ℝ) (c p : ℝ) :
   dsimp only at h1
   rw [hsum, hsq] at h1
   have h2 := congrArg (fun y : ℝ => p^2*y) (pairSum_identity x)
-  dsimp only at h2
   nlinarith only [h1,h2]
 
 theorem actual_affine_pair_average {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
