@@ -7,6 +7,8 @@ on:
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516AnalyticProfiles20261205.lean'
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516SmoothProfiles20261206.lean'
       - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516SmoothFreud20261206.lean'
+      - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516ProfileBounds20261206.lean'
+      - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516FreudAssembly20261206.lean'
       - '.github/workflows/m12-theorem516-smooth-extensions-20261206.yml'
   workflow_dispatch:
 permissions:
@@ -23,6 +25,12 @@ jobs:
           - module: Theorem516SmoothFreud20261206
             count: 7
             dependencies: UniformLanczos.Theorem515CanonicalParity20261206 UniformLanczos.Theorem515HolomorphicCoefficients20261206 UniformLanczos.Theorem516SmoothProfiles20261206
+          - module: Theorem516ProfileBounds20261206
+            count: 2
+            dependencies: UniformLanczos.Theorem516SmoothProfiles20261206 UniformLanczos.Theorem516BondTaylor20261205
+          - module: Theorem516FreudAssembly20261206
+            count: 8
+            dependencies: UniformLanczos.Theorem516SmoothFreud20261206
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
