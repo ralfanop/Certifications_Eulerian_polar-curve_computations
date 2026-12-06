@@ -8,13 +8,13 @@ namespace Manuscript15.EWRadialTraceIntegral
 -- p and q are the first and second proper-distance derivatives of R.
 theorem radial_second_mass (p q : ℝ → ℝ)
     (hp : ∀ x, HasDerivAt p (q x) x) (hq : ∀ x, 0 ≤ q x)
-    (h0 : p 0=0) (h∞ : Tendsto p atTop (𝓝 1)) :
+    (h0 : p 0=0) (hLim : Tendsto p atTop (𝓝 1)) :
     IntegrableOn q (Ioi (0:ℝ)) ∧ (∫ x in Ioi (0:ℝ), q x)=1 := by
   have hi := integrableOn_Ioi_deriv_of_nonneg'
-    (a := (0:ℝ)) (fun x _ => hp x) (fun x _ => hq x) h∞
+    (a := (0:ℝ)) (fun x _ => hp x) (fun x _ => hq x) hLim
   refine ⟨hi,?_⟩
   have he := integral_Ioi_of_hasDerivAt_of_tendsto'
-    (a := (0:ℝ)) (fun x _ => hp x) hi h∞
+    (a := (0:ℝ)) (fun x _ => hp x) hi hLim
   simpa [h0] using he
 
 theorem radial_potential_integrable (a : ℝ) (ha : 0 < a) (R q : ℝ → ℝ)
@@ -38,7 +38,7 @@ theorem radial_potential_trace_identity (a : ℝ) (ha : 0 < a)
     (hRp : ∀ x, HasDerivAt R (p x) x)
     (hpq : ∀ x, HasDerivAt p (q x) x)
     (hqc : Continuous q) (hq : ∀ x, 0 ≤ q x)
-    (hp0 : p 0=0) (hp∞ : Tendsto p atTop (𝓝 1))
+    (hp0 : p 0=0) (hpLim : Tendsto p atTop (𝓝 1))
     (hp01 : ∀ x ≥ 0, 0 ≤ p x ∧ p x ≤ 1)
     (hInv : Tendsto (fun x => (R x)⁻¹) atTop (𝓝 0)) :
     IntegrableOn (fun x => (p x/R x)^2) (Ioi (0:ℝ)) ∧
@@ -49,7 +49,7 @@ theorem radial_potential_trace_identity (a : ℝ) (ha : 0 < a)
     (fun x => (hRp x).continuousAt)
   have hpc : Continuous p := continuous_iff_continuousAt.mpr
     (fun x => (hpq x).continuousAt)
-  have hmass := radial_second_mass p q hpq hq hp0 hp∞
+  have hmass := radial_second_mass p q hpq hq hp0 hpLim
   have hV := radial_potential_integrable a ha R q hR hq hRc hqc hmass.1
   have hder (x : ℝ) : HasDerivAt (fun y => -(R y)⁻¹) (p x/(R x)^2) x := by
     have hd := ((hRp x).inv (hpos x).ne').neg
@@ -72,7 +72,7 @@ theorem radial_potential_trace_identity (a : ℝ) (ha : 0 < a)
     have hd := (hpq x).div (hRp x) (hpos x).ne'
     convert hd using 1 <;> field_simp [(hpos x).ne'] <;> ring
   have hlim : Tendsto (fun x => p x/R x) atTop (𝓝 0) := by
-    simpa [div_eq_mul_inv] using hp∞.mul hInv
+    simpa [div_eq_mul_inv] using hpLim.mul hInv
   have hdint : IntegrableOn (fun x => q x/R x-(p x/R x)^2) (Ioi (0:ℝ)) :=
     hV.sub hsq
   have h := integral_Ioi_of_hasDerivAt_of_tendsto'
