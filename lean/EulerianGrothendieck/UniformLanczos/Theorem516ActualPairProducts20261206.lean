@@ -37,8 +37,11 @@ theorem bondWeight_reverse {n : ℕ} (k i : Fin n) :
 
 theorem total_bond_weight {n : ℕ} (i : Fin n) :
     (∑ k, bondWeight k i) = ((reverseIndex n i).val:ℝ)+1/2 := by
-  simp_rw [bondWeight_reverse]
   calc
+    _ = ∑ k : Fin n, bondWeight (reverseIndex n i) (reverseIndex n k) := by
+      apply Finset.sum_congr rfl
+      intro k _
+      exact bondWeight_reverse k i
     _ = ∑ k : Fin n, bondWeight (reverseIndex n i) k :=
       Fintype.sum_equiv (reverseIndex n) _ _ (fun _ => rfl)
     _ = _ := bondWeight_sum (reverseIndex n i)
@@ -49,9 +52,9 @@ def totalWeight {n : ℕ} (i : Fin n) : ℝ :=
 theorem totalWeight_sum (n : ℕ) :
     (∑ i : Fin n, totalWeight i) = (n:ℝ)^2/2 := by
   calc
-    _ = ∑ i : Fin n, (i.val:ℝ)+1/2 :=
+    _ = ∑ i : Fin n, ((i.val:ℝ)+1/2) :=
       Fintype.sum_equiv (reverseIndex n) _ _ (fun _ => rfl)
-    _ = ∑ k ∈ range n, (k:ℝ)+1/2 :=
+    _ = ∑ k ∈ range n, ((k:ℝ)+1/2) :=
       Fin.sum_univ_eq_sum_range (fun k : ℕ => (k:ℝ)+1/2) n
     _ = _ := bond_weight_total n
 
@@ -91,20 +94,20 @@ private theorem pairSum_identity {n : ℕ} (x : Fin n → ℝ) :
     2*pairSum x = (∑ i, x i)^2 - ∑ i, x i^2 := by
   classical
   have hsplit (i j : Fin n) :
-      x i*x j = (if i=j then x i^2 else 0) +
-        (if i<j then x i*x j else 0) + (if j<i then x j*x i else 0) := by
+      x i*x j = (if i = j then x i^2 else 0) +
+        (if i < j then x i*x j else 0) + (if j < i then x j*x i else 0) := by
     rcases lt_trichotomy i j with h|h|h
     · simp [h, ne_of_lt h, not_lt_of_ge h.le]
     · subst j
       simp [pow_two]
     · simp [h, ne_of_gt h, not_lt_of_ge h.le, mul_comm]
   have hdiag :
-      (∑ i : Fin n, ∑ j : Fin n, if i=j then x i^2 else 0) = ∑ i, x i^2 := by
+      (∑ i : Fin n, ∑ j : Fin n, if i = j then x i^2 else 0) = ∑ i, x i^2 := by
     apply Finset.sum_congr rfl
     intro i _
     simp
   have hsym :
-      (∑ i : Fin n, ∑ j : Fin n, if j<i then x j*x i else 0) = pairSum x := by
+      (∑ i : Fin n, ∑ j : Fin n, if j < i then x j*x i else 0) = pairSum x := by
     unfold pairSum
     rw [Finset.sum_comm]
   have h : (∑ i, x i)^2 = (∑ i, x i^2) + pairSum x + pairSum x := by
@@ -112,8 +115,8 @@ private theorem pairSum_identity {n : ℕ} (x : Fin n → ℝ) :
       _ = ∑ i : Fin n, ∑ j : Fin n, x i*x j := by
         rw [pow_two, Finset.sum_mul]
         simp_rw [Finset.mul_sum]
-      _ = ∑ i : Fin n, ∑ j : Fin n, (if i=j then x i^2 else 0) +
-          (if i<j then x i*x j else 0) + (if j<i then x j*x i else 0) := by
+      _ = ∑ i : Fin n, ∑ j : Fin n, (if i = j then x i^2 else 0) +
+          (if i < j then x i*x j else 0) + (if j < i then x j*x i else 0) := by
         apply Finset.sum_congr rfl
         intro i _
         apply Finset.sum_congr rfl
@@ -158,13 +161,13 @@ theorem affine_pair_sum {n : ℕ} (x : Fin n → ℝ) (c p : ℝ) :
     pairSum (fun i => c+p*x i) =
       (n:ℝ)*((n:ℝ)-1)/2*c^2 +
         ((n:ℝ)-1)*c*p*(∑ i, x i) + p^2*pairSum x := by
-  have hsum : (∑ i, c+p*x i) = (n:ℝ)*c + p*(∑ i, x i) := by
+  have hsum : (∑ i : Fin n, (c+p*x i)) = (n:ℝ)*c + p*(∑ i, x i) := by
     rw [Finset.sum_add_distrib, ← Finset.mul_sum]
     simp [nsmul_eq_mul]
   have hsq : (∑ i, (c+p*x i)^2) =
       (n:ℝ)*c^2 + (2*c*p)*(∑ i, x i) + p^2*(∑ i, x i^2) := by
     calc
-      _ = ∑ i : Fin n, c^2+(2*c*p)*x i+p^2*x i^2 := by
+      _ = ∑ i : Fin n, (c^2+(2*c*p)*x i+p^2*x i^2) := by
         apply Finset.sum_congr rfl
         intro i _
         ring
@@ -191,8 +194,8 @@ theorem actual_affine_pair_average {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
 The constants c and p encode the shift of the profile. -/
 theorem actual_second_insertion_average {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
     (hn : 1<n) (c p q : ℝ) :
-    average (fun w : Walk n d => ∑ i, c+p*centeredCoordinate w i+
-      q/2*centeredCoordinate w i^2) =
+    average (fun w : Walk n d => ∑ i : Fin n, (c+p*centeredCoordinate w i+
+      q/2*centeredCoordinate w i^2)) =
       (n:ℝ)*c + q/2*coordinateSquares n d := by
   rw [average_sum]
   simp_rw [average_add, average_mul_left, average_const]
@@ -208,12 +211,12 @@ theorem actual_second_insertion_average {n : ℕ} {d : ℝ} [Nonempty (Walk n d)
 /-- Literal one- and two-insertion sums of the quadratic bond jets. -/
 def secondInsertion {n : ℕ} {d : ℝ}
     (b c1 p c2 p1 p2 : ℝ) (w : Walk n d) : ℝ :=
-  b^(n-1)*(∑ i, c2+p1*centeredCoordinate w i+p2/2*centeredCoordinate w i^2) +
+  b^(n-1)*(∑ i : Fin n, (c2+p1*centeredCoordinate w i+p2/2*centeredCoordinate w i^2)) +
     b^(n-2)*pairSum (fun i => c1+p*centeredCoordinate w i)
 
 theorem actual_second_insertion {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
     (hn : 1<n) (b c1 p c2 p1 p2 : ℝ) :
-    average (secondInsertion (d := d) b c1 p c2 p1 p2) =
+    average (secondInsertion (n := n) (d := d) b c1 p c2 p1 p2) =
       b^(n-1)*((n:ℝ)*c2+p2/2*coordinateSquares n d) +
       b^(n-2)*((n:ℝ)*((n:ℝ)-1)/2*c1^2+p^2*pairProducts n d) := by
   unfold secondInsertion
@@ -222,7 +225,7 @@ theorem actual_second_insertion {n : ℕ} {d : ℝ} [Nonempty (Walk n d)]
 
 theorem open_second_insertion {n : ℕ} [Nonempty (Walk n 1)] (hn : 1<n)
     (b c1 p c2 p1 p2 : ℝ) :
-    average (secondInsertion (d := 1) b c1 p c2 p1 p2) =
+    average (secondInsertion (n := n) (d := 1) b c1 p c2 p1 p2) =
       b^(n-1)*((n:ℝ)*c2+p2/2*(((n:ℝ)^2-1)/6)) +
       b^(n-2)*((n:ℝ)*((n:ℝ)-1)/2*c1^2+p^2*(((n:ℝ)-1)*((n:ℝ)^2-1)/24)) := by
   rw [actual_second_insertion hn, (open_walk_second_moments n hn).1,
@@ -230,7 +233,7 @@ theorem open_second_insertion {n : ℕ} [Nonempty (Walk n 1)] (hn : 1<n)
 
 theorem closed_second_insertion {n : ℕ} [Nonempty (Walk n 0)] (hn : 1<n)
     (b c1 p c2 p1 p2 : ℝ) :
-    average (secondInsertion (d := 0) b c1 p c2 p1 p2) =
+    average (secondInsertion (n := n) (d := 0) b c1 p c2 p1 p2) =
       b^(n-1)*((n:ℝ)*c2+p2/2*((n:ℝ)*(2*n-1)/12)) +
       b^(n-2)*((n:ℝ)*((n:ℝ)-1)/2*c1^2+p^2*((n:ℝ)*((n:ℝ)^2-(n:ℝ)+1)/24)) := by
   rw [actual_second_insertion hn, (closed_walk_second_moments n hn).1,

@@ -18,7 +18,7 @@ python - <<'PY'
 from pathlib import Path
 import re
 t=Path('/tmp/m12-krein-exponential.log').read_text()
-names=["E_zero","E_add","E_inverse","E_selfAdjoint","parity_E","symmetry_zero","symmetry_involution","symmetry_krein_selfAdjoint","symmetry_conjugation","metric_eq","metric_inverse","E_injective","metric_pair","metric_strict_positive","symmetry_product","transvection_square","transvection_composition"]
+names=["E_zero","E_add","E_inverse","E_selfAdjoint","parity_E","symmetry_zero","symmetry_involution","symmetry_krein_selfAdjoint","symmetry_conjugation","metric_eq","metric_inverse","E_injective","metric_pair","metric_strict_positive","symmetry_product","transvection_square","transvection_composition","exponential_parity_conjugate","exponential_spectrum_even","exponential_diagonal_even","metric_diagonal_positive_time"]
 count=0
 for name in names:
     full="'M12KreinExponential."+name+"'"
@@ -27,6 +27,6 @@ for name in names:
     for a in found:
         assert {x.strip() for x in a.split(',') if x.strip()} <= {'propext','Quot.sound','Classical.choice'},(full,a)
     count+=1
-assert count==17
+assert count==21
 print("SUCCESS M12 KREIN EXPONENTIAL AUDIT",count)
 PY
