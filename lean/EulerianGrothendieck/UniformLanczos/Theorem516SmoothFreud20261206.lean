@@ -8,6 +8,7 @@ open Set Finset Metric Filter MeasureTheory
 open scoped Topology ContDiff
 open EulerianBridge.Saddle
 open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
+open UniformLanczos.Theorem516AnalyticProfiles20261205
 open UniformLanczos.Theorem515CanonicalParity20261206
 open UniformLanczos.Theorem515HolomorphicCoefficients20261206
 namespace UniformLanczos.Theorem516SmoothFreud20261206
@@ -28,6 +29,7 @@ theorem cutoff_canonical_smooth (q : ℕ) (η : ContDiffBump (0:ℝ))
       exact hη.trans_le h
     have he : (fun y : ℝ => (0:ℝ)) =ᶠ[𝓝 x] fun y => η y*canonicalF q y := by
       filter_upwards [(isOpen_lt continuous_const (continuous_id.dist continuous_const)).mem_nhds hx'] with y hy
+      change η.rOut < dist y (0:ℝ) at hy
       rw [η.zero_of_le_dist (le_of_lt hy),zero_mul]
     exact contDiffAt_const.congr_of_eventuallyEq he.symm
 
@@ -52,6 +54,7 @@ theorem slope_positive (η : ContDiffBump (0:ℝ)) (hη : η.rOut<1/2) (x : ℝ)
     0<slope η x := by
   by_cases hx : x ∈ Set.Ioo (-(1/2):ℝ) (1/2)
   · have hp : 0<deriv UniformLanczos.Ip x := by
+      change 0 < deriv EulerianBridge.Saddle.UL.Ip x
       rw [(hasDerivAt_Ip hx).deriv]
       exact inv_pos.mpr (κ_two_pos _)
     have h0 : 0≤η x := η.nonneg
@@ -71,13 +74,14 @@ theorem slope_smooth (η : ContDiffBump (0:ℝ)) (hη : η.rOut<1/2) :
   intro x
   by_cases hx : x ∈ Set.Ioo (-(1/2):ℝ) (1/2)
   · unfold slope
-    exact (η.contDiffAt.mul ((actual_saddle_analytic.deriv x hx).contDiffAt)).add
+    exact (η.contDiffAt.mul ((AnalyticOnNhd.deriv actual_saddle_analytic x hx).contDiffAt)).add
       (contDiffAt_const.sub η.contDiffAt)
   · have hx' : η.rOut < dist x (0:ℝ) := by
       rw [Real.dist_eq,sub_zero]
       exact hη.trans_le (not_lt.mp (fun h : |x| < 1/2 => hx (abs_lt.mp h)))
     have he : (fun _ : ℝ => (1:ℝ)) =ᶠ[𝓝 x] slope η := by
       filter_upwards [(isOpen_lt continuous_const (continuous_id.dist continuous_const)).mem_nhds hx'] with y hy
+      change η.rOut < dist y (0:ℝ) at hy
       simp [slope,η.zero_of_le_dist (le_of_lt hy)]
     exact contDiffAt_const.congr_of_eventuallyEq he.symm
 
