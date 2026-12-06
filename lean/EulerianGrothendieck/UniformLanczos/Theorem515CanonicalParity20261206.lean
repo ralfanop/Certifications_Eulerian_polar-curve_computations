@@ -40,8 +40,7 @@ theorem canonical_coeff_odd (q : ℕ) {x : ℝ}
     have he : p.eval ((M:ℝ)⁻¹) = B+A := by
       unfold p
       rw [profile_eval]
-      simp only [add_mul,Finset.sum_add_distrib]
-      rfl
+      simp only [add_mul,Finset.sum_add_distrib] <;> rfl
     rw [he,show B+A= -((-deriv (φM M) x-B)+(deriv (φM M) x-A)) by ring,abs_neg]
     calc
       _ ≤ |-deriv (φM M) x-B|+|deriv (φM M) x-A| := abs_add_le _ _
