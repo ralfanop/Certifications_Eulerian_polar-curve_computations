@@ -27,8 +27,8 @@ theorem radius_jet_unique (R S V W : ℝ → ℝ)
     · simpa using h0
     rcases n with _ | n
     · simpa using h1
-    have hn : n.succ.succ=n+2 := by omega
-    rw [hn,radius_jet_recurrence R V hR hV hodeR n,
+    change iteratedDeriv (n+2) R 0=iteratedDeriv (n+2) S 0
+    rw [radius_jet_recurrence R V hR hV hodeR n,
       radius_jet_recurrence S W hS hW hodeS n]
     apply Finset.sum_congr rfl
     intro i hi
