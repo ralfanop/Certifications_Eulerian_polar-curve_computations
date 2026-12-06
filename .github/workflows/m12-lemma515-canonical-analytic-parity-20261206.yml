@@ -1,0 +1,72 @@
+name: M12 Lemma 5.15 canonical holomorphic coefficients and oddness
+on:
+  pull_request:
+    paths:
+      - 'lean/EulerianGrothendieck/UniformLanczos/Theorem515CanonicalParity20261206.lean'
+      - 'lean/EulerianGrothendieck/UniformLanczos/Theorem515HolomorphicCoefficients20261206.lean'
+      - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516AnalyticProfiles20261205.lean'
+      - '.github/workflows/m12-lemma515-canonical-analytic-parity-20261206.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: Theorem515CanonicalParity20261206
+            count: 3
+            dependencies: UniformLanczos.ActualLogCoefficientExtraction20261204 UniformLanczos.ActualCanonicalTruncation20261204
+          - module: Theorem515HolomorphicCoefficients20261206
+            count: 5
+            dependencies: UniformLanczos.Theorem516AnalyticProfiles20261205 UniformLanczos.ActualCanonicalTruncation20261204
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact HEAD and pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          echo "AUDITED_SHA=$(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile exact mathematical declarations and audit
+        working-directory: lean/EulerianGrothendieck
+        env:
+          MODULE: ${{ matrix.module }}
+          COUNT: ${{ matrix.count }}
+          DEPENDENCIES: ${{ matrix.dependencies }}
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.24.0'
+          lake exe cache get
+          lake build $DEPENDENCIES
+          lake env lean "UniformLanczos/$MODULE.lean" 2>&1 | tee /tmp/m12-lemma515.log
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          src=Path('UniformLanczos/'+os.environ['MODULE']+'.lean').read_text()
+          log=Path('/tmp/m12-lemma515.log').read_text()
+          assert not re.search(r'^\s*(axiom|opaque)\b|\b(sorry|admit|native_decide)\b',src,re.M)
+          assert 'sorryAx' not in log and 'Lean.ofReduceBool' not in log
+          assert not re.search(r'\.lean:\d+:\d+: error',log)
+          names=re.findall(r'^#print axioms (\S+)$',src,re.M)
+          assert len(names)==int(os.environ['COUNT']) and len(set(names))==len(names)
+          for name in names:
+              m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",log)
+              if m:
+                  assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},name
+              else:
+                  assert "'"+name+"' does not depend on any axioms" in log,name
+              print('AXIOM AUDIT SUCCESS',name)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-lemma515-${{ matrix.module }}
+          path: /tmp/m12-lemma515.log
