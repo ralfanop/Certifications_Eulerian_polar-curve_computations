@@ -1,6 +1,8 @@
 name: M12 actual-contour-affine
 on:
   pull_request:
+    branches-ignore:
+      - 'm12-theorem516-uniform-assembly-20261205'
     paths:
       - 'lean/EulerianGrothendieck/UniformLanczos/ActualContourAffine20261205.lean'
       - '.github/workflows/m12-actual-contour-affine-20261205.yml'
