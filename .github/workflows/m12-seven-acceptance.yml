@@ -40,122 +40,6 @@ jobs:
             m12-seven-logs/
             /tmp/m12-*.log
           if-no-files-found: warn
-  recurrence_contour:
-    name: M12-516-CONTOUR
-    runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    env:
-      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.M12_HEAD }}
-          fetch-depth: 0
-      - name: Install pinned Lean toolchains
-        run: |
-          set -euo pipefail
-          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
-          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
-          sh /tmp/elan-init.sh -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Exact-head thematic acceptance
-        run: python3 scripts/m12_seven_ci/audit.py recurrence-contour
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: M12-516-CONTOUR-audit
-          path: |
-            m12-seven-logs/
-            /tmp/m12-*.log
-          if-no-files-found: warn
-  recurrence_profiles:
-    name: M12-516-PROFILES
-    runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    env:
-      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.M12_HEAD }}
-          fetch-depth: 0
-      - name: Install pinned Lean toolchains
-        run: |
-          set -euo pipefail
-          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
-          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
-          sh /tmp/elan-init.sh -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Exact-head thematic acceptance
-        run: python3 scripts/m12_seven_ci/audit.py recurrence-profiles
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: M12-516-PROFILES-audit
-          path: |
-            m12-seven-logs/
-            /tmp/m12-*.log
-          if-no-files-found: warn
-  recurrence_stability:
-    name: M12-516-RESIDUAL-STABILITY
-    runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    env:
-      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.M12_HEAD }}
-          fetch-depth: 0
-      - name: Install pinned Lean toolchains
-        run: |
-          set -euo pipefail
-          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
-          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
-          sh /tmp/elan-init.sh -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Exact-head thematic acceptance
-        run: python3 scripts/m12_seven_ci/audit.py recurrence-stability
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: M12-516-RESIDUAL-STABILITY-audit
-          path: |
-            m12-seven-logs/
-            /tmp/m12-*.log
-          if-no-files-found: warn
-  recurrence:
-    name: M12-RECURRENCE-516
-    runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    env:
-      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.M12_HEAD }}
-          fetch-depth: 0
-      - name: Install pinned Lean toolchains
-        run: |
-          set -euo pipefail
-          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
-          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
-          sh /tmp/elan-init.sh -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Exact-head thematic acceptance
-        run: python3 scripts/m12_seven_ci/audit.py recurrence-final
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: M12-RECURRENCE-516-audit
-          path: |
-            m12-seven-logs/
-            /tmp/m12-*.log
-          if-no-files-found: warn
   walks:
     name: M12-WALKS-EXPLICIT-COEFFICIENTS
     runs-on: ubuntu-24.04
@@ -267,14 +151,14 @@ jobs:
           if-no-files-found: warn
   acceptance:
     name: M12-FINAL-ACCEPTANCE
-    needs: [saddlepoint, recurrence_contour, recurrence_profiles, recurrence_stability, recurrence, walks, krein, metric, arb]
+    needs: [saddlepoint, walks, krein, metric, arb]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
       M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
       GH_TOKEN: ${{ github.token }}
-      M12_DEPENDENCIES_OK: ${{ needs.saddlepoint.result == 'success' && needs.recurrence_contour.result == 'success' && needs.recurrence_profiles.result == 'success' && needs.recurrence_stability.result == 'success' && needs.recurrence.result == 'success' && needs.walks.result == 'success' && needs.krein.result == 'success' && needs.metric.result == 'success' && needs.arb.result == 'success' }}
+      M12_DEPENDENCIES_OK: ${{ needs.saddlepoint.result == 'success' && needs.walks.result == 'success' && needs.krein.result == 'success' && needs.metric.result == 'success' && needs.arb.result == 'success' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -287,6 +171,45 @@ jobs:
           curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Require all four independent recurrence workflows at the exact HEAD
+        if: env.M12_DEPENDENCIES_OK == 'true'
+        env:
+          M12_EVENT: ${{ github.event_name }}
+          M12_PR: ${{ github.event.pull_request.number }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, time
+          repo = os.environ["GITHUB_REPOSITORY"]
+          sha = os.environ["M12_HEAD"]
+          event = os.environ["M12_EVENT"]
+          pr = os.environ.get("M12_PR", "")
+          files = ["m12-516-contour.yml", "m12-516-profiles.yml",
+                   "m12-516-residual-stability.yml", "m12-516-final.yml"]
+          deadline = time.monotonic() + 90 * 60
+          while True:
+              pending = []
+              for file in files:
+                  endpoint = f"repos/{repo}/actions/workflows/{file}/runs?head_sha={sha}&event={event}&per_page=100"
+                  runs = json.loads(subprocess.check_output(["gh", "api", endpoint]))["workflow_runs"]
+                  exact = [r for r in runs if r["head_sha"] == sha and
+                           (not pr or any(str(p["number"]) == pr for p in r["pull_requests"]))]
+                  if not exact:
+                      pending.append(file)
+                      continue
+                  latest = max(exact, key=lambda r: (r["run_number"], r["run_attempt"]))
+                  if latest["status"] != "completed":
+                      pending.append(file)
+                      continue
+                  if latest["conclusion"] != "success":
+                      raise SystemExit(f"Independent acceptance failed: {file} run {latest['id']}: {latest['conclusion']}")
+                  print("EXACT HEAD SUCCESS", file, latest["id"], flush=True)
+              if not pending:
+                  break
+              if time.monotonic() >= deadline:
+                  raise SystemExit("Missing successful independent runs: " + ", ".join(pending))
+              print("Pending independent runs:", ", ".join(pending), flush=True)
+              time.sleep(30)
+          PY
       - name: Exact-head thematic acceptance
         run: python3 scripts/m12_seven_ci/audit.py acceptance
       - uses: actions/upload-artifact@v4
