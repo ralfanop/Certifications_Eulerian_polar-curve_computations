@@ -705,7 +705,7 @@ theorem ellipse_reflection (r e t : ℝ) :
   have h : 2*Real.pi*(1-t) = 2*Real.pi-2*Real.pi*t := by ring
   simp only [ellipse,h,Real.cos_two_pi_sub,Real.sin_two_pi_sub,
     map_add,map_mul,Complex.conj_ofReal,Complex.conj_I,
-    mul_neg,Complex.ofReal_neg,Complex.ofReal_mul]
+    mul_neg,Complex.ofReal_neg,Complex.ofReal_mul,neg_mul]
 
 /-- Differentiate the exact reflection identity using the existing
 real-linear conjugation map and the chain rule. -/
