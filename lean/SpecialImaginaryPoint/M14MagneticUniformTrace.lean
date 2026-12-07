@@ -166,12 +166,21 @@ theorem core_field_energy_lower (h : ℝ) (a1 a2 : Plane → ℝ) (f : Field)
   have hw : Integrable w volume := ((magneticField_continuous a1 a2 ha1 ha2).mul
     (hf.continuous.norm.pow 2)).integrable_of_hasCompactSupport
     ((hc.comp_left (g:=fun y : ℂ => ‖y‖^2) (by simp)).mul_left)
+  have hi1 : Integrable (fun x : Plane => ‖g1 x‖^2) volume := by
+    have hcont : Continuous (fun x : Plane => ‖g1 x‖^2) :=
+      hg1.continuous.norm.pow 2
+    have hs : HasCompactSupport (fun x : Plane => ‖g1 x‖^2) :=
+      hc1.comp_left (g:=fun y : ℂ => ‖y‖^2) (by simp)
+    exact hcont.integrable_of_hasCompactSupport hs
+  have hi2 : Integrable (fun x : Plane => ‖g2 x‖^2) volume := by
+    have hcont : Continuous (fun x : Plane => ‖g2 x‖^2) :=
+      hg2.continuous.norm.pow 2
+    have hs : HasCompactSupport (fun x : Plane => ‖g2 x‖^2) :=
+      hc2.comp_left (g:=fun y : ℂ => ‖y‖^2) (by simp)
+    exact hcont.integrable_of_hasCompactSupport hs
   have hkin : Integrable (kineticDensity h a1 a2 f) volume := by
-    unfold kineticDensity
-    exact ((hg1.continuous.norm.pow 2).integrable_of_hasCompactSupport
-      (by simpa only [Function.comp_def, Pi.pow_apply] using hc1.comp_left (g:=fun y : ℂ => ‖y‖^2) (by simp))).add
-      ((hg2.continuous.norm.pow 2).integrable_of_hasCompactSupport
-        (by simpa only [Function.comp_def, Pi.pow_apply] using hc2.comp_left (g:=fun y : ℂ => ‖y‖^2) (by simp)))
+    change Integrable (fun x : Plane => ‖g1 x‖^2 + ‖g2 x‖^2) volume
+    exact hi1.add hi2
   have hcomm := integrated_mag_commutator h a1 a2 f ha1 ha2 hf hc
   change (∫ x,c x)-(∫ x,d x)=_ at hcomm
   rw [← integral_sub hi hj] at hcomm
