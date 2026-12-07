@@ -102,10 +102,12 @@ theorem gamma_continuous : Continuous (fun p : FormFibre × SpinFibre =>
   intro i
   fin_cases i <;> simp [toForm,toQuat,imag,qMul,qConj,qi] <;> fun_prop
 
-abbrev FormL2 (μ : Measure S3) := Lp FormFibre 2 μ
-abbrev SpinL2 (μ : Measure S3) := Lp SpinFibre 2 μ
+abbrev RoundSphere := {x : Q // qSq x = 1}
 
-variable (μ : Measure S3)
+abbrev FormL2 (μ : Measure RoundSphere) := Lp FormFibre 2 μ
+abbrev SpinL2 (μ : Measure RoundSphere) := Lp SpinFibre 2 μ
+
+variable (μ : Measure RoundSphere)
 
 /-- Measurability of the actual Clifford product of two L² representatives. -/
 theorem gamma_measurable (a : FormL2 μ) (ψ : SpinL2 μ) :
