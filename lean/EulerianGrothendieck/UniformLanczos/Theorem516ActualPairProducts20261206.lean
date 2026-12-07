@@ -1,4 +1,5 @@
 import UniformLanczos.Theorem516ActualBondMoments20261206
+import UniformLanczos.ActualFormalJacobiJets20261204
 
 noncomputable section
 open Finset Polynomial
@@ -6,6 +7,8 @@ open scoped Polynomial
 open UniformLanczos.Theorem516WalkMoments20261206
 open UniformLanczos.Theorem516ActualWalkAverages20261206
 open UniformLanczos.Theorem516ActualBondMoments20261206
+
+open UniformLanczos.ActualFormalJacobiJets20261204
 
 namespace UniformLanczos.Theorem516ActualPairProducts20261206
 
@@ -402,6 +405,122 @@ theorem literal_single_open_walk_coeff (b c p e v q : ℝ) (w : Walk 1 1) :
   simp [literalWalkProduct,singleton_open_coordinate,Fin.prod_univ_one,
     Polynomial.coeff_monomial]
 
+
+/-- The actual integer step of a nearest-neighbour walk. -/
+def integerStep {n : ℕ} {d : ℝ} (w : Walk n d) (i : Fin n) : ℤ :=
+  if w.val i then 1 else -1
+
+/-- The right endpoint of the actual bond crossed at step k, for a
+walk starting at a. This is the index m of the bond joining m-1 to m. -/
+def walkBondIndex {n : ℕ} {d : ℝ} (a : ℤ) (w : Walk n d) (k : Fin n) : ℤ :=
+  a + (∑ i : Fin n, if i < k then integerStep w i else 0) +
+    (if w.val k then 1 else 0)
+
+theorem integerStep_cast {n : ℕ} {d : ℝ} (w : Walk n d) (i : Fin n) :
+    (integerStep w i : ℝ) = increment w i := by
+  unfold integerStep increment step
+  cases w.val i <;> norm_num
+
+theorem centered_coordinate_prefix {n : ℕ} {d : ℝ}
+    (w : Walk n d) (k : Fin n) :
+    centeredCoordinate w k =
+      (∑ i : Fin n, if i < k then increment w i else 0) +
+        increment w k / 2 - d/2 := by
+  have hsplit (i : Fin n) :
+      bondWeight k i * increment w i =
+        (if i < k then increment w i else 0) +
+          (if i = k then increment w i / 2 else 0) := by
+    by_cases hlt : i < k
+    · simp [bondWeight,hlt,ne_of_lt hlt]
+    · by_cases heq : i = k
+      · simp [bondWeight,hlt,heq] <;> ring
+      · simp [bondWeight,hlt,heq]
+  unfold centeredCoordinate linearStatistic
+  simp_rw [hsplit,Finset.sum_add_distrib]
+  simp
+
+/-- Bridge from the centered real statistic to the actual integer
+Jacobi bond label. The open walk starts at -1, the closed walk at 0. -/
+theorem walkBondIndex_cast {n : ℕ} {d : ℝ}
+    (a : ℤ) (w : Walk n d) (k : Fin n) :
+    (walkBondIndex a w k : ℝ) =
+      centeredCoordinate w k + d/2 + (a:ℝ) + 1/2 := by
+  have hprefix :
+      ((∑ i : Fin n, if i < k then integerStep w i else 0 : ℤ):ℝ) =
+        ∑ i : Fin n, if i < k then increment w i else 0 := by
+    rw [Int.cast_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    by_cases hi : i < k <;> simp [hi,integerStep_cast]
+  rw [centered_coordinate_prefix]
+  unfold walkBondIndex
+  push_cast
+  rw [hprefix]
+  cases hk : w.val k <;> simp [hk,increment,step] <;> ring
+
+theorem open_bond_index {n : ℕ} (w : Walk n 1) (k : Fin n) :
+    (walkBondIndex (-1) w k : ℝ) = centeredCoordinate w k := by
+  rw [walkBondIndex_cast]
+  norm_num
+
+theorem closed_bond_index {n : ℕ} (w : Walk n 0) (k : Fin n) :
+    (walkBondIndex 0 w k : ℝ) = centeredCoordinate w k + 1/2 := by
+  rw [walkBondIndex_cast]
+  norm_num
+
+/-- The two low-order entries of the actual Taylor array (ul-high-L). -/
+theorem actual_bond_jet_one (b : Profiles) (a : ℝ) (m : ℤ) :
+    bondJet b a 1 m = b 1 a + (m:ℝ)*deriv (b 0) a := by
+  norm_num [bondJet,Finset.sum_range_succ,iteratedDeriv_zero,iteratedDeriv_one] <;> ring
+
+theorem actual_bond_jet_two (b : Profiles) (a : ℝ) (m : ℤ) :
+    bondJet b a 2 m =
+      b 2 a + (m:ℝ)*deriv (b 1) a +
+        (m:ℝ)^2/2*iteratedDeriv 2 (b 0) a := by
+  norm_num [bondJet,Finset.sum_range_succ,iteratedDeriv_zero,iteratedDeriv_one] <;> ring
+
+/-- The actual degree-two truncation of the product of the bond jets
+Q_r(m)=(L_r)_{m,m-1} in the manuscript's walk expansion. -/
+def actualJetWalkProduct {n : ℕ} {d : ℝ} (b : Profiles) (a : ℝ)
+    (start : ℤ) (w : Walk n d) : ℝ[X] :=
+  ∏ k : Fin n, (Polynomial.monomial 0 (bondJet b a 0 (walkBondIndex start w k)) +
+    Polynomial.monomial 1 (bondJet b a 1 (walkBondIndex start w k)) +
+    Polynomial.monomial 2 (bondJet b a 2 (walkBondIndex start w k)))
+
+theorem actual_open_jet_product {n : ℕ} (b : Profiles) (a : ℝ) (w : Walk n 1) :
+    actualJetWalkProduct b a (-1) w =
+      literalWalkProduct (b 0 a) (b 1 a) (deriv (b 0) a)
+        (b 2 a) (deriv (b 1) a) (iteratedDeriv 2 (b 0) a) w := by
+  unfold actualJetWalkProduct literalWalkProduct
+  apply Finset.prod_congr rfl
+  intro k _
+  rw [bond_zero,actual_bond_jet_one,actual_bond_jet_two,open_bond_index]
+  have h : centeredCoordinate w k ^ 2 / 2 * iteratedDeriv 2 (b 0) a =
+      iteratedDeriv 2 (b 0) a / 2 * centeredCoordinate w k ^ 2 := by ring
+  rw [h]
+  congr 2 <;> ring
+
+/-- Site-centered closed walks have exactly the half-step shift in
+c1=b1+b0'/2 and c2=b2+b1'/2+b0''/8 of eq. ul-krein-C2. -/
+theorem actual_closed_jet_product {n : ℕ} (b : Profiles) (a : ℝ) (w : Walk n 0) :
+    actualJetWalkProduct b a 0 w =
+      literalWalkProduct (b 0 a) (b 1 a + deriv (b 0) a/2) (deriv (b 0) a)
+        (b 2 a + deriv (b 1) a/2 + iteratedDeriv 2 (b 0) a/8)
+        (deriv (b 1) a + iteratedDeriv 2 (b 0) a/2)
+        (iteratedDeriv 2 (b 0) a) w := by
+  unfold actualJetWalkProduct literalWalkProduct
+  apply Finset.prod_congr rfl
+  intro k _
+  rw [bond_zero,actual_bond_jet_one,actual_bond_jet_two,closed_bond_index]
+  have h1 : b 1 a + (centeredCoordinate w k + 1/2)*deriv (b 0) a =
+      b 1 a + deriv (b 0) a/2 + deriv (b 0) a*centeredCoordinate w k := by ring
+  have h2 : b 2 a + (centeredCoordinate w k + 1/2)*deriv (b 1) a +
+      (centeredCoordinate w k + 1/2)^2/2*iteratedDeriv 2 (b 0) a =
+      (b 2 a + deriv (b 1) a/2 + iteratedDeriv 2 (b 0) a/8) +
+        (deriv (b 1) a + iteratedDeriv 2 (b 0) a/2)*centeredCoordinate w k +
+        iteratedDeriv 2 (b 0) a/2*centeredCoordinate w k^2 := by ring
+  rw [h1,h2]
+
 end UniformLanczos.Theorem516ActualPairProducts20261206
 
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.bondWeight_reverse
@@ -432,3 +551,13 @@ end UniformLanczos.Theorem516ActualPairProducts20261206
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.literal_empty_walk_coeff
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.singleton_open_coordinate
 #print axioms UniformLanczos.Theorem516ActualPairProducts20261206.literal_single_open_walk_coeff
+
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.integerStep_cast
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.centered_coordinate_prefix
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.walkBondIndex_cast
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.open_bond_index
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.closed_bond_index
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.actual_bond_jet_one
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.actual_bond_jet_two
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.actual_open_jet_product
+#print axioms UniformLanczos.Theorem516ActualPairProducts20261206.actual_closed_jet_product
