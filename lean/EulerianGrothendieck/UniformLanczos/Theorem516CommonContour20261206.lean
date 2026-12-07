@@ -612,7 +612,7 @@ theorem frozen_conjugation (a : ℝ) (z : ℂ) (i j : ℤ) :
       conj (Complex.exp (((i-j:ℤ):ℂ)*(θ:ℂ)*I)/(z-((2*a*Real.cos θ:ℝ):ℂ))) =
         F (-θ) := by
     simp only [F,map_div₀,map_sub,← Complex.exp_conj,map_mul,Complex.conj_ofReal,
-      Complex.conj_I,Complex.ofReal_neg,Real.cos_neg]
+      Complex.conj_I,Complex.ofReal_neg,Real.cos_neg,map_intCast]
     congr 2 <;> push_cast <;> ring
   simp_rw [he]
   rw [intervalIntegral.integral_comp_neg]
@@ -670,7 +670,7 @@ theorem contour_reality_from_reflection (f : ℕ → ℂ → ℂ)
   change conj ((2*(Real.pi:ℂ)*I)⁻¹*(∫ t in (0:ℝ)..1,F t)) = _
   change _ = (2*(Real.pi:ℂ)*I)⁻¹*(∫ t in (0:ℝ)..1,F t)
   rw [map_mul,hI,map_inv₀,map_mul,map_mul,Complex.conj_ofReal,Complex.conj_I]
-  simp
+  simp [Complex.conj_ofNat]
 
 end UniformLanczos.Theorem516CommonContour20261206
 #print axioms UniformLanczos.Theorem516CommonContour20261206.conjugate_interval
