@@ -12,7 +12,7 @@ is the round Riemannian volume. The classical volume/trivialization
 identifications are kept separate. -/
 noncomputable section
 open MeasureTheory M16S3Geometry M16S3Frame M16GeometricFibres
-open M16SmoothedCurrentBridge
+open M16SmoothedCurrentBridge M16KreinGraphGap
 open scoped ENNReal BigOperators
 
 namespace M16GeometricMultiplier
@@ -35,12 +35,12 @@ theorem to_from_quat (q : Q) : toQuat (fromQuat q) = q := by
 
 theorem quat_norm_sq (u : SpinFibre) : qSq (toQuat u) = ‖u‖^2 := by
   rw [EuclideanSpace.real_norm_sq_eq]
-  simp [qSq,toQuat,Fin.sum_univ_succ]
+  simp [qSq,toQuat,Fin.sum_univ_succ] <;> ring
 
 theorem form_norm_sq (a : FormFibre) :
     qSq (imag (toForm a)) = ‖a‖^2 := by
   rw [EuclideanSpace.real_norm_sq_eq]
-  simp [qSq,imag,toForm,Fin.sum_univ_succ]
+  simp [qSq,imag,toForm,Fin.sum_univ_succ] <;> ring
 
 /-- -i times left Clifford multiplication, using the right quaternionic
 complex structure in the certified spin fibre. -/
