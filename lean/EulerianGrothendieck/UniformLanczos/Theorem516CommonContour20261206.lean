@@ -1,6 +1,8 @@
 import UniformLanczos.Theorem515CommonHolomorphic20261206
 import UniformLanczos.ActualFourierCauchy20261205
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
@@ -262,3 +264,135 @@ end UniformLanczos.Theorem516CommonContour20261206
 #print axioms UniformLanczos.Theorem516CommonContour20261206.symbol_in_band
 #print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_fourier_cauchy_integrable
 #print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_fourier_cauchy_exchange
+
+namespace UniformLanczos.Theorem516CommonContour20261206
+
+/-- The backward unit turn, used to remove one full positive winding
+from the manuscript's actual ellipse. -/
+def reverseTurn (t : ℝ) : ℂ :=
+  Complex.exp (-(2*(Real.pi:ℂ)*Complex.I)*(t:ℂ))
+
+theorem reverse_turn_trig (t : ℝ) :
+    reverseTurn t = ((Real.cos (2*Real.pi*t):ℝ):ℂ) -
+      ((Real.sin (2*Real.pi*t):ℝ):ℂ)*Complex.I := by
+  have h : -(2*(Real.pi:ℂ)*Complex.I)*(t:ℂ) =
+      ((-(2*Real.pi*t):ℝ):ℂ)*Complex.I := by push_cast; ring
+  rw [reverseTurn,h,Complex.exp_mul_I,← Complex.ofReal_cos,← Complex.ofReal_sin]
+  simp [Real.cos_neg,Real.sin_neg,sub_eq_add_neg]
+
+theorem reverse_turn_deriv (t : ℝ) :
+    HasDerivAt reverseTurn (-(2*(Real.pi:ℂ)*Complex.I)*reverseTurn t) t := by
+  let k : ℂ := -(2*(Real.pi:ℂ)*Complex.I)
+  have hlin : HasDerivAt (fun y : ℝ => k*(y:ℂ)) k t := by
+    simpa only [mul_one,Complex.ofRealCLM_apply,Complex.ofReal_one] using
+      (Complex.ofRealCLM.hasDerivAt (x:=t)).const_mul k
+  have h := (Complex.hasDerivAt_exp (k*(t:ℂ))).scomp t hlin
+  simpa only [reverseTurn,k,Function.comp_apply,smul_eq_mul] using h
+
+/-- Removing the unit turn leaves a curve in the principal logarithm
+domain. This is a geometric property of the actual ellipse and all
+real points of the enclosed spectral band. -/
+theorem ellipse_unwound_in_slit_plane (r e x t : ℝ)
+    (hr : 0≤r) (he : 0<e) (hx : x∈Set.Icc (-r) r) :
+    (ellipse r e t-(x:ℂ))*reverseTurn t ∈ Complex.slitPlane := by
+  let u := Real.cos (2*Real.pi*t)
+  let v := Real.sin (2*Real.pi*t)
+  let q := (ellipse r e t-(x:ℂ))*reverseTurn t
+  have htrig : v^2+u^2=1 := Real.sin_sq_add_cos_sq _
+  have hu : |u|≤1 := Real.abs_cos_le_one _
+  have hre : q.re=((r+e)*u-x)*u+e*v*v := by
+    simp only [q,ellipse,reverse_turn_trig,Complex.mul_re,Complex.mul_im,
+      Complex.sub_re,Complex.sub_im,Complex.add_re,Complex.add_im,
+      Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,
+      u,v,zero_mul,mul_zero,one_mul,mul_one,add_zero,zero_add,sub_zero,zero_sub]
+    ring
+  have him : q.im=(x-r*u)*v := by
+    simp only [q,ellipse,reverse_turn_trig,Complex.mul_re,Complex.mul_im,
+      Complex.sub_re,Complex.sub_im,Complex.add_re,Complex.add_im,
+      Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,
+      u,v,zero_mul,mul_zero,one_mul,mul_one,add_zero,zero_add,sub_zero,zero_sub]
+    ring
+  change q∈Complex.slitPlane
+  rw [Complex.mem_slitPlane_iff]
+  by_cases h : q.im=0
+  · left
+    rw [him] at h
+    rcases mul_eq_zero.mp h with h1|h2
+    · have hx' : x=r*u := sub_eq_zero.mp h1
+      rw [hre,hx']
+      have heq : ((r+e)*u-r*u)*u+e*v*v=e*(u^2+v^2) := by ring
+      rw [heq,add_comm (u^2) (v^2),htrig,mul_one]
+      exact he 
+    · have hxabs : |x|≤r := abs_le.mpr hx
+      have hxu : x*u≤r := by
+        calc
+          x*u≤|x*u| := le_abs_self _
+          _=|x|*|u| := abs_mul _ _
+          _≤r*1 := mul_le_mul hxabs hu (abs_nonneg _) hr
+          _=r := mul_one _
+      rw [hre,h2]
+      have hu2 : u^2=1 := by nlinarith
+      nlinarith
+  · exact Or.inr h
+
+/-- The literal ellipse contour has normalized index one about every
+point of the frozen real spectral interval. Apply the existing
+principal-log derivative and the interval fundamental theorem to the
+unwound curve; no winding-number axiom is used. -/
+theorem ellipse_normalized_winding (r e x : ℝ) (hr : 0≤r)
+    (he : 0<e) (hx : x∈Set.Icc (-r) r) :
+    (2*(Real.pi:ℂ)*Complex.I)⁻¹ *
+      (∫ t in (0:ℝ)..1, (ellipse r e t-(x:ℂ))⁻¹*deriv (ellipse r e) t) = 1 := by
+  let k : ℂ := -(2*(Real.pi:ℂ)*Complex.I)
+  let g := ellipse r e
+  let q : ℝ → ℂ := fun t => (g t-(x:ℂ))*reverseTurn t
+  let F : ℝ → ℂ := fun t => (g t-(x:ℂ))⁻¹*deriv g t
+  have hgc : ContDiff ℝ ⊤ g := (ellipse_smooth_closed r e).1
+  have hg : Continuous g := hgc.continuous
+  have hd : Continuous (deriv g) := by
+    have h1 : ContDiff ℝ 1 g := hgc.of_le (by simp)
+    simpa only [iteratedDeriv_one] using ContDiff.continuous_iteratedDeriv' 1 h1
+  have hn (t : ℝ) : g t-(x:ℂ) ≠ 0 :=
+    sub_ne_zero.mpr (ellipse_avoids_band r e hr he t x hx)
+  have hF : Continuous F :=
+    ((hg.sub continuous_const).inv₀ hn).mul hd
+  have hlog (t : ℝ) : HasDerivAt (fun y => Complex.log (q y)) (F t+k) t := by
+    have hg' : HasDerivAt g (deriv g t) t :=
+      (hgc.differentiable (by simp) t).hasDerivAt
+    have hq : HasDerivAt q
+        (deriv g t*reverseTurn t+(g t-(x:ℂ))*(k*reverseTurn t)) t :=
+      (hg'.sub_const (x:ℂ)).mul (reverse_turn_deriv t)
+    have hslit : q t∈Complex.slitPlane := ellipse_unwound_in_slit_plane r e x t hr he hx
+    have hh := (Complex.hasDerivAt_log hslit).scomp t hq
+    have hv : reverseTurn t≠0 := Complex.exp_ne_zero _
+    have hval : (deriv g t*reverseTurn t+(g t-(x:ℂ))*(k*reverseTurn t)) • (q t)⁻¹ =
+        F t+k := by
+      simp only [smul_eq_mul,q,F]
+      field_simp [hn t,hv] <;> ring
+    rw [hval] at hh
+    exact hh
+  have hi : IntervalIntegrable F volume 0 1 := hF.intervalIntegrable _ _
+  have hc : IntervalIntegrable (fun _ : ℝ => k) volume 0 1 := intervalIntegrable_const
+  have hqend : q 0=q 1 := by
+    have ht : reverseTurn 0=reverseTurn 1 := by
+      rw [reverse_turn_trig,reverse_turn_trig]
+      simp [Real.cos_two_pi,Real.sin_two_pi]
+    exact congrArg₂ (· * ·)
+      (congrArg (fun z : ℂ => z-(x:ℂ)) (ellipse_smooth_closed r e).2) ht
+  have hft := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun t _ => hlog t) (hi.add hc)
+  rw [intervalIntegral.integral_add hi hc,intervalIntegral.integral_const,← hqend,sub_self] at hft
+  have hzero : (∫ t in (0:ℝ)..1,F t)+k=0 := by simpa using hft
+  have heq : (∫ t in (0:ℝ)..1,F t)=2*(Real.pi:ℂ)*Complex.I := by
+    dsimp [k] at hzero
+    exact eq_of_sub_eq_zero (by simpa only [sub_eq_add_neg] using hzero)
+  change (2*(Real.pi:ℂ)*Complex.I)⁻¹*(∫ t in (0:ℝ)..1,F t)=1
+  rw [heq,inv_mul_cancel₀]
+  exact mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
+    Complex.I_ne_zero
+
+end UniformLanczos.Theorem516CommonContour20261206
+#print axioms UniformLanczos.Theorem516CommonContour20261206.reverse_turn_trig
+#print axioms UniformLanczos.Theorem516CommonContour20261206.reverse_turn_deriv
+#print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_unwound_in_slit_plane
+#print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_normalized_winding
