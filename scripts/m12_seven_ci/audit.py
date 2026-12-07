@@ -92,6 +92,7 @@ def arb_reuse():
         with zipfile.ZipFile(z) as zz:
             assert zz.testzip() is None and zz.namelist(),aid
         print("AUTHENTICATED EXISTING CERTIFICATE",rid,aid,path)
+    run(["python3",str(ROOT/"scripts/m12_verify_archived_records.py"),str(LOG)])
     p=ROOT/"docs/manuscript12/M12_NUMERICAL_CROSSWALK.json"
     if not p.is_file():
         raise RuntimeError("OPEN: complete numerical equation/value/rounding-cell crosswalk not deposited")
@@ -144,6 +145,7 @@ def main(key):
     elif key=="metric":
         pinned()
         shell("stage",EG)
+        check_modules(["KreinMetric521Contract"],key)
         final_gate(key)
     elif key=="arb":
         arb_reuse()
