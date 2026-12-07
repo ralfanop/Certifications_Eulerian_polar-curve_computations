@@ -582,3 +582,98 @@ theorem canonical_fixed_contour_on_compact (b : Profiles) (N : ℕ)
 end UniformLanczos.Theorem516CommonContour20261206
 #print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_admissible_subband
 #print axioms UniformLanczos.Theorem516CommonContour20261206.canonical_fixed_contour_on_compact
+
+
+namespace UniformLanczos.Theorem516CommonContour20261206
+
+open Complex ComplexConjugate
+open UniformLanczos.ActualFormalJacobiJets20261204
+
+/-- Conjugation of the literal integral via the existing real-linear
+isomorphism integration theorem. -/
+theorem conjugate_interval (F : ℝ → ℂ) (a b : ℝ) :
+    conj (∫ t in a..b, F t) = ∫ t in a..b, conj (F t) := by
+  unfold intervalIntegral
+  rw [map_sub]
+  congr 1
+  · exact (Complex.conjCLE.integral_comp_comm F).symm
+  · exact (Complex.conjCLE.integral_comp_comm F).symm
+
+/-- Reality of the frozen Fourier resolvent under spectral conjugation.
+The change of Fourier variable reverses the complex Fourier mode. -/
+theorem frozen_conjugation (a : ℝ) (z : ℂ) (i j : ℤ) :
+    conj (frozenKernel a z i j) = frozenKernel a (conj z) i j := by
+  unfold frozenKernel
+  rw [map_mul, map_inv₀, Complex.conj_ofReal, conjugate_interval]
+  congr 1
+  let F : ℝ → ℂ := fun θ =>
+    Complex.exp (((i-j:ℤ):ℂ)*(θ:ℂ)*I)/(conj z-((2*a*Real.cos θ:ℝ):ℂ))
+  have he (θ : ℝ) :
+      conj (Complex.exp (((i-j:ℤ):ℂ)*(θ:ℂ)*I)/(z-((2*a*Real.cos θ:ℝ):ℂ))) =
+        F (-θ) := by
+    simp only [F,map_div₀,map_sub,← Complex.exp_conj,map_mul,Complex.conj_ofReal,
+      Complex.conj_I,Complex.ofReal_neg,Real.cos_neg]
+    congr 2 <;> push_cast <;> ring
+  simp_rw [he]
+  rw [intervalIntegral.integral_comp_neg]
+  simp only [neg_neg, F]
+
+/-- All finite resolvent jets inherit the same conjugation law,
+with their actual real Taylor bond coefficients. -/
+theorem resolvent_jet_conjugation (b : Profiles) (a : ℝ) (z : ℂ) (q : ℕ) :
+    ∀ i j : ℤ, conj (resolventJet b a z q i j) =
+      resolventJet b a (conj z) q i j := by
+  induction q using Nat.strong_induction_on with
+  | h q ih =>
+    cases q with
+    | zero =>
+      intro i j
+      rw [resolvent_zero,resolvent_zero]
+      exact frozen_conjugation (b 0 a) z i j
+    | succ n =>
+      intro i j
+      rw [resolventJet,resolventJet,map_sum]
+      apply Finset.sum_congr rfl
+      intro k hk
+      unfold resolventStep
+      rw [Complex.conj_tsum]
+      apply tsum_congr
+      intro m
+      have hlt : n-k.val < n+1 := by omega
+      simp only [map_mul,map_add,Complex.conj_ofReal,frozen_conjugation,ih _ hlt]
+
+/-- Reflection of the actual contour integral. The only geometric
+inputs are reflection of the path and its tangent; the analytic
+input is conjugation of the holomorphic potential on that path.
+This applies at arbitrary jet order and does not project to re. -/
+theorem contour_reality_from_reflection (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (b : Profiles) (a : ℝ) (q : ℕ)
+    (hg : ∀ t : ℝ, conj (γ a t) = γ a (1-t))
+    (hd : ∀ t : ℝ, conj (deriv (γ a) t) = -deriv (γ a) (1-t))
+    (hf : ∀ k ≤ q, ∀ t : ℝ, conj (f k (γ a t)) = f k (γ a (1-t))) :
+    (contourG f γ b a q).im = 0 := by
+  let F : ℝ → ℂ := fun t =>
+    (∑ k ∈ range (q+1), f k (γ a t)*resolventJet b a (γ a t) (q-k) 0 (-1)) *
+      deriv (γ a) t
+  have hF (t : ℝ) : conj (F t) = -F (1-t) := by
+    simp only [F,map_mul,map_sum,resolvent_jet_conjugation,hg,hd,mul_neg]
+    congr 2
+    apply Finset.sum_congr rfl
+    intro k hk
+    rw [hf k (by have := mem_range.mp hk; omega) t]
+  have hI : conj (∫ t in (0:ℝ)..1, F t) = -(∫ t in (0:ℝ)..1, F t) := by
+    rw [conjugate_interval]
+    simp_rw [hF]
+    rw [intervalIntegral.integral_neg,intervalIntegral.integral_comp_sub_left]
+    simp
+  apply Complex.conj_eq_iff_im.mp
+  change conj ((2*(Real.pi:ℂ)*I)⁻¹*(∫ t in (0:ℝ)..1,F t)) = _
+  change _ = (2*(Real.pi:ℂ)*I)⁻¹*(∫ t in (0:ℝ)..1,F t)
+  rw [map_mul,hI,map_inv₀,map_mul,map_mul,Complex.conj_ofReal,Complex.conj_I]
+  simp
+
+end UniformLanczos.Theorem516CommonContour20261206
+#print axioms UniformLanczos.Theorem516CommonContour20261206.conjugate_interval
+#print axioms UniformLanczos.Theorem516CommonContour20261206.frozen_conjugation
+#print axioms UniformLanczos.Theorem516CommonContour20261206.resolvent_jet_conjugation
+#print axioms UniformLanczos.Theorem516CommonContour20261206.contour_reality_from_reflection
