@@ -1,4 +1,6 @@
 import UniformLanczos.Theorem516FreudAssembly20261206
+import UniformLanczos.Theorem515Final20261206
+import UniformLanczos.ActualFreudAllOrders20261201
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 noncomputable section
@@ -123,3 +125,71 @@ end UniformLanczos.Theorem516FreudSeminorm20261206
 #print axioms UniformLanczos.Theorem516FreudSeminorm20261206.finite_freud_support
 #print axioms UniformLanczos.Theorem516FreudSeminorm20261206.finite_freud_derivative
 #print axioms UniformLanczos.Theorem516FreudSeminorm20261206.finite_freud_global_seminorm
+
+namespace UniformLanczos.Theorem516FreudSeminorm20261206
+open EulerianBridge.Saddle
+open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
+open UniformLanczos.Theorem515Final20261206
+open UniformLanczos.ActualFreudAllOrders20261201
+open UniformLanczos.ActualTailAbsorption20261129
+open UniformLanczos.Lemma513SupportUniform
+open UniformLanczos.Rate514ConcreteBridge
+
+/-- Instantiate the actual integral Freud residual at every order N >= 2
+using the certified canonical saddlepoint coefficients and the uniform
+finite-symbol seminorm. The only tail premises are the exponential
+localization estimates for the two actual orthogonal polynomials,
+as in Levin--Lubinsky and the manuscript's weighted endpoint estimate.
+No residual, symbol bound, or interior expansion is an assumption. -/
+theorem actual_finite_symbol_residual_uniform (η χ : ContDiffBump (0:ℝ))
+    (hη : η.rOut<1/2) (hχ : 1<χ.rIn)
+    (N : ℕ) (hN : 2≤N) (t c : ℝ) (ht : 0≤t) (hc : 0<c)
+    (L : ℕ)
+    (hTail : ∀ M : ℕ, ∀ hM : 4≤M, L≤M → ∀ k : ℕ,
+      ((k:ℝ)+1)/(M:ℝ)≤t →
+        tailMass M (actualPoly M hM (k+1)) η.rIn ≤ Real.exp (-c*(M:ℝ)) ∧
+        tailMass M (actualPoly M hM k) η.rIn ≤ Real.exp (-c*(M:ℝ)) ∧
+        weightedTail M (actualPoly M hM (k+1)) (actualPoly M hM k) η.rIn ≤
+          2*((k:ℝ)+2)^2*Real.exp (-c*(M:ℝ))) :
+    ∃ H : ℕ, 4≤H ∧ ∃ C : ℝ, 0≤C ∧
+      ∀ M : ℕ, ∀ hM : 4≤M, H≤M → ∀ k : ℕ,
+        ((k:ℝ)+1)/(M:ℝ)≤t →
+        |(∫ x : ℝ, finiteFreud η χ (N-1) ((M:ℝ)⁻¹) x *
+          (actualPoly M hM (k+1) x*actualPoly M hM k x)*gM M x) -
+          ((k:ℝ)+1)/((M:ℝ)*actualBond M ((k:ℤ)+1))| ≤ C/(M:ℝ)^N := by
+  have hr : η.rIn ∈ Ioo (0:ℝ) (1/2) :=
+    ⟨η.rIn_pos,η.rIn_lt_rOut.trans hη⟩
+  obtain ⟨H,hH,A,hA,hinner⟩ := (lemma_5_15 N hN hr).2.2.2.2.2.2
+  obtain ⟨D,hD,hbound⟩ := finite_freud_global_seminorm η χ hη (N-1) 0
+  let T₁ : ℝ := (N.factorial:ℝ)/c^N
+  let T₂ : ℝ := 2*(t+1)^2*((N+2).factorial:ℝ)/c^(N+2)
+  have hT₁ : 0≤T₁ := by dsimp [T₁]; positivity
+  have hT₂ : 0≤T₂ := by dsimp [T₂]; positivity
+  refine ⟨max H L,hH.trans (le_max_left _ _),A+D*T₁+T₂,by positivity,?_⟩
+  intro M hM hML k hk
+  have hm : 0<(M:ℝ) := by exact_mod_cast (show 0<M by omega)
+  have hm1 : 1≤(M:ℝ) := by exact_mod_cast (show 1≤M by omega)
+  have hh : (M:ℝ)⁻¹ ∈ Icc (0:ℝ) 1 :=
+    ⟨(inv_pos.mpr hm).le, by simpa only [one_div] using (div_le_one hm).mpr hm1⟩
+  obtain ⟨hp,hq,hw⟩ := hTail M hM ((le_max_right H L).trans hML) k hk
+  have htp : Real.exp (-c*(M:ℝ))≤T₁/(M:ℝ)^N := by
+    simpa only [T₁,neg_mul,mul_pow,div_div] using exp_inverse_power c (M:ℝ) hc hm N
+  have hk' : ((k+1:ℕ):ℝ)/(M:ℝ)≤t := by simpa only [Nat.cast_add,Nat.cast_one] using hk
+  have htw : 2*((k:ℝ)+2)^2*Real.exp (-c*(M:ℝ))≤T₂/(M:ℝ)^N := by
+    simpa only [T₂,Nat.cast_add,Nat.cast_one,add_assoc,show (1:ℝ)+1=2 by norm_num] using
+      uniform_tail_polynomial_factor c t hc ht M (k+1) N (by omega) hk'
+  apply actual_freud_residual_order M hM k N
+    (finiteFreud η χ (N-1) ((M:ℝ)⁻¹))
+    (finite_freud_smooth η χ hη (N-1) _).continuous η.rIn A D T₁ T₂ hA hD
+  · intro x hx
+    rw [finite_freud_literal η χ hη hχ _ _ _ hx.le,show N-1+1=N by omega,abs_sub_comm]
+    have hs := hinner M ((le_max_left H L).trans hML) x (abs_le.mp hx.le)
+    simpa only [mul_comm] using hs
+  · intro x
+    simpa only [iteratedDeriv_zero] using hbound _ hh x
+  · exact hp.trans htp
+  · exact hq.trans htp
+  · exact hw.trans htw
+
+end UniformLanczos.Theorem516FreudSeminorm20261206
+#print axioms UniformLanczos.Theorem516FreudSeminorm20261206.actual_finite_symbol_residual_uniform
