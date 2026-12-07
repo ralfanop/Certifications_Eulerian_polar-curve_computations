@@ -454,14 +454,14 @@ theorem walkBondIndex_cast {n : ℕ} {d : ℝ}
     by_cases hi : i < k <;> simp [hi,integerStep_cast]
   rw [centered_coordinate_prefix]
   unfold walkBondIndex
-  push_cast
+  push_cast at hprefix ⊢
   rw [hprefix]
   cases hk : w.val k <;> simp [hk,increment,step] <;> ring
 
 theorem open_bond_index {n : ℕ} (w : Walk n 1) (k : Fin n) :
     (walkBondIndex (-1) w k : ℝ) = centeredCoordinate w k := by
   rw [walkBondIndex_cast]
-  norm_num
+  norm_num <;> ring
 
 theorem closed_bond_index {n : ℕ} (w : Walk n 0) (k : Fin n) :
     (walkBondIndex 0 w k : ℝ) = centeredCoordinate w k + 1/2 := by

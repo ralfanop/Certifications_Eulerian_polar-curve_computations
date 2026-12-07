@@ -176,7 +176,7 @@ theorem actual_finite_symbol_residual_uniform (η χ : ContDiffBump (0:ℝ))
     simpa only [T₁,neg_mul,mul_pow,div_div] using exp_inverse_power c (M:ℝ) hc hm N
   have hk' : ((k+1:ℕ):ℝ)/(M:ℝ)≤t := by simpa only [Nat.cast_add,Nat.cast_one] using hk
   have htw : 2*((k:ℝ)+2)^2*Real.exp (-c*(M:ℝ))≤T₂/(M:ℝ)^N := by
-    simpa only [T₂,Nat.cast_add,Nat.cast_one,add_assoc,show (1:ℝ)+1=2 by norm_num] using
+    simpa only [T₂,neg_mul,Nat.cast_add,Nat.cast_one,add_assoc,show (1:ℝ)+1=2 by norm_num] using
       uniform_tail_polynomial_factor c t hc ht M (k+1) N (by omega) hk'
   apply actual_freud_residual_order M hM k N
     (finiteFreud η χ (N-1) ((M:ℝ)⁻¹))
