@@ -1,4 +1,6 @@
 import UniformLanczos.Theorem515CommonHolomorphic20261206
+import UniformLanczos.ActualFourierCauchy20261205
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
@@ -171,3 +173,92 @@ end UniformLanczos.Theorem516CommonContour20261206
 #print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_avoids_band
 #print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_uniform_distance
 #print axioms UniformLanczos.Theorem516CommonContour20261206.common_ellipse
+
+namespace UniformLanczos.Theorem516CommonContour20261206
+
+open MeasureTheory
+open UniformLanczos.ActualFourierCauchy20261205
+
+/-- The spectral parameter of the literal Fourier multiplier lies
+in the real band enclosed by the common ellipse. -/
+theorem symbol_in_band (a r theta : ℝ) (ha : 0 ≤ a) (har : 2*a ≤ r) :
+    2*a*Real.cos theta ∈ Set.Icc (-r) r := by
+  apply abs_le.mp
+  rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2*a)]
+  calc
+    _ ≤ (2*a)*1 := mul_le_mul_of_nonneg_left (Real.abs_cos_le_one theta) (by positivity)
+    _ ≤ r := by simpa only [mul_one] using har
+
+/-- Absolute integrability of the actual two-variable Fourier-Cauchy
+integrand on the common geometric ellipse. The compact separation
+established above removes the product-integrability premise of the
+existing Fourier-Cauchy transport, at every finite pole order. -/
+theorem ellipse_fourier_cauchy_integrable
+    (r e a : ℝ) (hr : 0 ≤ r) (he : 0 < e) (ha : 0 ≤ a) (har : 2*a ≤ r)
+    (U : Set ℂ) (f : ℂ → ℂ) (w : ℝ → ℂ) (p : ℕ)
+    (hf : AnalyticOnNhd ℂ f U)
+    (hmem : ∀ t : ℝ, ellipse r e t ∈ U)
+    (hw : ContinuousOn w (Set.Icc (-Real.pi) Real.pi)) :
+    IntegrableOn
+      (Function.uncurry (fun (t theta : ℝ) =>
+        (contourNorm*f (ellipse r e t)*deriv (ellipse r e) t)*
+          (fourierNorm*(w theta/(ellipse r e t-symbol a theta)^p))))
+      (uIoc (0:ℝ) 1 ×ˢ uIoc (-Real.pi) Real.pi) volume := by
+  let K := Set.Icc (0:ℝ) 1 ×ˢ Set.Icc (-Real.pi) Real.pi
+  have hk : IsCompact K := isCompact_Icc.prod isCompact_Icc
+  have hg : Continuous (ellipse r e) := (ellipse_smooth_closed r e).1.continuous
+  have hs : ContDiff ℝ 1 (ellipse r e) :=
+    (ellipse_smooth_closed r e).1.of_le (by simp)
+  have hd : Continuous (deriv (ellipse r e)) := by
+    simpa only [iteratedDeriv_one] using ContDiff.continuous_iteratedDeriv' 1 hs
+  have hg' : Continuous (fun v : ℝ × ℝ => ellipse r e v.1) :=
+    hg.comp continuous_fst
+  have hsym : Continuous (fun v : ℝ × ℝ => symbol a v.2) := by
+    unfold symbol
+    fun_prop
+  have hf' : ContinuousOn (fun v : ℝ × ℝ => f (ellipse r e v.1)) K :=
+    hf.continuousOn.comp hg'.continuousOn (fun v _ => hmem v.1)
+  have hd' : ContinuousOn (fun v : ℝ × ℝ => deriv (ellipse r e) v.1) K :=
+    (hd.comp continuous_fst).continuousOn
+  have hw' : ContinuousOn (fun v : ℝ × ℝ => w v.2) K :=
+    hw.comp continuous_snd.continuousOn (fun v hv => hv.2)
+  have hden : ContinuousOn (fun v : ℝ × ℝ =>
+      (ellipse r e v.1-symbol a v.2)^p) K :=
+    ((hg'.sub hsym).pow p).continuousOn
+  have hn : ∀ v ∈ K, (ellipse r e v.1-symbol a v.2)^p ≠ 0 := by
+    intro v hv
+    apply pow_ne_zero
+    apply sub_ne_zero.mpr
+    unfold symbol
+    exact ellipse_avoids_band r e hr he v.1 _ (symbol_in_band a r v.2 ha har)
+  have hi : ContinuousOn
+      (Function.uncurry (fun (t theta : ℝ) =>
+        (contourNorm*f (ellipse r e t)*deriv (ellipse r e) t)*
+          (fourierNorm*(w theta/(ellipse r e t-symbol a theta)^p)))) K := by
+    exact ((continuousOn_const.mul hf').mul hd').mul
+      (continuousOn_const.mul (hw'.div hden hn))
+  have hpi : -Real.pi ≤ Real.pi := by linarith [Real.pi_pos]
+  apply (hi.integrableOn_compact hk).mono_set
+  rw [uIoc_of_le (by norm_num : (0:ℝ) ≤ 1), uIoc_of_le hpi]
+  exact Set.prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self
+
+/-- The existing classical Fubini transport, now instantiated on the
+actual common ellipse without a separate integrability hypothesis.
+The scalar Cauchy evaluation and its winding normalization are not
+asserted by this declaration. -/
+theorem ellipse_fourier_cauchy_exchange
+    (r e a : ℝ) (hr : 0 ≤ r) (he : 0 < e) (ha : 0 ≤ a) (har : 2*a ≤ r)
+    (U : Set ℂ) (f : ℂ → ℂ) (w : ℝ → ℂ) (p : ℕ)
+    (hf : AnalyticOnNhd ℂ f U)
+    (hmem : ∀ t : ℝ, ellipse r e t ∈ U)
+    (hw : ContinuousOn w (Set.Icc (-Real.pi) Real.pi)) :
+    contourApply f (ellipse r e) (multiplierEntry a p w) =
+      fourierNorm * ∫ theta in (-Real.pi)..Real.pi,
+        w theta*scalarCauchy f (ellipse r e) a theta p := by
+  exact literal_cauchy_exchange f (ellipse r e) a p w
+    (ellipse_fourier_cauchy_integrable r e a hr he ha har U f w p hf hmem hw)
+
+end UniformLanczos.Theorem516CommonContour20261206
+#print axioms UniformLanczos.Theorem516CommonContour20261206.symbol_in_band
+#print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_fourier_cauchy_integrable
+#print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_fourier_cauchy_exchange
