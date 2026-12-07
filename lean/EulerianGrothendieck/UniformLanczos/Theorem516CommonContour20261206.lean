@@ -6,6 +6,7 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.MetricSpace.Thickening
+import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 set_option maxHeartbeats 12000000
@@ -414,7 +415,7 @@ open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
 and its normalized index, including absolute interval integrability. -/
 theorem ellipse_admissible_at (b : Profiles) (N : ℕ) (a e : ℝ)
     (U : Set ℂ) (f : ℕ → ℂ → ℂ)
-    (hr : 0≤2*b 0 a) (he : 0<e) (ho : IsOpen U)
+    (hr : 0≤2*b 0 a) (he : 0<e) (ho : IsOpen U) (hc : Convex ℝ U)
     (hband : ∀ x∈Set.Icc (-(2*b 0 a)) (2*b 0 a), (x:ℂ)∈U)
     (hf : ∀ q<N, AnalyticOnNhd ℂ (f q) U)
     (hmem : ∀ t : ℝ, ellipse (2*b 0 a) e t∈U) :
@@ -426,7 +427,7 @@ theorem ellipse_admissible_at (b : Profiles) (N : ℕ) (a e : ℝ)
   have hd : Continuous (deriv g) := by
     have h1 : ContDiff ℝ 1 g := hgc.of_le (by simp)
     simpa only [iteratedDeriv_one] using ContDiff.continuous_iteratedDeriv' 1 h1
-  refine ⟨U,ho,?_,hf,hg.continuousOn,(ellipse_smooth_closed r e).2,?_,?_⟩
+  refine ⟨U,ho,hc,?_,hf,hgc.of_le (by simp),hg.continuousOn,(ellipse_smooth_closed r e).2,?_,?_⟩
   · intro x hx
     exact hband x (by simpa only [neg_mul] using hx)
   · intro t ht
@@ -463,7 +464,9 @@ theorem canonical_admissible_contours (b : Profiles) (N : ℕ)
     exact hreal x ⟨by linarith [hx.1,(hbounds a ha).2],
       hx.2.trans_lt (hbounds a ha).2⟩
   have hex (a : ℝ) (ha : 0<a) :
-      ∃ e : ℝ, 0<e ∧ ∀ t : ℝ, ellipse (2*b 0 a) e t∈U := by
+      ∃ e : ℝ, 0<e ∧ ∃ V : Set ℂ, IsOpen V ∧ Convex ℝ V ∧ V ⊆ U ∧
+        (∀ x∈Set.Icc (-(2*b 0 a)) (2*b 0 a), (x:ℂ)∈V) ∧
+        (∀ t : ℝ, ellipse (2*b 0 a) e t∈V) := by
     let K := (fun x : ℝ => (x:ℂ)) '' Set.Icc (-(2*b 0 a)) (2*b 0 a)
     have hK : IsCompact K := isCompact_Icc.image Complex.continuous_ofReal
     have hsub : K⊆U := by
@@ -472,21 +475,26 @@ theorem canonical_admissible_contours (b : Profiles) (N : ℕ)
     obtain ⟨delta,hd,hthick⟩ := hK.exists_thickening_subset_open ho hsub
     let e := delta/4
     have he : 0<e := by dsimp [e]; positivity
-    refine ⟨e,he,?_⟩
-    intro t
-    obtain ⟨y,hy,ht⟩ := Metric.mem_thickening_iff.mp
-      (ellipse_in_thickening (2*b 0 a) e (hbounds a ha).1 he t)
-    exact hthick (Metric.mem_thickening_iff.mpr
-      ⟨y,hy,ht.trans (by dsimp [e]; linarith)⟩)
+    have hcK : Convex ℝ K := by
+      exact (convex_Icc _ _).linear_image Complex.ofRealCLM.toLinearMap
+    refine ⟨e,he,Metric.thickening delta K,Metric.isOpen_thickening,
+      hcK.thickening delta,hthick,?_,?_⟩
+    · intro x hx
+      exact Metric.self_subset_thickening hd K ⟨x,hx,rfl⟩
+    · intro t
+      exact Metric.thickening_mono (by dsimp [e]; linarith : 3*e≤delta) K
+        (ellipse_in_thickening (2*b 0 a) e (hbounds a ha).1 he t)
   let width (a : ℝ) : ℝ := if ha : 0<a then Classical.choose (hex a ha) else 1
   let gamma (a : ℝ) : ℝ → ℂ := ellipse (2*b 0 a) (width a)
   refine ⟨f,gamma,fun q hq => (hf q hq).2,?_⟩
   intro a ha
-  have hw : 0<width a ∧ ∀ t : ℝ, ellipse (2*b 0 a) (width a) t∈U := by
+  have hw : 0<width a ∧ ∃ V : Set ℂ, IsOpen V ∧ Convex ℝ V ∧ V ⊆ U ∧
+      (∀ x∈Set.Icc (-(2*b 0 a)) (2*b 0 a), (x:ℂ)∈V) ∧
+      (∀ t : ℝ, ellipse (2*b 0 a) (width a) t∈V) := by
     simpa only [width,dif_pos ha] using Classical.choose_spec (hex a ha)
-  have h := ellipse_admissible_at b N a (width a) U f (hbounds a ha).1
-    hw.1 ho (hband a ha) (fun q hq => (hf q hq).1) hw.2
-  exact h
+  obtain ⟨V,hVo,hVc,hVU,hVband,hVmem⟩ := hw.2
+  exact ellipse_admissible_at b N a (width a) V f (hbounds a ha).1
+    hw.1 hVo hVc hVband (fun q hq => ((hf q hq).1).mono hVU) hVmem
 
 end UniformLanczos.Theorem516CommonContour20261206
 #print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_admissible_at
@@ -504,7 +512,7 @@ open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
 contained in its real comparison interval. -/
 theorem ellipse_admissible_subband (b : Profiles) (N : ℕ) (a r e : ℝ)
     (U : Set ℂ) (f : ℕ → ℂ → ℂ)
-    (hr : 0≤r) (he : 0<e) (har : 2*b 0 a≤r) (ho : IsOpen U)
+    (hr : 0≤r) (he : 0<e) (har : 2*b 0 a≤r) (ho : IsOpen U) (hc : Convex ℝ U)
     (hband : ∀ x∈Set.Icc (-r) r, (x:ℂ)∈U)
     (hf : ∀ q<N, AnalyticOnNhd ℂ (f q) U)
     (hmem : ∀ t : ℝ, ellipse r e t∈U) :
@@ -518,7 +526,7 @@ theorem ellipse_admissible_subband (b : Profiles) (N : ℕ) (a r e : ℝ)
   have hs : Set.Icc (-2*b 0 a) (2*b 0 a) ⊆ Set.Icc (-r) r := by
     intro x hx
     exact ⟨by linarith [hx.1],hx.2.trans har⟩
-  refine ⟨U,ho,fun x hx => hband x (hs hx),hf,hg.continuousOn,
+  refine ⟨U,ho,hc,fun x hx => hband x (hs hx),hf,hgc.of_le (by simp),hg.continuousOn,
     (ellipse_smooth_closed r e).2,?_,?_⟩
   · intro t ht
     exact ⟨hmem t,fun x hx => ellipse_avoids_band r e hr he t x (hs hx)⟩
@@ -561,21 +569,27 @@ theorem canonical_fixed_contour_on_compact (b : Profiles) (N : ℕ)
   obtain ⟨delta,hdelta,hthick⟩ := hK.exists_thickening_subset_open ho hKU
   let e := delta/4
   have he : 0<e := by dsimp [e]; positivity
-  have hmem (t : ℝ) : ellipse r e t∈U := by
-    obtain ⟨y,hy,ht⟩ := Metric.mem_thickening_iff.mp
+  let V := Metric.thickening delta K
+  have hVc : Convex ℝ V := by
+    have hcK : Convex ℝ K := by
+      exact (convex_Icc _ _).linear_image Complex.ofRealCLM.toLinearMap
+    exact hcK.thickening delta
+  have hVband (x : ℝ) (hx : x∈Set.Icc (-r) r) : (x:ℂ)∈V :=
+    Metric.self_subset_thickening hdelta K ⟨x,hx,rfl⟩
+  have hmem (t : ℝ) : ellipse r e t∈V :=
+    Metric.thickening_mono (by dsimp [e]; linarith : 3*e≤delta) K
       (ellipse_in_thickening r e hr.le he t)
-    exact hthick (Metric.mem_thickening_iff.mpr
-      ⟨y,hy,ht.trans (by dsimp [e]; linarith)⟩)
   obtain ⟨d,hd,hdist⟩ := ellipse_uniform_distance r e hr.le he
   have har (x : ℝ) (hx : x∈S) : 2*b 0 x≤r := by
     rw [hb x (hpos hx)]
     dsimp [r]
     linarith [(hm x hx).2]
-  refine ⟨U,f,r,e,d,ho,hr,hr2,he,hd,fun q hq => (hf q hq).1,
+  refine ⟨V,f,r,e,d,Metric.isOpen_thickening,hr,hr2,he,hd,
+    fun q hq => ((hf q hq).1).mono hthick,
     fun q hq => (hf q hq).2,?_,?_⟩
   · intro x hx
-    exact ellipse_admissible_subband b N x r e U f hr.le he (har x hx)
-      ho hband (fun q hq => (hf q hq).1) hmem
+    exact ellipse_admissible_subband b N x r e V f hr.le he (har x hx)
+      Metric.isOpen_thickening hVc hVband (fun q hq => ((hf q hq).1).mono hthick) hmem
   · intro x hx t ht y hy
     exact hdist t ht y ⟨by linarith [hy.1,har x hx],hy.2.trans (har x hx)⟩
 

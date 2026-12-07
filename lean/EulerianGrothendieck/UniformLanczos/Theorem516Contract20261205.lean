@@ -1,5 +1,6 @@
 import UniformLanczos.ActualUniformAssembly20261205
 import UniformLanczos.ActualCanonicalDerivativeCoefficients20261204
+import Mathlib.Analysis.Normed.Module.Convex
 
 noncomputable section
 open Complex Set Finset MeasureTheory
@@ -10,14 +11,17 @@ open UniformLanczos.Theorem59
 open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
 namespace UniformLanczos.Theorem516Contract20261205
 
-/-- A common complex neighborhood and a contour of index one about
-the frozen spectral interval. The index is normalized exactly as (199). -/
+/-- A common open convex holomorphic neighborhood and a C¹ contour of
+index one about the frozen spectral interval. Convexity is a sufficient
+local choice for contour deformation in (199); it excludes disconnected
+or holed analytic neighborhoods admitting unrelated contour components.
+The index is normalized exactly as (199). -/
 def AdmissibleAt (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ)
     (b : Profiles) (N : ℕ) (a : ℝ) : Prop :=
-  ∃ U : Set ℂ, IsOpen U ∧
+  ∃ U : Set ℂ, IsOpen U ∧ Convex ℝ U ∧
     (∀ x ∈ Icc (-2*b 0 a) (2*b 0 a), (x:ℂ) ∈ U) ∧
     (∀ k < N, AnalyticOnNhd ℂ (f k) U) ∧
-    ContinuousOn (γ a) (Icc 0 1) ∧ γ a 0 = γ a 1 ∧
+    ContDiff ℝ 1 (γ a) ∧ ContinuousOn (γ a) (Icc 0 1) ∧ γ a 0 = γ a 1 ∧
     (∀ t ∈ Icc (0:ℝ) 1, γ a t ∈ U ∧
       ∀ x ∈ Icc (-2*b 0 a) (2*b 0 a), γ a t ≠ (x:ℂ)) ∧
     (∀ x ∈ Icc (-2*b 0 a) (2*b 0 a),
