@@ -10,7 +10,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 set_option maxHeartbeats 12000000
 
 noncomputable section
-open Set Metric Finset
+open Set Metric Finset MeasureTheory
 open UniformLanczos.Theorem515CommonHolomorphic20261206
 namespace UniformLanczos.Theorem516CommonContour20261206
 
@@ -327,13 +327,15 @@ theorem ellipse_unwound_in_slit_plane (r e x t : ℝ)
     · have hxabs : |x|≤r := abs_le.mpr hx
       have hxu : x*u≤r := by
         calc
-          x*u≤|x*u| := le_abs_self _
-          _=|x|*|u| := abs_mul _ _
-          _≤r*1 := mul_le_mul hxabs hu (abs_nonneg _) hr
-          _=r := mul_one _
+          x*u ≤ |x*u| := le_abs_self _
+          _ = |x| * |u| := abs_mul _ _
+          _ ≤ r*1 := mul_le_mul hxabs hu (abs_nonneg _) hr
+          _ = r := mul_one _
+      have hu2 : u^2=1 := by rw [h2] at htrig; simpa using htrig
       rw [hre,h2]
-      have hu2 : u^2=1 := by nlinarith
-      nlinarith
+      have hcalc : ((r+e)*u-x)*u+e*0*0 = (r+e)*u^2-x*u := by ring
+      rw [hcalc,hu2,mul_one]
+      linarith
   · exact Or.inr h
 
 /-- The literal ellipse contour has normalized index one about every
@@ -380,17 +382,18 @@ theorem ellipse_normalized_winding (r e x : ℝ) (hr : 0≤r)
       simp [Real.cos_two_pi,Real.sin_two_pi]
     exact congrArg₂ (· * ·)
       (congrArg (fun z : ℂ => z-(x:ℂ)) (ellipse_smooth_closed r e).2) ht
-  have hft := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun t _ => hlog t) (hi.add hc)
-  rw [intervalIntegral.integral_add hi hc,intervalIntegral.integral_const,← hqend,sub_self] at hft
-  have hzero : (∫ t in (0:ℝ)..1,F t)+k=0 := by simpa using hft
+  have hft : (∫ t in (0:ℝ)..1, F t+k) = Complex.log (q 1)-Complex.log (q 0) :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hlog t) (hi.add hc)
+  have hconst : (∫ _t in (0:ℝ)..1, k) = k := by simp
+  rw [intervalIntegral.integral_add hi hc,hconst,← hqend,sub_self] at hft
+  have hzero : (∫ t in (0:ℝ)..1,F t)+k=0 := hft
   have heq : (∫ t in (0:ℝ)..1,F t)=2*(Real.pi:ℂ)*Complex.I := by
     dsimp [k] at hzero
     exact eq_of_sub_eq_zero (by simpa only [sub_eq_add_neg] using hzero)
   change (2*(Real.pi:ℂ)*Complex.I)⁻¹*(∫ t in (0:ℝ)..1,F t)=1
-  rw [heq,inv_mul_cancel₀]
-  exact mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
-    Complex.I_ne_zero
+  rw [heq]
+  exact inv_mul_cancel₀ (mul_ne_zero (mul_ne_zero (by norm_num)
+    (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)) Complex.I_ne_zero)
 
 end UniformLanczos.Theorem516CommonContour20261206
 #print axioms UniformLanczos.Theorem516CommonContour20261206.reverse_turn_trig
