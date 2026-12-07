@@ -71,7 +71,11 @@ theorem dyadic_stability_of_bounded (u d : ℕ → ℝ) (eps M : ℝ)
       pow_nonneg (by norm_num) n
     have hmul : (1 / 4 : ℝ)^n * |u n| ≤ (1 / 4 : ℝ)^n * M :=
       mul_le_mul_of_nonneg_left (hu n) hpow
-    exact hf.trans (add_le_add_left hmul _))
+    calc
+      |u 0| ≤ eps / 3 * (1 - (1 / 4 : ℝ)^n) +
+          (1 / 4 : ℝ)^n * |u n| := hf
+      _ ≤ eps / 3 * (1 - (1 / 4 : ℝ)^n) +
+          (1 / 4 : ℝ)^n * M := by linarith)
 
 theorem dyadic_rigidity_of_bounded (u : ℕ → ℝ) (M : ℝ)
     (h : ∀ n, 4 * u n = u (n + 1)) (hu : ∀ n, |u n| ≤ M) :
