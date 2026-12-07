@@ -109,17 +109,22 @@ abbrev SpinL2 (μ : Measure RoundSphere) := Lp SpinFibre 2 μ
 
 variable (μ : Measure RoundSphere)
 
-/-- Measurability of the actual Clifford product of two L² representatives. -/
-set_option maxHeartbeats 2000000 in
-theorem gamma_measurable (a : FormL2 μ) (ψ : SpinL2 μ) :
-    AEStronglyMeasurable (fun x => geomGamma (a x) (ψ x)) μ :=
-  gamma_continuous.comp_aestronglyMeasurable
-    ((Lp.aestronglyMeasurable a).prodMk (Lp.aestronglyMeasurable ψ))
+/-- Measurability of the actual Clifford product, separated from L²
+coercion elaboration; in particular this applies to L² representatives. -/
+theorem gamma_measurable {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω)
+    (a : Ω → FormFibre) (ψ : Ω → SpinFibre)
+    (ha : AEStronglyMeasurable a ν) (hψ : AEStronglyMeasurable ψ ν) :
+    AEStronglyMeasurable (fun x => geomGamma (a x) (ψ x)) ν := by
+  have hp : AEStronglyMeasurable (fun x : Ω => (a x, ψ x)) ν :=
+    ha.prodMk hψ
+  exact gamma_continuous.comp_aestronglyMeasurable hp
 
 theorem gamma_memLp (ψ : SpinL2 μ) (C : ℝ) (hC : 0 ≤ C)
     (hb : ∀ᵐ x ∂μ, ‖ψ x‖ ≤ C) (a : FormL2 μ) :
     MemLp (fun x => geomGamma (a x) (ψ x)) 2 μ := by
-  apply (Lp.memLp (C • a)).mono (gamma_measurable μ a ψ)
+  have ha : AEStronglyMeasurable (⇑a : RoundSphere → FormFibre) μ := a.aestronglyMeasurable
+  have hψ : AEStronglyMeasurable (⇑ψ : RoundSphere → SpinFibre) μ := ψ.aestronglyMeasurable
+  apply (Lp.memLp (C • a)).mono (gamma_measurable μ (⇑a) (⇑ψ) ha hψ)
   filter_upwards [hb,Lp.coeFn_smul C a] with x hx he
   rw [he,gamma_norm,Pi.smul_apply,norm_smul,Real.norm_eq_abs,abs_of_nonneg hC]
   calc
