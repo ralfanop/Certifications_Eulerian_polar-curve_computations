@@ -132,7 +132,8 @@ def main(key):
     elif key=="recurrence-final":
         shell("stage",EG)
         pinned()
-        final_gate("recurrence")
+        final_gate("recurrence-conditional")
+        print("CONDITIONAL REVISION ONLY: original unconditional FinalStatement remains OPEN; no certificate of the original theorem is claimed.")
     elif key=="walks":
         pinned()
         check_modules(["Theorem516WalkMoments20261206","Theorem516ActualWalkAverages20261206","Theorem516ActualBondMoments20261206","Theorem516ActualPairProducts20261206"],key)
@@ -152,6 +153,8 @@ def main(key):
     elif key=="acceptance":
         assert os.environ["M12_DEPENDENCIES_OK"]=="true","one or more thematic checks did not pass"
         pinned()
+        # The conditional recurrence check cannot certify the original manuscript.
+        final_gate("recurrence")
         run(["lake","build","EulerianGrothendieck","EulerianGrothendieck.ExactPolynomialAllOrders","Bridge","V033","V001","UniformLanczos"],EG,"eg-build.log")
         # Keep the previously specified audit's log pathname.
         Path("/tmp/eg-build.log").write_text((LOG/"eg-build.log").read_text())

@@ -1,4 +1,4 @@
-name: M12-RECURRENCE-516
+name: M12-RECURRENCE-516-CONDITIONAL
 on:
   pull_request:
     branches:
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   recurrence:
-    name: M12-RECURRENCE-516
+    name: M12-RECURRENCE-516-CONDITIONAL
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:
@@ -30,7 +30,7 @@ jobs:
           curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Exact-head thematic acceptance
+      - name: Exact-head conditional theorem audit
         run: python3 scripts/m12_seven_ci/audit.py recurrence-final
       - uses: actions/upload-artifact@v4
         if: always()

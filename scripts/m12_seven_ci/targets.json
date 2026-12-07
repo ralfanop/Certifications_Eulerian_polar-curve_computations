@@ -22,6 +22,12 @@
       "contract": "UniformLanczos.KreinMetric521Contract.FinalStatement",
       "proof": "UniformLanczos.KreinMetric521Final.theorem_5_21",
       "contractModule": "UniformLanczos.KreinMetric521Contract"
+    },
+    "recurrence-conditional": {
+      "contractModule": "UniformLanczos.Theorem516Conditional20261207",
+      "module": "UniformLanczos.Theorem516Conditional20261207",
+      "contract": "UniformLanczos.Theorem516Conditional20261207.ConditionalStatement",
+      "proof": "UniformLanczos.Theorem516Conditional20261207.theorem_5_16_conditional"
     }
   },
   "arb": [
