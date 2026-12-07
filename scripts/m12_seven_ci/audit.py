@@ -1,4 +1,4 @@
-"""Seven fixed M12 acceptance checks; no classical theorem is re-proved.
+"""M12 acceptance checks; the recurrence audit has four independent jobs; no classical theorem is re-proved.
 A missing final declaration/semantic crosswalk fails closed."""
 import hashlib, json, os, re, subprocess, sys, tempfile, zipfile
 from pathlib import Path
@@ -114,6 +114,24 @@ def main(key):
         shell("frechet",LEANS)
         shell("infinite",LEANS)
         final_gate(key)
+    elif key=="recurrence-contour":
+        shell("stage",EG)
+        pinned()
+        check_modules(["Theorem516CommonContour20261206","ActualContourAffine20261205","ActualFourierCauchy20261205"],key)
+    elif key=="recurrence-profiles":
+        shell("stage",EG)
+        pinned()
+        check_modules(["Theorem516AnalyticProfiles20261205","Theorem516MRSAnalytic20261206","Theorem516SmoothProfiles20261206","Theorem516SmoothFreud20261206","Theorem516FreudAssembly20261206","Theorem516FreudSeminorm20261206","ActualLocalRecursionUniqueness20261205"],key)
+    elif key=="recurrence-stability":
+        shell("stage",EG)
+        pinned()
+        check_modules(["Theorem516ProfileBounds20261206","ActualLocalizedRemainder20261205","ActualFiniteJetDefect20261205","ActualResolventAssembly20261205","ActualJetConvolution20261205","Theorem516BondTaylor20261205","Theorem516FrozenInverse20261205","Theorem516DefectIdentity20261205","ActualStabilityInputs20261205","ActualUniformAssembly20261205"],key)
+        shell("frechet",LEANS)
+        shell("infinite",LEANS)
+    elif key=="recurrence-final":
+        shell("stage",EG)
+        pinned()
+        final_gate("recurrence")
     elif key=="walks":
         pinned()
         check_modules(["Theorem516WalkMoments20261206","Theorem516ActualWalkAverages20261206","Theorem516ActualBondMoments20261206","Theorem516ActualPairProducts20261206"],key)
