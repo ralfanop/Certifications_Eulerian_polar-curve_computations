@@ -1,6 +1,7 @@
 import UniformLanczos.Theorem515CommonHolomorphic20261206
 import UniformLanczos.ActualFourierCauchy20261205
 import UniformLanczos.Theorem516Contract20261205
+import UniformLanczos.ActualProfileRegularity20261205
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -490,3 +491,94 @@ theorem canonical_admissible_contours (b : Profiles) (N : ℕ)
 end UniformLanczos.Theorem516CommonContour20261206
 #print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_admissible_at
 #print axioms UniformLanczos.Theorem516CommonContour20261206.canonical_admissible_contours
+
+namespace UniformLanczos.Theorem516CommonContour20261206
+
+open UniformLanczos.Theorem516Contract20261205
+open UniformLanczos.ActualFormalJacobiJets20261204
+open UniformLanczos.ActualRecursiveProfile20261204
+open UniformLanczos.ActualProfileRegularity20261205
+open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
+
+/-- A single fixed ellipse is admissible for every spectral band
+contained in its real comparison interval. -/
+theorem ellipse_admissible_subband (b : Profiles) (N : ℕ) (a r e : ℝ)
+    (U : Set ℂ) (f : ℕ → ℂ → ℂ)
+    (hr : 0≤r) (he : 0<e) (har : 2*b 0 a≤r) (ho : IsOpen U)
+    (hband : ∀ x∈Set.Icc (-r) r, (x:ℂ)∈U)
+    (hf : ∀ q<N, AnalyticOnNhd ℂ (f q) U)
+    (hmem : ∀ t : ℝ, ellipse r e t∈U) :
+    AdmissibleAt f (fun _ => ellipse r e) b N a := by
+  let g := ellipse r e
+  have hgc : ContDiff ℝ ⊤ g := (ellipse_smooth_closed r e).1
+  have hg : Continuous g := hgc.continuous
+  have hd : Continuous (deriv g) := by
+    have h1 : ContDiff ℝ 1 g := hgc.of_le (by simp)
+    simpa only [iteratedDeriv_one] using ContDiff.continuous_iteratedDeriv' 1 h1
+  have hs : Set.Icc (-2*b 0 a) (2*b 0 a) ⊆ Set.Icc (-r) r := by
+    intro x hx
+    exact ⟨by linarith [hx.1],hx.2.trans har⟩
+  refine ⟨U,ho,fun x hx => hband x (hs hx),hf,hg.continuousOn,
+    (ellipse_smooth_closed r e).2,?_,?_⟩
+  · intro t ht
+    exact ⟨hmem t,fun x hx => ellipse_avoids_band r e hr he t x (hs hx)⟩
+  · intro x hx
+    have hn (t : ℝ) : g t-(x:ℂ)≠0 :=
+      sub_ne_zero.mpr (ellipse_avoids_band r e hr he t x (hs hx))
+    exact ⟨(((hg.sub continuous_const).inv₀ hn).mul hd).intervalIntegrable 0 1,
+      ellipse_normalized_winding r e x hr he (hs hx)⟩
+
+/-- Uniform fixed-contour construction on any nonempty compact
+positive proportional-index set. In particular a whole closed
+neighborhood of each positive index uses one and the same contour.
+The canonical extensions, strict spectral margin, and positive
+distance from the spectral interval are all actual data. -/
+theorem canonical_fixed_contour_on_compact (b : Profiles) (N : ℕ)
+    (S : Set ℝ) (hS : IsCompact S) (hne : S.Nonempty)
+    (hpos : S ⊆ Set.Ioi 0) (hb : ∀ a>0, b 0 a=leading a) :
+    ∃ (U : Set ℂ) (f : ℕ → ℂ → ℂ) (r e d : ℝ),
+      IsOpen U ∧ 0<r ∧ r<1/2 ∧ 0<e ∧ 0<d ∧
+      (∀ q<N, AnalyticOnNhd ℂ (f q) U) ∧
+      (∀ q<N, ∀ x∈Set.Ioo (-(1/2):ℝ) (1/2),
+        f q (x:ℂ)=(canonicalF q x:ℂ)) ∧
+      (∀ a∈S, AdmissibleAt f (fun _ => ellipse r e) b N a) ∧
+      (∀ a∈S, ∀ t∈Set.Icc (0:ℝ) 1, ∀ x∈Set.Icc (-2*b 0 a) (2*b 0 a),
+        d≤‖ellipse r e t-(x:ℂ)‖) := by
+  obtain ⟨l,u,hl,hu,hm⟩ := leading_uniform_margins S hS hne hpos
+  obtain ⟨a,ha⟩ := hne
+  have hlu : l≤u := (hm a ha).1.trans (hm a ha).2
+  let r := 2*u
+  have hr : 0<r := by dsimp [r]; linarith
+  have hr2 : r<1/2 := by dsimp [r]; linarith
+  obtain ⟨U,f,ho,hreal,hf⟩ := finite_common_extension N
+  have hband (x : ℝ) (hx : x∈Set.Icc (-r) r) : (x:ℂ)∈U :=
+    hreal x ⟨by linarith [hx.1],hx.2.trans_lt hr2⟩
+  let K := (fun x : ℝ => (x:ℂ)) '' Set.Icc (-r) r
+  have hK : IsCompact K := isCompact_Icc.image Complex.continuous_ofReal
+  have hKU : K⊆U := by
+    rintro z ⟨x,hx,rfl⟩
+    exact hband x hx
+  obtain ⟨delta,hdelta,hthick⟩ := hK.exists_thickening_subset_open ho hKU
+  let e := delta/4
+  have he : 0<e := by dsimp [e]; positivity
+  have hmem (t : ℝ) : ellipse r e t∈U := by
+    obtain ⟨y,hy,ht⟩ := Metric.mem_thickening_iff.mp
+      (ellipse_in_thickening r e hr.le he t)
+    exact hthick (Metric.mem_thickening_iff.mpr
+      ⟨y,hy,ht.trans (by dsimp [e]; linarith)⟩)
+  obtain ⟨d,hd,hdist⟩ := ellipse_uniform_distance r e hr.le he
+  have har (x : ℝ) (hx : x∈S) : 2*b 0 x≤r := by
+    rw [hb x (hpos hx)]
+    dsimp [r]
+    linarith [(hm x hx).2]
+  refine ⟨U,f,r,e,d,ho,hr,hr2,he,hd,fun q hq => (hf q hq).1,
+    fun q hq => (hf q hq).2,?_,?_⟩
+  · intro x hx
+    exact ellipse_admissible_subband b N x r e U f hr.le he (har x hx)
+      ho hband (fun q hq => (hf q hq).1) hmem
+  · intro x hx t ht y hy
+    exact hdist t ht y ⟨by linarith [hy.1,har x hx],hy.2.trans (har x hx)⟩
+
+end UniformLanczos.Theorem516CommonContour20261206
+#print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_admissible_subband
+#print axioms UniformLanczos.Theorem516CommonContour20261206.canonical_fixed_contour_on_compact
