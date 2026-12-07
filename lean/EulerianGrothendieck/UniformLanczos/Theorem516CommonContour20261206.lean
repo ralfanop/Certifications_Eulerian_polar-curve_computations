@@ -1,5 +1,6 @@
 import UniformLanczos.Theorem515CommonHolomorphic20261206
 import UniformLanczos.ActualFourierCauchy20261205
+import UniformLanczos.Theorem516Contract20261205
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -396,3 +397,93 @@ end UniformLanczos.Theorem516CommonContour20261206
 #print axioms UniformLanczos.Theorem516CommonContour20261206.reverse_turn_deriv
 #print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_unwound_in_slit_plane
 #print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_normalized_winding
+
+namespace UniformLanczos.Theorem516CommonContour20261206
+
+open MeasureTheory
+open UniformLanczos.Theorem516Contract20261205
+open UniformLanczos.ActualFormalJacobiJets20261204
+open UniformLanczos.ActualRecursiveProfile20261204
+open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
+
+/-- Instantiate the literal contour contract using the actual ellipse
+and its normalized index, including absolute interval integrability. -/
+theorem ellipse_admissible_at (b : Profiles) (N : ℕ) (a e : ℝ)
+    (U : Set ℂ) (f : ℕ → ℂ → ℂ)
+    (hr : 0≤2*b 0 a) (he : 0<e) (ho : IsOpen U)
+    (hband : ∀ x∈Set.Icc (-(2*b 0 a)) (2*b 0 a), (x:ℂ)∈U)
+    (hf : ∀ q<N, AnalyticOnNhd ℂ (f q) U)
+    (hmem : ∀ t : ℝ, ellipse (2*b 0 a) e t∈U) :
+    AdmissibleAt f (fun y => ellipse (2*b 0 y) e) b N a := by
+  let r := 2*b 0 a
+  let g := ellipse r e
+  have hgc : ContDiff ℝ ⊤ g := (ellipse_smooth_closed r e).1
+  have hg : Continuous g := hgc.continuous
+  have hd : Continuous (deriv g) := by
+    have h1 : ContDiff ℝ 1 g := hgc.of_le (by simp)
+    simpa only [iteratedDeriv_one] using ContDiff.continuous_iteratedDeriv' 1 h1
+  refine ⟨U,ho,?_,hf,hg.continuousOn,(ellipse_smooth_closed r e).2,?_,?_⟩
+  · intro x hx
+    exact hband x (by simpa only [neg_mul] using hx)
+  · intro t ht
+    refine ⟨hmem t,?_⟩
+    intro x hx
+    exact ellipse_avoids_band r e hr he t x (by simpa only [r,neg_mul] using hx)
+  · intro x hx
+    have hx' : x∈Set.Icc (-r) r := by simpa only [r,neg_mul] using hx
+    have hn (t : ℝ) : g t-(x:ℂ)≠0 :=
+      sub_ne_zero.mpr (ellipse_avoids_band r e hr he t x hx')
+    exact ⟨(((hg.sub continuous_const).inv₀ hn).mul hd).intervalIntegrable 0 1,
+      ellipse_normalized_winding r e x hr he hx'⟩
+
+/-- One family of holomorphic extensions works for all positive
+proportional indices. The ellipse widths can depend on the index;
+no globally fixed distance from the limiting edge is imposed. -/
+theorem canonical_admissible_contours (b : Profiles) (N : ℕ)
+    (hb : ∀ a>0, b 0 a=leading a) :
+    ∃ (f : ℕ → ℂ → ℂ) (gamma : ℝ → ℝ → ℂ),
+      (∀ q<N, ∀ x∈Set.Ioo (-(1/2):ℝ) (1/2),
+        f q (x:ℂ)=(canonicalF q x:ℂ)) ∧
+      (∀ a>0, AdmissibleAt f gamma b N a) := by
+  classical
+  obtain ⟨U,f,ho,hreal,hf⟩ := finite_common_extension N
+  have hbounds (a : ℝ) (ha : 0<a) :
+      0≤2*b 0 a ∧ 2*b 0 a<1/2 := by
+    rw [hb a ha]
+    have h := UniformLanczos.ActualProfilePolynomial20261202.leading_profile_bounds ha
+    unfold leading
+    constructor <;> linarith [h.1,h.2]
+  have hband (a : ℝ) (ha : 0<a) :
+      ∀ x∈Set.Icc (-(2*b 0 a)) (2*b 0 a), (x:ℂ)∈U := by
+    intro x hx
+    exact hreal x ⟨by linarith [hx.1,(hbounds a ha).2],
+      hx.2.trans_lt (hbounds a ha).2⟩
+  have hex (a : ℝ) (ha : 0<a) :
+      ∃ e : ℝ, 0<e ∧ ∀ t : ℝ, ellipse (2*b 0 a) e t∈U := by
+    let K := (fun x : ℝ => (x:ℂ)) '' Set.Icc (-(2*b 0 a)) (2*b 0 a)
+    have hK : IsCompact K := isCompact_Icc.image Complex.continuous_ofReal
+    have hsub : K⊆U := by
+      rintro z ⟨x,hx,rfl⟩
+      exact hband a ha x hx
+    obtain ⟨delta,hd,hthick⟩ := hK.exists_thickening_subset_open ho hsub
+    let e := delta/4
+    have he : 0<e := by dsimp [e]; positivity
+    refine ⟨e,he,?_⟩
+    intro t
+    obtain ⟨y,hy,ht⟩ := Metric.mem_thickening_iff.mp
+      (ellipse_in_thickening (2*b 0 a) e (hbounds a ha).1 he t)
+    exact hthick (Metric.mem_thickening_iff.mpr
+      ⟨y,hy,ht.trans (by dsimp [e]; linarith)⟩)
+  let width (a : ℝ) : ℝ := if ha : 0<a then Classical.choose (hex a ha) else 1
+  let gamma (a : ℝ) : ℝ → ℂ := ellipse (2*b 0 a) (width a)
+  refine ⟨f,gamma,fun q hq => (hf q hq).2,?_⟩
+  intro a ha
+  have hw : 0<width a ∧ ∀ t : ℝ, ellipse (2*b 0 a) (width a) t∈U := by
+    simpa only [width,dif_pos ha] using Classical.choose_spec (hex a ha)
+  have h := ellipse_admissible_at b N a (width a) U f (hbounds a ha).1
+    hw.1 ho (hband a ha) (fun q hq => (hf q hq).1) hw.2
+  exact h
+
+end UniformLanczos.Theorem516CommonContour20261206
+#print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_admissible_at
+#print axioms UniformLanczos.Theorem516CommonContour20261206.canonical_admissible_contours
