@@ -56,7 +56,7 @@ theorem closed_joint_unique (h : ℝ) (a1 a2 : Plane → ℝ)
     (he : (u,e1',e2') ∈ closedJoint h a1 a2) : d1=e1' ∧ d2=e2' := by
   have hs := closed_joint_sub h a1 a2 (u,d1,d2) (u,e1',e2') hd he
   have hs' : (0,d1-e1',d2-e2') ∈ closure (jointGraph h a1 a2) := by
-    simpa only [Prod.sub_def,sub_self] using hs
+    simpa only [closedJoint,Prod.sub_def,sub_self] using hs
   have hh := jointGraph_closable h a1 a2 ha1 ha2 _ _ hs'
   exact ⟨sub_eq_zero.mp hh.1,sub_eq_zero.mp hh.2⟩
 
@@ -107,7 +107,10 @@ theorem weak_operator_energy (h : ℝ) (a1 a2 : Plane → ℝ) (u w : H)
   obtain ⟨d1,d2,hd,he⟩ := hw
   refine ⟨d1,d2,hd,?_⟩
   have hh := congrArg Complex.re (he (u,d1,d2) hd)
-  simpa only [Complex.add_re,inner_self_eq_norm_sq] using hh.symm
+  have h1 : (⟪d1,d1⟫_ℂ).re = ‖d1‖^2 := inner_self_eq_norm_sq (𝕜:=ℂ) d1
+  have h2 : (⟪d2,d2⟫_ℂ).re = ‖d2‖^2 := inner_self_eq_norm_sq (𝕜:=ℂ) d2
+  rw [Complex.add_re,h1,h2] at hh
+  exact hh.symm
 
 /-- Identification with the actual second covariant derivative on
 smooth compactly supported representatives. -/
