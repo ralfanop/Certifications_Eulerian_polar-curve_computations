@@ -97,7 +97,7 @@ theorem gamma_smul (c : ℝ) (a : FormFibre) (u : SpinFibre) :
 theorem gamma_continuous : Continuous (fun p : FormFibre × SpinFibre =>
     geomGamma p.1 p.2) := by
   unfold geomGamma fromQuat
-  apply (PiLp.continuous_toLp 2).comp
+  apply (PiLp.continuous_toLp 2 (fun _ : Fin 4 => ℝ)).comp
   apply continuous_pi
   intro i
   fin_cases i <;> simp [toForm,toQuat,imag,qMul,qConj,qi] <;> fun_prop
@@ -110,6 +110,7 @@ abbrev SpinL2 (μ : Measure RoundSphere) := Lp SpinFibre 2 μ
 variable (μ : Measure RoundSphere)
 
 /-- Measurability of the actual Clifford product of two L² representatives. -/
+set_option maxHeartbeats 2000000 in
 theorem gamma_measurable (a : FormL2 μ) (ψ : SpinL2 μ) :
     AEStronglyMeasurable (fun x => geomGamma (a x) (ψ x)) μ :=
   gamma_continuous.comp_aestronglyMeasurable
@@ -157,14 +158,18 @@ def backgroundMap (ψ : SpinL2 μ) (C : ℝ) (hC : 0 ≤ C)
           backgroundValue_ae μ ψ C hC hb a,backgroundValue_ae μ ψ C hC hb b,
           Lp.coeFn_add a b,Lp.coeFn_add (backgroundValue μ ψ C hC hb a)
             (backgroundValue μ ψ C hC hb b)] with x h1 h2 h3 h4 h5
-        rw [h1,h4,h5,Pi.add_apply,h2,h3,Pi.add_apply,gamma_add]
+        simp only [Pi.add_apply] at h4 h5
+        rw [h1,h4,h5,h2,h3,gamma_add]
       map_smul' := by
         intro c a
         apply Lp.ext
         filter_upwards [backgroundValue_ae μ ψ C hC hb (c • a),
           backgroundValue_ae μ ψ C hC hb a,Lp.coeFn_smul c a,
           Lp.coeFn_smul c (backgroundValue μ ψ C hC hb a)] with x h1 h2 h3 h4
-        rw [h1,h3,h4,Pi.smul_apply,h2,Pi.smul_apply,gamma_smul] }).mkContinuous C
+        change backgroundValue μ ψ C hC hb (c • a) x =
+          (c • backgroundValue μ ψ C hC hb a) x
+        simp only [Pi.smul_apply] at h3 h4
+        rw [h1,h3,h4,h2,gamma_smul] }).mkContinuous C
       (backgroundValue_norm μ ψ C hC hb)
 
 theorem backgroundMap_ae (ψ : SpinL2 μ) (C : ℝ) (hC : 0 ≤ C)
