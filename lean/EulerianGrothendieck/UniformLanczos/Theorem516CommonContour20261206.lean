@@ -677,3 +677,58 @@ end UniformLanczos.Theorem516CommonContour20261206
 #print axioms UniformLanczos.Theorem516CommonContour20261206.frozen_conjugation
 #print axioms UniformLanczos.Theorem516CommonContour20261206.resolvent_jet_conjugation
 #print axioms UniformLanczos.Theorem516CommonContour20261206.contour_reality_from_reflection
+
+
+namespace UniformLanczos.Theorem516CommonContour20261206
+
+open Complex ComplexConjugate
+open UniformLanczos.ActualFormalJacobiJets20261204
+
+/-- The actual ellipse is invariant under conjugation with reversed
+parameter. Use the existing trigonometric periodicity identities. -/
+theorem ellipse_reflection (r e t : ℝ) :
+    conj (ellipse r e t) = ellipse r e (1-t) := by
+  have h : 2*Real.pi*(1-t) = 2*Real.pi-2*Real.pi*t := by ring
+  simp only [ellipse,h,Real.cos_two_pi_sub,Real.sin_two_pi_sub,
+    map_add,map_mul,Complex.conj_ofReal,Complex.conj_I,
+    mul_neg,Complex.ofReal_neg,Complex.ofReal_mul]
+
+/-- Differentiate the exact reflection identity using the existing
+real-linear conjugation map and the chain rule. -/
+theorem ellipse_tangent_reflection (r e t : ℝ) :
+    conj (deriv (ellipse r e) t) = -deriv (ellipse r e) (1-t) := by
+  have hd : Differentiable ℝ (ellipse r e) :=
+    (ellipse_smooth_closed r e).1.differentiable (by simp)
+  have hL : HasDerivAt (fun u : ℝ => conj (ellipse r e u))
+      (conj (deriv (ellipse r e) t)) t :=
+    Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt t
+      (hd t).hasDerivAt
+  have hrev : HasDerivAt (fun u : ℝ => 1-u) (-1) t :=
+    (hasDerivAt_id' t).const_sub 1
+  have hR : HasDerivAt (fun u : ℝ => ellipse r e (1-u))
+      (-deriv (ellipse r e) (1-t)) t := by
+    simpa only [Function.comp_apply,neg_smul,one_smul] using
+      (hd (1-t)).hasDerivAt.scomp t hrev
+  have heq : (fun u : ℝ => conj (ellipse r e u)) =
+      (fun u : ℝ => ellipse r e (1-u)) := funext (ellipse_reflection r e)
+  rw [heq] at hL
+  exact hL.deriv.symm.trans hR.deriv
+
+/-- The actual ellipse now needs only the holomorphic Schwarz
+symmetry of the canonical coefficients, not independent geometric
+reflection hypotheses. -/
+theorem ellipse_contour_real (f : ℕ → ℂ → ℂ) (b : Profiles)
+    (a r e : ℝ) (q : ℕ)
+    (hf : ∀ k ≤ q, ∀ t : ℝ,
+      conj (f k (ellipse r e t)) = f k (conj (ellipse r e t))) :
+    (contourG f (fun _ => ellipse r e) b a q).im = 0 := by
+  apply contour_reality_from_reflection
+  · exact ellipse_reflection r e
+  · exact ellipse_tangent_reflection r e
+  · intro k hk t
+    rw [hf k hk t,ellipse_reflection]
+
+end UniformLanczos.Theorem516CommonContour20261206
+#print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_reflection
+#print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_tangent_reflection
+#print axioms UniformLanczos.Theorem516CommonContour20261206.ellipse_contour_real
