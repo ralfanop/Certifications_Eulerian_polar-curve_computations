@@ -712,7 +712,9 @@ theorem walks_canonical_fourier_real (b : Profiles) (f : ℕ → ℂ → ℂ)
       (hf k hk).continuousOn.continuousAt (hU.mem_nhds hmem)
     exact hfk.comp (hs.continuousAt : ContinuousAt (symbol (b 0 a)) θ)
   have hm : Continuous mode := by unfold mode; fun_prop
-  have hi := (hm.mul hc).intervalIntegrable (-Real.pi) Real.pi
+  have hi : IntervalIntegrable (fun θ : ℝ =>
+      mode θ*(canonicalF k (2*b 0 a*Real.cos θ):ℂ)) volume (-Real.pi) Real.pi :=
+    (hm.mul hc).intervalIntegrable (-Real.pi) Real.pi
   have he := Complex.reCLM.intervalIntegral_comp_comm hi
   change (∫ θ in (-Real.pi)..Real.pi,
     (mode θ*(canonicalF k (2*b 0 a*Real.cos θ):ℂ)).re) =
