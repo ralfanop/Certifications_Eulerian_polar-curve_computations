@@ -137,7 +137,7 @@ def main(key):
     elif key=="walks":
         shell("stage",EG)
         pinned()
-        check_modules(["Theorem516WalkMoments20261206","Theorem516ActualWalkAverages20261206","Theorem516ActualBondMoments20261206","Theorem516ActualPairProducts20261206","Theorem516WalkCoefficientTransfer20261208","ActualLocalizedRemainder20261205","ActualInfiniteJetHolomorphy20261208","Theorem516ExplicitWalksContract"],key)
+        check_modules(["Theorem516WalkMoments20261206","Theorem516ActualWalkAverages20261206","Theorem516ActualBondMoments20261206","Theorem516ActualPairProducts20261206","Theorem516WalkCoefficientTransfer20261208","ActualLocalizedRemainder20261205","ActualInfiniteJetHolomorphy20261208","ActualFrozenHolomorphicDomain20261208","Theorem516ExplicitWalksContract"],key)
         final_gate(key)
     elif key=="krein":
         pinned()
@@ -148,7 +148,7 @@ def main(key):
     elif key=="metric":
         pinned()
         shell("stage",EG)
-        check_modules(["ActualLocalizedRemainder20261205","ActualInfiniteJetHolomorphy20261208","KreinMetric521Contract"],key)
+        check_modules(["ActualLocalizedRemainder20261205","ActualInfiniteJetHolomorphy20261208","ActualFrozenHolomorphicDomain20261208","KreinMetric521Contract"],key)
         final_gate(key)
     elif key=="arb":
         arb_reuse()
