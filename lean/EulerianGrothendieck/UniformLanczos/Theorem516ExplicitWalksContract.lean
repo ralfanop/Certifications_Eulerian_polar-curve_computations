@@ -208,15 +208,26 @@ theorem walks_first_jet_withoutTop_zero (b : Profiles) (a : ℝ)
     simp [withoutTop,p]
   calc
     _ = ∑' m : ℤ, (p:ℂ)*(walksSpatialTerm x z 0 m + walksSpatialTerm x z 1 m) := by
-      rw [resolventJet]
-      simp only [Fin.sum_univ_one,Fin.val_zero,zero_add,Nat.sub_zero,resolvent_zero]
+      have hjet : resolventJet (withoutTop b 1) a z 1 0 (-1) =
+          resolventStep (withoutTop b 1) a z 1
+            (frozenKernel (withoutTop b 1 0 a) z) 0 (-1) := by
+        rw [resolventJet]
+        let g : Fin 1 → ℂ := fun k =>
+          resolventStep (withoutTop b 1) a z (k.val+1)
+            (resolventJet (withoutTop b 1) a z (0-k.val)) 0 (-1)
+        change (∑ k : Fin 1, g k) = _
+        calc
+          _ = g 0 := Fin.sum_univ_one g
+          _ = _ := by
+            change resolventStep (withoutTop b 1) a z 1
+              (resolventJet (withoutTop b 1) a z 0) 0 (-1) = _
+            rw [resolvent_zero]
+      rw [hjet]
       unfold resolventStep
       apply tsum_congr
       intro m
       rw [hj m,hj (m+1)]
-      simp [walksSpatialTerm,withoutTop,x]
-      push_cast
-      ring
+      simp [walksSpatialTerm,withoutTop,x] <;> push_cast <;> ring
     _ = (p:ℂ)*((∑' m : ℤ, walksSpatialTerm x z 0 m) +
       (∑' m : ℤ, walksSpatialTerm x z 1 m)) := by
       rw [tsum_mul_left,hF.tsum_add hG]
