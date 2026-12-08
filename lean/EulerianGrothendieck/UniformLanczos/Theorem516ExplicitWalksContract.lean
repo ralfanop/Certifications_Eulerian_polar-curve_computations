@@ -13,6 +13,7 @@ open scoped Topology
 open UniformLanczos.ActualFormalJacobiJets20261204
 open UniformLanczos.ActualRecursiveProfile20261204
 open UniformLanczos.Theorem516Contract20261205
+open EulerianBridge.Saddle
 open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
 open UniformLanczos.ActualFrozenHolomorphicDomain20261208
 open UniformLanczos.ResolventChainLocalization20261129
@@ -644,6 +645,177 @@ theorem walks_first_canonical_fourier (b : Profiles) (f : ℕ → ℂ → ℂ)
   rw [walks_first_cauchy_exchange b f γ hp a ha]
   simp_rw [walks_scalar_cauchy_one b f γ hp a ha 1 (by omega)]
 
+/-- The inverse tilt inherits the symmetry of the already certified
+strictly monotone Eulerian tilt. -/
+theorem walks_Ip_odd (y : ℝ) (hy : y ∈ Set.Ioo (-(1/2):ℝ) (1/2)) :
+    UL.Ip (-y) = -UL.Ip y := by
+  have hn : -y ∈ Set.Ioo (-(1/2):ℝ) (1/2) := ⟨by linarith [hy.2],by linarith [hy.1]⟩
+  apply UL.Lp_strictMono.injective
+  rw [UL.Lp_Ip hn,UL.Lp_odd,UL.Lp_Ip hy]
+
+/-- The even second cumulant follows by differentiating the existing
+odd first cumulant, using the certified cumulant derivative. -/
+theorem walks_kappa_two_even (s : ℝ) : κ 2 (-s) = κ 2 s := by
+  have hodd (u : ℝ) : κ 1 (-u) = -κ 1 u := by
+    rw [κ_one_eq_Lp,UL.Lp_odd]
+  have h := (hasDerivAt_κ 1 (-s)).comp s (hasDerivAt_id s).neg
+  have he : (κ 1 ∘ fun u : ℝ => -u) = (fun u : ℝ => -κ 1 u) :=
+    funext hodd
+  rw [he] at h
+  have hu := h.unique (hasDerivAt_κ 1 s).neg
+  norm_num at hu
+  linarith
+
+theorem walks_kappa_three_odd (s : ℝ) : κ 3 (-s) = -κ 3 s := by
+  have h := (hasDerivAt_κ 2 (-s)).comp s (hasDerivAt_id s).neg
+  have he : (κ 2 ∘ fun u : ℝ => -u) = κ 2 :=
+    funext walks_kappa_two_even
+  rw [he] at h
+  have hu := h.unique (hasDerivAt_κ 2 s)
+  norm_num at hu
+  linarith
+
+/-- Parity of the actual first canonical correction, not an assumed
+symmetry of the complex extension. -/
+theorem walks_canonical_one_odd (y : ℝ)
+    (hy : y ∈ Set.Ioo (-(1/2):ℝ) (1/2)) :
+    canonicalF 1 (-y) = -canonicalF 1 y := by
+  rw [canonical_f_one,canonical_f_one,walks_Ip_odd y hy]
+  unfold L1
+  rw [walks_kappa_three_odd,walks_kappa_two_even]
+  ring
+
+/-- Exact Fourier real-part extraction on the original band. The
+canonical coefficient is continuous along the symbol by the actual
+analytic extension stipulated in ProfileConditions. -/
+theorem walks_canonical_fourier_real (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k : ℕ) (hk : k < 3) :
+    (fourierNorm * ∫ θ in (-Real.pi)..Real.pi,
+      mode θ*(canonicalF k (2*b 0 a*Real.cos θ):ℂ)).re =
+      (2*Real.pi)⁻¹ * ∫ θ in (-Real.pi)..Real.pi,
+        canonicalF k (2*b 0 a*Real.cos θ)*Real.cos θ := by
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have hs : Continuous (symbol (b 0 a)) := by unfold symbol; fun_prop
+  have hc : Continuous (fun θ : ℝ => (canonicalF k (2*b 0 a*Real.cos θ):ℂ)) := by
+    apply continuous_iff_continuousAt.mpr
+    intro θ
+    have he : (fun v : ℝ => (canonicalF k (2*b 0 a*Real.cos v):ℂ)) =
+        f k ∘ symbol (b 0 a) := by
+      funext v
+      exact (hp.2.2.1 k hk _ (walks_symbol_band b f γ hp a v ha).2).symm
+    rw [he]
+    exact ((hf k hk).continuousOn.continuousAt
+      (hU.mem_nhds (hband _ (walks_symbol_band b f γ hp a θ ha).1))).comp θ
+        hs.continuousAt
+  have hm : Continuous mode := by unfold mode; fun_prop
+  have hi := (hm.mul hc).intervalIntegrable (-Real.pi) Real.pi
+  have he := Complex.reCLM.intervalIntegral_comp_comm hi
+  change (∫ θ in (-Real.pi)..Real.pi,
+    (mode θ*(canonicalF k (2*b 0 a*Real.cos θ):ℂ)).re) =
+      (∫ θ in (-Real.pi)..Real.pi,
+        mode θ*(canonicalF k (2*b 0 a*Real.cos θ):ℂ)).re at he
+  have hmode (θ : ℝ) : (mode θ).re = Real.cos θ := by
+    unfold mode
+    rw [Complex.exp_re]
+    simp [Complex.mul_re,Complex.mul_im]
+  unfold fourierNorm
+  rw [← Complex.ofReal_inv,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
+    zero_mul,sub_zero,← he]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro θ hθ
+  simp [Complex.mul_re,hmode,mul_comm]
+
+/-- Quarter-period reduction for a continuous real response on
+the frozen band with the required oddness on that band. Only the
+existing change-of-variable and interval-additivity lemmas are used. -/
+theorem walks_quarter_period (x : ℝ) (hx : 0 ≤ x) (g : ℝ → ℝ)
+    (hc : Continuous (fun θ : ℝ => g (2*x*Real.cos θ)))
+    (ho : ∀ y ∈ Set.Icc (-2*x) (2*x), g (-y) = -g y) :
+    (∫ θ in (-Real.pi)..Real.pi, g (2*x*Real.cos θ)*Real.cos θ) =
+      4*(∫ θ in (0:ℝ)..(Real.pi/2), g (2*x*Real.sin θ)*Real.sin θ) := by
+  let G : ℝ → ℝ := fun θ => g (2*x*Real.cos θ)*Real.cos θ
+  have hG : Continuous G := hc.mul Real.continuous_cos
+  have hneg (θ : ℝ) : G (-θ) = G θ := by simp [G,Real.cos_neg]
+  have hreflect (θ : ℝ) : G (Real.pi-θ) = G θ := by
+    have hb : 2*x*Real.cos θ ∈ Set.Icc (-2*x) (2*x) := by
+      have h0 : 0 ≤ 2*x := by positivity
+      have hl := mul_le_mul_of_nonneg_left (Real.neg_one_le_cos θ) h0
+      have hh := mul_le_mul_of_nonneg_left (Real.cos_le_one θ) h0
+      exact ⟨by linarith,by linarith⟩
+    unfold G
+    rw [Real.cos_pi_sub, mul_neg, ho _ hb]
+    ring
+  have hn : (∫ θ in (-Real.pi)..0, G θ) = ∫ θ in (0:ℝ)..Real.pi, G θ := by
+    have h := intervalIntegral.integral_comp_neg G (a:=(0:ℝ)) (b:=Real.pi)
+    simpa only [hneg,neg_zero] using h.symm
+  have hr : (∫ θ in (Real.pi/2)..Real.pi, G θ) =
+      ∫ θ in (0:ℝ)..(Real.pi/2), G θ := by
+    have h := intervalIntegral.integral_comp_sub_left G
+      (a:=(0:ℝ)) (b:=Real.pi/2) Real.pi
+    have hh : Real.pi-Real.pi/2 = Real.pi/2 := by ring
+    simpa only [hreflect,hh,sub_zero] using h.symm
+  have hq : (∫ θ in (0:ℝ)..(Real.pi/2), G θ) =
+      ∫ θ in (0:ℝ)..(Real.pi/2), g (2*x*Real.sin θ)*Real.sin θ := by
+    have h := intervalIntegral.integral_comp_sub_left G
+      (a:=(0:ℝ)) (b:=Real.pi/2) (Real.pi/2)
+    simpa only [G,Real.cos_pi_div_two_sub,sub_self,sub_zero] using h.symm
+  change (∫ θ in (-Real.pi)..Real.pi, G θ) = _
+  rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hG.intervalIntegrable (-Real.pi) 0) (hG.intervalIntegrable 0 Real.pi),
+    hn,← intervalIntegral.integral_add_adjacent_intervals
+      (hG.intervalIntegrable 0 (Real.pi/2)) (hG.intervalIntegrable (Real.pi/2) Real.pi),
+    hr,hq]
+  ring
+
+/-- First literal transport target, including the actual quarter-period
+normalization of the manuscript. -/
+theorem walks_first_identification (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) :
+    b 0 a * actualG f γ (withoutTop b 1) a 1 = phi 1 (2*b 0 a) := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have hs : Continuous (symbol (b 0 a)) := by unfold symbol; fun_prop
+  have hc : Continuous (fun θ : ℝ => canonicalF 1 (2*b 0 a*Real.cos θ)) := by
+    have he : (fun θ : ℝ => canonicalF 1 (2*b 0 a*Real.cos θ)) =
+        (fun θ : ℝ => (f 1 (symbol (b 0 a) θ)).re) := by
+      funext θ
+      rw [show f 1 (symbol (b 0 a) θ) =
+        (canonicalF 1 (2*b 0 a*Real.cos θ):ℂ) from
+          hp.2.2.1 1 (by omega) _ (walks_symbol_band b f γ hp a θ ha).2]
+      simp
+    rw [he]
+    apply continuous_iff_continuousAt.mpr
+    intro θ
+    exact Complex.continuous_re.continuousAt.comp θ
+      (((hf 1 (by omega)).continuousOn.continuousAt
+        (hU.mem_nhds (hband _ (walks_symbol_band b f γ hp a θ ha).1))).comp θ
+          hs.continuousAt)
+  have ho : ∀ y ∈ Set.Icc (-2*b 0 a) (2*b 0 a),
+      canonicalF 1 (-y) = -canonicalF 1 y := by
+    intro y hy
+    exact walks_canonical_one_odd y ⟨by linarith [hy.1],by linarith [hy.2]⟩
+  unfold actualG
+  rw [walks_first_canonical_fourier b f γ hp a ha,
+    walks_canonical_fourier_real b f γ hp a ha 1 (by omega),
+    walks_quarter_period (b 0 a) hb.le (canonicalF 1) hc ho]
+  unfold phi
+  have he : (∫ u in (0:ℝ)..(Real.pi/2),
+      2*b 0 a*Real.sin u*canonicalF 1 (2*b 0 a*Real.sin u)) =
+      2*b 0 a * ∫ u in (0:ℝ)..(Real.pi/2),
+        canonicalF 1 (2*b 0 a*Real.sin u)*Real.sin u := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro u hu
+    ring
+  rw [he]
+  field_simp [Real.pi_ne_zero]
+  <;> ring
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -683,3 +855,11 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_closed_regular_integral
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_scalar_cauchy_one
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_canonical_fourier
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_Ip_odd
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_kappa_two_even
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_kappa_three_odd
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_canonical_one_odd
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_canonical_fourier_real
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_quarter_period
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_identification
