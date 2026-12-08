@@ -445,7 +445,9 @@ theorem walks_scalar_cauchy_remainder (b : Profiles) (f : ℕ → ℂ → ℂ)
     have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
       simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
     have hn : γ a t ≠ w := (hpath t ht').2 y hy
-    change (f k (γ a t)/(γ a t-w))*deriv (γ a) t = _
+    change (f k (γ a t)/(γ a t-w))*deriv (γ a) t =
+      f k w*((γ a t-w)⁻¹*deriv (γ a) t) +
+        dslope (f k) w (γ a t)*deriv (γ a) t
     rw [dslope_of_ne (f k) hn]
     simp only [slope, smul_eq_mul, div_eq_mul_inv]
     ring
@@ -503,7 +505,7 @@ theorem walks_convex_primitive (U : Set ℂ) (hU : IsOpen U)
   let K : Set (ℂ × ℝ) := Metric.closedBall z ε ×ˢ Set.Icc 0 1
   have hK : IsCompact K := by
     dsimp only [K]
-    exact (Metric.isCompact_closedBall z ε).prod isCompact_Icc
+    exact (isCompact_closedBall z ε).prod isCompact_Icc
   have hm (u : ℂ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
       L u t ∈ U := walks_segment_mem U hconv w u hw hu t ht
   have hL : Continuous (fun v : ℂ × ℝ => L v.1 v.2) := by
@@ -557,8 +559,15 @@ theorem walks_convex_primitive (U : Set ℂ) (hU : IsOpen U)
     have hg' := (hg.differentiableAt (hU.mem_nhds
       (hm u huU t ⟨ht.1.le,ht.2⟩))).hasDerivAt
     have hcomp := hg'.comp u hL'
-    convert ((hasDerivAt_id u).sub_const w).mul hcomp using 1 <;>
-      simp [F,D,Function.comp_def] <;> ring
+    have hprod : HasDerivAt (fun v : ℂ => F v t)
+        (1*g (L u t)+(u-w)*(deriv g (L u t)*(t:ℂ))) u :=
+      ((hasDerivAt_id u).sub_const w).mul hcomp
+    have he : (1:ℂ)*g (L u t)+(u-w)*(deriv g (L u t)*(t:ℂ)) =
+        D u t := by
+      dsimp only [D]
+      ring
+    rw [he] at hprod
+    exact hprod
   have hconst : Integrable (fun _ : ℝ => |M|) μ := integrable_const _
   obtain ⟨_,hP⟩ := hasDerivAt_integral_of_dominated_loc_of_deriv_le hε
     hFm (hFint z hz) hDm hb hconst hdiff
