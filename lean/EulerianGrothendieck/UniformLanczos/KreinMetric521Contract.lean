@@ -1,4 +1,5 @@
 import UniformLanczos.Theorem516Contract20261205
+import UniformLanczos.Theorem516Conditional20261207
 import UniformLanczos.Theorem516ActualPairProducts20261206
 import EulerianGrothendieck.KreinBilateralJacobi20261127
 
@@ -9,6 +10,8 @@ noncomputable section
 open Set Finset Complex
 open UniformLanczos.ActualFormalJacobiJets20261204
 open UniformLanczos.Theorem516Contract20261205
+open UniformLanczos.Theorem516Conditional20261207
+open UniformLanczos.ActualRecursiveProfile20261204
 open UniformLanczos.Rate514ConcreteBridge
 open UniformLanczos.ActualStabilityInputs20261205
 open UniformLanczos.Theorem516ActualWalkAverages20261206
@@ -46,12 +49,14 @@ def walkTerm (b : Profiles) (a t : ℝ) (q l : ℕ) : ℝ :=
       (∏ k : Fin (2*l), ∑ r ∈ range (q+1),
         Polynomial.monomial r (bondJet b a r (walkBondIndex 0 w k))).coeff q
 
-/-- Exact target, including the actual coefficients, their summability
-and the compact-uniform error. This proposition is not a proof. -/
+/-- Exact conditional target of Theorem 5.21 in the 7 December manuscript.
+ProfileConditions and FiniteRate are the recurrence inputs, not metric
+conclusions. The actual coefficient identities, summability and uniform
+metric remainder are still conclusions to be proved. -/
 def FinalStatement : Prop :=
   ∀ N : ℕ, 0 < N →
-    ∃ (b : Profiles) (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ),
-      ProfileConditions b f γ N ∧ FiniteRate b N ∧
+    ∀ (b : Profiles) (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ),
+      ProfileConditions b f γ N → FiniteRate b N →
       (∀ a > 0, ∀ t : ℝ, ∀ q < N,
         Summable (walkTerm b a t q) ∧
         contourCoefficient b γ a t q = ((∑' l, walkTerm b a t q l):ℝ)) ∧
@@ -66,5 +71,75 @@ def FinalStatement : Prop :=
             ∑ q ∈ range N, (if q=0 then 0 else
               contourCoefficient b γ ((j:ℝ)/(M:ℝ)) t q/(M:ℂ)^q)‖ ≤ C/(M:ℝ)^N)
 
+
+/-- The authorized conditional recurrence theorem supplies the recurrence
+premises of the metric transfer, with no new existence assumption. -/
+theorem conditional_recurrence_inputs (N : ℕ) (hN : 0 < N)
+    (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ)
+    (h : ∀ n : ℕ, N = n+1 → AnalyticInputs f γ n) :
+    ProfileConditions (actualProfile f γ) f γ N ∧
+      FiniteRate (actualProfile f γ) N := by
+  obtain ⟨hp, hr, _⟩ := theorem_5_16_conditional N hN f γ h
+  exact ⟨hp,hr⟩
+
+/-- Actual centered first insertion, on the polynomial of the actual
+closed Jacobi walk. This is the finite coefficient underlying C1. -/
+theorem metric_closed_first_average {n : ℕ} [Nonempty (Walk n 0)]
+    (hn : 0<n) (b : Profiles) (a : ℝ) (hb : b 0 a ≠ 0) :
+    average (fun w : Walk n 0 => (actualJetWalkProduct b a 0 w).coeff 1) =
+      (b 0 a)^n*((n:ℝ)*((b 1 a + deriv (b 0) a/2)/(b 0 a))) := by
+  simp_rw [actual_closed_jet_product]
+  exact literal_walk_first_average hn hb _ _ _ _ _
+
+/-- Actual centered second insertion, retaining the half-step shift,
+the single second-order insertion and the unordered distinct pairs. -/
+theorem metric_closed_second_average {n : ℕ} [Nonempty (Walk n 0)]
+    (hn : 1<n) (b : Profiles) (a : ℝ) (hb : b 0 a ≠ 0) :
+    let b0 := b 0 a
+    let p := deriv (b 0) a
+    let q := iteratedDeriv 2 (b 0) a
+    let c1 := b 1 a + p/2
+    let c2 := b 2 a + deriv (b 1) a/2 + q/8
+    average (fun w : Walk n 0 => (actualJetWalkProduct b a 0 w).coeff 2) =
+      b0^n*((n:ℝ)*(c2/b0)+(q/b0)/2*((n:ℝ)*(2*n-1)/12)+
+      ((n:ℝ)*((n:ℝ)-1)/2*(c1/b0)^2+
+        (p/b0)^2*((n:ℝ)*((n:ℝ)^2-(n:ℝ)+1)/24))) := by
+  dsimp
+  simp_rw [actual_closed_jet_product]
+  exact literal_closed_second_average hn hb _ _ _ _ _
+
+/-- The zeroth coefficient of the actual polynomial product is exactly
+the constant-bond closed-walk weight. -/
+theorem metric_walk_zero_coefficient {n : ℕ} (b : Profiles) (a : ℝ)
+    (w : Walk n 0) :
+    (actualJetWalkProduct b a 0 w).coeff 0 = (b 0 a)^n := by
+  classical
+  unfold actualJetWalkProduct
+  rw [Polynomial.prod_coeff_zero]
+  simp [bond_zero,Polynomial.coeff_monomial]
+
+/-- The conditional metric theorem, once established, applies to the
+actual recursively defined profiles from 5.16. This specialization
+does not prove the conditional metric transfer itself. -/
+theorem metric_conditional_specialization (hmetric : FinalStatement)
+    (N : ℕ) (hN : 0<N) (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ)
+    (h : ∀ n : ℕ, N=n+1 → AnalyticInputs f γ n) :
+    (∀ a > 0, ∀ t : ℝ, ∀ q < N,
+      Summable (walkTerm (actualProfile f γ) a t q) ∧
+      contourCoefficient (actualProfile f γ) γ a t q =
+        ((∑' l, walkTerm (actualProfile f γ) a t q l):ℝ)) ∧
+    (∀ a > 0, ∀ t : ℝ,
+      contourCoefficient (actualProfile f γ) γ a t 0 =
+        (besselLeading (actualProfile f γ 0 a) t:ℂ)) := by
+  have hr := conditional_recurrence_inputs N hN f γ h
+  have hm := hmetric N hN (actualProfile f γ) f γ hr.1 hr.2
+  exact ⟨hm.1, hm.2.1⟩
+
 end UniformLanczos.KreinMetric521Contract
 #print axioms UniformLanczos.KreinMetric521Contract.metric_zero
+
+#print axioms UniformLanczos.KreinMetric521Contract.conditional_recurrence_inputs
+#print axioms UniformLanczos.KreinMetric521Contract.metric_closed_first_average
+#print axioms UniformLanczos.KreinMetric521Contract.metric_closed_second_average
+#print axioms UniformLanczos.KreinMetric521Contract.metric_walk_zero_coefficient
+#print axioms UniformLanczos.KreinMetric521Contract.metric_conditional_specialization
