@@ -51,8 +51,15 @@ theorem frozen_spectrum_subset (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2) :
       (fun y : ℝ => (y:ℂ)) '' Icc (-2*x) (2*x) := by
   intro z hz
   have hreal := (J_selfAdjoint (frozenBonds x hx hx2)).mem_spectrum_eq_re hz
-  have hn : ‖z‖ ≤ 2*x :=
-    (spectrum.norm_le_norm_of_mem hz).trans (frozen_norm_le x hx hx2)
+  have hn : ‖z‖ ≤ 2*x := by
+    calc
+      ‖z‖ ≤ ‖J (frozenBonds x hx hx2)‖ * ‖(1 : Op)‖ :=
+        spectrum.norm_le_norm_mul_of_mem hz
+      _ ≤ ‖J (frozenBonds x hx hx2)‖ * 1 :=
+        mul_le_mul_of_nonneg_left
+          (ContinuousLinearMap.norm_id_le : ‖(1 : Op)‖ ≤ 1) (norm_nonneg _)
+      _ = ‖J (frozenBonds x hx hx2)‖ := mul_one _
+      _ ≤ 2*x := frozen_norm_le x hx hx2
   have hnr : |z.re| ≤ 2*x := by
     calc
       _ ≤ ‖z‖ := Complex.abs_re_le_norm z
