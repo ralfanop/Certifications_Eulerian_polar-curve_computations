@@ -1,6 +1,7 @@
 import UniformLanczos.ActualComplexWeightedHilbert20261201
 import EulerianGrothendieck.KreinBilateralJacobi20261127
 import EulerianGrothendieck.KreinEditorialAlgebra
+import EulerianGrothendieck.KreinExponential20261127
 
 set_option maxHeartbeats 6000000
 set_option synthInstance.maxHeartbeats 1000000
@@ -124,6 +125,136 @@ theorem actual_parity_conjugation (u : Bonds) :
     S0*J u*S0 = -J u := by
   rw [parity_anticomm, neg_mul, mul_assoc, S0_square, mul_one]
 
+
+/-- The previously certified exponential is literally the exponential
+in the acceptance contract, not an isomorphic finite-dimensional model. -/
+theorem exponential_identification (u : Bonds) (t : ℝ) :
+    exponential (J u) t = M12KreinExponential.E u t := rfl
+
+theorem symmetry_identification (u : Bonds) (t : ℝ) :
+    symmetry u t = M12KreinExponential.symmetry u t := rfl
+
+/-- Transport the original operator identities to the exact contract. -/
+theorem geodesic_algebraic_core (u : Bonds) (t v : ℝ) :
+    S0*J u*S0 = -J u ∧
+    symmetry u t*symmetry u t = 1 ∧
+    S0*star (symmetry u t)*S0 = symmetry u t ∧
+    metric u t = exponential (J u) (-2*t) ∧
+    IsUnit (metric u t) ∧
+    (∀ x : H, x ≠ 0 → 0 < (⟪x, metric u t x⟫_ℂ).re) ∧
+    exponential (J u) t*S0*exponential (J u) (-t) = symmetry u t ∧
+    symmetry u t*symmetry u v = exponential (J u) (2*(t-v)) ∧
+    exponential (J u) (t-v)*exponential (J u) (t-v) =
+      symmetry u t*symmetry u v := by
+  refine ⟨actual_parity_conjugation u, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact M12KreinExponential.symmetry_involution u t
+  · exact M12KreinExponential.symmetry_krein_selfAdjoint u t
+  · simpa only [metric,symmetry_identification,exponential_identification,
+      show -2*t = -(2*t) by ring] using M12KreinExponential.metric_eq u t
+  · obtain ⟨h₁,h₂⟩ := M12KreinExponential.metric_inverse u t
+    exact ⟨⟨metric u t, M12KreinExponential.E u (2*t), h₁,h₂⟩,rfl⟩
+  · exact M12KreinExponential.metric_strict_positive u t
+  · exact M12KreinExponential.symmetry_conjugation u t
+  · exact M12KreinExponential.symmetry_product u v t
+  · exact M12KreinExponential.transvection_square u v t
+
+theorem contract_metric_diagonal_even (u : Bonds) (t : ℝ) (j : ℤ) :
+    entry (metric u t) j j = entry (exponential (J u) (2*t)) j j :=
+  M12KreinExponential.metric_diagonal_positive_time u t j
+
+theorem contract_exponential_spectrum_even (u : Bonds) (t : ℝ) :
+    spectrum ℂ (exponential (J u) t) =
+      spectrum ℂ (exponential (J u) (-t)) :=
+  M12KreinExponential.exponential_spectrum_even u t
+
+/-- Parity conjugation of the generator extends to every point on the
+curve. Together with the involution this gives the exact tangent square. -/
+theorem symmetry_anticommutes_generator (u : Bonds) (t : ℝ) :
+    symmetry u t * J u = -(J u * symmetry u t) := by
+  have hJ : Commute (J u) ((((2*t:ℝ):ℂ)) • J u) :=
+    (Commute.refl (J u)).smul_right _
+  have hE : Commute (J u) (exponential (J u) (2*t)) := by
+    unfold exponential
+    simp_rw [NormedSpace.exp_eq_tsum (𝕂 := ℂ)]
+    exact SemiconjBy.tsum_right (J u) (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
+      (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
+      (fun n => (hJ.pow_right n).smul_right _)
+  unfold symmetry
+  calc
+    _ = exponential (J u) (2*t)*(S0*J u) := by noncomm_ring
+    _ = -(exponential (J u) (2*t)*J u*S0) := by rw [parity_anticomm]; noncomm_ring
+    _ = -(J u*exponential (J u) (2*t)*S0) := by rw [← hE.eq]
+    _ = _ := by noncomm_ring
+
+theorem contract_tangent_square (u : Bonds) (t : ℝ) :
+    (2*J u*symmetry u t)*(2*J u*symmetry u t) = -4*J u*J u := by
+  have h := M12KreinEditorial.tangent_square (symmetry u t) (J u)
+    (M12KreinExponential.symmetry_involution u t)
+    (symmetry_anticommutes_generator u t)
+  simpa only [mul_assoc] using h
+
+theorem contract_curvature_general (u v w : Bonds) :
+    curvature (J u) (J v) (J w) =
+      -2*comm (comm (J u) (J v)) (J w)*S0 := by
+  unfold curvature
+  rw [actual_curvature_fourfold]
+  rw [show (-8:Op) = (-8:ℂ) • (1:Op) by norm_num [Algebra.smul_def]]
+  rw [smul_mul_assoc,one_mul,smul_mul_assoc,smul_smul]
+  rw [show (-2:Op) = (-2:ℂ) • (1:Op) by norm_num [Algebra.smul_def]]
+  rw [smul_mul_assoc,one_mul,smul_mul_assoc]
+  norm_num
+
+/-- Exact action of a single half-strength bond, used for the
+nonflatness witness on the full bilateral Hilbert space. -/
+theorem singleBond_action (k : ℤ) (x : H) (m : ℤ) :
+    J (singleBond k) x m =
+      (if m=k then (1/2:ℂ)*x (k-1) else 0) +
+      (if m=k-1 then (1/2:ℂ)*x k else 0) := by
+  rw [J_apply]
+  change ((if m=k then (1/2:ℝ) else 0):ℂ)*x (m-1) +
+    ((if m+1=k then (1/2:ℝ) else 0):ℂ)*x (m+1) = _
+  by_cases h : m=k
+  · subst m
+    have hn : k+1 ≠ k := by omega
+    have hn' : k ≠ k-1 := by omega
+    simp [hn,hn']
+  · by_cases h' : m=k-1
+    · have hm : m+1=k := by omega
+      simp [h,h',hm]
+    · have hm : m+1≠k := by omega
+      simp [h,h',hm]
+
+theorem adjacent_bond_double_commutator :
+    comm (comm (J (singleBond 0)) (J (singleBond 1))) (J (singleBond 1)) =
+      (1/4:ℂ) • J (singleBond 0) := by
+  unfold comm M12KreinEditorial.comm
+  rw [sub_mul, mul_sub]
+  ext x m
+  change (J (singleBond 0) (J (singleBond 1) (J (singleBond 1) x))) m -
+    (J (singleBond 1) (J (singleBond 0) (J (singleBond 1) x))) m -
+    ((J (singleBond 1) (J (singleBond 0) (J (singleBond 1) x))) m -
+      (J (singleBond 1) (J (singleBond 1) (J (singleBond 0) x))) m) =
+      (1/4:ℂ) * J (singleBond 0) x m
+  simp only [singleBond_action]
+  by_cases h₀ : m=0
+  · subst m; norm_num <;> ring
+  · by_cases h₁ : m=1
+    · subst m; norm_num <;> ring
+    · by_cases h₋ : m = -1
+      · subst m; norm_num <;> ring
+      · simp [h₀,h₁,h₋] <;> ring
+
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
 #print axioms UniformLanczos.KreinExactContract.actual_parity_conjugation
+
+#print axioms UniformLanczos.KreinExactContract.exponential_identification
+#print axioms UniformLanczos.KreinExactContract.symmetry_identification
+#print axioms UniformLanczos.KreinExactContract.geodesic_algebraic_core
+#print axioms UniformLanczos.KreinExactContract.contract_metric_diagonal_even
+#print axioms UniformLanczos.KreinExactContract.contract_exponential_spectrum_even
+#print axioms UniformLanczos.KreinExactContract.symmetry_anticommutes_generator
+#print axioms UniformLanczos.KreinExactContract.contract_tangent_square
+#print axioms UniformLanczos.KreinExactContract.contract_curvature_general
+#print axioms UniformLanczos.KreinExactContract.singleBond_action
+#print axioms UniformLanczos.KreinExactContract.adjacent_bond_double_commutator

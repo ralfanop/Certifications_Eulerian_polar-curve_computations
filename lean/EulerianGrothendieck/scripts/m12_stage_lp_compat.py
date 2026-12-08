@@ -150,3 +150,13 @@ for ns, module, names in [
         parts.append(decl)
     parts.append("end " + ns + "\n")
 Path("EulerianGrothendieck/M12FrozenKernelPrerequisites20261206.lean").write_text("".join(parts))
+
+# Reuse the certified bilateral exponential declarations in the pinned
+# project. Only the explicit base-field argument changes.
+q = Path("EulerianGrothendieck/KreinExponential20261127.lean")
+u = q.read_text()
+assert u.count("NormedSpace.exp ((t:ℂ) • J u)") == 1
+u = u.replace("NormedSpace.exp ((t:ℂ) • J u)", "NormedSpace.exp ℂ ((t:ℂ) • J u)")
+assert u.count("NormedSpace.exp_eq_tsum ℂ") == 1
+u = u.replace("NormedSpace.exp_eq_tsum ℂ", "NormedSpace.exp_eq_tsum (𝕂 := ℂ)")
+q.write_text(u)
