@@ -171,14 +171,17 @@ theorem contract_exponential_spectrum_even (u : Bonds) (t : ℝ) :
 curve. Together with the involution this gives the exact tangent square. -/
 theorem symmetry_anticommutes_generator (u : Bonds) (t : ℝ) :
     symmetry u t * J u = -(J u * symmetry u t) := by
-  have hJ : Commute (J u) ((((2*t:ℝ):ℂ)) • J u) :=
-    (Commute.refl (J u)).smul_right _
+  have hJ : Commute (J u) ((((2*t:ℝ):ℂ)) • J u) := by
+    change J u * _ = _ * J u
+    rw [mul_smul_comm, smul_mul_assoc]
   have hE : Commute (J u) (exponential (J u) (2*t)) := by
     unfold exponential
     simp_rw [NormedSpace.exp_eq_tsum (𝕂 := ℂ)]
     exact M12KreinExponential.semiconj_tsum_compat (J u) _ _ (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
       (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
-      (fun n => (hJ.pow_right n).smul_right _)
+      (fun n => by
+        change J u * _ = _ * J u
+        rw [mul_smul_comm, smul_mul_assoc, hJ.pow_right n])
   unfold symmetry
   calc
     _ = exponential (J u) (2*t)*(S0*J u) := by noncomm_ring

@@ -189,6 +189,8 @@ u = u.replace(marker, helper + marker, 1)
 old = """  exact SemiconjBy.tsum_right S0 (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
     (NormedSpace.expSeries_summable' (𝕂 := ℂ) _) (fun n => (h.pow_right n).smul_right _)"""
 new = """  exact semiconj_tsum_compat S0 _ _ (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
-    (NormedSpace.expSeries_summable' (𝕂 := ℂ) _) (fun n => (h.pow_right n).smul_right _)"""
+    (NormedSpace.expSeries_summable' (𝕂 := ℂ) _) (fun n => by
+      change S0 * _ = _ * S0
+      rw [mul_smul_comm, smul_mul_assoc, h.pow_right n])"""
 assert u.count(old) == 1
 q.write_text(u.replace(old, new, 1))

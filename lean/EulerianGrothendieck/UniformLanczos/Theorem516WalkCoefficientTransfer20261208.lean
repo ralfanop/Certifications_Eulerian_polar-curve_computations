@@ -41,7 +41,7 @@ theorem product_coeff_prefix {ι : Type*} (A : Finset ι)
     simp only [Finset.prod_insert hi, Polynomial.coeff_mul]
     apply Finset.sum_congr rfl
     intro ij hij
-    have hs := Nat.mem_antidiagonal.mp hij
+    have hs : ij.1 + ij.2 = r := Finset.mem_antidiagonal.mp hij
     have h1 : ij.1 ≤ q := by omega
     have h2 : ij.2 ≤ q := by omega
     rw [h i (Finset.mem_insert_self i A) ij.1 h1,
