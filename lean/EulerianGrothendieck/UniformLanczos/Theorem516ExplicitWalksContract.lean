@@ -73,6 +73,48 @@ theorem recursion_to_explicit (b : Profiles) (f : ℕ → ℂ → ℂ)
         rw [← h2]
         congr 1 <;> ring
 
+/-- First-order spatial cancellation in the literal Freud product with
+the top profile removed. This is the actual open-walk coefficient, not
+an assumed contour identification. -/
+theorem freud_open_first_withoutTop {n : ℕ}
+    [Nonempty (UniformLanczos.Theorem516ActualWalkAverages20261206.Walk n 1)]
+    (hn : 0 < n) (b : Profiles) (a : ℝ) (hb : b 0 a ≠ 0) :
+    b 0 a * UniformLanczos.Theorem516ActualWalkAverages20261206.average
+      (fun w : UniformLanczos.Theorem516ActualWalkAverages20261206.Walk n 1 =>
+        (UniformLanczos.Theorem516WalkCoefficientTransfer20261208.truncatedWalk
+          (withoutTop b 1) a (-1) 1 w).coeff 1) = 0 := by
+  have h0 : withoutTop b 1 0 a ≠ 0 := by simpa [withoutTop] using hb
+  rw [UniformLanczos.Theorem516WalkCoefficientTransfer20261208.open_first
+    hn (withoutTop b 1) a h0]
+  simp [withoutTop]
+
+/-- The second-order Freud coefficient of a single open-walk monomial.
+The external first-order bond is included, so the constant-bond
+quadratic weight is n(n+1)/2, rather than n(n-1)/2. The top profile
+is removed only in the second-order coefficient. -/
+theorem freud_open_second_withoutTop {n : ℕ}
+    [Nonempty (UniformLanczos.Theorem516ActualWalkAverages20261206.Walk n 1)]
+    (hn : 1 < n) (b : Profiles) (a : ℝ) (hb : b 0 a ≠ 0) :
+    b 0 a * UniformLanczos.Theorem516ActualWalkAverages20261206.average
+      (fun w : UniformLanczos.Theorem516ActualWalkAverages20261206.Walk n 1 =>
+        (UniformLanczos.Theorem516WalkCoefficientTransfer20261208.truncatedWalk
+          (withoutTop b 2) a (-1) 2 w).coeff 2) +
+    b 1 a * UniformLanczos.Theorem516ActualWalkAverages20261206.average
+      (fun w : UniformLanczos.Theorem516ActualWalkAverages20261206.Walk n 1 =>
+        (UniformLanczos.Theorem516WalkCoefficientTransfer20261208.truncatedWalk
+          b a (-1) 1 w).coeff 1) =
+      (b 0 a)^n *
+        (((n:ℝ)*((n:ℝ)+1)/2)*(b 1 a)^2/(b 0 a) +
+          iteratedDeriv 2 (b 0) a/12*((n:ℝ)^2-1) +
+          (deriv (b 0) a)^2/(24*b 0 a)*((n:ℝ)-1)*((n:ℝ)^2-1)) := by
+  have h0 : withoutTop b 2 0 a ≠ 0 := by simpa [withoutTop] using hb
+  rw [UniformLanczos.Theorem516WalkCoefficientTransfer20261208.open_second
+    hn (withoutTop b 2) a h0,
+    UniformLanczos.Theorem516WalkCoefficientTransfer20261208.open_first
+      (show 0 < n by omega) b a hb]
+  norm_num [withoutTop]
+  field_simp [hb] <;> ring
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -84,3 +126,6 @@ def FinalStatement : Prop :=
 
 end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.recursion_to_explicit
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.freud_open_first_withoutTop
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.freud_open_second_withoutTop
