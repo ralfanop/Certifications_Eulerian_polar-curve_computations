@@ -176,7 +176,7 @@ theorem symmetry_anticommutes_generator (u : Bonds) (t : ℝ) :
   have hE : Commute (J u) (exponential (J u) (2*t)) := by
     unfold exponential
     simp_rw [NormedSpace.exp_eq_tsum (𝕂 := ℂ)]
-    exact SemiconjBy.tsum_right (J u) (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
+    exact M12KreinExponential.semiconj_tsum_compat (J u) _ _ (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
       (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
       (fun n => (hJ.pow_right n).smul_right _)
   unfold symmetry
@@ -258,3 +258,4 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_curvature_general
 #print axioms UniformLanczos.KreinExactContract.singleBond_action
 #print axioms UniformLanczos.KreinExactContract.adjacent_bond_double_commutator
+#print axioms M12KreinExponential.semiconj_tsum_compat

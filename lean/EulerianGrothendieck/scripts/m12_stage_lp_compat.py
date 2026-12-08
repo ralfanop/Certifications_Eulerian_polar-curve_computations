@@ -160,3 +160,35 @@ u = u.replace("NormedSpace.exp ((t:ℂ) • J u)", "NormedSpace.exp ℂ ((t:ℂ)
 assert u.count("NormedSpace.exp_eq_tsum ℂ") == 1
 u = u.replace("NormedSpace.exp_eq_tsum ℂ", "NormedSpace.exp_eq_tsum (𝕂 := ℂ)")
 q.write_text(u)
+
+# Mathlib f897ebcf predates SemiconjBy.tsum_right. Transport the
+# two existing HasSum proofs under continuous left/right multiplication
+# and apply uniqueness of the sum. This changes no declaration type
+# of the original module.
+q = Path("EulerianGrothendieck/KreinExponential20261127.lean")
+u = q.read_text()
+marker = "def E (u : Bonds)"
+assert u.count(marker) == 1
+helper = """theorem semiconj_tsum_compat (A : Op) (f g : ℕ → Op)
+    (hf : Summable f) (hg : Summable g)
+    (h : ∀ n, SemiconjBy A (f n) (g n)) :
+    SemiconjBy A (∑' n, f n) (∑' n, g n) := by
+  change A * (∑' n, f n) = (∑' n, g n) * A
+  have hleft : HasSum (fun n => A * f n) (A * ∑' n, f n) :=
+    hf.hasSum.mul_left A
+  have hright : HasSum (fun n => g n * A) ((∑' n, g n) * A) :=
+    hg.hasSum.mul_right A
+  have he : (fun n => A * f n) = (fun n => g n * A) := by
+    funext n
+    exact h n
+  rw [he] at hleft
+  exact hleft.unique hright
+
+"""
+u = u.replace(marker, helper + marker, 1)
+old = """  exact SemiconjBy.tsum_right S0 (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
+    (NormedSpace.expSeries_summable' (𝕂 := ℂ) _) (fun n => (h.pow_right n).smul_right _)"""
+new = """  exact semiconj_tsum_compat S0 _ _ (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
+    (NormedSpace.expSeries_summable' (𝕂 := ℂ) _) (fun n => (h.pow_right n).smul_right _)"""
+assert u.count(old) == 1
+q.write_text(u.replace(old, new, 1))
