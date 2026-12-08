@@ -201,9 +201,9 @@ theorem contract_curvature_general (u v w : Bonds) :
       -2*comm (comm (J u) (J v)) (J w)*S0 := by
   unfold curvature
   rw [actual_curvature_fourfold]
-  rw [show (-8:Op) = (-8:ℂ) • (1:Op) by norm_num [Algebra.smul_def]]
+  rw [show (-8:Op) = (-8:ℂ) • (1:Op) by simp [Algebra.smul_def, map_ofNat]]
   rw [smul_mul_assoc,one_mul,smul_mul_assoc,smul_smul]
-  rw [show (-2:Op) = (-2:ℂ) • (1:Op) by norm_num [Algebra.smul_def]]
+  rw [show (-2:Op) = (-2:ℂ) • (1:Op) by simp [Algebra.smul_def, map_ofNat]]
   rw [smul_mul_assoc,one_mul,smul_mul_assoc]
   norm_num
 
@@ -214,18 +214,16 @@ theorem singleBond_action (k : ℤ) (x : H) (m : ℤ) :
       (if m=k then (1/2:ℂ)*x (k-1) else 0) +
       (if m=k-1 then (1/2:ℂ)*x k else 0) := by
   rw [J_apply]
-  change ((if m=k then (1/2:ℝ) else 0):ℂ)*x (m-1) +
-    ((if m+1=k then (1/2:ℝ) else 0):ℂ)*x (m+1) = _
   by_cases h : m=k
   · subst m
     have hn : k+1 ≠ k := by omega
     have hn' : k ≠ k-1 := by omega
-    simp [hn,hn']
+    simp [singleBond,hn,hn'] <;> norm_num
   · by_cases h' : m=k-1
     · have hm : m+1=k := by omega
-      simp [h,h',hm]
+      simp [singleBond,h,h',hm] <;> norm_num
     · have hm : m+1≠k := by omega
-      simp [h,h',hm]
+      simp [singleBond,h,h',hm]
 
 theorem adjacent_bond_double_commutator :
     comm (comm (J (singleBond 0)) (J (singleBond 1))) (J (singleBond 1)) =
@@ -243,9 +241,9 @@ theorem adjacent_bond_double_commutator :
   · subst m; norm_num <;> ring
   · by_cases h₁ : m=1
     · subst m; norm_num <;> ring
-    · by_cases h₋ : m = -1
+    · by_cases hneg : m = -1
       · subst m; norm_num <;> ring
-      · simp [h₀,h₁,h₋] <;> ring
+      · norm_num [h₀,h₁,hneg] <;> ring
 
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold

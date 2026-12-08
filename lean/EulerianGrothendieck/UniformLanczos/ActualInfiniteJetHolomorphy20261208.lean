@@ -31,7 +31,7 @@ theorem uniform_jet_growth (b : Profiles) (a : ℝ) (U : Set ℂ)
       (fun k _ => bond_majorant_nonneg b a k)
       (Finset.mem_range.mpr (show k<N+1 by omega))
     exact (actual_bond_polynomial_bound b a k m).trans
-      (mul_le_mul_of_nonneg_right h (pow_nonneg (by linarith [W_ge_one m]) _))
+      (mul_le_mul_of_nonneg_right h (pow_nonneg (by positivity : 0 ≤ 1+|(m:ℝ)|) k))
   obtain ⟨D,hD,h⟩ := actual_jet_growth
     (fun _ : U => b) (fun _ : U => a) (fun z : U => (z:ℂ)) j A c B N
     hA hc hB (fun z i m => hK z z.property i m)
@@ -96,9 +96,13 @@ theorem actual_jet_holomorphic_on (b : Profiles) (a : ℝ) (U : Set ℂ)
       unfold resolventStep
       apply Complex.differentiableOn_tsum_of_summable_norm hM _ hU hbound
       intro m
+      have hleft : DifferentiableOn ℂ
+          (fun _ : ℂ => (bondJet b a (k.val+1) m:ℂ)) U := differentiableOn_const
+      have hright : DifferentiableOn ℂ
+          (fun _ : ℂ => (bondJet b a (k.val+1) (m+1):ℂ)) U := differentiableOn_const
       exact (hhol i m).mul
-        ((differentiableOn_const.mul (ih (n-k.val) hp (m-1) j)).add
-         (differentiableOn_const.mul (ih (n-k.val) hp (m+1) j)))
+        ((hleft.mul (ih (n-k.val) hp (m-1) j)).add
+         (hright.mul (ih (n-k.val) hp (m+1) j)))
 
 /-- Local form, without requiring a single decay constant on the
 whole unbounded resolvent domain. -/
@@ -111,8 +115,8 @@ theorem actual_jet_holomorphic_local (b : Profiles) (a : ℝ) (V : Set ℂ)
     ∀ z ∈ V, DifferentiableAt ℂ (fun w => resolventJet b a w q i j) z := by
   intro z hz
   obtain ⟨U,A,c,hU,hzU,hA,hc,hK,hhol⟩ := hloc z hz
-  exact (actual_jet_holomorphic_on b a U hU A c hA hc hK hhol q i j z hzU)
-    .differentiableAt (hU.mem_nhds hzU)
+  have hd := actual_jet_holomorphic_on b a U hU A c hA hc hK hhol q i j z hzU
+  exact hd.differentiableAt (hU.mem_nhds hzU)
 
 end UniformLanczos.ActualInfiniteJetHolomorphy20261208
 

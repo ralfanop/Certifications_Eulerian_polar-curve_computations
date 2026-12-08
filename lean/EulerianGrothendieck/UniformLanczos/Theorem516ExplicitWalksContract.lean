@@ -67,8 +67,11 @@ theorem recursion_to_explicit (b : Profiles) (f : ℕ → ℂ → ℂ)
     rw [h1] at hfirst
     exact hfirst
   · norm_num [Finset.sum_range_succ] at hsecond
-    rw [h2] at hsecond
-    exact hsecond
+    calc
+      b 2 a = _ := hsecond
+      _ = -(numeratorTwo b a)/(2*deriv UniformLanczos.Profile.H (2*b 0 a)) := by
+        rw [← h2]
+        congr 1 <;> ring
 
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
