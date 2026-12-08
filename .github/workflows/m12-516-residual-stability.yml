@@ -1,0 +1,42 @@
+name: M12-516-RESIDUAL-STABILITY
+on:
+  pull_request:
+    branches:
+      - 'm12-theorem516-uniform-assembly-20261205'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: m12-516-residual-stability-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  recurrence_stability:
+    name: M12-516-RESIDUAL-STABILITY
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchains
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Exact-head thematic acceptance
+        run: python3 scripts/m12_seven_ci/audit.py recurrence-stability
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M12-516-RESIDUAL-STABILITY-audit
+          path: |
+            m12-seven-logs/
+            /tmp/m12-*.log
+          if-no-files-found: warn

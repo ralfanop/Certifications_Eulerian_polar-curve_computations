@@ -1,0 +1,70 @@
+{
+  "contracts": {
+    "recurrence": {
+      "module": "UniformLanczos.Theorem516Final20261205",
+      "contract": "UniformLanczos.Theorem516Contract20261205.FinalStatement",
+      "proof": "UniformLanczos.Theorem516Final20261205.theorem_5_16"
+    },
+    "walks": {
+      "module": "UniformLanczos.Theorem516ExplicitWalksFinal",
+      "contract": "UniformLanczos.Theorem516ExplicitWalksContract.FinalStatement",
+      "proof": "UniformLanczos.Theorem516ExplicitWalksFinal.explicit_walk_coefficients",
+      "contractModule": "UniformLanczos.Theorem516ExplicitWalksContract"
+    },
+    "krein": {
+      "module": "UniformLanczos.KreinExactFinal",
+      "contract": "UniformLanczos.KreinExactContract.FinalStatement",
+      "proof": "UniformLanczos.KreinExactFinal.krein_exact",
+      "contractModule": "UniformLanczos.KreinExactContract"
+    },
+    "metric": {
+      "module": "UniformLanczos.KreinMetric521Final",
+      "contract": "UniformLanczos.KreinMetric521Contract.FinalStatement",
+      "proof": "UniformLanczos.KreinMetric521Final.theorem_5_21",
+      "contractModule": "UniformLanczos.KreinMetric521Contract"
+    },
+    "recurrence-conditional": {
+      "contractModule": "UniformLanczos.Theorem516Conditional20261207",
+      "module": "UniformLanczos.Theorem516Conditional20261207",
+      "contract": "UniformLanczos.Theorem516Conditional20261207.ConditionalStatement",
+      "proof": "UniformLanczos.Theorem516Conditional20261207.theorem_5_16_conditional"
+    }
+  },
+  "arb": [
+    [
+      44482708756,
+      "ff2448c0985242937c3abf51709f09cd5a08d6f8",
+      14508409529,
+      "735e34774b6cc0ababffaf829304b8d635c87d70a0ade07693e97d3836567081",
+      "numerics/arb/m12_rabotnov_critical_million.py"
+    ],
+    [
+      45778750368,
+      "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      15125570230,
+      "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "numerics/arb/m12_table_70000.py"
+    ],
+    [
+      45779105242,
+      "89e6bc1a0457c5cdaf992fbef801ff2493796443",
+      15097309262,
+      "7c14a60e65aa925654b70452bed28988a7281b5804ea3deb6e8659caf5c26910",
+      "numerics/arb/m12_quartic_constants_million.py"
+    ],
+    [
+      45865543674,
+      "b93ac447d5c3e76560e83bfe064017a6fd68b225",
+      15139623036,
+      "a7da107fb511d6df46c00b7eec71db12574558ff8fc35e2eefab9dfc1a6de047",
+      "numerics/arb/m12_krein_editorial_million.py"
+    ],
+    [
+      46179091196,
+      "ebe5774787bf31a6b7b98f5605c0df16b0b4d293",
+      15276339991,
+      "3a60ae7d560948ea36475c4ce0fa6528cdc88dbb37debf2a462083e224eb25b3",
+      "scripts/m12_quartic_stieltjes_arb_20261128.py"
+    ]
+  ]
+}

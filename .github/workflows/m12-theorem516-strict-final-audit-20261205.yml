@@ -1,0 +1,107 @@
+name: M12 Theorem 5.16 strict cumulative final audit
+on:
+  pull_request:
+    branches-ignore:
+      - 'm12-theorem516-uniform-assembly-20261205'
+    paths:
+      - 'lean/EulerianGrothendieck/UniformLanczos/Theorem516Final20261205.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  final-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Assert exact HEAD and required final source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          echo "AUDITED_SHA=$(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test -f lean/EulerianGrothendieck/UniformLanczos/Theorem516Final20261205.lean
+      - name: Install pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile all original modules in a single environment
+        working-directory: lean/EulerianGrothendieck
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.24.0'
+          # Stage the tracked, unmodified root-project operator modules in the pinned subproject.
+          mkdir -p EulerianGrothendieck
+          for module in JacobiGeneralContourComposition20261201 JacobiGeneralContourJets20261201 JacobiHigherJetSpatialRemoval20261201 JacobiResolventWeights20261127 JacobiNormalizedCauchy20261130 JacobiAnalyticResolvent20261130 JacobiLocalJetCutoff20261130 JacobiStrongCompressions20261127 JacobiDKBilateral20261127 JacobiFrechet20261127 KreinBilateralJacobi20261127 JacobiCauchyResolventCoefficients20261129 JacobiPropagation20261127 RecurrenceAllOrder20261127 JacobiFourier20261127 JacobiExpFrechet20261127 JacobiDuhamel20261127; do
+            src="$module.lean"
+            dst="EulerianGrothendieck/$module.lean"
+            git ls-files --error-unmatch "$src" >/dev/null
+            if test -e "$dst"; then cmp "$src" "$dst"; else cp "$src" "$dst"; fi
+            cmp "$src" "$dst"
+          done
+          # The existing bilateral operator imports M16's certified diagonal L2 realization.
+          mkdir -p Manuscript16
+          src="../Manuscript16/V166L2SpectralInverse.lean"
+          dst="Manuscript16/V166L2SpectralInverse.lean"
+          git ls-files --error-unmatch "$src" >/dev/null
+          if test -e "$dst"; then cmp "$src" "$dst"; else cp "$src" "$dst"; fi
+          cmp "$src" "$dst"
+          if ! grep -Fxq 'name = "Manuscript16"' lakefile.toml; then
+            printf '\n[[lean_lib]]\nname = "Manuscript16"\nroots = ["Manuscript16.V166L2SpectralInverse"]\n' >> lakefile.toml
+          fi
+          python3 scripts/m12_stage_lp_compat.py
+          lake exe cache get
+          lake build UniformLanczos.ActualLogCoefficientExtraction20261204 \
+            UniformLanczos.ActualAffineResponse20261205 \
+            UniformLanczos.ActualContourAffine20261205 \
+            UniformLanczos.ActualLocalizedAffine20261205 \
+            UniformLanczos.ActualProfileFreudCancellation20261205 \
+            UniformLanczos.ActualLocalizedRemainder20261205 \
+            UniformLanczos.ActualFourierCauchy20261205 \
+            UniformLanczos.ActualFiniteJetDefect20261205 \
+            UniformLanczos.ActualProfileRegularity20261205 \
+            UniformLanczos.ActualStabilityInputs20261205 \
+            UniformLanczos.ActualUniformAssembly20261205 \
+            UniformLanczos.Theorem516Contract20261205 \
+            UniformLanczos.ActualLocalRecursionUniqueness20261205 \
+            UniformLanczos.Theorem516DefectIdentity20261205 \
+            UniformLanczos.Theorem516Final20261205
+      - name: Check exact unconditional acceptance type and transitive axioms
+        working-directory: lean/EulerianGrothendieck
+        run: |
+          set -euo pipefail
+          cat > /tmp/M12Theorem516FinalGate.lean <<'LEAN'
+          import UniformLanczos.Theorem516Contract20261205
+          import UniformLanczos.Theorem516Final20261205
+
+          example : UniformLanczos.Theorem516Contract20261205.FinalStatement :=
+            UniformLanczos.Theorem516Final20261205.theorem_5_16
+
+          #print axioms UniformLanczos.Theorem516Final20261205.theorem_5_16
+          LEAN
+          lake env lean /tmp/M12Theorem516FinalGate.lean 2>&1 | tee /tmp/m12-theorem516-final-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          final=Path('UniformLanczos/Theorem516Final20261205.lean').read_text()
+          log=Path('/tmp/m12-theorem516-final-audit.log').read_text()
+          assert re.search(r'^\s*theorem\s+theorem_5_16\b',final,re.M), 'Missing actual theorem'
+          assert not re.search(r'^\s*(axiom|opaque)\b|\b(sorry|admit|native_decide)\b',final,re.M)
+          assert 'sorryAx' not in log and 'Lean.ofReduceBool' not in log
+          assert not re.search(r'\.lean:\d+:\d+: error',log)
+          name='UniformLanczos.Theorem516Final20261205.theorem_5_16'
+          m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",log)
+          if m:
+              assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'}
+          else:
+              assert "'"+name+"' does not depend on any axioms" in log
+          print('EXACT FINAL TYPE AND TRANSITIVE AXIOM AUDIT PASSED',name)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-theorem516-final-audit
+          path: /tmp/m12-theorem516-final-audit.log

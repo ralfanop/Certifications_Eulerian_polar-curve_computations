@@ -147,6 +147,70 @@ theorem transvection_composition (u : Bonds) (r s t : ℝ) :
     E u (t-s)*E u (s-r)=E u (t-r) := by
   rw [← E_add,show t-s+(s-r)=t-r by ring]
 
+/-- The parity symmetry conjugates the actual exponential at opposite
+times. This is the operator-level spectral comparison in Theorem 5.18. -/
+theorem exponential_parity_conjugate (u : Bonds) (t : ℝ) :
+    S0*E u t*S0 = E u (-t) := by
+  rw [parity_E, mul_assoc, S0_square, mul_one]
+
+/-- Equality of the actual complex resolvent spectra at opposite times:
+the comparison uses the involutive parity operator, not a finite matrix. -/
+theorem exponential_spectrum_even (u : Bonds) (t : ℝ) :
+    spectrum ℂ (E u t) = spectrum ℂ (E u (-t)) := by
+  ext z
+  let U : Opˣ := ⟨S0,S0,S0_square,S0_square⟩
+  have hu : IsUnit S0 := ⟨U,rfl⟩
+  have hz : S0 * algebraMap ℂ Op z = algebraMap ℂ Op z * S0 :=
+    (Algebra.commutes z S0).symm
+  have hc : S0*(algebraMap ℂ Op z-E u t)*S0 =
+      algebraMap ℂ Op z-E u (-t) := by
+    rw [mul_sub,sub_mul,hz,mul_assoc,S0_square,mul_one,
+      exponential_parity_conjugate]
+  have hc' : S0*(algebraMap ℂ Op z-E u (-t))*S0 =
+      algebraMap ℂ Op z-E u t := by
+    rw [mul_sub,sub_mul,hz,mul_assoc,S0_square,mul_one,
+      exponential_parity_conjugate,neg_neg]
+  change (¬ IsUnit (algebraMap ℂ Op z-E u t)) ↔
+    (¬ IsUnit (algebraMap ℂ Op z-E u (-t)))
+  constructor
+  · intro h hn
+    apply h
+    rw [← hc']
+    exact (hu.mul hn).mul hu
+  · intro h hn
+    apply h
+    rw [← hc]
+    exact (hu.mul hn).mul hu
+
+/-- Actual diagonal entry parity, used in the proof of Theorem 5.21.
+Both entries are of the full bilateral operator exponential. -/
+theorem exponential_diagonal_even (u : Bonds) (t : ℝ) (j : ℤ) :
+    entry (E u t) j j = entry (E u (-t)) j j := by
+  let v : H := lp.single 2 j 1
+  have hv : S0 v = paritySign j • v := by
+    ext i
+    rw [S0_apply]
+    change paritySign i * v i = paritySign j * v i
+    by_cases h : j=i
+    · subst i
+      rfl
+    · simp [v,lp.single_apply,h,Ne.symm h]
+  have h := congrArg (fun T : Op => T v j) (parity_E u t)
+  change S0 (E u t v) j = E u (-t) (S0 v) j at h
+  rw [S0_apply,hv,map_smul] at h
+  change paritySign j * E u t v j = paritySign j * E u (-t) v j at h
+  have hn : paritySign j ≠ 0 := by
+    unfold paritySign
+    split <;> norm_num
+  exact mul_left_cancel₀ hn h
+
+/-- Consequently the metric entry is precisely the positive-time
+exponential entry, with no norm approximation or truncation. -/
+theorem metric_diagonal_positive_time (u : Bonds) (t : ℝ) (j : ℤ) :
+    entry (S0*symmetry u t) j j = entry (E u (2*t)) j j := by
+  rw [metric_eq]
+  exact (exponential_diagonal_even u (2*t) j).symm
+
 end M12KreinExponential
 #print axioms M12KreinExponential.E_zero
 #print axioms M12KreinExponential.E_add
@@ -165,3 +229,8 @@ end M12KreinExponential
 #print axioms M12KreinExponential.symmetry_product
 #print axioms M12KreinExponential.transvection_square
 #print axioms M12KreinExponential.transvection_composition
+
+#print axioms M12KreinExponential.exponential_parity_conjugate
+#print axioms M12KreinExponential.exponential_spectrum_even
+#print axioms M12KreinExponential.exponential_diagonal_even
+#print axioms M12KreinExponential.metric_diagonal_positive_time

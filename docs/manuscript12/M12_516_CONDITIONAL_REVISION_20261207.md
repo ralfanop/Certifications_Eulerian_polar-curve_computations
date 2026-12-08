@@ -1,0 +1,5 @@
+# Theorem 5.16 — conditional revision (7 December 2026)
+
+Author authorized weakening of the statement. Original unconditional `FinalStatement` is retained and remains unproved in the formal development. The existing recurrence-final workflow now audits only the distinct `ConditionalStatement` and `theorem_5_16_conditional`. The aggregate original manuscript gate still requires the original declaration.
+
+The revision preserves every positive finite order, the actual staged contour recursion, compact-uniform error and uniqueness for a fixed extension and contour. It assumes the explicitly listed analytic inputs: analytic profiles, canonical real agreement, admissibility, summability, reality (including truncated profiles) and uniform analytic windows (residual bounds, derivative kernel and locality). No claim of contour-independent uniqueness or unconditional existence is made. These inputs are not certified by the conditional declaration. The manuscript text is not changed by this commit. Certification is pending the exact-head CI.

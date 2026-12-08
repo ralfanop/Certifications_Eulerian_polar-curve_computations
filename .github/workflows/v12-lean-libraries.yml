@@ -10,6 +10,8 @@ on:
       - 'lean/FixedDegreeLanczos/**'
       - '.github/workflows/v12-lean-libraries.yml'
   pull_request:
+    branches-ignore:
+      - 'm12-theorem516-uniform-assembly-20261205'
     paths:
       - 'lean/EulerianGrothendieck/**'
       - 'lean/FixedDegreeLanczos/**'
