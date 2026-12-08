@@ -1,5 +1,6 @@
 import UniformLanczos.Theorem516Contract20261205
 import UniformLanczos.Theorem516WalkCoefficientTransfer20261208
+import UniformLanczos.ActualFrozenHolomorphicDomain20261208
 
 set_option maxHeartbeats 6000000
 set_option synthInstance.maxHeartbeats 1000000
@@ -9,6 +10,9 @@ open UniformLanczos.ActualFormalJacobiJets20261204
 open UniformLanczos.ActualRecursiveProfile20261204
 open UniformLanczos.Theorem516Contract20261205
 open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
+open UniformLanczos.ActualFrozenHolomorphicDomain20261208
+open UniformLanczos.ResolventChainLocalization20261129
+open UniformLanczos.ResolventPolynomialProducts20261129
 namespace UniformLanczos.Theorem516ExplicitWalksContract
 
 /-- Phi_q in the explicit-coefficient remark after Theorem 5.16. -/
@@ -154,6 +158,70 @@ theorem walks_spatial_tsum_zero (x : ℝ) (z : ℂ) (e : ℤ) :
     linear_combination -he
   exact (mul_eq_zero.mp hh).resolve_left (by norm_num)
 
+/-- Each reflected term is individually absolutely summable on the
+actual frozen exterior. Thus splitting the insertion into its two
+nearest-neighbor contributions does not use a totalized divergent sum. -/
+theorem walks_spatial_summable (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain x) (e : ℤ) (he : |(e:ℝ)| ≤ 1) :
+    Summable (walksSpatialTerm x z e) := by
+  obtain ⟨U,A,c,hU,hzU,hsub,hA,hc,hK⟩ := frozen_local_decay x hx hx2 z hz
+  have hU' (i j : ℤ) : ‖frozenKernel x z i j‖ ≤ A := by
+    have hh : Real.exp (-c*d i j) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by nlinarith [mul_nonneg hc.le (d_nonneg i j)])
+    exact (hK z hzU i j).trans (by simpa using mul_le_mul_of_nonneg_left hh hA)
+  have hs : Summable (fun m : ℤ => (A^2*C c 1)*((1+d 0 m)^2)⁻¹) :=
+    (shifted_envelope_summable 0).mul_left _
+  apply Summable.of_norm
+  apply Summable.of_nonneg_of_le (fun _ => norm_nonneg _) _ hs
+  intro m
+  have hm : |((m+e:ℤ):ℝ)| ≤ 1+|(m:ℝ)| := by
+    rw [Int.cast_add]
+    have hh := abs_add_le (m:ℝ) (e:ℝ)
+    linarith
+  have hk : ‖frozenKernel x z 0 m‖ ≤ A*Real.exp (-c*|(m:ℝ)|) := by
+    simpa only [d,Int.cast_zero,zero_sub,abs_neg] using hK z hzU 0 m
+  unfold walksSpatialTerm
+  simp only [norm_mul,Complex.norm_real,Real.norm_eq_abs]
+  calc
+    _ ≤ (A*Real.exp (-c*|(m:ℝ)|)) * ((1+|(m:ℝ)|)*A) := by
+      apply mul_le_mul hk _ (by positivity) (by positivity)
+      exact mul_le_mul hm (hU' (m+2*e-1) (-1)) (norm_nonneg _) (by positivity)
+    _ = A^2*((1+|(m:ℝ)|)*Real.exp (-c*|(m:ℝ)|)) := by ring
+    _ ≤ A^2*(C c 1*((1+|(m:ℝ)|)^2)⁻¹) := by
+      apply mul_le_mul_of_nonneg_left _ (sq_nonneg A)
+      simpa only [pow_one] using weighted_exp_bound c _ hc (abs_nonneg (m:ℝ)) 1
+    _ = _ := by simp only [d,Int.cast_zero,zero_sub,abs_neg]; ring
+
+/-- The first top-removed jet at the literal open entry vanishes on
+the entire frozen exterior. This is the spatial cancellation inside
+the contour integrand, prior to applying scalar Cauchy evaluation. -/
+theorem walks_first_jet_withoutTop_zero (b : Profiles) (a : ℝ)
+    (h0 : 0 ≤ b 0 a) (h1 : b 0 a ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain (b 0 a)) :
+    resolventJet (withoutTop b 1) a z 1 0 (-1) = 0 := by
+  let x := b 0 a
+  let p := deriv (b 0) a
+  have hF := walks_spatial_summable x h0 h1 z hz 0 (by norm_num)
+  have hG := walks_spatial_summable x h0 h1 z hz 1 (by norm_num)
+  have hj (m : ℤ) : bondJet (withoutTop b 1) a 1 m = (m:ℝ)*p := by
+    rw [UniformLanczos.Theorem516ActualPairProducts20261206.actual_bond_jet_one]
+    simp [withoutTop,p]
+  calc
+    _ = ∑' m : ℤ, (p:ℂ)*(walksSpatialTerm x z 0 m + walksSpatialTerm x z 1 m) := by
+      rw [resolventJet]
+      simp only [Fin.sum_univ_one,Fin.val_zero,zero_add,Nat.sub_zero,resolvent_zero]
+      unfold resolventStep
+      apply tsum_congr
+      intro m
+      rw [hj m,hj (m+1)]
+      simp [walksSpatialTerm,withoutTop,x]
+      push_cast
+      ring
+    _ = (p:ℂ)*((∑' m : ℤ, walksSpatialTerm x z 0 m) +
+      (∑' m : ℤ, walksSpatialTerm x z 1 m)) := by
+      rw [tsum_mul_left,hF.tsum_add hG]
+    _ = 0 := by rw [walks_spatial_tsum_zero,walks_spatial_tsum_zero]; simp
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -172,3 +240,6 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_frozen_difference
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_spatial_reflection
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_spatial_tsum_zero
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_spatial_summable
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_jet_withoutTop_zero
