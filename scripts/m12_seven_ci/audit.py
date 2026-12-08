@@ -140,7 +140,8 @@ def main(key):
         final_gate(key)
     elif key=="krein":
         pinned()
-        check_modules(["ActualComplexWeightedHilbert20261201"],key)
+        shell("stage",EG)
+        check_modules(["ActualComplexWeightedHilbert20261201","KreinExactContract"],key)
         shell("krein",LEANS)
         final_gate(key)
     elif key=="metric":
