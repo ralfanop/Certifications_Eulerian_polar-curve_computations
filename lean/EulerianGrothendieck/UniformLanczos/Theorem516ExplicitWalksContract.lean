@@ -706,9 +706,11 @@ theorem walks_canonical_fourier_real (b : Profiles) (f : ℕ → ℂ → ℂ)
       funext v
       exact (hp.2.2.1 k hk _ (walks_symbol_band b f γ hp a v ha).2).symm
     rw [he]
-    exact ((hf k hk).continuousOn.continuousAt
-      (hU.mem_nhds (hband _ (walks_symbol_band b f γ hp a θ ha).1))).comp θ
-        hs.continuousAt
+    have hmem : symbol (b 0 a) θ ∈ U :=
+      hband _ (walks_symbol_band b f γ hp a θ ha).1
+    have hfk : ContinuousAt (f k) (symbol (b 0 a) θ) :=
+      (hf k hk).continuousOn.continuousAt (hU.mem_nhds hmem)
+    exact hfk.comp (hs.continuousAt : ContinuousAt (symbol (b 0 a)) θ)
   have hm : Continuous mode := by unfold mode; fun_prop
   have hi := (hm.mul hc).intervalIntegrable (-Real.pi) Real.pi
   have he := Complex.reCLM.intervalIntegral_comp_comm hi
@@ -746,7 +748,8 @@ theorem walks_quarter_period (x : ℝ) (hx : 0 ≤ x) (g : ℝ → ℝ)
       have hh := mul_le_mul_of_nonneg_left (Real.cos_le_one θ) h0
       exact ⟨by linarith,by linarith⟩
     unfold G
-    rw [Real.cos_pi_sub, mul_neg, ho _ hb]
+    rw [Real.cos_pi_sub]
+    rw [show 2*x*(-Real.cos θ) = -(2*x*Real.cos θ) by ring, ho _ hb]
     ring
   have hn : (∫ θ in (-Real.pi)..0, G θ) = ∫ θ in (0:ℝ)..Real.pi, G θ := by
     have h := intervalIntegral.integral_comp_neg G (a:=(0:ℝ)) (b:=Real.pi)
@@ -791,10 +794,13 @@ theorem walks_first_identification (b : Profiles) (f : ℕ → ℂ → ℂ)
     rw [he]
     apply continuous_iff_continuousAt.mpr
     intro θ
-    exact Complex.continuous_re.continuousAt.comp θ
-      (((hf 1 (by omega)).continuousOn.continuousAt
-        (hU.mem_nhds (hband _ (walks_symbol_band b f γ hp a θ ha).1))).comp θ
-          hs.continuousAt)
+    have hmem : symbol (b 0 a) θ ∈ U :=
+      hband _ (walks_symbol_band b f γ hp a θ ha).1
+    have hf1 : ContinuousAt (f 1) (symbol (b 0 a) θ) :=
+      (hf 1 (by omega)).continuousOn.continuousAt (hU.mem_nhds hmem)
+    have hfs : ContinuousAt (f 1 ∘ symbol (b 0 a)) θ :=
+      hf1.comp (hs.continuousAt : ContinuousAt (symbol (b 0 a)) θ)
+    exact Complex.continuous_re.continuousAt.comp hfs
   have ho : ∀ y ∈ Set.Icc (-2*b 0 a) (2*b 0 a),
       canonicalF 1 (-y) = -canonicalF 1 y := by
     intro y hy
