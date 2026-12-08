@@ -2,6 +2,7 @@ import UniformLanczos.Theorem516Contract20261205
 import UniformLanczos.Theorem516WalkCoefficientTransfer20261208
 import UniformLanczos.ActualFrozenHolomorphicDomain20261208
 import UniformLanczos.ActualFourierCauchy20261205
+import Mathlib.Analysis.Complex.RemovableSingularity
 
 set_option maxHeartbeats 6000000
 set_option synthInstance.maxHeartbeats 1000000
@@ -379,6 +380,94 @@ theorem walks_first_jet_affine (b : Profiles) (a : ℝ)
   rw [walks_first_jet_withoutTop_zero b a h0 h1 z hz, sub_zero] at he
   simpa [withoutTop] using he
 
+/-- Every angular spectral parameter lies in the actual frozen band,
+which is strictly inside the canonical real interval. -/
+theorem walks_symbol_band (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a θ : ℝ) (ha : 0 < a) :
+    2*b 0 a*Real.cos θ ∈ Set.Icc (-2*b 0 a) (2*b 0 a) ∧
+    2*b 0 a*Real.cos θ ∈ Set.Ioo (-(1/2):ℝ) (1/2) := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  have hc : 0 ≤ 2*b 0 a := by positivity
+  have hlo := mul_le_mul_of_nonneg_left (Real.neg_one_le_cos θ) hc
+  have hhi := mul_le_mul_of_nonneg_left (Real.cos_le_one θ) hc
+  exact ⟨⟨by linarith,by linarith⟩,⟨by linarith,by linarith⟩⟩
+
+/-- The pole-subtracted scalar integrand is holomorphic on the actual
+admissible neighborhood. Apply the existing removable-singularity
+theorem rather than reproving it. -/
+theorem walks_cauchy_regular_part (U : Set ℂ) (hU : IsOpen U)
+    (g : ℂ → ℂ) (hg : AnalyticOnNhd ℂ g U) (w : ℂ) (hw : w ∈ U) :
+    DifferentiableOn ℂ (dslope g w) U :=
+  (Complex.differentiableOn_dslope (hU.mem_nhds hw)).mpr hg.differentiableOn
+
+/-- Separate the index-one singular term from the holomorphic
+remainder on the actual parametrized contour, with both integrals
+proved integrable. The vanishing of the remaining closed integral
+is a separate obligation, not an assumed Cauchy evaluation. -/
+theorem walks_scalar_cauchy_remainder (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) (k : ℕ) (hk : k < 3) (θ : ℝ) :
+    scalarCauchy (f k) (γ a) (b 0 a) θ 1 =
+      (canonicalF k (2*b 0 a*Real.cos θ):ℂ) +
+        contourNorm * (∫ t in (0:ℝ)..1,
+          dslope (f k) (symbol (b 0 a) θ) (γ a t)*deriv (γ a) t) := by
+  obtain ⟨hy,hy'⟩ := walks_symbol_band b f γ hp a θ ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  let y : ℝ := 2*b 0 a*Real.cos θ
+  let w : ℂ := (y:ℂ)
+  have hw : w ∈ U := hband y hy
+  have hd := walks_cauchy_regular_part U hU (f k) (hf k hk) w hw
+  have hcanonical : f k w = (canonicalF k y:ℂ) :=
+    hp.2.2.1 k hk y hy'
+  have hidx := hindex y hy
+  have hmap : MapsTo (γ a) (Set.Icc (0:ℝ) 1) U :=
+    fun t ht => (hpath t ht).1
+  have hreg : ContinuousOn (fun t => dslope (f k) w (γ a t) *
+      deriv (γ a) t) (Set.Icc (0:ℝ) 1) :=
+    (hd.continuousOn.comp hcont hmap).mul
+      (hcd.continuous_deriv (by norm_num)).continuousOn
+  have hi : IntervalIntegrable (fun t => dslope (f k) w (γ a t) *
+      deriv (γ a) t) volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using hreg
+  have hj : IntervalIntegrable (fun t => f k w *
+      ((γ a t-w)⁻¹*deriv (γ a) t)) volume 0 1 :=
+    hidx.1.const_mul _
+  have he : (∫ t in (0:ℝ)..1, (f k (γ a t)/(γ a t-w))*deriv (γ a) t) =
+      ∫ t in (0:ℝ)..1, f k w*((γ a t-w)⁻¹*deriv (γ a) t) +
+        dslope (f k) w (γ a t)*deriv (γ a) t := by
+    apply intervalIntegral.integral_congr
+    intro t ht
+    have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+    have hn : γ a t ≠ w := (hpath t ht').2 y hy
+    change (f k (γ a t)/(γ a t-w))*deriv (γ a) t = _
+    simp only [dslope_of_ne, hn, slope, smul_eq_mul, div_eq_mul_inv]
+    ring
+  unfold scalarCauchy
+  simp only [pow_one]
+  change contourNorm * (∫ t in (0:ℝ)..1,
+    (f k (γ a t)/(γ a t-w))*deriv (γ a) t) =
+      (canonicalF k y:ℂ) + contourNorm * (∫ t in (0:ℝ)..1,
+        dslope (f k) w (γ a t)*deriv (γ a) t)
+  rw [he, intervalIntegral.integral_add hj hi, intervalIntegral.integral_const_mul]
+  have hnorm : contourNorm * (∫ t in (0:ℝ)..1,
+      (γ a t-w)⁻¹*deriv (γ a) t) = 1 := hidx.2
+  rw [mul_add, mul_left_comm contourNorm (f k w), hnorm, mul_one, hcanonical]
+
+/-- The second top-removed jet uses the same first-order open entry as
+the full profile. This follows from the certified prefix theorem,
+before any analytic transport at order two. -/
+theorem walks_second_prefix_first (b : Profiles) (a : ℝ) (z : ℂ) :
+    resolventJet (withoutTop b 2) a z 1 0 (-1) =
+      resolventJet b a z 1 0 (-1) := by
+  apply resolvent_prefix
+  intro l hl
+  have hne : l ≠ 2 := by omega
+  simp [withoutTop,hne]
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -407,3 +496,8 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_cauchy_product_integrable
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_cauchy_exchange
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_jet_affine
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_symbol_band
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_cauchy_regular_part
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_scalar_cauchy_remainder
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_prefix_first
