@@ -1,0 +1,987 @@
+{
+  "schema": 1,
+  "source": "12.tex",
+  "source_archive": "Manuscript_12_20261207_CONDITIONAL_THEOREM516_COMPLETE.zip",
+  "source_sha256": "e129cd3e498cb6412b9d6fa73319e6ccdb9e7025fb8ee38724afc9b9126f0099",
+  "pdf_sha256": "d8239f3d53d9ac80ff72e843ef244ac3e4886b0e8c49351dc6c2265ff690d3c2",
+  "audit_run": 47920009157,
+  "audit_job": 146980884487,
+  "audit_head": "3a8b2a30e84776674a2125b700335f62ce04202f",
+  "archive_records": 48,
+  "entries": [
+    {
+      "record": "eq:rabotnov-pi (174) F_E(pi^2)",
+      "label": "eq:rabotnov-pi",
+      "line": 2100,
+      "formula": "2*pi*sinh(pi/2)",
+      "run": 44482708756,
+      "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
+      "artifact": 14508409529,
+      "artifact_sha256": "735e34774b6cc0ababffaf829304b8d635c87d70a0ade07693e97d3836567081",
+      "producer": "numerics/arb/m12_rabotnov_critical_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eq:rabotnov-negpi (175) F_E(-pi^2)",
+      "label": "eq:rabotnov-negpi",
+      "line": 2101,
+      "formula": "-2*pi",
+      "run": 44482708756,
+      "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
+      "artifact": 14508409529,
+      "artifact_sha256": "735e34774b6cc0ababffaf829304b8d635c87d70a0ade07693e97d3836567081",
+      "producer": "numerics/arb/m12_rabotnov_critical_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eq:rabotnov-ratio (176) sinh(pi/2)",
+      "label": "eq:rabotnov-ratio",
+      "line": 2104,
+      "formula": "sinh(pi/2)",
+      "run": 44482708756,
+      "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
+      "artifact": 14508409529,
+      "artifact_sha256": "735e34774b6cc0ababffaf829304b8d635c87d70a0ade07693e97d3836567081",
+      "producer": "numerics/arb/m12_rabotnov_critical_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eq:rabotnov-ratio (176) r_E(i pi)",
+      "label": "eq:rabotnov-ratio",
+      "line": 2104,
+      "formula": "2*sinh(pi/2)/pi",
+      "run": 44482708756,
+      "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
+      "artifact": 14508409529,
+      "artifact_sha256": "735e34774b6cc0ababffaf829304b8d635c87d70a0ade07693e97d3836567081",
+      "producer": "numerics/arb/m12_rabotnov_critical_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eq:rabotnov-eulerian (173) pi^2 specialization parameter",
+      "label": "eq:rabotnov-pi",
+      "line": 2100,
+      "formula": "pi^2",
+      "run": 44482708756,
+      "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
+      "artifact": 14508409529,
+      "artifact_sha256": "735e34774b6cc0ababffaf829304b8d635c87d70a0ade07693e97d3836567081",
+      "producer": "numerics/arb/m12_rabotnov_critical_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eg:eq:15proved (273) critical coefficient in c-1/12",
+      "label": "eg:eq:15proved",
+      "line": 2712,
+      "formula": "sqrt(6)/(pi^2+1)",
+      "run": 44482708756,
+      "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
+      "artifact": 14508409529,
+      "artifact_sha256": "735e34774b6cc0ababffaf829304b8d635c87d70a0ade07693e97d3836567081",
+      "producer": "numerics/arb/m12_rabotnov_critical_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eg:eq:restored-36 (274) vacuum limit",
+      "label": "eg:eq:restored-36",
+      "line": 2720,
+      "formula": "sqrt(24)",
+      "run": 44482708756,
+      "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
+      "artifact": 14508409529,
+      "artifact_sha256": "735e34774b6cc0ababffaf829304b8d635c87d70a0ade07693e97d3836567081",
+      "producer": "numerics/arb/m12_rabotnov_critical_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eg:eq:restored-37 (275) Q slope",
+      "label": "eg:eq:restored-37",
+      "line": 2726,
+      "formula": "1/(2*(pi^2+1))",
+      "run": 44482708756,
+      "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
+      "artifact": 14508409529,
+      "artifact_sha256": "735e34774b6cc0ababffaf829304b8d635c87d70a0ade07693e97d3836567081",
+      "producer": "numerics/arb/m12_rabotnov_critical_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eg:eq:lambda-min (264) alternate phase candidate",
+      "label": "eg:eq:lambda-min",
+      "line": 2670,
+      "formula": "2*pi^2/(3*(pi^2+1))",
+      "run": 44482708756,
+      "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
+      "artifact": 14508409529,
+      "artifact_sha256": "735e34774b6cc0ababffaf829304b8d635c87d70a0ade07693e97d3836567081",
+      "producer": "numerics/arb/m12_rabotnov_critical_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "F(1/4)",
+      "label": "tab:ul-beta",
+      "line": 2806,
+      "formula": "F(1/4)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.0178432",
+      "printed_fractional_places": 7,
+      "column": 2
+    },
+    {
+      "record": "M*E t=1/4 M=100",
+      "label": "tab:ul-beta",
+      "line": 2806,
+      "formula": "100*E(1/4*100,100)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.010828",
+      "printed_fractional_places": 6,
+      "column": 3
+    },
+    {
+      "record": "M*E t=1/4 M=200",
+      "label": "tab:ul-beta",
+      "line": 2806,
+      "formula": "200*E(1/4*200,200)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.010800",
+      "printed_fractional_places": 6,
+      "column": 4
+    },
+    {
+      "record": "M*E t=1/4 M=400",
+      "label": "tab:ul-beta",
+      "line": 2806,
+      "formula": "400*E(1/4*400,400)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.010786",
+      "printed_fractional_places": 6,
+      "column": 5
+    },
+    {
+      "record": "E t=1/4 M=400",
+      "label": "tab:ul-beta",
+      "line": 2806,
+      "formula": "E(1/4*400,400)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.0000270",
+      "printed_scientific": "2.70e-5",
+      "printed_fractional_places": 7,
+      "column": 6
+    },
+    {
+      "record": "F(1/2)",
+      "label": "tab:ul-beta",
+      "line": 2807,
+      "formula": "F(1/2)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.0303768",
+      "printed_fractional_places": 7,
+      "column": 2
+    },
+    {
+      "record": "M*E t=1/2 M=100",
+      "label": "tab:ul-beta",
+      "line": 2807,
+      "formula": "100*E(1/2*100,100)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.017171",
+      "printed_fractional_places": 6,
+      "column": 3
+    },
+    {
+      "record": "M*E t=1/2 M=200",
+      "label": "tab:ul-beta",
+      "line": 2807,
+      "formula": "200*E(1/2*200,200)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.017111",
+      "printed_fractional_places": 6,
+      "column": 4
+    },
+    {
+      "record": "M*E t=1/2 M=400",
+      "label": "tab:ul-beta",
+      "line": 2807,
+      "formula": "400*E(1/2*400,400)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.017081",
+      "printed_fractional_places": 6,
+      "column": 5
+    },
+    {
+      "record": "E t=1/2 M=400",
+      "label": "tab:ul-beta",
+      "line": 2807,
+      "formula": "E(1/2*400,400)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.0000427",
+      "printed_scientific": "4.27e-5",
+      "printed_fractional_places": 7,
+      "column": 6
+    },
+    {
+      "record": "F(1)",
+      "label": "tab:ul-beta",
+      "line": 2808,
+      "formula": "F(1)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.0445361",
+      "printed_fractional_places": 7,
+      "column": 2
+    },
+    {
+      "record": "M*E t=1 M=100",
+      "label": "tab:ul-beta",
+      "line": 2808,
+      "formula": "100*E(1*100,100)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.017648",
+      "printed_fractional_places": 6,
+      "column": 3
+    },
+    {
+      "record": "M*E t=1 M=200",
+      "label": "tab:ul-beta",
+      "line": 2808,
+      "formula": "200*E(1*200,200)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.017602",
+      "printed_fractional_places": 6,
+      "column": 4
+    },
+    {
+      "record": "M*E t=1 M=400",
+      "label": "tab:ul-beta",
+      "line": 2808,
+      "formula": "400*E(1*400,400)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.017579",
+      "printed_fractional_places": 6,
+      "column": 5
+    },
+    {
+      "record": "E t=1 M=400",
+      "label": "tab:ul-beta",
+      "line": 2808,
+      "formula": "E(1*400,400)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.0000439",
+      "printed_scientific": "4.39e-5",
+      "printed_fractional_places": 7,
+      "column": 6
+    },
+    {
+      "record": "F(2)",
+      "label": "tab:ul-beta",
+      "line": 2809,
+      "formula": "F(2)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.0548091",
+      "printed_fractional_places": 7,
+      "column": 2
+    },
+    {
+      "record": "M*E t=2 M=100",
+      "label": "tab:ul-beta",
+      "line": 2809,
+      "formula": "100*E(2*100,100)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.010479",
+      "printed_fractional_places": 6,
+      "column": 3
+    },
+    {
+      "record": "M*E t=2 M=200",
+      "label": "tab:ul-beta",
+      "line": 2809,
+      "formula": "200*E(2*200,200)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.010471",
+      "printed_fractional_places": 6,
+      "column": 4
+    },
+    {
+      "record": "M*E t=2 M=400",
+      "label": "tab:ul-beta",
+      "line": 2809,
+      "formula": "400*E(2*400,400)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.010466",
+      "printed_fractional_places": 6,
+      "column": 5
+    },
+    {
+      "record": "E t=2 M=400",
+      "label": "tab:ul-beta",
+      "line": 2809,
+      "formula": "E(2*400,400)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.0000262",
+      "printed_scientific": "2.62e-5",
+      "printed_fractional_places": 7,
+      "column": 6
+    },
+    {
+      "record": "F(4)",
+      "label": "tab:ul-beta",
+      "line": 2810,
+      "formula": "F(4)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.0598372",
+      "printed_fractional_places": 7,
+      "column": 2
+    },
+    {
+      "record": "M*E t=4 M=100",
+      "label": "tab:ul-beta",
+      "line": 2810,
+      "formula": "100*E(4*100,100)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.004340",
+      "printed_fractional_places": 6,
+      "column": 3
+    },
+    {
+      "record": "M*E t=4 M=200",
+      "label": "tab:ul-beta",
+      "line": 2810,
+      "formula": "200*E(4*200,200)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.004341",
+      "printed_fractional_places": 6,
+      "column": 4
+    },
+    {
+      "record": "M*E t=4 M=400",
+      "label": "tab:ul-beta",
+      "line": 2810,
+      "formula": "400*E(4*400,400)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.004342",
+      "printed_fractional_places": 6,
+      "column": 5
+    },
+    {
+      "record": "E t=4 M=400",
+      "label": "tab:ul-beta",
+      "line": 2810,
+      "formula": "E(4*400,400)",
+      "run": 45778750368,
+      "head": "d19277abb4797de9a2e60fbd638a6cc0a44c2435",
+      "artifact": 15125570230,
+      "artifact_sha256": "50b743a7a4f2749de94b7a75aae6ed6d92d088c42221d7da9a6e2c9d4f3974fe",
+      "producer": "numerics/arb/m12_table_70000.py",
+      "precision": {
+        "fractional_places": 70000,
+        "mode": "nearest_strict_rounding_cell",
+        "significant_digits": 70000
+      },
+      "verification": "exact_rounding_cell",
+      "printed": "0.0000109",
+      "printed_scientific": "1.09e-5",
+      "printed_fractional_places": 7,
+      "column": 6
+    },
+    {
+      "record": "Fcrit(0) = 40^(1/4) Gamma(1/4)/(4 sqrt(pi))",
+      "label": "eq:cross-Fzero",
+      "line": 2838,
+      "formula": "40^(1/4)*Gamma(1/4)/(4*sqrt(pi))",
+      "run": 45779105242,
+      "head": "89e6bc1a0457c5cdaf992fbef801ff2493796443",
+      "artifact": 15097309262,
+      "artifact_sha256": "7c14a60e65aa925654b70452bed28988a7281b5804ea3deb6e8659caf5c26910",
+      "producer": "numerics/arb/m12_quartic_constants_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "critical vacuum coefficient = 1/Fcrit(0)",
+      "label": "eq:cross-vaczero",
+      "line": 2841,
+      "formula": "1/Fcrit(0)",
+      "run": 45779105242,
+      "head": "89e6bc1a0457c5cdaf992fbef801ff2493796443",
+      "artifact": 15097309262,
+      "artifact_sha256": "7c14a60e65aa925654b70452bed28988a7281b5804ea3deb6e8659caf5c26910",
+      "producer": "numerics/arb/m12_quartic_constants_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eq:cross-Qzero critical correlation coefficient",
+      "label": "eq:cross-Qzero",
+      "line": 2891,
+      "formula": "1/(2*(pi^2+1)*Fcrit(0))",
+      "run": 45779105242,
+      "head": "89e6bc1a0457c5cdaf992fbef801ff2493796443",
+      "artifact": 15097309262,
+      "artifact_sha256": "7c14a60e65aa925654b70452bed28988a7281b5804ea3deb6e8659caf5c26910",
+      "producer": "numerics/arb/m12_quartic_constants_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eq:ul-krein-angular parameter log(1+sqrt(2))",
+      "label": "eq:ul-krein-angular",
+      "line": 1933,
+      "formula": "log(1+sqrt(2))",
+      "run": 45865543674,
+      "head": "b93ac447d5c3e76560e83bfe064017a6fd68b225",
+      "artifact": 15139623036,
+      "artifact_sha256": "a7da107fb511d6df46c00b7eec71db12574558ff8fc35e2eefab9dfc1a6de047",
+      "producer": "numerics/arb/m12_krein_editorial_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eq:ul-krein-angular parameter log(3)",
+      "label": "eq:ul-krein-angular",
+      "line": 1933,
+      "formula": "log(3)",
+      "run": 45865543674,
+      "head": "b93ac447d5c3e76560e83bfe064017a6fd68b225",
+      "artifact": 15139623036,
+      "artifact_sha256": "a7da107fb511d6df46c00b7eec71db12574558ff8fc35e2eefab9dfc1a6de047",
+      "producer": "numerics/arb/m12_krein_editorial_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eq:ul-krein-angular norm sqrt(2)-1",
+      "label": "eq:ul-krein-angular",
+      "line": 1933,
+      "formula": "sqrt(2)-1",
+      "run": 45865543674,
+      "head": "b93ac447d5c3e76560e83bfe064017a6fd68b225",
+      "artifact": 15139623036,
+      "artifact_sha256": "a7da107fb511d6df46c00b7eec71db12574558ff8fc35e2eefab9dfc1a6de047",
+      "producer": "numerics/arb/m12_krein_editorial_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "eq:ul-krein-radius e^t1 = 1+sqrt(2)",
+      "label": "eq:ul-krein-radius",
+      "line": 1886,
+      "formula": "1+sqrt(2)",
+      "run": 45865543674,
+      "head": "b93ac447d5c3e76560e83bfe064017a6fd68b225",
+      "artifact": 15139623036,
+      "artifact_sha256": "a7da107fb511d6df46c00b7eec71db12574558ff8fc35e2eefab9dfc1a6de047",
+      "producer": "numerics/arb/m12_krein_editorial_million.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "exact_rounding_cell"
+    },
+    {
+      "record": "Fcrit0",
+      "label": "eq:cross-Fzero",
+      "line": 2838,
+      "formula": "Fcrit(0)",
+      "run": 46179091196,
+      "head": "ebe5774787bf31a6b7b98f5605c0df16b0b4d293",
+      "artifact": 15276339991,
+      "artifact_sha256": "3a60ae7d560948ea36475c4ce0fa6528cdc88dbb37debf2a462083e224eb25b3",
+      "producer": "scripts/m12_quartic_stieltjes_arb_20261128.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "toward_zero"
+      },
+      "verification": "authenticated_truncation_payload"
+    },
+    {
+      "record": "lemniscate_A",
+      "label": "eq:lem-stieltjes-A",
+      "line": 2949,
+      "formula": "A_lem",
+      "run": 46179091196,
+      "head": "ebe5774787bf31a6b7b98f5605c0df16b0b4d293",
+      "artifact": 15276339991,
+      "artifact_sha256": "3a60ae7d560948ea36475c4ce0fa6528cdc88dbb37debf2a462083e224eb25b3",
+      "producer": "scripts/m12_quartic_stieltjes_arb_20261128.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "toward_zero"
+      },
+      "verification": "authenticated_truncation_payload"
+    },
+    {
+      "record": "stieltjes_quarter_difference",
+      "label": "eq:lem-stieltjes-diff",
+      "line": 2964,
+      "formula": "gamma_1(1/4)-gamma_1(3/4)",
+      "run": 46179091196,
+      "head": "ebe5774787bf31a6b7b98f5605c0df16b0b4d293",
+      "artifact": 15276339991,
+      "artifact_sha256": "3a60ae7d560948ea36475c4ce0fa6528cdc88dbb37debf2a462083e224eb25b3",
+      "producer": "scripts/m12_quartic_stieltjes_arb_20261128.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "toward_zero"
+      },
+      "verification": "authenticated_truncation_payload"
+    },
+    {
+      "record": "beta_logarithmic_derivative",
+      "label": "eq:lem-stieltjes-L",
+      "line": 2970,
+      "formula": "beta'(1)/beta(1)",
+      "run": 46179091196,
+      "head": "ebe5774787bf31a6b7b98f5605c0df16b0b4d293",
+      "artifact": 15276339991,
+      "artifact_sha256": "3a60ae7d560948ea36475c4ce0fa6528cdc88dbb37debf2a462083e224eb25b3",
+      "producer": "scripts/m12_quartic_stieltjes_arb_20261128.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "toward_zero"
+      },
+      "verification": "authenticated_truncation_payload"
+    },
+    {
+      "record": "normalized_logarithmic_Mellin_moment",
+      "label": "eq:lem-stieltjes-mellin",
+      "line": 3000,
+      "formula": "(2/pi)*integral_0^infinity q_E(t)*log(t) dt",
+      "run": 46179091196,
+      "head": "ebe5774787bf31a6b7b98f5605c0df16b0b4d293",
+      "artifact": 15276339991,
+      "artifact_sha256": "3a60ae7d560948ea36475c4ce0fa6528cdc88dbb37debf2a462083e224eb25b3",
+      "producer": "scripts/m12_quartic_stieltjes_arb_20261128.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "toward_zero"
+      },
+      "verification": "authenticated_truncation_payload"
+    },
+    {
+      "record": "logarithmic_Mellin_integral",
+      "label": "eq:lem-stieltjes-mellin",
+      "line": 3000,
+      "formula": "integral_0^infinity q_E(t)*log(t) dt",
+      "run": 46179091196,
+      "head": "ebe5774787bf31a6b7b98f5605c0df16b0b4d293",
+      "artifact": 15276339991,
+      "artifact_sha256": "3a60ae7d560948ea36475c4ce0fa6528cdc88dbb37debf2a462083e224eb25b3",
+      "producer": "scripts/m12_quartic_stieltjes_arb_20261128.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "toward_zero"
+      },
+      "verification": "authenticated_truncation_payload"
+    },
+    {
+      "record": "beta_derivative",
+      "label": "eq:lem-stieltjes-deriv",
+      "line": 2992,
+      "formula": "(pi/4)*(beta'(1)/beta(1))",
+      "run": 46179091196,
+      "head": "ebe5774787bf31a6b7b98f5605c0df16b0b4d293",
+      "artifact": 15276339991,
+      "artifact_sha256": "3a60ae7d560948ea36475c4ce0fa6528cdc88dbb37debf2a462083e224eb25b3",
+      "producer": "scripts/m12_quartic_stieltjes_arb_20261128.py",
+      "precision": {
+        "fractional_places": 1000001,
+        "mode": "toward_zero"
+      },
+      "verification": "authenticated_truncation_payload"
+    }
+  ],
+  "historical_printed_values": [
+    {
+      "label": "eq:endpoint",
+      "line": 632,
+      "formula": "2/pi",
+      "printed": "0.6366197723675813",
+      "lean": "Decimals.endpoint_value",
+      "evidence": "Historical certification inventory and README_Bridge_V173.md; exact archived Arb payload not yet reconciled in the five-set audit."
+    },
+    {
+      "label": "eq:endpoint-part2",
+      "line": 633,
+      "formula": "-2/pi",
+      "printed": "-0.6366197723675813",
+      "lean": "Decimals.joining_point_value",
+      "evidence": "Historical certification inventory and README_Bridge_V173.md; exact archived Arb payload not yet reconciled in the five-set audit."
+    },
+    {
+      "label": "eq:endpoint-part3",
+      "line": 634,
+      "formula": "360*atan(1/pi)/pi",
+      "printed": "35.3135743028257170",
+      "lean": "Decimals.angle_degrees_value",
+      "evidence": "Historical certification inventory and README_Bridge_V173.md; exact archived Arb payload not yet reconciled in the five-set audit."
+    },
+    {
+      "label": "eq:dE",
+      "line": 668,
+      "formula": "8/pi^3",
+      "printed": "0.2580122754655959",
+      "lean": "Decimals.determinant_value",
+      "evidence": "Historical certification inventory and README_Bridge_V173.md; exact archived Arb payload not yet reconciled in the five-set audit."
+    },
+    {
+      "label": "eq:valean-triple-eulerian",
+      "line": 680,
+      "formula": "pi^3/32",
+      "printed": "0.9689461462593694",
+      "lean": "Decimals.beta_three_value",
+      "evidence": "Historical certification inventory and README_Bridge_V173.md; exact archived Arb payload not yet reconciled in the five-set audit."
+    },
+    {
+      "label": "eq:segal-isolated-constant",
+      "line": 855,
+      "formula": "(pi/e)^(1/4)",
+      "printed": "1.0368450238583971902741679669",
+      "lean": "Decimals.bargmann_constant_value",
+      "evidence": "Historical certification inventory and README_Bridge_V173.md; exact archived Arb payload not yet reconciled in the five-set audit."
+    },
+    {
+      "label": "eq:ul-eta-part2",
+      "line": 1490,
+      "formula": "eta(1/4)",
+      "printed": "-0.184391",
+      "lean": "EtaQuarter.eta_quarter",
+      "evidence": "Historical certification inventory and README_Bridge_V173.md; exact archived Arb payload not yet reconciled in the five-set audit."
+    }
+  ],
+  "external_quoted_threshold": {
+    "line": 2108,
+    "printed": "0.199496",
+    "source": "Eker and Ece, Theorem 2.8; cited criterion, not a computed M12 value"
+  },
+  "uncovered": [
+    {
+      "label": "eq:endpoint",
+      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+    },
+    {
+      "label": "eq:endpoint-part2",
+      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+    },
+    {
+      "label": "eq:endpoint-part3",
+      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+    },
+    {
+      "label": "eq:dE",
+      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+    },
+    {
+      "label": "eq:valean-triple-eulerian",
+      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+    },
+    {
+      "label": "eq:segal-isolated-constant",
+      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+    },
+    {
+      "label": "eq:ul-eta-part2",
+      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+    },
+    {
+      "label": "sec:mellin",
+      "line": 2001,
+      "formula": "psi''(1/4)",
+      "printed": "-129.3277399375369",
+      "reason": "No archived Arb scalar certificate identified in the audited five sets."
+    }
+  ],
+  "scope": "All 48 archived record identifiers reconciled against current source labels or Table 1 cells; 7 historical scalar placements and one polygamma value require separate exact numerical provenance. Existing strict acceptance criteria unchanged."
+}
