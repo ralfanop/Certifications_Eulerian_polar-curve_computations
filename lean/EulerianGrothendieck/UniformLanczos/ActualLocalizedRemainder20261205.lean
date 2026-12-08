@@ -47,13 +47,14 @@ theorem rowFactor_nonneg {A c : ℝ} (hA : 0 ≤ A) (hc : 0 < c) (p q : ℕ) :
 
 /-- Weighted insertion of the two actual nearest-neighbor bonds.
 Absolute lattice positions, not only relative distances, are allowed. -/
-theorem weighted_action_bound (K : ℤ → ℤ → ℂ) (u : ℤ → ℝ) (x : ℤ → ℂ)
+theorem weighted_action_term_bound (K : ℤ → ℤ → ℂ) (u : ℤ → ℝ) (x : ℤ → ℂ)
     (A c B D : ℝ) (p q : ℕ) (hA : 0 ≤ A) (hc : 0 < c)
     (hB : 0 ≤ B) (hD : 0 ≤ D)
     (hK : ∀ i m, ‖K i m‖ ≤ A*Real.exp (-c*d i m))
     (hu : ∀ m, |u m| ≤ B*W m^q)
-    (hx : ∀ m, ‖x m‖ ≤ D*W m^p) (i : ℤ) :
-    ‖localAction K u x i‖ ≤ rowFactor A c p q*B*D*W i^(p+q) := by
+    (hx : ∀ m, ‖x m‖ ≤ D*W m^p) (i m : ℤ) :
+    ‖K i m*((u m:ℂ)*x (m-1)+(u (m+1):ℂ)*x (m+1))‖ ≤
+      (2*A*B*D*2^(p+q)*W i^(p+q)*C c (p+q))*((1+d i m)^2)⁻¹ := by
   let Q : ℝ := 2*A*B*D*2^(p+q)*W i^(p+q)*C c (p+q)
   have hW (m : ℤ) : 0 ≤ W m := (zero_le_one.trans (W_ge_one m))
   have hWi : 0 ≤ W i := hW i
@@ -105,6 +106,19 @@ theorem weighted_action_bound (K : ℤ → ℤ → ℂ) (u : ℤ → ℝ) (x : �
           (C c (p+q)*((1+d i m)^2)⁻¹) :=
         mul_le_mul_of_nonneg_left (weighted_exp_bound c _ hc (d_nonneg i m) (p+q)) hpref
       _ = _ := by dsimp [Q]; ring
+  exact hb m
+
+theorem weighted_action_bound (K : ℤ → ℤ → ℂ) (u : ℤ → ℝ) (x : ℤ → ℂ)
+    (A c B D : ℝ) (p q : ℕ) (hA : 0 ≤ A) (hc : 0 < c)
+    (hB : 0 ≤ B) (hD : 0 ≤ D)
+    (hK : ∀ i m, ‖K i m‖ ≤ A*Real.exp (-c*d i m))
+    (hu : ∀ m, |u m| ≤ B*W m^q)
+    (hx : ∀ m, ‖x m‖ ≤ D*W m^p) (i : ℤ) :
+    ‖localAction K u x i‖ ≤ rowFactor A c p q*B*D*W i^(p+q) := by
+  let Q : ℝ := 2*A*B*D*2^(p+q)*W i^(p+q)*C c (p+q)
+  have hb (m : ℤ) : ‖K i m*((u m:ℂ)*x (m-1)+(u (m+1):ℂ)*x (m+1))‖ ≤
+      Q*((1+d i m)^2)⁻¹ :=
+    weighted_action_term_bound K u x A c B D p q hA hc hB hD hK hu hx i m
   have hg : Summable (fun m : ℤ => Q*((1+d i m)^2)⁻¹) :=
     (shifted_envelope_summable i).mul_left Q
   have hs : HasSum (fun m : ℤ => Q*((1+d i m)^2)⁻¹) (Q*Z2) := by
@@ -175,3 +189,5 @@ end UniformLanczos.ActualLocalizedRemainder20261205
 #print axioms UniformLanczos.ActualLocalizedRemainder20261205.W_right
 #print axioms UniformLanczos.ActualLocalizedRemainder20261205.weighted_action_bound
 #print axioms UniformLanczos.ActualLocalizedRemainder20261205.localized_error_iteration
+
+#print axioms UniformLanczos.ActualLocalizedRemainder20261205.weighted_action_term_bound
