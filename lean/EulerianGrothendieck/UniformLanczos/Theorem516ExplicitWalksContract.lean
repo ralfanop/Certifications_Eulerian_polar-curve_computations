@@ -3,11 +3,13 @@ import UniformLanczos.Theorem516WalkCoefficientTransfer20261208
 import UniformLanczos.ActualFrozenHolomorphicDomain20261208
 import UniformLanczos.ActualFourierCauchy20261205
 import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.Calculus.ParametricIntegral
 
 set_option maxHeartbeats 6000000
 set_option synthInstance.maxHeartbeats 1000000
 noncomputable section
-open Set Finset MeasureTheory
+open Set Finset MeasureTheory Filter Metric
+open scoped Topology
 open UniformLanczos.ActualFormalJacobiJets20261204
 open UniformLanczos.ActualRecursiveProfile20261204
 open UniformLanczos.Theorem516Contract20261205
@@ -444,7 +446,8 @@ theorem walks_scalar_cauchy_remainder (b : Profiles) (f : ℕ → ℂ → ℂ)
       simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
     have hn : γ a t ≠ w := (hpath t ht').2 y hy
     change (f k (γ a t)/(γ a t-w))*deriv (γ a) t = _
-    simp only [dslope_of_ne, hn, slope, smul_eq_mul, div_eq_mul_inv]
+    rw [dslope_of_ne (f k) hn]
+    simp only [slope, smul_eq_mul, div_eq_mul_inv]
     ring
   unfold scalarCauchy
   simp only [pow_one]
@@ -463,10 +466,174 @@ before any analytic transport at order two. -/
 theorem walks_second_prefix_first (b : Profiles) (a : ℝ) (z : ℂ) :
     resolventJet (withoutTop b 2) a z 1 0 (-1) =
       resolventJet b a z 1 0 (-1) := by
-  apply resolvent_prefix
-  intro l hl
-  have hne : l ≠ 2 := by omega
-  simp [withoutTop,hne]
+  rw [resolvent_prefix (withoutTop b 2) b a z 1 (by
+    intro l hl
+    have hne : l ≠ 2 := by omega
+    simp [withoutTop,hne])]
+
+/-- The straight segment from the reference point to a point of the
+admissible convex domain stays in that domain. -/
+theorem walks_segment_mem (U : Set ℂ) (hconv : Convex ℝ U)
+    (w u : ℂ) (hw : w ∈ U) (hu : u ∈ U) (t : ℝ)
+    (ht : t ∈ Set.Icc (0:ℝ) 1) :
+    w+(t:ℂ)*(u-w) ∈ U := by
+  have h := hconv.add_smul_sub_mem hw hu ht
+  simpa only [Complex.real_smul] using h
+
+/-- Apply Mathlib's dominated differentiation and fundamental theorem
+to the straight-segment primitive on the *given* open convex
+neighborhood. The compact bound is local in the endpoint, not a
+global boundedness assumption on the holomorphic function. -/
+theorem walks_convex_primitive (U : Set ℂ) (hU : IsOpen U)
+    (hconv : Convex ℝ U) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (w : ℂ) (hw : w ∈ U) :
+    ∃ P : ℂ → ℂ, ∀ z ∈ U, HasDerivAt P (g z) z := by
+  let L : ℂ → ℝ → ℂ := fun u t => w+(t:ℂ)*(u-w)
+  let F : ℂ → ℝ → ℂ := fun u t => (u-w)*g (L u t)
+  let D : ℂ → ℝ → ℂ := fun u t =>
+    g (L u t)+(u-w)*((t:ℂ)*deriv g (L u t))
+  let μ := volume.restrict (Set.Ioc (0:ℝ) 1)
+  refine ⟨fun u => ∫ t, F u t ∂μ, ?_⟩
+  intro z hz
+  obtain ⟨r,hr,hball⟩ := Metric.isOpen_iff.mp hU z hz
+  let ε := r/2
+  have hε : 0 < ε := by dsimp [ε]; linarith
+  have hsub : Metric.closedBall z ε ⊆ U :=
+    (Metric.closedBall_subset_ball (show ε < r by dsimp [ε]; linarith)).trans hball
+  let K : Set (ℂ × ℝ) := Metric.closedBall z ε ×ˢ Set.Icc 0 1
+  have hK : IsCompact K := by
+    dsimp only [K]
+    exact (Metric.isCompact_closedBall z ε).prod isCompact_Icc
+  have hm (u : ℂ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
+      L u t ∈ U := walks_segment_mem U hconv w u hw hu t ht
+  have hL : Continuous (fun v : ℂ × ℝ => L v.1 v.2) := by
+    dsimp only [L]
+    fun_prop
+  have hmap : MapsTo (fun v : ℂ × ℝ => L v.1 v.2) K U :=
+    fun v hv => hm v.1 (hsub hv.1) v.2 hv.2
+  have hD : ContinuousOn (fun v : ℂ × ℝ => D v.1 v.2) K := by
+    have h1 := hg.continuousOn.comp hL.continuousOn hmap
+    have h2 := (hg.deriv hU).continuousOn.comp hL.continuousOn hmap
+    have hu : Continuous (fun v : ℂ × ℝ => v.1-w) := by fun_prop
+    have ht : Continuous (fun v : ℂ × ℝ => (v.2:ℂ)) := by fun_prop
+    exact h1.add (hu.continuousOn.mul (ht.continuousOn.mul h2))
+  obtain ⟨M,hM⟩ := hK.exists_bound_of_continuousOn hD
+  have hFcont (u : ℂ) (hu : u ∈ U) :
+      ContinuousOn (F u) (Set.Icc (0:ℝ) 1) := by
+    have hc : Continuous (L u) := by dsimp only [L]; fun_prop
+    exact continuousOn_const.mul
+      (hg.continuousOn.comp hc.continuousOn (hm u hu))
+  have hFint (u : ℂ) (hu : u ∈ U) : Integrable (F u) μ := by
+    have hi : IntervalIntegrable (F u) volume 0 1 := by
+      apply ContinuousOn.intervalIntegrable
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using hFcont u hu
+    exact hi.1
+  have hDcont : ContinuousOn (D z) (Set.Icc (0:ℝ) 1) := by
+    have hc : Continuous (fun t : ℝ => (z,t)) := by fun_prop
+    exact hD.comp hc.continuousOn
+      (fun t ht => ⟨Metric.mem_closedBall_self hε.le,ht⟩)
+  have hDi : IntervalIntegrable (D z) volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using hDcont
+  have hDm : AEStronglyMeasurable (D z) μ := hDi.1.aestronglyMeasurable
+  have hFm : ∀ᶠ u in 𝓝 z, AEStronglyMeasurable (F u) μ := by
+    filter_upwards [hU.mem_nhds hz] with u hu
+    exact (hFint u hu).aestronglyMeasurable
+  have htmem : ∀ᵐ t ∂μ, t ∈ Set.Ioc (0:ℝ) 1 :=
+    ae_restrict_mem measurableSet_Ioc
+  have hb : ∀ᵐ t ∂μ, ∀ u ∈ Metric.ball z ε, ‖D u t‖ ≤ |M| := by
+    filter_upwards [htmem] with t ht
+    intro u hu
+    exact (hM (u,t) ⟨Metric.ball_subset_closedBall hu,ht.1.le,ht.2⟩).trans
+      (le_abs_self M)
+  have hdiff : ∀ᵐ t ∂μ, ∀ u ∈ Metric.ball z ε,
+      HasDerivAt (fun v => F v t) (D u t) u := by
+    filter_upwards [htmem] with t ht
+    intro u hu
+    have huU := hsub (Metric.ball_subset_closedBall hu)
+    have hL' : HasDerivAt (fun v : ℂ => L v t) (t:ℂ) u := by
+      simpa [L] using
+        (((hasDerivAt_id u).sub_const w).const_mul (t:ℂ)).const_add w
+    have hg' := (hg.differentiableAt (hU.mem_nhds
+      (hm u huU t ⟨ht.1.le,ht.2⟩))).hasDerivAt
+    have hcomp := hg'.comp u hL'
+    convert ((hasDerivAt_id u).sub_const w).mul hcomp using 1 <;>
+      simp [F,D,Function.comp_def] <;> ring
+  have hconst : Integrable (fun _ : ℝ => |M|) μ := integrable_const _
+  obtain ⟨_,hP⟩ := hasDerivAt_integral_of_dominated_loc_of_deriv_le hε
+    hFm (hFint z hz) hDm hb hconst hdiff
+  have hFTC (t : ℝ) (ht : t ∈ uIcc (0:ℝ) 1) :
+      HasDerivAt (fun s : ℝ => (s:ℂ)*g (L z s)) (D z t) t := by
+    have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+    have hcast : HasDerivAt (fun s : ℝ => (s:ℂ)) 1 t := by
+      simpa using (Complex.ofRealCLM.hasFDerivAt (x:=t)).hasDerivAt
+    have hline : HasDerivAt (L z) (z-w) t := by
+      simpa [L] using (hcast.mul_const (z-w)).const_add w
+    have hg' := (hg.differentiableAt (hU.mem_nhds
+      (hm z hz t ht'))).hasDerivAt
+    have hcomp := hg'.scomp t hline
+    convert hcast.mul hcomp using 1 <;>
+      simp [D,Function.comp_def,smul_eq_mul] <;> ring
+  have hval : (∫ t, D z t ∂μ) = g z := by
+    have he := intervalIntegral.integral_eq_sub_of_hasDerivAt hFTC hDi
+    rw [intervalIntegral.integral_of_le (show (0:ℝ) ≤ 1 by norm_num)] at he
+    simpa [μ,L] using he
+  rw [hval] at hP
+  exact hP
+
+/-- The fundamental theorem on the actual closed C¹ path annihilates
+the regular part; no winding-number hypothesis is used here. -/
+theorem walks_closed_regular_integral (U : Set ℂ) (hU : IsOpen U)
+    (hconv : Convex ℝ U) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (γ : ℝ → ℂ) (hγ : ContDiff ℝ 1 γ)
+    (hclose : γ 0 = γ 1)
+    (hpath : MapsTo γ (Set.Icc (0:ℝ) 1) U) :
+    (∫ t in (0:ℝ)..1, g (γ t)*deriv γ t) = 0 := by
+  obtain ⟨P,hP⟩ := walks_convex_primitive U hU hconv g hg (γ 0)
+    (hpath (by norm_num))
+  have hd (t : ℝ) (ht : t ∈ uIcc (0:ℝ) 1) :
+      HasDerivAt (P ∘ γ) (g (γ t)*deriv γ t) t := by
+    have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+    have h := (hP (γ t) (hpath ht')).scomp t
+      ((hγ.differentiable (by norm_num)) t).hasDerivAt
+    simpa [smul_eq_mul,mul_comm] using h
+  have hi : IntervalIntegrable (fun t => g (γ t)*deriv γ t) volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    exact (hg.continuousOn.comp hγ.continuous.continuousOn hpath).mul
+      (hγ.continuous_deriv (by norm_num)).continuousOn
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hi]
+  simp [Function.comp_def,hclose]
+
+/-- Exact simple-pole Cauchy evaluation on the actual admissible
+contour. The only hypotheses are the original ProfileConditions. -/
+theorem walks_scalar_cauchy_one (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) (k : ℕ) (hk : k < 3) (θ : ℝ) :
+    scalarCauchy (f k) (γ a) (b 0 a) θ 1 =
+      (canonicalF k (2*b 0 a*Real.cos θ):ℂ) := by
+  rw [walks_scalar_cauchy_remainder b f γ hp a ha k hk θ]
+  obtain ⟨hy,hy'⟩ := walks_symbol_band b f γ hp a θ ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have hw : symbol (b 0 a) θ ∈ U := hband _ hy
+  have hd := walks_cauchy_regular_part U hU (f k) (hf k hk) _ hw
+  have hzero := walks_closed_regular_integral U hU hconv _ hd (γ a)
+    hcd hclose (fun t ht => (hpath t ht).1)
+  rw [hzero,mul_zero,add_zero]
+
+/-- The first actual contour coefficient after exact scalar evaluation;
+only the real Fourier-to-quarter-period normalization remains. -/
+theorem walks_first_canonical_fourier (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) :
+    contourG f γ (withoutTop b 1) a 1 =
+      fourierNorm * ∫ θ in (-Real.pi)..Real.pi,
+        mode θ * (canonicalF 1 (2*b 0 a*Real.cos θ):ℂ) := by
+  rw [walks_first_cauchy_exchange b f γ hp a ha]
+  simp_rw [walks_scalar_cauchy_one b f γ hp a ha 1 (by omega)]
 
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
@@ -501,3 +668,9 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_cauchy_regular_part
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_scalar_cauchy_remainder
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_prefix_first
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_segment_mem
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_convex_primitive
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_closed_regular_integral
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_scalar_cauchy_one
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_canonical_fourier
