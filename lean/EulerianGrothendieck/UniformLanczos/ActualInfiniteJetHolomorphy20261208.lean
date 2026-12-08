@@ -97,9 +97,9 @@ theorem actual_jet_holomorphic_on (b : Profiles) (a : ℝ) (U : Set ℂ)
       apply Complex.differentiableOn_tsum_of_summable_norm hM _ hU hbound
       intro m
       have hleft : DifferentiableOn ℂ
-          (fun _ : ℂ => (bondJet b a (k.val+1) m:ℂ)) U := differentiableOn_const
+          (fun _ : ℂ => (bondJet b a (k.val+1) m:ℂ)) U := differentiableOn_const (bondJet b a (k.val+1) m : ℂ)
       have hright : DifferentiableOn ℂ
-          (fun _ : ℂ => (bondJet b a (k.val+1) (m+1):ℂ)) U := differentiableOn_const
+          (fun _ : ℂ => (bondJet b a (k.val+1) (m+1):ℂ)) U := differentiableOn_const (bondJet b a (k.val+1) (m+1) : ℂ)
       exact (hhol i m).mul
         ((hleft.mul (ih (n-k.val) hp (m-1) j)).add
          (hright.mul (ih (n-k.val) hp (m+1) j)))
