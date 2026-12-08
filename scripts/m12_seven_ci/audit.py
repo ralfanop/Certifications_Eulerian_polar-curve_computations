@@ -135,8 +135,9 @@ def main(key):
         final_gate("recurrence-conditional")
         print("CONDITIONAL REVISION ONLY: original unconditional FinalStatement remains OPEN; no certificate of the original theorem is claimed.")
     elif key=="walks":
+        shell("stage",EG)
         pinned()
-        check_modules(["Theorem516WalkMoments20261206","Theorem516ActualWalkAverages20261206","Theorem516ActualBondMoments20261206","Theorem516ActualPairProducts20261206"],key)
+        check_modules(["Theorem516WalkMoments20261206","Theorem516ActualWalkAverages20261206","Theorem516ActualBondMoments20261206","Theorem516ActualPairProducts20261206","Theorem516WalkCoefficientTransfer20261208","Theorem516ExplicitWalksContract"],key)
         final_gate(key)
     elif key=="krein":
         pinned()

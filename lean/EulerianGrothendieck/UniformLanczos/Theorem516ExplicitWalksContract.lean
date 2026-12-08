@@ -1,0 +1,83 @@
+import UniformLanczos.Theorem516Contract20261205
+import UniformLanczos.Theorem516WalkCoefficientTransfer20261208
+
+set_option maxHeartbeats 6000000
+set_option synthInstance.maxHeartbeats 1000000
+noncomputable section
+open Set Finset MeasureTheory
+open UniformLanczos.ActualFormalJacobiJets20261204
+open UniformLanczos.ActualRecursiveProfile20261204
+open UniformLanczos.Theorem516Contract20261205
+open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
+namespace UniformLanczos.Theorem516ExplicitWalksContract
+
+/-- Phi_q in the explicit-coefficient remark after Theorem 5.16. -/
+def phi (q : ℕ) (x : ℝ) : ℝ :=
+  Real.pi⁻¹ * ∫ u in (0:ℝ)..(Real.pi/2),
+    x*Real.sin u*canonicalF q (x*Real.sin u)
+
+/-- Actual frozen Fourier response A_f0, not a formal coefficient. -/
+def frozenResponse (b : ℝ) : ℝ :=
+  (2*Real.pi)⁻¹ * ∫ u in (-Real.pi)..Real.pi,
+    canonicalF 0 (2*b*Real.cos u)*Real.cos u
+
+def eulerDerivative (F : ℝ → ℝ) (b : ℝ) : ℝ := b*deriv F b
+
+def spatialSecond (b : Profiles) (a : ℝ) : ℝ :=
+  let x := b 0 a
+  let A := frozenResponse
+  let E := eulerDerivative
+  iteratedDeriv 2 (b 0) a/12 * (E (E A) x - A x) +
+    (deriv (b 0) a)^2/(24*x) *
+      (E (E (E A)) x - E (E A) x - E A x + A x)
+
+def numeratorTwo (b : Profiles) (a : ℝ) : ℝ :=
+  2*iteratedDeriv 2 UniformLanczos.Profile.H (2*b 0 a)*(b 1 a)^2 +
+    2*deriv (phi 1) (2*b 0 a)*b 1 a + phi 2 (2*b 0 a) +
+    spatialSecond b a
+
+/-- The exact two analytic transport identities that are still required.
+They concern the actual recursive contour coefficient, not an arbitrary
+functional selected to agree with the displayed formula. -/
+def ContourIdentification (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) : Prop :=
+  ∀ a > 0,
+    b 0 a * actualG f γ (withoutTop b 1) a 1 = phi 1 (2*b 0 a) ∧
+    b 0 a * actualG f γ (withoutTop b 2) a 2 +
+      b 1 a * actualG f γ b a 1 = numeratorTwo b a
+
+def ExplicitFormulae (b : Profiles) : Prop :=
+  ∀ a > 0,
+    b 1 a = -(phi 1 (2*b 0 a))/(2*deriv UniformLanczos.Profile.H (2*b 0 a)) ∧
+    b 2 a = -(numeratorTwo b a)/(2*deriv UniformLanczos.Profile.H (2*b 0 a))
+
+/-- Once the analytic walk-to-contour identities are established,
+the literal recursion gives the two displayed coefficients.
+This does not assert the analytic identities themselves. -/
+theorem recursion_to_explicit (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (hc : ContourIdentification b f γ) : ExplicitFormulae b := by
+  intro a ha
+  obtain ⟨h1,h2⟩ := hc a ha
+  have hr := hp.2.2.2.2.2.2
+  have hfirst := (hr a ha 0 (by omega)).2
+  have hsecond := (hr a ha 1 (by omega)).2
+  constructor
+  · simp only [zero_add, Finset.range_zero, Finset.sum_empty, add_zero] at hfirst
+    rw [h1] at hfirst
+    exact hfirst
+  · norm_num [Finset.sum_range_succ] at hsecond
+    rw [h2] at hsecond
+    exact hsecond
+
+/-- Full gate retains the analytic transport itself as a conclusion,
+in addition to the explicit formulas of the revised manuscript.
+The recurrence hypotheses are explicit; no coefficient identity is
+included as an input to this gate. -/
+def FinalStatement : Prop :=
+  ∀ (b : Profiles) (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ),
+    ProfileConditions b f γ 3 →
+    ContourIdentification b f γ ∧ ExplicitFormulae b
+
+end UniformLanczos.Theorem516ExplicitWalksContract
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.recursion_to_explicit
