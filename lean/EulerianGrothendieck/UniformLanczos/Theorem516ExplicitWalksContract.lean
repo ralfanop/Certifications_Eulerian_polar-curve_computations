@@ -1,6 +1,7 @@
 import UniformLanczos.Theorem516Contract20261205
 import UniformLanczos.Theorem516WalkCoefficientTransfer20261208
 import UniformLanczos.ActualFrozenHolomorphicDomain20261208
+import UniformLanczos.ActualFourierCauchy20261205
 
 set_option maxHeartbeats 6000000
 set_option synthInstance.maxHeartbeats 1000000
@@ -233,6 +234,46 @@ theorem walks_first_jet_withoutTop_zero (b : Profiles) (a : ℝ)
       rw [tsum_mul_left,hF.tsum_add hG]
     _ = 0 := by rw [walks_spatial_tsum_zero,walks_spatial_tsum_zero]; simp
 
+/-- The existing leading-profile identity puts the actual spectral
+band strictly inside the canonical real interval. -/
+theorem walks_actual_band (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ) (ha : 0 < a) :
+    0 < b 0 a ∧ b 0 a < 1/4 := by
+  rw [hp.2.1 a ha, ← leading_sqrt ha]
+  exact UniformLanczos.ActualProfilePolynomial20261202.leading_profile_bounds ha
+
+/-- On the literal admissible contour the first jet with its top
+coefficient removed contributes only the frozen f_1 entry. No
+interchange of infinite sums with the contour integral is needed. -/
+theorem walks_first_contour_reduction (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ) (ha : 0 < a) :
+    contourG f γ (withoutTop b 1) a 1 =
+      UniformLanczos.ActualFourierCauchy20261205.contourApply (f 1) (γ a)
+        (UniformLanczos.ActualFourierCauchy20261205.multiplierEntry (b 0 a) 1
+          UniformLanczos.ActualFourierCauchy20261205.mode) := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have hdom (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) :
+      γ a t ∈ frozenDomain (b 0 a) := by
+    intro hz
+    obtain ⟨y,hy,he⟩ := hz
+    exact (hpath t ht).2 y hy he.symm
+  unfold contourG UniformLanczos.ActualFourierCauchy20261205.contourApply
+    UniformLanczos.ActualFourierCauchy20261205.contourNorm
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro t ht
+  have ht' : t ∈ Icc (0:ℝ) 1 := by
+    simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+  have hz := walks_first_jet_withoutTop_zero b a hb.le
+    (by linarith) (γ a t) (hdom t ht')
+  rw [Finset.sum_range_succ, Finset.sum_range_succ]
+  simp only [Finset.range_zero, Finset.sum_empty, zero_add,
+    Nat.sub_zero, Nat.sub_self, hz, mul_zero, zero_add, resolvent_zero]
+  have hbase : withoutTop b 1 0 a = b 0 a := by simp [withoutTop]
+  rw [hbase, UniformLanczos.ActualFourierCauchy20261205.frozen_entry_multiplier]
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -254,3 +295,6 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_spatial_summable
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_jet_withoutTop_zero
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_actual_band
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_contour_reduction
