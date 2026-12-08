@@ -299,7 +299,7 @@ theorem walks_cauchy_product_integrable (b : Profiles) (f : ℕ → ℂ → ℂ)
   obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
   obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
     hp.2.2.2.1 a ha
-  let K : Set (ℝ × ℝ) := Icc 0 1 ×ˢ Icc (-Real.pi) Real.pi
+  let K : Set (ℝ × ℝ) := Set.Icc (0:ℝ) 1 ×ˢ Set.Icc (-Real.pi) Real.pi
   have hγ : Continuous (fun v : ℝ × ℝ => γ a v.1) :=
     hcd.continuous.comp continuous_fst
   have hfγ : ContinuousOn (fun v : ℝ × ℝ => f k (γ a v.1)) K :=
@@ -330,8 +330,11 @@ theorem walks_cauchy_product_integrable (b : Profiles) (f : ℕ → ℂ → ℂ)
     exact ((continuousOn_const.mul hfγ).mul hd.continuousOn).mul
       (continuousOn_const.mul
         (hnum.continuousOn.div (((hγ.sub hsym).pow p).continuousOn) hden))
+  have hKcompact : IsCompact K := by
+    dsimp only [K]
+    exact isCompact_Icc.prod isCompact_Icc
   have hi : IntegrableOn _ K volume :=
-    hc.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
+    hc.integrableOn_compact hKcompact
   apply hi.mono_set
   intro v hv
   exact ⟨by simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using
