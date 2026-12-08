@@ -2,6 +2,9 @@ import UniformLanczos.Theorem516Contract20261205
 import UniformLanczos.Theorem516ActualPairProducts20261206
 import EulerianGrothendieck.KreinBilateralJacobi20261127
 
+set_option maxHeartbeats 6000000
+set_option synthInstance.maxHeartbeats 1000000
+
 noncomputable section
 open Set Finset Complex
 open UniformLanczos.ActualFormalJacobiJets20261204
@@ -17,11 +20,13 @@ def bonds (M : ℕ) (hM : 4 ≤ M) : Bonds :=
   ⟨actualBond M, actual_bond_global M hM⟩
 
 def metric (M : ℕ) (hM : 4 ≤ M) (j : ℕ) (t : ℝ) : ℂ :=
-  entry (NormedSpace.exp (((-(2*t):ℝ):ℂ) • J (bonds M hM))) j j
+  entry (NormedSpace.exp ℂ (((-(2*t):ℝ):ℂ) • J (bonds M hM))) j j
 
 theorem metric_zero (M : ℕ) (hM : 4 ≤ M) (j : ℕ) :
     metric M hM j 0 = 1 := by
   unfold metric
+  have hz : (((-(2*(0:ℝ)):ℝ):ℂ) • J (bonds M hM)) = (0:Op) := by simp
+  rw [hz, NormedSpace.exp_zero]
   simp [entry, lp.single_apply]
 
 /-- I_0(4tb) in its factorial-series normalization. -/

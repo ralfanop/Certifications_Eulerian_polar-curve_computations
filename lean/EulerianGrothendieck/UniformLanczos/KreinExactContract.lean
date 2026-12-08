@@ -42,7 +42,7 @@ def GeodesicStatement : Prop :=
       symmetry u t*symmetry u v ∧
     spectrum ℂ (exponential (J u) (t-v)) =
       (fun z : ℂ => z⁻¹) '' spectrum ℂ (exponential (J u) (t-v)) ∧
-    ‖exponential (J u) (t-v)‖ = Real.exp (|t-v|*‖J u‖)
+    ‖exponential (J u) (t-v)‖ = Real.exp (|t-v| * ‖J u‖)
 
 /-- Even and odd projections on the original bilateral Hilbert space.
 The off-diagonal block is represented by its zero extension to H. -/
@@ -98,7 +98,8 @@ def curvature (A X C : Op) : Op :=
 def singleBond (k : ℤ) : Bonds :=
   ⟨fun m => if m=k then 1/2 else 0, by
     intro m
-    split <;> norm_num⟩
+    change 0 ≤ (if m = k then (1/2:ℝ) else 0) ∧ (if m = k then (1/2:ℝ) else 0) ≤ 1/2
+    by_cases h : m = k <;> simp [h] <;> norm_num⟩
 
 def CurvatureStatement : Prop :=
   (∀ u v w : Bonds,
