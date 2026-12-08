@@ -449,7 +449,7 @@ theorem walks_scalar_cauchy_remainder (b : Profiles) (f : ℕ → ℂ → ℂ)
       f k w*((γ a t-w)⁻¹*deriv (γ a) t) +
         dslope (f k) w (γ a t)*deriv (γ a) t
     rw [dslope_of_ne (f k) hn]
-    simp only [slope, smul_eq_mul, div_eq_mul_inv]
+    simp only [slope, vsub_eq_sub, smul_eq_mul, div_eq_mul_inv]
     ring
   unfold scalarCauchy
   simp only [pow_one]
