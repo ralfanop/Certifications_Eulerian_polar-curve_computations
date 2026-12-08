@@ -97,10 +97,10 @@ def arb_reuse():
     if not p.is_file():
         raise RuntimeError("OPEN: complete numerical equation/value/rounding-cell crosswalk not deposited")
     data=json.loads(p.read_text())
-    assert data["source"]=="Manuscript_12_20261202_EQSPACING13.tex"
-    assert data["uncovered"]==[] and data["entries"]
-    # The independently executable verification must check every rounding cell.
-    run(["python3",str(ROOT/"scripts/m12_verify_numerical_crosswalk.py"),str(p)])
+    assert data["source"]=="12.tex"
+    assert data["uncovered"]==[] and len(data["entries"])==48 and len(data["new_entries"])==8
+    run(["python3",str(ROOT/"scripts/m12_eight_scalar_arb_20261208.py"),str(LOG)],log="m12-eight-scalars.log")
+    run(["python3",str(ROOT/"scripts/m12_verify_numerical_crosswalk.py"),str(LOG)],log="m12-numerical-crosswalk.log")
 
 def main(key):
     assert output(["git","rev-parse","HEAD"])==os.environ["M12_HEAD"]
