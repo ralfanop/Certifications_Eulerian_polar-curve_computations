@@ -115,6 +115,45 @@ theorem freud_open_second_withoutTop {n : ℕ}
   norm_num [withoutTop]
   field_simp [hb] <;> ring
 
+/-- The literal frozen kernel depends only on the difference of its
+lattice indices. This is an identity of the defining Fourier integrals. -/
+theorem walks_frozen_difference (x : ℝ) (z : ℂ) (i j k l : ℤ)
+    (h : i-j = k-l) :
+    frozenKernel x z i j = frozenKernel x z k l := by
+  unfold frozenKernel
+  rw [h]
+
+/-- The two spatial terms of the first resolvent insertion, indexed
+by the two choices of a nearest-neighbor bond. -/
+def walksSpatialTerm (x : ℝ) (z : ℂ) (e m : ℤ) : ℂ :=
+  frozenKernel x z 0 m * ((((m+e:ℤ):ℝ):ℂ) *
+    frozenKernel x z (m+2*e-1) (-1))
+
+theorem walks_spatial_reflection (x : ℝ) (z : ℂ) (e m : ℤ) :
+    walksSpatialTerm x z e (-m-2*e) = -walksSpatialTerm x z e m := by
+  unfold walksSpatialTerm
+  rw [walks_frozen_difference x z 0 (-m-2*e) (m+2*e-1) (-1) (by omega),
+    walks_frozen_difference x z (-m-2*e+2*e-1) (-1) 0 m (by omega)]
+  push_cast
+  ring
+
+/-- Cancellation on the whole lattice, by the reflection of each
+individual summand. This uses the actual kernel and not a polynomial
+approximation or a finite-dimensional Jacobi operator. -/
+theorem walks_spatial_tsum_zero (x : ℝ) (z : ℂ) (e : ℤ) :
+    (∑' m : ℤ, walksSpatialTerm x z e m) = 0 := by
+  let R : ℤ ≃ ℤ :=
+    ⟨fun m => -m-2*e, fun m => -m-2*e,
+      by intro m; dsimp; omega, by intro m; dsimp; omega⟩
+  have he := R.tsum_eq (walksSpatialTerm x z e)
+  change (∑' m : ℤ, walksSpatialTerm x z e (-m-2*e)) =
+    ∑' m : ℤ, walksSpatialTerm x z e m at he
+  simp_rw [walks_spatial_reflection] at he
+  rw [tsum_neg] at he
+  have hh : (2:ℂ)*(∑' m : ℤ, walksSpatialTerm x z e m) = 0 := by
+    linear_combination -he
+  exact (mul_eq_zero.mp hh).resolve_left (by norm_num)
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -129,3 +168,7 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.freud_open_first_withoutTop
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.freud_open_second_withoutTop
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_frozen_difference
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_spatial_reflection
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_spatial_tsum_zero
