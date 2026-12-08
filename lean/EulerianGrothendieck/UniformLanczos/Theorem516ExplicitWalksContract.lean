@@ -14,6 +14,9 @@ open EulerianBridge.Saddle.ActualCanonicalDerivativeCoefficients20261204
 open UniformLanczos.ActualFrozenHolomorphicDomain20261208
 open UniformLanczos.ResolventChainLocalization20261129
 open UniformLanczos.ResolventPolynomialProducts20261129
+open UniformLanczos.ActualFourierCauchy20261205
+open UniformLanczos.ActualAffineResponse20261205
+open UniformLanczos.ActualLocalizedAffine20261205
 namespace UniformLanczos.Theorem516ExplicitWalksContract
 
 /-- Phi_q in the explicit-coefficient remark after Theorem 5.16. -/
@@ -281,6 +284,98 @@ theorem walks_first_contour_reduction (b : Profiles) (f : ℕ → ℂ → ℂ)
     norm_num [Finset.sum_range_succ, hz, resolvent_zero, hbase]
   rw [hsum, UniformLanczos.ActualFourierCauchy20261205.frozen_entry_multiplier]
 
+/-- The scalar Fourier-Cauchy exchange is justified on the actual
+compact contour rectangle, for every finite pole order and continuous
+angular weight. No product-integrability assumption is added. -/
+theorem walks_cauchy_product_integrable (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) (k : ℕ) (hk : k < 3) (p : ℕ) (w : ℝ → ℂ)
+    (hw : Continuous w) :
+    IntegrableOn
+      (Function.uncurry (fun (t θ : ℝ) =>
+        (contourNorm*f k (γ a t)*deriv (γ a) t)*
+          (fourierNorm*(w θ/(γ a t-symbol (b 0 a) θ)^p))))
+      (uIoc (0:ℝ) 1 ×ˢ uIoc (-Real.pi) Real.pi) volume := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  let K : Set (ℝ × ℝ) := Icc 0 1 ×ˢ Icc (-Real.pi) Real.pi
+  have hγ : Continuous (fun v : ℝ × ℝ => γ a v.1) :=
+    hcd.continuous.comp continuous_fst
+  have hfγ : ContinuousOn (fun v : ℝ × ℝ => f k (γ a v.1)) K :=
+    (hf k hk).continuousOn.comp hγ.continuousOn
+      (fun v hv => (hpath v.1 hv.1).1)
+  have hd : Continuous (fun v : ℝ × ℝ => deriv (γ a) v.1) :=
+    (hcd.continuous_deriv (by norm_num)).comp continuous_fst
+  have hsym : Continuous (fun v : ℝ × ℝ => symbol (b 0 a) v.2) := by
+    unfold symbol
+    fun_prop
+  have hden : ∀ v ∈ K, (γ a v.1-symbol (b 0 a) v.2)^p ≠ 0 := by
+    intro v hv
+    have hdom : γ a v.1 ∈ frozenDomain (b 0 a) := by
+      intro hz
+      obtain ⟨y,hy,he⟩ := hz
+      exact (hpath v.1 hv.1).2 y hy he.symm
+    exact pow_ne_zero _ (sub_ne_zero.mpr
+      (frozen_domain_avoids_symbol (b 0 a) hb.le (γ a v.1) hdom v.2))
+  have hnum : Continuous (fun v : ℝ × ℝ => w v.2) :=
+    hw.comp continuous_snd
+  have hc : ContinuousOn
+      (Function.uncurry (fun (t θ : ℝ) =>
+        (contourNorm*f k (γ a t)*deriv (γ a) t)*
+          (fourierNorm*(w θ/(γ a t-symbol (b 0 a) θ)^p)))) K := by
+    change ContinuousOn (fun v : ℝ × ℝ =>
+      (contourNorm*f k (γ a v.1)*deriv (γ a) v.1)*
+        (fourierNorm*(w v.2/(γ a v.1-symbol (b 0 a) v.2)^p))) K
+    exact ((continuousOn_const.mul hfγ).mul hd.continuousOn).mul
+      (continuousOn_const.mul
+        (hnum.continuousOn.div (((hγ.sub hsym).pow p).continuousOn) hden))
+  have hi : IntegrableOn _ K volume :=
+    hc.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
+  apply hi.mono_set
+  intro v hv
+  exact ⟨by simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using
+      (uIoc_subset_uIcc hv.1),
+    by simpa only [uIcc_of_le (show -Real.pi ≤ Real.pi by linarith [Real.pi_pos])]
+      using (uIoc_subset_uIcc hv.2)⟩
+
+/-- The actual first contour coefficient is now a single angular
+integral of the scalar Cauchy transform. Fubini's analytic hypotheses
+have been discharged by the admissible contour itself. -/
+theorem walks_first_cauchy_exchange (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) :
+    contourG f γ (withoutTop b 1) a 1 =
+      fourierNorm * ∫ θ in (-Real.pi)..Real.pi,
+        mode θ * scalarCauchy (f 1) (γ a) (b 0 a) θ 1 := by
+  rw [walks_first_contour_reduction b f γ hp a ha]
+  apply literal_cauchy_exchange
+  exact walks_cauchy_product_integrable b f γ hp a ha 1 (by omega) 1 mode
+    (by unfold mode; fun_prop)
+
+/-- On the actual frozen exterior the full first open jet is exactly
+the constant-bond response. The spatial part was already cancelled by
+the certified reflection theorem. -/
+theorem walks_first_jet_affine (b : Profiles) (a : ℝ)
+    (h0 : 0 ≤ b 0 a) (h1 : b 0 a ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain (b 0 a)) :
+    resolventJet b a z 1 0 (-1) =
+      (b 1 a:ℂ)*shiftResponse (b 0 a) z 0 (-1) := by
+  have hbase : withoutTop b 1 0 a = b 0 a := by simp [withoutTop]
+  have hp : ∀ k < 0+1, b k = withoutTop b 1 k := by
+    intro k hk
+    have he : k = 0 := by omega
+    subst k
+    simp [withoutTop]
+  obtain ⟨U,A,c,hU,hzU,hsub,hA,hc,hK⟩ :=
+    frozen_local_decay (b 0 a) h0 h1 z hz
+  have hs := actual_top_term_summable b a z 1 (-1) A c hA hc (hK z hzU)
+  have ht := actual_top_term_summable (withoutTop b 1) a z 1 (-1) A c hA hc
+    (by simpa only [hbase] using hK z hzU)
+  have he := resolvent_top_affine b (withoutTop b 1) a z 0 0 (-1) hp hs ht
+  rw [walks_first_jet_withoutTop_zero b a h0 h1 z hz, sub_zero] at he
+  simpa [withoutTop] using he
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -305,3 +400,7 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_actual_band
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_contour_reduction
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_cauchy_product_integrable
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_cauchy_exchange
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_jet_affine
