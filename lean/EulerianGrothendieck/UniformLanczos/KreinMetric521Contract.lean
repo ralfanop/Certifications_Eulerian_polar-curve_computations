@@ -115,8 +115,20 @@ theorem metric_walk_zero_coefficient {n : ℕ} (b : Profiles) (a : ℝ)
     (actualJetWalkProduct b a 0 w).coeff 0 = (b 0 a)^n := by
   classical
   unfold actualJetWalkProduct
-  rw [Polynomial.prod_coeff_zero]
-  simp [bond_zero,Polynomial.coeff_monomial]
+  let P : Fin n → Polynomial ℝ := fun k =>
+    Polynomial.monomial 0 (bondJet b a 0 (walkBondIndex 0 w k)) +
+    Polynomial.monomial 1 (bondJet b a 1 (walkBondIndex 0 w k)) +
+    Polynomial.monomial 2 (bondJet b a 2 (walkBondIndex 0 w k))
+  change (∏ k : Fin n, P k).coeff 0 = (b 0 a)^n
+  have h (A : Finset (Fin n)) :
+      (∏ k ∈ A, P k).coeff 0 = ∏ k ∈ A, (P k).coeff 0 := by
+    induction A using Finset.induction_on with
+    | empty => simp [Polynomial.coeff_one]
+    | @insert k A hk ih =>
+      rw [Finset.prod_insert hk, Polynomial.mul_coeff_zero, ih,
+        Finset.prod_insert hk]
+  rw [h Finset.univ]
+  simp [P, bond_zero, Polynomial.coeff_monomial]
 
 /-- The conditional metric theorem, once established, applies to the
 actual recursively defined profiles from 5.16. This specialization
