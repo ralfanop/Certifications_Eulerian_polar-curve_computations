@@ -268,11 +268,18 @@ theorem walks_first_contour_reduction (b : Profiles) (f : ℕ → ℂ → ℂ)
     simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
   have hz := walks_first_jet_withoutTop_zero b a hb.le
     (by linarith) (γ a t) (hdom t ht')
-  rw [Finset.sum_range_succ, Finset.sum_range_succ]
-  simp only [Finset.range_zero, Finset.sum_empty, zero_add,
-    Nat.sub_zero, Nat.sub_self, hz, mul_zero, zero_add, resolvent_zero]
   have hbase : withoutTop b 1 0 a = b 0 a := by simp [withoutTop]
-  rw [hbase, UniformLanczos.ActualFourierCauchy20261205.frozen_entry_multiplier]
+  change
+    (∑ k ∈ Finset.range (1+1), f k (γ a t) *
+      resolventJet (withoutTop b 1) a (γ a t) (1-k) 0 (-1)) * deriv (γ a) t =
+      f 1 (γ a t) *
+        UniformLanczos.ActualFourierCauchy20261205.multiplierEntry (b 0 a) 1
+          UniformLanczos.ActualFourierCauchy20261205.mode (γ a t) * deriv (γ a) t
+  have hsum : (∑ k ∈ Finset.range (1+1), f k (γ a t) *
+      resolventJet (withoutTop b 1) a (γ a t) (1-k) 0 (-1)) =
+      f 1 (γ a t) * frozenKernel (b 0 a) (γ a t) 0 (-1) := by
+    norm_num [Finset.sum_range_succ, hz, resolvent_zero, hbase]
+  rw [hsum, UniformLanczos.ActualFourierCauchy20261205.frozen_entry_multiplier]
 
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
