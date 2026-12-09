@@ -1,3 +1,4 @@
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import UniformLanczos.ActualComplexWeightedHilbert20261201
 import EulerianGrothendieck.KreinBilateralJacobi20261127
@@ -7,7 +8,7 @@ import EulerianGrothendieck.KreinExponential20261127
 set_option maxHeartbeats 6000000
 set_option synthInstance.maxHeartbeats 1000000
 noncomputable section
-open scoped InnerProductSpace
+open scoped InnerProductSpace ContinuousFunctionalCalculus
 open Set Filter
 open M12BilateralJacobi
 open UniformLanczos.Rate514ConcreteBridge
@@ -339,6 +340,88 @@ theorem contract_spectral_reciprocity (u : Bonds) (t : ℝ) :
     have hw' : w ∈ spectrum ℂ (↑(U⁻¹) : Op) := by rwa [h]
     exact spectrum.inv₀_mem_iff.mpr hw'
 
+/-- The parity conjugation makes the spectral maximum of the
+real-scaled actual Jacobi operator equal to its norm. -/
+theorem contract_scaled_spectral_endpoint (u : Bonds) (t : ℝ) :
+    ‖t • J u‖ ∈ spectrum ℝ (t • J u) := by
+  let A : Op := t • J u
+  have hA : IsSelfAdjoint A := by
+    change star (t • J u) = t • J u
+    rw [star_smul,(J_selfAdjoint u).star_eq]
+    simp
+  let U : Opˣ := ⟨S0,S0,S0_square,S0_square⟩
+  have hc : S0*A*S0 = -A := by
+    dsimp only [A]
+    rw [mul_smul_comm,smul_mul_assoc,actual_parity_conjugation,smul_neg]
+  have hs : spectrum ℝ (-A) = spectrum ℝ A := by
+    rw [← hc]
+    exact spectrum.units_conjugate (R:=ℝ) (a:=A) (u:=U)
+  obtain ⟨r,hr,he⟩ := (isGreatest_norm_spectrum (𝕜:=ℝ) A hA).1
+  rw [Real.norm_eq_abs] at he
+  change ‖A‖ ∈ spectrum ℝ A
+  rcases le_total 0 r with h | h
+  · rw [← he,abs_of_nonneg h]
+    exact hr
+  · rw [← he,abs_of_nonpos h,← hs,← spectrum.neg_eq]
+    simpa using hr
+
+/-- Identify the actual exponential with the continuous functional
+calculus of the scalar exponential, using the existing functorial
+exponential lemma and the canonical CFC homomorphism. -/
+theorem contract_exponential_cfc (u : Bonds) (t : ℝ) :
+    exponential (J u) t = cfc Real.exp (t • J u) := by
+  let A : Op := t • J u
+  have hA : IsSelfAdjoint A := by
+    change star (t • J u) = t • J u
+    rw [star_smul,(J_selfAdjoint u).star_eq]
+    simp
+  let idS : C(spectrum ℝ A, ℝ) :=
+    (ContinuousMap.id ℝ).restrict (spectrum ℝ A)
+  have hid : cfcHom hA idS = A := cfcHom_id hA
+  have hm := NormedSpace.map_exp ℝ (cfcHom hA) (cfcHom_continuous hA) idS
+  rw [hid] at hm
+  have he : NormedSpace.exp ℝ idS =
+      (⟨fun r : spectrum ℝ A => Real.exp r.val,
+        Real.continuous_exp.comp continuous_subtype_val⟩ : C(spectrum ℝ A, ℝ)) := by
+    ext r
+    have h := NormedSpace.map_exp ℝ (ContinuousMap.evalAlgHom ℝ ℝ r)
+      (continuous_eval_const r) idS
+    change (NormedSpace.exp ℝ idS) r = NormedSpace.exp ℝ r.val at h
+    simpa only [← Real.exp_eq_exp_ℝ] using h
+  change NormedSpace.exp ℂ A = cfc Real.exp A
+  rw [NormedSpace.exp_eq_exp ℂ ℝ Op,← hm,he]
+  exact (cfc_apply Real.exp A hA Real.continuous_exp.continuousOn).symm
+
+/-- The CFC norm maximum is attained at the positive spectral
+endpoint. This is the exact operator norm on the bilateral space. -/
+theorem contract_exponential_norm (u : Bonds) (t : ℝ) :
+    ‖exponential (J u) t‖ = Real.exp (|t| * ‖J u‖) := by
+  let A : Op := t • J u
+  have hA : IsSelfAdjoint A := by
+    change star (t • J u) = t • J u
+    rw [star_smul,(J_selfAdjoint u).star_eq]
+    simp
+  have hn : ‖A‖ = |t|*‖J u‖ := by
+    simp only [A,norm_smul,Real.norm_eq_abs]
+  have hmax := IsGreatest.norm_cfc Real.exp A Real.continuous_exp.continuousOn hA
+  rw [contract_exponential_cfc,← hn]
+  change ‖cfc Real.exp A‖ = Real.exp ‖A‖
+  apply le_antisymm
+  · obtain ⟨r,hr,he⟩ := hmax.1
+    rw [← he,Real.norm_eq_abs,abs_of_nonneg (Real.exp_pos r).le]
+    apply Real.exp_le_exp.mpr
+    have hbound := norm_spectrum_le A hr hA
+    rw [Real.norm_eq_abs] at hbound
+    exact (le_abs_self r).trans hbound
+  · have hmem : ‖A‖ ∈ spectrum ℝ A := contract_scaled_spectral_endpoint u t
+    have hle := hmax.2 (show ‖Real.exp ‖A‖‖ ∈
+        (fun x : ℝ => ‖Real.exp x‖) '' spectrum ℝ A from ⟨‖A‖,hmem,rfl⟩)
+    simpa only [Real.norm_eq_abs,abs_of_nonneg (Real.exp_pos _).le] using hle
+
+/-- All fourteen clauses of the literal geodesic contract. -/
+theorem contract_geodesic_complete : GeodesicStatement :=
+  contract_geodesic_assembly contract_spectral_reciprocity contract_exponential_norm
+
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
 #print axioms UniformLanczos.KreinExactContract.actual_parity_conjugation
@@ -364,3 +447,8 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_geodesic_assembly
 
 #print axioms UniformLanczos.KreinExactContract.contract_spectral_reciprocity
+
+#print axioms UniformLanczos.KreinExactContract.contract_scaled_spectral_endpoint
+#print axioms UniformLanczos.KreinExactContract.contract_exponential_cfc
+#print axioms UniformLanczos.KreinExactContract.contract_exponential_norm
+#print axioms UniformLanczos.KreinExactContract.contract_geodesic_complete
