@@ -961,6 +961,7 @@ theorem walks_second_contour_reduction (b : Profiles) (f : ℕ → ℂ → ℂ)
     simp only [resolvent_zero,hbase] at h
     exact ((hF 2 (by omega)).mul h).mul hd
   unfold contourG contourApply contourNorm
+  dsimp only
   rw [← mul_add, ← mul_add, ← intervalIntegral.integral_add (hi0.add hi1) hi2,
     ← intervalIntegral.integral_add hi0 hi1]
   congr 1
@@ -973,6 +974,204 @@ theorem walks_second_contour_reduction (b : Profiles) (f : ℕ → ℂ → ℂ)
       f 2 (γ a t)*frozenKernel (b 0 a) (γ a t) 0 (-1)*deriv (γ a) t
   norm_num [Finset.sum_range_succ,resolvent_zero,hbase,
     walks_second_prefix_first b a] <;> ring
+
+/-- The actual second spatial insertion, with the quadratic bond
+coordinate on each of the two nearest-neighbor edges. -/
+def walksSquareTerm (x : ℝ) (z : ℂ) (e m : ℤ) : ℂ :=
+  frozenKernel x z 0 m * ((((m+e:ℤ):ℝ):ℂ)^2 *
+    frozenKernel x z (m+2*e-1) (-1))
+
+/-- Absolute summability at quadratic weight on the actual exterior,
+using the same certified exponential envelope as at first order. -/
+theorem walks_square_summable (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain x) (e : ℤ) (he : |(e:ℝ)| ≤ 1) :
+    Summable (walksSquareTerm x z e) := by
+  obtain ⟨U,A,c,hU,hzU,hsub,hA,hc,hK⟩ := frozen_local_decay x hx hx2 z hz
+  have hU' (i j : ℤ) : ‖frozenKernel x z i j‖ ≤ A := by
+    have hh : Real.exp (-c*d i j) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by nlinarith [mul_nonneg hc.le (d_nonneg i j)])
+    exact (hK z hzU i j).trans (by simpa using mul_le_mul_of_nonneg_left hh hA)
+  have hs : Summable (fun m : ℤ => (A^2*C c 2)*((1+d 0 m)^2)⁻¹) :=
+    (shifted_envelope_summable 0).mul_left _
+  apply Summable.of_norm
+  apply Summable.of_nonneg_of_le (fun _ => norm_nonneg _) _ hs
+  intro m
+  have hm : |((m+e:ℤ):ℝ)| ≤ 1+|(m:ℝ)| := by
+    rw [Int.cast_add]
+    have hh := abs_add_le (m:ℝ) (e:ℝ)
+    linarith
+  have hm2 : |((m+e:ℤ):ℝ)|^2 ≤ (1+|(m:ℝ)|)^2 :=
+    pow_le_pow_left₀ (abs_nonneg _) hm 2
+  have hk : ‖frozenKernel x z 0 m‖ ≤ A*Real.exp (-c*|(m:ℝ)|) := by
+    simpa only [d,Int.cast_zero,zero_sub,abs_neg] using hK z hzU 0 m
+  unfold walksSquareTerm
+  simp only [norm_mul,norm_pow,Complex.norm_real,Real.norm_eq_abs]
+  calc
+    _ ≤ (A*Real.exp (-c*|(m:ℝ)|)) * ((1+|(m:ℝ)|)^2*A) := by
+      apply mul_le_mul hk _ (by positivity) (by positivity)
+      exact mul_le_mul hm2 (hU' (m+2*e-1) (-1)) (norm_nonneg _) (by positivity)
+    _ = A^2*((1+|(m:ℝ)|)^2*Real.exp (-c*|(m:ℝ)|)) := by ring
+    _ ≤ A^2*(C c 2*((1+|(m:ℝ)|)^2)⁻¹) := by
+      apply mul_le_mul_of_nonneg_left _ (sq_nonneg A)
+      exact weighted_exp_bound c _ hc (abs_nonneg (m:ℝ)) 2
+    _ = _ := by simp only [d,Int.cast_zero,zero_sub,abs_neg]; ring
+
+/-- Exact single L_2 insertion after the top coefficient is removed:
+the term proportional to b_1' vanishes by the already certified
+lattice reflection, leaving precisely the quadratic spatial term. -/
+theorem walks_second_single_insertion (b : Profiles) (a : ℝ)
+    (h0 : 0 ≤ b 0 a) (h1 : b 0 a ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain (b 0 a)) :
+    resolventStep (withoutTop b 2) a z 2 (frozenKernel (b 0 a) z) 0 (-1) =
+      ((iteratedDeriv 2 (b 0) a/2:ℝ):ℂ) *
+        ((∑' m : ℤ, walksSquareTerm (b 0 a) z 0 m) +
+         (∑' m : ℤ, walksSquareTerm (b 0 a) z 1 m)) := by
+  let x := b 0 a
+  let p := deriv (b 1) a
+  let v := iteratedDeriv 2 (b 0) a/2
+  have hF := walks_spatial_summable x h0 h1 z hz 0 (by norm_num)
+  have hG := walks_spatial_summable x h0 h1 z hz 1 (by norm_num)
+  have hQ := walks_square_summable x h0 h1 z hz 0 (by norm_num)
+  have hS := walks_square_summable x h0 h1 z hz 1 (by norm_num)
+  have hj (m : ℤ) : bondJet (withoutTop b 2) a 2 m =
+      (m:ℝ)*p+(m:ℝ)^2*v := by
+    rw [UniformLanczos.Theorem516ActualPairProducts20261206.actual_bond_jet_two]
+    simp [withoutTop,p,v] <;> ring
+  calc
+    _ = ∑' m : ℤ, (p:ℂ)*(walksSpatialTerm x z 0 m + walksSpatialTerm x z 1 m) +
+        (v:ℂ)*(walksSquareTerm x z 0 m + walksSquareTerm x z 1 m) := by
+      unfold resolventStep
+      apply tsum_congr
+      intro m
+      rw [hj m,hj (m+1)]
+      simp [walksSpatialTerm,walksSquareTerm,withoutTop,x] <;> push_cast <;> ring
+    _ = (p:ℂ)*((∑' m : ℤ, walksSpatialTerm x z 0 m) +
+          (∑' m : ℤ, walksSpatialTerm x z 1 m)) +
+        (v:ℂ)*((∑' m : ℤ, walksSquareTerm x z 0 m) +
+          (∑' m : ℤ, walksSquareTerm x z 1 m)) := by
+      rw [((hF.add hG).mul_left (p:ℂ)).tsum_add ((hQ.add hS).mul_left (v:ℂ)),
+        tsum_mul_left,tsum_mul_left,hF.tsum_add hG,hQ.tsum_add hS]
+    _ = _ := by rw [walks_spatial_tsum_zero,walks_spatial_tsum_zero]; simp [v,x]
+
+/-- Exact second-jet reduction: only the genuine double insertion
+and the quadratic single insertion remain. -/
+theorem walks_second_jet_spatial_reduction (b : Profiles) (a : ℝ)
+    (h0 : 0 ≤ b 0 a) (h1 : b 0 a ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain (b 0 a)) :
+    resolventJet (withoutTop b 2) a z 2 0 (-1) =
+      resolventStep (withoutTop b 2) a z 1
+        (resolventJet (withoutTop b 2) a z 1) 0 (-1) +
+      ((iteratedDeriv 2 (b 0) a/2:ℝ):ℂ) *
+        ((∑' m : ℤ, walksSquareTerm (b 0 a) z 0 m) +
+         (∑' m : ℤ, walksSquareTerm (b 0 a) z 1 m)) := by
+  rw [walks_second_jet_expansion]
+  have he : withoutTop b 2 0 a = b 0 a := by simp [withoutTop]
+  rw [he,walks_second_single_insertion b a h0 h1 z hz]
+
+/-- The double pole with constant numerator has an explicit
+single-valued primitive along the actual closed path. -/
+theorem walks_closed_pole_two (γ : ℝ → ℂ) (hγ : ContDiff ℝ 1 γ)
+    (w : ℂ) (hclose : γ 0 = γ 1)
+    (hn : ∀ t ∈ Set.Icc (0:ℝ) 1, γ t ≠ w) :
+    (∫ t in (0:ℝ)..1, ((γ t-w)^2)⁻¹*deriv γ t) = 0 := by
+  have hd (t : ℝ) (ht : t ∈ uIcc (0:ℝ) 1) :
+      HasDerivAt (fun u : ℝ => -(γ u-w)⁻¹)
+        (((γ t-w)^2)⁻¹*deriv γ t) t := by
+    have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+    have h := (((hγ.differentiable (by norm_num)) t).hasDerivAt.sub_const w).fun_inv
+      (sub_ne_zero.mpr (hn t ht'))
+    have he : -(-deriv γ t/(γ t-w)^2) = ((γ t-w)^2)⁻¹*deriv γ t := by
+      rw [neg_div,neg_neg,div_eq_mul_inv,mul_comm]
+    have h' := h.neg
+    rw [he] at h'
+    exact h'
+  have hi : IntervalIntegrable (fun t => ((γ t-w)^2)⁻¹*deriv γ t)
+      volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    exact (((hγ.continuous.continuousOn.sub continuousOn_const).pow 2).inv₀
+      (fun t ht => pow_ne_zero _ (sub_ne_zero.mpr (hn t ht)))).mul
+      (hγ.continuous_deriv (by norm_num)).continuousOn
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hi]
+  simp [hclose]
+
+/-- Exact order-two scalar Cauchy evaluation. Two applications of
+the certified removable-singularity construction isolate the
+derivative, while the constant double pole and the regular part
+have zero integral. -/
+theorem walks_scalar_cauchy_two (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) (k : ℕ) (hk : k < 3) (θ : ℝ) :
+    scalarCauchy (f k) (γ a) (b 0 a) θ 2 =
+      deriv (f k) (symbol (b 0 a) θ) := by
+  obtain ⟨hy,hy'⟩ := walks_symbol_band b f γ hp a θ ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  let y : ℝ := 2*b 0 a*Real.cos θ
+  let w : ℂ := (y:ℂ)
+  let g : ℂ → ℂ := dslope (f k) w
+  let r : ℂ → ℂ := dslope g w
+  have hw : w ∈ U := hband y hy
+  have hg : DifferentiableOn ℂ g U :=
+    walks_cauchy_regular_part U hU (f k) (hf k hk) w hw
+  have hr : DifferentiableOn ℂ r U :=
+    (Complex.differentiableOn_dslope (hU.mem_nhds hw)).mpr hg
+  have hmap : MapsTo (γ a) (Set.Icc (0:ℝ) 1) U :=
+    fun t ht => (hpath t ht).1
+  have hn : ∀ t ∈ Set.Icc (0:ℝ) 1, γ a t ≠ w :=
+    fun t ht => (hpath t ht).2 y hy
+  have hd : ContinuousOn (deriv (γ a)) (Set.Icc (0:ℝ) 1) :=
+    (hcd.continuous_deriv (by norm_num)).continuousOn
+  have hidx := hindex y hy
+  have hzero := walks_closed_pole_two (γ a) hcd w hclose hn
+  have hregzero := walks_closed_regular_integral U hU hconv r hr
+    (γ a) hcd hclose hmap
+  have hi0 : IntervalIntegrable (fun t => f k w *
+      (((γ a t-w)^2)⁻¹*deriv (γ a) t)) volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    exact continuousOn_const.mul
+      ((((hcont.sub continuousOn_const).pow 2).inv₀
+        (fun t ht => pow_ne_zero _ (sub_ne_zero.mpr (hn t ht)))).mul hd)
+  have hi1 : IntervalIntegrable (fun t => g w *
+      ((γ a t-w)⁻¹*deriv (γ a) t)) volume 0 1 :=
+    hidx.1.const_mul _
+  have hi2 : IntervalIntegrable (fun t => r (γ a t)*deriv (γ a) t) volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    exact (hr.continuousOn.comp hcont hmap).mul hd
+  have he : (∫ t in (0:ℝ)..1, (f k (γ a t)/(γ a t-w)^2)*deriv (γ a) t) =
+      ∫ t in (0:ℝ)..1,
+        (f k w*(((γ a t-w)^2)⁻¹*deriv (γ a) t) +
+          g w*((γ a t-w)⁻¹*deriv (γ a) t)) +
+        r (γ a t)*deriv (γ a) t := by
+    apply intervalIntegral.integral_congr
+    intro t ht
+    have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+    have hne := hn t ht'
+    change (f k (γ a t)/(γ a t-w)^2)*deriv (γ a) t =
+      (f k w*(((γ a t-w)^2)⁻¹*deriv (γ a) t) +
+        g w*((γ a t-w)⁻¹*deriv (γ a) t)) + r (γ a t)*deriv (γ a) t
+    dsimp only [r]
+    rw [dslope_of_ne g hne]
+    dsimp only [g]
+    rw [dslope_of_ne (f k) hne]
+    simp only [slope,vsub_eq_sub,smul_eq_mul]
+    field_simp [sub_ne_zero.mpr hne]
+    <;> ring
+  unfold scalarCauchy
+  change contourNorm * (∫ t in (0:ℝ)..1,
+    (f k (γ a t)/(γ a t-w)^2)*deriv (γ a) t) = deriv (f k) w
+  rw [he, intervalIntegral.integral_add (hi0.add hi1) hi2,
+    intervalIntegral.integral_add hi0 hi1,
+    intervalIntegral.integral_const_mul,intervalIntegral.integral_const_mul,
+    hzero,hregzero,mul_zero,zero_add,add_zero]
+  have hnorm : contourNorm * (∫ t in (0:ℝ)..1,
+    (γ a t-w)⁻¹*deriv (γ a) t) = 1 := hidx.2
+  rw [mul_left_comm contourNorm (g w),hnorm,mul_one]
+  exact dslope_same (f k) w
 
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
@@ -1026,3 +1225,9 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_frozen_canonical
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_full_first_contour
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_contour_reduction
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_square_summable
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_single_insertion
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_jet_spatial_reduction
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_closed_pole_two
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_scalar_cauchy_two
