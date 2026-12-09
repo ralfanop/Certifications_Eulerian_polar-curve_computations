@@ -3304,8 +3304,9 @@ theorem walks_first_contour_moment (b : Profiles) (f : ℕ → ℂ → ℂ)
   have he : contourApply (f k) (γ a) (fun z => resolventJet b a z 1 0 (-1)) =
       (b 1 a:ℂ)*contourApply (f k) (γ a) (fun z => shiftResponse (b 0 a) z 0 (-1)) := by
     unfold contourApply
-    rw [← mul_assoc, mul_comm (b 1 a:ℂ) contourNorm, mul_assoc,← intervalIntegral.integral_const_mul]
-    congr 1
+    rw [← mul_assoc, mul_comm (b 1 a:ℂ) contourNorm, mul_assoc]
+    apply congrArg (fun w : ℂ => contourNorm*w)
+    rw [← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
     intro t ht
     have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
@@ -3333,8 +3334,9 @@ theorem walks_first_contour_moment (b : Profiles) (f : ℕ → ℂ → ℂ)
       intervalIntegral.integral_comp_neg G (a:=(-Real.pi)) (b:=Real.pi)
   have havg : (∫ θ in (-Real.pi)..Real.pi, G θ+G (-θ)) =
       2*(∫ θ in (-Real.pi)..Real.pi, G θ) := by
-    rw [intervalIntegral.integral_add (hG.intervalIntegrable _ _)
-      ((hG.comp continuous_neg).intervalIntegrable _ _),hneg]
+    have hi' : IntervalIntegrable (fun θ : ℝ => G (-θ)) volume (-Real.pi) Real.pi :=
+      (hG.comp continuous_neg).intervalIntegrable _ _
+    rw [intervalIntegral.integral_add (hG.intervalIntegrable _ _) hi',hneg]
     ring
   have hsum : (∫ θ in (-Real.pi)..Real.pi, G θ+G (-θ)) =
       ∫ θ in (-Real.pi)..Real.pi, u θ^2*F θ := by
@@ -3490,13 +3492,13 @@ theorem walks_local_band (U : Set ℂ) (hU : IsOpen U) (hconv : Convex ℝ U)
   have hminus : ((-2*y:ℝ):ℂ) ∈ U := by
     apply hrsub
     rw [Metric.mem_ball,dist_eq_norm,← Complex.ofReal_sub,Complex.norm_real]
-    rw [show -2*y-(-2*x)=(-2)*(y-x) by ring,abs_mul]
+    rw [Real.norm_eq_abs,show -2*y-(-2*x)=(-2)*(y-x) by ring,abs_mul]
     norm_num
     linarith
   have hplus : ((2*y:ℝ):ℂ) ∈ U := by
     apply hssub
     rw [Metric.mem_ball,dist_eq_norm,← Complex.ofReal_sub,Complex.norm_real]
-    rw [show 2*y-2*x=2*(y-x) by ring,abs_mul]
+    rw [Real.norm_eq_abs,show 2*y-2*x=2*(y-x) by ring,abs_mul]
     norm_num
     linarith
   let t := (1+Real.cos θ)/2
@@ -3511,6 +3513,7 @@ theorem walks_local_band (U : Set ℂ) (hU : IsOpen U) (hconv : Convex ℝ U)
     ring
   rwa [heq] at he
 
+set_option maxHeartbeats 24000000 in
 /-- Differentiation of the actual moments with respect to the scale
 of the frozen band. The uniform compact bound permits Mathlib's
 dominated differentiation theorem, with no extra profile hypothesis. -/
@@ -3549,10 +3552,13 @@ theorem walks_moment_hasDerivAt (U : Set ℂ) (hU : IsOpen U)
       apply ContinuousOn.intervalIntegrable
       simpa only [uIcc_of_le hθ] using hFcont
     exact hi.1
-  have hxc := Metric.mem_closedBall_self hε.le (x:=x)
+  have hxc : x ∈ Metric.closedBall x ε := Metric.mem_closedBall_self hε.le
   have hDc : ContinuousOn (D x) (Set.Icc (-Real.pi) Real.pi) := by
     have hc : Continuous (fun θ : ℝ => (x,θ)) := by fun_prop
-    exact hD.comp hc.continuousOn (fun θ h => ⟨hxc,h⟩)
+    have hmap' : MapsTo (fun θ : ℝ => (x,θ)) (Set.Icc (-Real.pi) Real.pi) K :=
+      fun θ h => ⟨hxc,h⟩
+    have hh := hD.comp hc.continuousOn hmap'
+    simpa only [Function.comp_def,Prod.fst,Prod.snd] using hh
   have hDi : IntervalIntegrable (D x) volume (-Real.pi) Real.pi := by
     apply ContinuousOn.intervalIntegrable
     simpa only [uIcc_of_le hθ] using hDc
@@ -3652,7 +3658,8 @@ theorem walks_real_response_canonical (U : Set ℂ) (hU : IsOpen U)
     exact (hg.continuousOn.continuousAt (hU.mem_nhds (hmem θ))).comp
       (hs.continuousAt : ContinuousAt (symbol x) θ)
   have hu : Continuous (fun θ : ℝ => ((2*Real.cos θ:ℝ):ℂ)) := by fun_prop
-  have hi := (hu.mul hc).intervalIntegrable (-Real.pi) Real.pi
+  have hi : IntervalIntegrable (fun θ : ℝ => ((2*Real.cos θ:ℝ):ℂ)*g (symbol x θ))
+      volume (-Real.pi) Real.pi := (hu.mul hc).intervalIntegrable _ _
   have he := Complex.reCLM.intervalIntegral_comp_comm hi
   change (∫ θ in (-Real.pi)..Real.pi,
       (((2*Real.cos θ:ℝ):ℂ)*g (symbol x θ)).re) =
@@ -3731,7 +3738,7 @@ theorem walks_phi_zero_H : phi 0 = UniformLanczos.Profile.H := by
   funext x
   unfold phi UniformLanczos.Profile.H UniformLanczos.Hint
   simp only [canonical_f_zero]
-  simp [one_div]
+  congr 1
 
 /-- All three Euler derivatives of the leading response, expressed
 as literal real moments on the open scale domain. -/
@@ -3773,6 +3780,8 @@ theorem walks_euler_response_moments (U : Set ℂ) (hU : IsOpen U)
     have hv := (hd.congr_of_eventuallyEq he).deriv
     change y*deriv (eulerDerivative frozenResponse) y = _
     rw [hv]
+    simp only [id_eq]
+    change y*((1*M 1 2 y+y*M 2 3 y)/2) = _
     ring
   have hd1 := (hasDerivAt_id x).mul
     (walks_real_moment_deriv U hU hconv g hg x hx 1 2)
@@ -3787,7 +3796,9 @@ theorem walks_euler_response_moments (U : Set ℂ) (hU : IsOpen U)
   refine ⟨h0 x hx,h1 x hx,h2 x hx,?_⟩
   change x*deriv (eulerDerivative (eulerDerivative frozenResponse)) x = _
   rw [hv]
-  ring
+  simp only [id_eq]
+  norm_num at *
+  <;> ring
 
 /-- First and second derivatives of Phi with the true change of
 scale x ↦ 2x, derived from the local response mass identity. -/
