@@ -3172,6 +3172,125 @@ theorem walks_ibp_canonical_zero (b : Profiles) (f : ℕ → ℂ → ℂ)
   rw [iteratedDeriv_succ]
   exact walks_ibp_integral_zero U hU (b 0 a) (iteratedDeriv n (f k)) h hd hh hmem
 
+/-- Normalized angular moments of the genuine holomorphic
+derivatives, with u=2 cos θ. -/
+def walksMoment (x : ℝ) (g : ℂ → ℂ) (n m : ℕ) : ℂ :=
+  fourierNorm * ∫ θ in (-Real.pi)..Real.pi,
+    ((2*Real.cos θ:ℝ):ℂ)^m*iteratedDeriv n g (symbol x θ)
+
+/-- The angular primitive gives a finite linear recurrence between
+actual derivative moments. No convergence of a formal power series
+is involved. -/
+def walksMomentIBP (x : ℂ) (M : ℕ → ℕ → ℂ) (n m : ℕ) : ℂ :=
+  ((m:ℂ)+1)*M n (m+1)-4*(m:ℂ)*M n (m-1)+
+    x*(M (n+1) (m+2)-4*M (n+1) m)
+
+theorem walks_moment_ibp (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k : ℕ) (hk : k < 3) (n m : ℕ) :
+    walksMomentIBP (b 0 a:ℂ) (walksMoment (b 0 a) (f k)) n m = 0 := by
+  let x := (b 0 a:ℂ)
+  let u : ℝ → ℂ := fun θ => ((2*Real.cos θ:ℝ):ℂ)
+  let F : ℕ → ℝ → ℂ := fun j θ => iteratedDeriv j (f k) (symbol (b 0 a) θ)
+  let G : ℕ → ℕ → ℝ → ℂ := fun j l θ => u θ^l*F j θ
+  have hu : Continuous u := by unfold u; fun_prop
+  have hi (j l : ℕ) : IntervalIntegrable (G j l) volume (-Real.pi) Real.pi :=
+    ((hu.pow l).mul (walks_angular_derivative_continuous b f γ hp a ha k hk j)).intervalIntegrable _ _
+  have hh : Differentiable ℂ (fun z : ℂ => z^m) := differentiable_id.pow m
+  have hz := walks_ibp_canonical_zero b f γ hp a ha k hk n (fun z : ℂ => z^m) hh
+  have hd (z : ℂ) : deriv (fun z : ℂ => z^m) z = (m:ℂ)*z^(m-1) := by
+    simpa only [id_eq,one_mul,mul_one] using ((hasDerivAt_id z).fun_pow m).deriv
+  have he : (∫ θ in (-Real.pi)..Real.pi,
+      walksAngularIBP x (u θ) ((u θ)^m) (deriv (fun z : ℂ => z^m) (u θ))
+        (F n θ) (F (n+1) θ)) =
+      ∫ θ in (-Real.pi)..Real.pi,
+        (((m:ℂ)+1)*G n (m+1) θ-4*(m:ℂ)*G n (m-1) θ)+
+          (x*G (n+1) (m+2) θ-(4*x)*G (n+1) m θ) := by
+    apply intervalIntegral.integral_congr
+    intro θ hθ
+    dsimp only [G]
+    rw [hd]
+    unfold walksAngularIBP
+    cases m with
+    | zero => simp; ring
+    | succ m =>
+      simp only [Nat.succ_sub_one,Nat.cast_succ,pow_succ]
+      ring
+  change (∫ θ in (-Real.pi)..Real.pi,
+      walksAngularIBP x (u θ) ((u θ)^m) (deriv (fun z : ℂ => z^m) (u θ))
+        (F n θ) (F (n+1) θ)) = 0 at hz
+  rw [he,intervalIntegral.integral_add
+    (((hi n (m+1)).const_mul _).sub ((hi n (m-1)).const_mul _))
+    (((hi (n+1) (m+2)).const_mul _).sub ((hi (n+1) m).const_mul _)),
+    intervalIntegral.integral_sub ((hi n (m+1)).const_mul _) ((hi n (m-1)).const_mul _),
+    intervalIntegral.integral_sub ((hi (n+1) (m+2)).const_mul _) ((hi (n+1) m).const_mul _)] at hz
+  simp only [intervalIntegral.integral_const_mul] at hz
+  unfold walksMomentIBP walksMoment
+  change ((m:ℂ)+1)*(fourierNorm*∫ θ in (-Real.pi)..Real.pi, G n (m+1) θ)-
+    4*(m:ℂ)*(fourierNorm*∫ θ in (-Real.pi)..Real.pi, G n (m-1) θ)+
+    x*((fourierNorm*∫ θ in (-Real.pi)..Real.pi, G (n+1) (m+2) θ)-
+      4*(fourierNorm*∫ θ in (-Real.pi)..Real.pi, G (n+1) m θ)) = 0
+  linear_combination fourierNorm*hz
+
+/-- Literal four-pole second Freud mass, after angle reflection and
+including the exterior b₁ factor. The top coefficient b₂ is zero. -/
+def walksSecondMomentMass (x c p q v : ℂ) (M : ℕ → ℕ → ℂ) : ℂ :=
+  x*((v-q)*(M 1 2-2*M 1 0)/2+
+    (c^2*M 2 3/2+c*p*(4*M 2 1-3*M 2 3/2)+
+      p^2*(M 2 3-5*M 2 1/2)+
+      x*(-q*(M 2 3-4*M 2 1)/2+v*(3*M 2 3/2-4*M 2 1)))/2+
+    (-3*c*p*x*(M 3 4-4*M 3 2)/2+
+      p^2*x*(5*M 3 4/2-8*M 3 2)+
+      v*x^2*(M 3 4-4*M 3 2))/6+
+    (3*p^2*x^2*(M 4 5-4*M 4 3)/2)/24)+c^2*M 1 2/2
+
+/-- The exact target differential mass, with the three Euler
+operators already expanded by the chain rule at the integrand. -/
+def walksSecondEulerMass (x c p v : ℂ) (M : ℕ → ℕ → ℂ) : ℂ :=
+  c^2*(M 1 2/2+x*M 2 3/4)+
+    v*(x^2*M 2 3+x*M 1 2-M 0 1)/12+
+    p^2*(x^2*M 3 4+2*x*M 2 3-M 1 2+M 0 1/x)/48
+
+/-- This is the entire second-order spatial cancellation in one
+finite identity, using only four actual angular moment recurrences.
+In particular, both the mixed c p and b₁' terms disappear. -/
+theorem walks_second_moment_reduction (x c p q v : ℂ)
+    (hx : x ≠ 0) (M : ℕ → ℕ → ℂ)
+    (h00 : walksMomentIBP x M 0 0 = 0)
+    (h11 : walksMomentIBP x M 1 1 = 0)
+    (h22 : walksMomentIBP x M 2 2 = 0)
+    (h33 : walksMomentIBP x M 3 3 = 0) :
+    walksSecondMomentMass x c p q v M = walksSecondEulerMass x c p v M := by
+  norm_num [walksMomentIBP] at h00 h11 h22 h33
+  unfold walksSecondMomentMass walksSecondEulerMass
+  linear_combination (norm := skip)
+    (v/12-p^2/(48*x))*h00+
+    (-x*q/4+v*x/6+p^2/48)*h11+
+    (-c*p*x/4+v*x^2/6+7*p^2*x/48)*h22+
+    (p^2*x^2/16)*h33
+  field_simp [hx]
+  <;> ring
+
+/-- The reduction is instantiated on the actual holomorphic profile,
+not on abstract moments satisfying unproved hypotheses. -/
+theorem walks_second_actual_moment_reduction (b : Profiles)
+    (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ)
+    (hp : ProfileConditions b f γ 3) (a : ℝ) (ha : 0 < a) :
+    let x := (b 0 a:ℂ)
+    let c := (b 1 a:ℂ)
+    let p := ((deriv (b 0) a:ℝ):ℂ)
+    let q := ((deriv (b 1) a:ℝ):ℂ)
+    let v := ((iteratedDeriv 2 (b 0) a/2:ℝ):ℂ)
+    let M := walksMoment (b 0 a) (f 0)
+    walksSecondMomentMass x c p q v M = walksSecondEulerMass x c p v M := by
+  dsimp only
+  apply walks_second_moment_reduction
+  · exact Complex.ofReal_ne_zero.mpr (walks_actual_band b f γ hp a ha).1.ne'
+  · exact walks_moment_ibp b f γ hp a ha 0 (by omega) 0 0
+  · exact walks_moment_ibp b f γ hp a ha 0 (by omega) 1 1
+  · exact walks_moment_ibp b f γ hp a ha 0 (by omega) 2 2
+  · exact walks_moment_ibp b f γ hp a ha 0 (by omega) 3 3
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -3324,3 +3443,7 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_ibp_integral_zero
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_ibp_canonical_zero
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_moment_ibp
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_moment_reduction
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_actual_moment_reduction
