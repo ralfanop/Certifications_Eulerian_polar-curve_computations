@@ -3593,6 +3593,267 @@ theorem walks_moment_hasDerivAt (U : Set ℂ) (hU : IsOpen U)
   have h := hP.const_mul fourierNorm
   simpa only [walksMoment,intervalIntegral.integral_of_le hθ,F,D,μ,u] using h
 
+/-- Local scale domain for the actual holomorphic extension. The
+two endpoints and the canonical interval are the only conditions. -/
+def walksScaleDomain (U : Set ℂ) : Set ℝ :=
+  {x | ((-2*x:ℝ):ℂ) ∈ U ∧ ((2*x:ℝ):ℂ) ∈ U ∧ 0 < x ∧ x < 1/4}
+
+theorem walks_scale_open (U : Set ℂ) (hU : IsOpen U) :
+    IsOpen (walksScaleDomain U) := by
+  have hn : Continuous (fun x : ℝ => ((-2*x:ℝ):ℂ)) := by fun_prop
+  have hp : Continuous (fun x : ℝ => ((2*x:ℝ):ℂ)) := by fun_prop
+  exact (hU.preimage hn).inter ((hU.preimage hp).inter
+    (isOpen_Ioi.inter isOpen_Iio))
+
+theorem walks_scale_actual (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (U : Set ℂ)
+    (hband : ∀ x ∈ Set.Icc (-2*b 0 a) (2*b 0 a), (x:ℂ) ∈ U) :
+    b 0 a ∈ walksScaleDomain U := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  exact ⟨hband _ ⟨le_rfl,by linarith⟩,
+    hband _ ⟨by linarith,le_rfl⟩,hb,hb'⟩
+
+/-- Real parts of the normalized actual moments. -/
+def walksRealMoment (g : ℂ → ℂ) (n m : ℕ) (x : ℝ) : ℝ :=
+  (walksMoment x g n m).re
+
+theorem walks_real_moment_deriv (U : Set ℂ) (hU : IsOpen U)
+    (hconv : Convex ℝ U) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (x : ℝ) (hx : x ∈ walksScaleDomain U) (n m : ℕ) :
+    HasDerivAt (walksRealMoment g n m) (walksRealMoment g (n+1) (m+1) x) x := by
+  have hd := walks_moment_hasDerivAt U hU hconv g hg x hx.1 hx.2.1 n m
+  have he := Complex.reCLM.hasFDerivAt.comp_hasDerivAt x hd
+  exact he
+
+/-- Literal real response associated with the canonical weight. -/
+def walksCanonicalResponse (k : ℕ) (x : ℝ) : ℝ :=
+  (2*Real.pi)⁻¹ * ∫ θ in (-Real.pi)..Real.pi,
+    canonicalF k (2*x*Real.cos θ)*Real.cos θ
+
+theorem walks_real_response_canonical (U : Set ℂ) (hU : IsOpen U)
+    (hconv : Convex ℝ U) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (k : ℕ) (hcan : ∀ y ∈ Set.Ioo (-(1/2):ℝ) (1/2),
+      g (y:ℂ) = (canonicalF k y:ℂ))
+    (x : ℝ) (hx : x ∈ walksScaleDomain U) :
+    walksRealMoment g 0 1 x/2 = walksCanonicalResponse k x := by
+  obtain ⟨ε,hε,hband⟩ := walks_local_band U hU hconv x hx.1 hx.2.1
+  have hmem (θ : ℝ) : symbol x θ ∈ U :=
+    hband x (Metric.mem_closedBall_self hε.le) θ
+  have hreal (θ : ℝ) : 2*x*Real.cos θ ∈ Set.Ioo (-(1/2):ℝ) (1/2) := by
+    have hp : 0 ≤ 2*x := by linarith [hx.2.2.1]
+    have hl := mul_le_mul_of_nonneg_left (Real.neg_one_le_cos θ) hp
+    have hr := mul_le_mul_of_nonneg_left (Real.cos_le_one θ) hp
+    exact ⟨by linarith [hx.2.2.2],by linarith [hx.2.2.2]⟩
+  have hs : Continuous (symbol x) := by unfold symbol; fun_prop
+  have hc : Continuous (fun θ : ℝ => g (symbol x θ)) := by
+    apply continuous_iff_continuousAt.mpr
+    intro θ
+    exact (hg.continuousOn.continuousAt (hU.mem_nhds (hmem θ))).comp
+      (hs.continuousAt : ContinuousAt (symbol x) θ)
+  have hu : Continuous (fun θ : ℝ => ((2*Real.cos θ:ℝ):ℂ)) := by fun_prop
+  have hi := (hu.mul hc).intervalIntegrable (-Real.pi) Real.pi
+  have he := Complex.reCLM.intervalIntegral_comp_comm hi
+  change (∫ θ in (-Real.pi)..Real.pi,
+      (((2*Real.cos θ:ℝ):ℂ)*g (symbol x θ)).re) =
+      (∫ θ in (-Real.pi)..Real.pi, ((2*Real.cos θ:ℝ):ℂ)*g (symbol x θ)).re at he
+  unfold walksRealMoment walksMoment walksCanonicalResponse
+  simp only [iteratedDeriv_zero,pow_one]
+  unfold fourierNorm
+  rw [← Complex.ofReal_inv,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
+    zero_mul,sub_zero,← he]
+  have hval : (∫ θ in (-Real.pi)..Real.pi,
+      (((2*Real.cos θ:ℝ):ℂ)*g (symbol x θ)).re) =
+      2*(∫ θ in (-Real.pi)..Real.pi,
+        canonicalF k (2*x*Real.cos θ)*Real.cos θ) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro θ hθ
+    change (((2*Real.cos θ:ℝ):ℂ)*g ((2*x*Real.cos θ:ℝ):ℂ)).re = _
+    rw [hcan _ (hreal θ)]
+    simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+    ring
+  rw [hval]
+  ring
+
+/-- The quarter-period mass identity is local on the entire open
+scale domain. This allows differentiation of the actual canonical
+profile, not merely equality at one scale. -/
+theorem walks_real_response_phi (U : Set ℂ) (hU : IsOpen U)
+    (hconv : Convex ℝ U) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (k : ℕ) (hcan : ∀ y ∈ Set.Ioo (-(1/2):ℝ) (1/2),
+      g (y:ℂ) = (canonicalF k y:ℂ))
+    (x : ℝ) (hx : x ∈ walksScaleDomain U) :
+    x*(walksRealMoment g 0 1 x/2) = phi k (2*x) := by
+  have hx0 := hx.2.2.1
+  have hx1 := hx.2.2.2
+  rw [walks_real_response_canonical U hU hconv g hg k hcan x hx]
+  obtain ⟨ε,hε,hband⟩ := walks_local_band U hU hconv x hx.1 hx.2.1
+  have hs : Continuous (symbol x) := by unfold symbol; fun_prop
+  have hreal (θ : ℝ) : 2*x*Real.cos θ ∈ Set.Ioo (-(1/2):ℝ) (1/2) := by
+    have hp : 0 ≤ 2*x := by linarith
+    have hl := mul_le_mul_of_nonneg_left (Real.neg_one_le_cos θ) hp
+    have hr := mul_le_mul_of_nonneg_left (Real.cos_le_one θ) hp
+    exact ⟨by linarith,by linarith⟩
+  have hc : Continuous (fun θ : ℝ => canonicalF k (2*x*Real.cos θ)) := by
+    have he : (fun θ : ℝ => canonicalF k (2*x*Real.cos θ)) =
+        (fun θ : ℝ => (g (symbol x θ)).re) := by
+      funext θ
+      change canonicalF k (2*x*Real.cos θ) = (g ((2*x*Real.cos θ:ℝ):ℂ)).re
+      rw [hcan _ (hreal θ),Complex.ofReal_re]
+    rw [he]
+    apply continuous_iff_continuousAt.mpr
+    intro θ
+    have hmem : symbol x θ ∈ U := hband x (Metric.mem_closedBall_self hε.le) θ
+    exact Complex.continuous_re.continuousAt.comp
+      ((hg.continuousOn.continuousAt (hU.mem_nhds hmem)).comp
+        (hs.continuousAt : ContinuousAt (symbol x) θ))
+  have ho : ∀ y ∈ Set.Icc (-2*x) (2*x),
+      canonicalF k (-y) = -canonicalF k y := by
+    intro y hy
+    exact walks_canonical_odd k y ⟨by linarith [hy.1],by linarith [hy.2]⟩
+  unfold walksCanonicalResponse
+  rw [walks_quarter_period x hx0.le (canonicalF k) hc ho]
+  unfold phi
+  have he : (∫ θ in (0:ℝ)..(Real.pi/2),
+      2*x*Real.sin θ*canonicalF k (2*x*Real.sin θ)) =
+      2*x*(∫ θ in (0:ℝ)..(Real.pi/2),
+        canonicalF k (2*x*Real.sin θ)*Real.sin θ) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro θ hθ
+    ring
+  rw [he]
+  field_simp [Real.pi_ne_zero]
+  <;> ring
+
+theorem walks_phi_zero_H : phi 0 = UniformLanczos.Profile.H := by
+  funext x
+  unfold phi UniformLanczos.Profile.H UniformLanczos.Hint
+  simp only [canonical_f_zero]
+  simp [one_div]
+
+/-- All three Euler derivatives of the leading response, expressed
+as literal real moments on the open scale domain. -/
+theorem walks_euler_response_moments (U : Set ℂ) (hU : IsOpen U)
+    (hconv : Convex ℝ U) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (hcan : ∀ y ∈ Set.Ioo (-(1/2):ℝ) (1/2), g (y:ℂ) = (canonicalF 0 y:ℂ))
+    (x : ℝ) (hx : x ∈ walksScaleDomain U) :
+    let M := walksRealMoment g
+    frozenResponse x = M 0 1 x/2 ∧
+    eulerDerivative frozenResponse x = x*M 1 2 x/2 ∧
+    eulerDerivative (eulerDerivative frozenResponse) x =
+      (x*M 1 2 x+x^2*M 2 3 x)/2 ∧
+    eulerDerivative (eulerDerivative (eulerDerivative frozenResponse)) x =
+      (x*M 1 2 x+3*x^2*M 2 3 x+x^3*M 3 4 x)/2 := by
+  let M := walksRealMoment g
+  have hO := walks_scale_open U hU
+  have h0 (y : ℝ) (hy : y ∈ walksScaleDomain U) :
+      frozenResponse y = M 0 1 y/2 :=
+    (walks_real_response_canonical U hU hconv g hg 0 hcan y hy).symm
+  have h1 (y : ℝ) (hy : y ∈ walksScaleDomain U) :
+      eulerDerivative frozenResponse y = y*M 1 2 y/2 := by
+    have hd := (walks_real_moment_deriv U hU hconv g hg y hy 0 1).div_const 2
+    have he : frozenResponse =ᶠ[𝓝 y] (fun t => M 0 1 t/2) := by
+      filter_upwards [hO.mem_nhds hy] with t ht
+      exact h0 t ht
+    have hv := (hd.congr_of_eventuallyEq he).deriv
+    unfold eulerDerivative
+    rw [hv]
+    ring
+  have h2 (y : ℝ) (hy : y ∈ walksScaleDomain U) :
+      eulerDerivative (eulerDerivative frozenResponse) y =
+        (y*M 1 2 y+y^2*M 2 3 y)/2 := by
+    have hd := ((hasDerivAt_id y).mul
+      (walks_real_moment_deriv U hU hconv g hg y hy 1 2)).div_const 2
+    have he : eulerDerivative frozenResponse =ᶠ[𝓝 y]
+        (fun t => t*M 1 2 t/2) := by
+      filter_upwards [hO.mem_nhds hy] with t ht
+      exact h1 t ht
+    have hv := (hd.congr_of_eventuallyEq he).deriv
+    change y*deriv (eulerDerivative frozenResponse) y = _
+    rw [hv]
+    ring
+  have hd1 := (hasDerivAt_id x).mul
+    (walks_real_moment_deriv U hU hconv g hg x hx 1 2)
+  have hd2 := ((hasDerivAt_id x).fun_pow 2).mul
+    (walks_real_moment_deriv U hU hconv g hg x hx 2 3)
+  have hd := (hd1.add hd2).div_const 2
+  have he : eulerDerivative (eulerDerivative frozenResponse) =ᶠ[𝓝 x]
+      (fun t => (t*M 1 2 t+t^2*M 2 3 t)/2) := by
+    filter_upwards [hO.mem_nhds hx] with t ht
+    exact h2 t ht
+  have hv := (hd.congr_of_eventuallyEq he).deriv
+  refine ⟨h0 x hx,h1 x hx,h2 x hx,?_⟩
+  change x*deriv (eulerDerivative (eulerDerivative frozenResponse)) x = _
+  rw [hv]
+  ring
+
+/-- First and second derivatives of Phi with the true change of
+scale x ↦ 2x, derived from the local response mass identity. -/
+theorem walks_phi_derivative_moments (U : Set ℂ) (hU : IsOpen U)
+    (hconv : Convex ℝ U) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (k : ℕ) (hcan : ∀ y ∈ Set.Ioo (-(1/2):ℝ) (1/2),
+      g (y:ℂ) = (canonicalF k y:ℂ))
+    (x : ℝ) (hx : x ∈ walksScaleDomain U) :
+    let M := walksRealMoment g
+    deriv (phi k) (2*x) = (M 0 1 x+x*M 1 2 x)/4 ∧
+    iteratedDeriv 2 (phi k) (2*x) = (2*M 1 2 x+x*M 2 3 x)/8 := by
+  let M := walksRealMoment g
+  have hO := walks_scale_open U hU
+  have h1 (y : ℝ) (hy : y ∈ walksScaleDomain U) :
+      HasDerivAt (phi k) ((M 0 1 y+y*M 1 2 y)/4) (2*y) := by
+    have hd := ((hasDerivAt_id y).mul
+      (walks_real_moment_deriv U hU hconv g hg y hy 0 1)).div_const 2
+    have hl : HasDerivAt (fun t : ℝ => t/2) (1/2) (2*y) := by
+      simpa using (hasDerivAt_id (2*y)).div_const 2
+    have hy' : (2*y)/2 = y := by ring
+    -- The local identity at t/2 transfers the derivative to Phi.
+    have he : phi k =ᶠ[𝓝 (2*y)] (fun t => (t/2)*M 0 1 (t/2)/2) := by
+      have hc : Continuous (fun t : ℝ => t/2) := by fun_prop
+      have hpre : IsOpen ((fun t : ℝ => t/2) ⁻¹' walksScaleDomain U) := hO.preimage hc
+      have hmem : 2*y ∈ (fun t : ℝ => t/2) ⁻¹' walksScaleDomain U := by
+        change (2*y)/2 ∈ walksScaleDomain U
+        rwa [hy']
+      filter_upwards [hpre.mem_nhds hmem] with t ht
+      have hm := walks_real_response_phi U hU hconv g hg k hcan (t/2) ht
+      rw [show 2*(t/2)=t by ring] at hm
+      linarith only [hm]
+    have hd' : HasDerivAt (fun t => (t/2)*M 0 1 (t/2)/2)
+        ((M 0 1 y+y*M 1 2 y)/4) (2*y) := by
+      have hh' := (show HasDerivAt (fun t => t*M 0 1 t/2)
+        ((1*M 0 1 y+y*M 1 2 y)/2) ((2*y)/2) by
+          rw [hy']; exact hd).comp (2*y) hl
+      convert hh' using 1 <;> simp only [Function.comp_def,one_mul] <;> ring
+    exact hd'.congr_of_eventuallyEq he
+  have hfirst := (h1 x hx).deriv
+  have hd1 := walks_real_moment_deriv U hU hconv g hg x hx 0 1
+  have hd2 := (hasDerivAt_id x).mul
+    (walks_real_moment_deriv U hU hconv g hg x hx 1 2)
+  have hd := (hd1.add hd2).div_const 4
+  have hl : HasDerivAt (fun t : ℝ => t/2) (1/2) (2*x) := by
+    simpa using (hasDerivAt_id (2*x)).div_const 2
+  have hx' : (2*x)/2 = x := by ring
+  have he : deriv (phi k) =ᶠ[𝓝 (2*x)]
+      (fun t => (M 0 1 (t/2)+(t/2)*M 1 2 (t/2))/4) := by
+    have hc : Continuous (fun t : ℝ => t/2) := by fun_prop
+    have hpre : IsOpen ((fun t : ℝ => t/2) ⁻¹' walksScaleDomain U) := hO.preimage hc
+    have hmem : 2*x ∈ (fun t : ℝ => t/2) ⁻¹' walksScaleDomain U := by
+      change (2*x)/2 ∈ walksScaleDomain U
+      rwa [hx']
+    filter_upwards [hpre.mem_nhds hmem] with t ht
+    have hm := (h1 (t/2) ht).deriv
+    rwa [show 2*(t/2)=t by ring] at hm
+  have hd' : HasDerivAt (fun t => (M 0 1 (t/2)+(t/2)*M 1 2 (t/2))/4)
+      ((2*M 1 2 x+x*M 2 3 x)/8) (2*x) := by
+    have hh := (show HasDerivAt (fun t => (M 0 1 t+t*M 1 2 t)/4)
+      ((M 1 2 x+(1*M 1 2 x+x*M 2 3 x))/4) ((2*x)/2) by
+        rw [hx']; exact hd).comp (2*x) hl
+    convert hh using 1 <;> simp only [Function.comp_def,one_mul] <;> ring
+  refine ⟨hfirst,?_⟩
+  rw [show (2:ℕ) = 1+1 by decide,iteratedDeriv_succ,iteratedDeriv_succ,iteratedDeriv_zero]
+  exact (hd'.congr_of_eventuallyEq he).deriv
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -3758,3 +4019,12 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_local_band
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_moment_hasDerivAt
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_scale_open
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_scale_actual
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_real_moment_deriv
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_real_response_canonical
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_real_response_phi
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_phi_zero_H
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_euler_response_moments
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_phi_derivative_moments
