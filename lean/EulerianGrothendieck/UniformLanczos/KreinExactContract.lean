@@ -701,6 +701,59 @@ theorem contract_fixed_transport (u : Bonds) (t : ℝ) (x : H) :
   · rintro ⟨y,hy,rfl⟩
     rw [hia,hy]
 
+/-- The radius of the actual symmetry product is the exponential
+norm once its spectrum is the prescribed real interval. -/
+theorem contract_interval_radius (A : Op) (a b : ℝ)
+    (ha : 0 ≤ a) (hab : a ≤ b)
+    (h : spectrum ℂ A = realInterval a b) : radius A = b := by
+  unfold radius
+  rw [h]
+  have he : norm '' realInterval a b = Icc a b := by
+    ext x
+    constructor
+    · rintro ⟨z,⟨y,hy,rfl⟩,rfl⟩
+      simpa only [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (ha.trans hy.1)] using hy
+    · intro hx
+      exact ⟨(x:ℂ),⟨x,hx,rfl⟩,by rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (ha.trans hx.1)]⟩
+  rw [he,csSup_Icc hab]
+
+/-- Exact scalar conversion of the angular norm to the radius,
+with a strictly positive denominator for every finite parameter. -/
+theorem contract_angular_scalar (t : ℝ) :
+    Real.tanh (|t|/2) < 1 ∧
+    (1+Real.tanh (|t|/2))/(1-Real.tanh (|t|/2)) = Real.exp |t| := by
+  let x : ℝ := |t|/2
+  have hc := Real.cosh_pos x
+  have hd : Real.cosh x - Real.sinh x = Real.exp (-x) := Real.cosh_sub_sinh x
+  have hp : 0 < Real.cosh x - Real.sinh x := hd ▸ Real.exp_pos (-x)
+  change Real.tanh x < 1 ∧ (1+Real.tanh x)/(1-Real.tanh x) = Real.exp |t|
+  rw [Real.tanh_eq_sinh_div_cosh]
+  constructor
+  · apply (div_lt_iff₀ hc).2
+    linarith
+  · have hn : 1-Real.sinh x/Real.cosh x ≠ 0 := by
+      apply ne_of_gt
+      have hh : Real.sinh x/Real.cosh x < 1 := (div_lt_iff₀ hc).2 (by linarith)
+      linarith
+    calc
+      _ = (Real.cosh x+Real.sinh x)/(Real.cosh x-Real.sinh x) := by
+        field_simp [hc.ne',hp.ne',hn] <;> ring
+      _ = Real.exp x / Real.exp (-x) := by rw [Real.cosh_add_sinh,hd]
+      _ = Real.exp |t| := by rw [← Real.exp_sub]; congr 1; dsimp [x]; ring
+
+/-- Both radius clauses follow from the actual transvection spectrum
+and the angular norm; no polar existence assertion is used here. -/
+theorem contract_angular_radius (u : Bonds) (t : ℝ) (P : Op)
+    (hs : spectrum ℂ (symmetry u t*S0) =
+      realInterval (Real.exp (-|t|)) (Real.exp |t|))
+    (hn : ‖P‖ = Real.tanh (|t|/2)) :
+    radius (symmetry u t*S0) = (1+‖P‖)/(1-‖P‖) ∧
+    radius (symmetry u t*S0) = Real.exp |t| := by
+  have hr := contract_interval_radius (symmetry u t*S0)
+    (Real.exp (-|t|)) (Real.exp |t|) (Real.exp_pos _).le
+    (Real.exp_le_exp.mpr (by linarith [abs_nonneg t])) hs
+  exact ⟨by rw [hr,hn,(contract_angular_scalar t).2],hr⟩
+
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
 #print axioms UniformLanczos.KreinExactContract.actual_parity_conjugation
@@ -755,3 +808,7 @@ end UniformLanczos.KreinExactContract
 
 #print axioms UniformLanczos.KreinExactContract.contract_odd_fixed
 #print axioms UniformLanczos.KreinExactContract.contract_fixed_transport
+
+#print axioms UniformLanczos.KreinExactContract.contract_interval_radius
+#print axioms UniformLanczos.KreinExactContract.contract_angular_scalar
+#print axioms UniformLanczos.KreinExactContract.contract_angular_radius
