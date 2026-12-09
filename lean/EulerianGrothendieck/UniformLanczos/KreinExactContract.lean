@@ -15,6 +15,15 @@ open M12BilateralJacobi
 open UniformLanczos.Rate514ConcreteBridge
 open UniformLanczos.ActualComplexWeightedHilbert20261201
 namespace UniformLanczos.KreinExactContract
+open IsometricContinuousFunctionalCalculus
+
+/-- Nontriviality on the actual bilateral Hilbert space. -/
+local instance contract_op_nontrivial : Nontrivial Op := by
+  refine ⟨⟨0,1,?_⟩⟩
+  intro h
+  have he := congrArg (fun A : Op => A (lp.single 2 (0:ℤ) (1:ℂ)) (0:ℤ)) h
+  change (0:ℂ) = lp.single 2 (0:ℤ) (1:ℂ) 0 at he
+  norm_num [lp.single_apply,Pi.single_apply] at he
 
 def exponential (A : Op) (t : ℝ) : Op :=
   NormedSpace.exp ℂ ((t : ℂ) • A)
@@ -294,10 +303,8 @@ theorem contract_symmetry_derivative (u : Bonds) (t : ℝ) :
   convert hcomp using 1
   · change 2*J u*(NormedSpace.exp ℂ (((2*t:ℝ):ℂ) • J u)*S0) =
       ((2:ℂ) • (J u*NormedSpace.exp ℂ (((2*t:ℝ):ℂ) • J u)))*S0
-    rw [Algebra.smul_def]
-    norm_num
-    <;> noncomm_ring
-    <;> rfl
+    rw [show (2:Op) = (2:ℂ) • (1:Op) by simp [Algebra.smul_def,map_ofNat]]
+    simp only [smul_mul_assoc,one_mul,mul_assoc]
 
 theorem contract_symmetry_second_derivative (u : Bonds) (t : ℝ) :
     HasDerivAt (fun w : ℝ => 2*J u*symmetry u w)
@@ -359,6 +366,7 @@ theorem contract_scaled_spectral_endpoint (u : Bonds) (t : ℝ) :
     rw [← hc]
     exact spectrum.units_conjugate (R:=ℝ) (a:=A) (u:=U)
   obtain ⟨r,hr,he⟩ := (isGreatest_norm_spectrum (𝕜:=ℝ) A hA).1
+  change ‖r‖ = ‖A‖ at he
   rw [Real.norm_eq_abs] at he
   change ‖A‖ ∈ spectrum ℝ A
   rcases le_total 0 r with h | h
@@ -410,6 +418,7 @@ theorem contract_exponential_norm (u : Bonds) (t : ℝ) :
   change ‖cfc Real.exp A‖ = Real.exp ‖A‖
   apply le_antisymm
   · obtain ⟨r,hr,he⟩ := hmax.1
+    change ‖Real.exp r‖ = ‖cfc Real.exp A‖ at he
     rw [← he,Real.norm_eq_abs,abs_of_nonneg (Real.exp_pos r).le]
     apply Real.exp_le_exp.mpr
     have hbound := norm_spectrum_le A hr hA
@@ -423,6 +432,95 @@ theorem contract_exponential_norm (u : Bonds) (t : ℝ) :
 /-- All fourteen clauses of the literal geodesic contract. -/
 theorem contract_geodesic_complete : GeodesicStatement :=
   contract_geodesic_assembly contract_spectral_reciprocity contract_exponential_norm
+
+/-- Exact hyperbolic ratio, including the removable value at zero. -/
+theorem contract_gaussian_ratio (M : ℕ) (hM : 0 < M) (t : ℝ) :
+    eulerianMetric M ((M:ℝ)*t) / eulerianMetric M (2*(M:ℝ)*t) =
+      (1/Real.cosh t)^M := by
+  by_cases ht : t = 0
+  · subst t
+    simp [eulerianMetric]
+  have hm : (M:ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hM)
+  have hs : Real.sinh t ≠ 0 := Real.sinh_ne_zero.mpr ht
+  have hc : Real.cosh t ≠ 0 := (Real.cosh_pos t).ne'
+  have h1 : (M:ℝ)*t/(M:ℝ) = t := by field_simp [hm]
+  have h2 : 2*(M:ℝ)*t/(M:ℝ) = 2*t := by field_simp [hm] <;> ring
+  unfold eulerianMetric
+  rw [if_neg (mul_ne_zero hm ht),if_neg (mul_ne_zero (mul_ne_zero (by norm_num) hm) ht),
+    ← div_pow,h1,h2,Real.sinh_two_mul]
+  congr 1
+  field_simp [ht,hs,hc] <;> ring
+
+/-- Even and odd zero-extended projections act by their literal
+coordinate masks. -/
+theorem contract_even_apply (x : H) (k : ℤ) :
+    evenProjection x k = if k % 2 = 0 then x k else 0 := by
+  change (1/2:ℂ)*(x k + S0 x k) = _
+  rw [S0_apply]
+  unfold paritySign
+  split <;> simp <;> ring
+
+theorem contract_odd_apply (x : H) (k : ℤ) :
+    oddProjection x k = if k % 2 = 0 then 0 else x k := by
+  change (1/2:ℂ)*(x k - S0 x k) = _
+  rw [S0_apply]
+  unfold paritySign
+  split <;> simp <;> ring
+
+theorem contract_projection_algebra :
+    evenProjection*evenProjection = evenProjection ∧
+    oddProjection*oddProjection = oddProjection ∧
+    evenProjection*oddProjection = 0 ∧
+    oddProjection*evenProjection = 0 ∧
+    evenProjection+oddProjection = 1 ∧
+    evenProjection-oddProjection = S0 := by
+  refine ⟨?_,?_,?_,?_,?_,?_⟩
+  all_goals
+    ext x k
+    simp only [ContinuousLinearMap.mul_apply,ContinuousLinearMap.add_apply,
+      ContinuousLinearMap.sub_apply,ContinuousLinearMap.one_apply,
+      ContinuousLinearMap.zero_apply,Pi.add_apply,Pi.sub_apply,Pi.zero_apply,
+      contract_even_apply,contract_odd_apply,S0_apply,paritySign]
+    split <;> simp
+
+/-- The two masks are self-adjoint on the original space. -/
+theorem contract_even_selfAdjoint : IsSelfAdjoint evenProjection := by
+  change star evenProjection = evenProjection
+  unfold evenProjection
+  rw [star_smul,star_add,star_one,S0_selfAdjoint.star_eq]
+  simp
+
+theorem contract_odd_selfAdjoint : IsSelfAdjoint oddProjection := by
+  change star oddProjection = oddProjection
+  unfold oddProjection
+  rw [star_smul,star_sub,star_one,S0_selfAdjoint.star_eq]
+  simp
+
+/-- Parity transports the even and odd sectors into one another. -/
+theorem contract_J_switch (u : Bonds) :
+    J u*evenProjection = oddProjection*J u ∧
+    J u*oddProjection = evenProjection*J u := by
+  constructor
+  · unfold evenProjection oddProjection
+    rw [mul_smul_comm,smul_mul_assoc,mul_add,sub_mul,one_mul,mul_one,
+      parity_anticomm,sub_neg_eq_add]
+  · unfold evenProjection oddProjection
+    rw [mul_smul_comm,smul_mul_assoc,mul_sub,add_mul,one_mul,mul_one,
+      parity_anticomm,add_neg_eq_sub]
+
+/-- Off-diagonal block and its adjoint reconstruct the full generator. -/
+theorem contract_block_reconstruction (u : Bonds) :
+    J u = block u + star (block u) := by
+  obtain ⟨he,ho,heo,hoe,hs,hd⟩ := contract_projection_algebra
+  obtain ⟨h1,h2⟩ := contract_J_switch u
+  unfold block
+  rw [star_mul,star_mul,contract_even_selfAdjoint.star_eq,
+    contract_odd_selfAdjoint.star_eq,(J_selfAdjoint u).star_eq]
+  have hb : oddProjection*J u*evenProjection = J u*evenProjection := by
+    rw [← h1,mul_assoc,he]
+  have hb' : evenProjection*(J u*oddProjection) = J u*oddProjection := by
+    rw [h2,← mul_assoc,he]
+  rw [hb,hb',← mul_add,hs,mul_one]
 
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
@@ -454,3 +552,12 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_exponential_cfc
 #print axioms UniformLanczos.KreinExactContract.contract_exponential_norm
 #print axioms UniformLanczos.KreinExactContract.contract_geodesic_complete
+
+#print axioms UniformLanczos.KreinExactContract.contract_gaussian_ratio
+#print axioms UniformLanczos.KreinExactContract.contract_even_apply
+#print axioms UniformLanczos.KreinExactContract.contract_odd_apply
+#print axioms UniformLanczos.KreinExactContract.contract_projection_algebra
+#print axioms UniformLanczos.KreinExactContract.contract_even_selfAdjoint
+#print axioms UniformLanczos.KreinExactContract.contract_odd_selfAdjoint
+#print axioms UniformLanczos.KreinExactContract.contract_J_switch
+#print axioms UniformLanczos.KreinExactContract.contract_block_reconstruction
