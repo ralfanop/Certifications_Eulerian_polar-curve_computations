@@ -283,7 +283,7 @@ theorem contract_curvature_complete : CurvatureStatement := by
 geodesic parameter, using Mathlib's Banach-algebra derivative. -/
 theorem contract_symmetry_derivative (u : Bonds) (t : ℝ) :
     HasDerivAt (symmetry u) (2*J u*symmetry u t) t := by
-  have h := NormedSpace.hasDerivAt_exp_smul_const' (J u) ((2*t:ℝ):ℂ)
+  have h := _root_.hasDerivAt_exp_smul_const' (J u) ((2*t:ℝ):ℂ)
   have hcast : HasDerivAt (fun v : ℝ => (v:ℂ)) 1 t := by
     simpa using (Complex.ofRealCLM.hasFDerivAt (x:=t)).hasDerivAt
   have hline : HasDerivAt (fun v : ℝ => ((2*v:ℝ):ℂ)) 2 t := by
