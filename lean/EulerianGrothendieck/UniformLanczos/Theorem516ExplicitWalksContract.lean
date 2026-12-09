@@ -1620,6 +1620,222 @@ theorem walks_second_frozen_removed (b : Profiles) (f : ℕ → ℂ → ℂ)
   have he := walks_frozen_phi b f γ hp a ha 2 (by omega)
   linarith only [he]
 
+section ActualCircleTransport
+open AddCircle
+open M12BilateralJacobi M12AnalyticResolvent
+open M12GeneralContourComposition M12GeneralContourJets
+open UniformLanczos.Theorem516FrozenInverse20261205
+local instance : Fact (0 < 2*Real.pi) := ⟨by linarith [Real.pi_pos]⟩
+
+/-- The same Plancherel representation used in the certified
+frozen inverse, now for an arbitrary continuous circle multiplier. -/
+def walksCircleVector (g : C(TCircle,ℂ)) : H :=
+  reindexVector reflectIndex
+    ((@fourierBasis (2*Real.pi) _).repr
+      (ContinuousMap.toLp (E:=ℂ) 2 haarAddCircle ℂ g))
+
+theorem walks_circle_coefficient (g : C(TCircle,ℂ)) (i : ℤ) :
+    walksCircleVector g i = fourierCoeff g (-i) := by
+  change (@fourierBasis (2*Real.pi) _).repr
+      (ContinuousMap.toLp (E:=ℂ) 2 haarAddCircle ℂ g) (-i) = _
+  rw [fourierBasis_repr,fourierCoeff_toLp]
+
+theorem walks_circle_integral (g : C(TCircle,ℂ)) (i : ℤ) :
+    walksCircleVector g i =
+      ∫ t : TCircle, fourier i t*g t ∂haarAddCircle := by
+  rw [walks_circle_coefficient,fourierCoeff]
+  simp only [neg_neg,smul_eq_mul]
+  rfl
+
+theorem walks_circle_integrable (g : C(TCircle,ℂ)) (i : ℤ) :
+    Integrable (fun t : TCircle => fourier i t*g t) haarAddCircle := by
+  have hcont : Continuous (fun t : TCircle => fourier i t*g t) :=
+    (fourier i).continuous.mul g.continuous
+  simpa only [integrableOn_univ] using
+    (hcont.continuousOn.integrableOn_compact (μ:=haarAddCircle) isCompact_univ)
+
+/-- Literal Fourier multiplication by the frozen denominator. -/
+def walksCircleDenMul (x : ℝ) (z : ℂ) (g : C(TCircle,ℂ)) : C(TCircle,ℂ) where
+  toFun t := circleDen x z t*g t
+  continuous_toFun :=
+    (continuous_const.sub (continuous_const.mul
+      ((fourier 1).continuous.add (fourier (-1)).continuous))).mul g.continuous
+
+/-- The actual frozen Jacobi operator is diagonal in the same
+Fourier representation, for arbitrary continuous multiplier data.
+This is the operator identity, not a formal scalar replacement. -/
+theorem walks_circle_denominator (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
+    (z : ℂ) (g : C(TCircle,ℂ)) :
+    (z • (1:Op)-J (frozenBonds x hx hx2)) (walksCircleVector g) =
+      walksCircleVector (walksCircleDenMul x z g) := by
+  apply lp.ext
+  funext i
+  change z*walksCircleVector g i -
+      J (frozenBonds x hx hx2) (walksCircleVector g) i = _
+  rw [J_apply]
+  change z*walksCircleVector g i -
+      ((x:ℂ)*walksCircleVector g (i-1)+(x:ℂ)*walksCircleVector g (i+1)) = _
+  rw [walks_circle_integral g i,walks_circle_integral g (i-1),
+    walks_circle_integral g (i+1),walks_circle_integral (walksCircleDenMul x z g) i,
+    ← integral_const_mul,← integral_const_mul,← integral_const_mul]
+  rw [← integral_add ((walks_circle_integrable g (i-1)).const_mul _)
+    ((walks_circle_integrable g (i+1)).const_mul _)]
+  have hsub := integral_sub ((walks_circle_integrable g i).const_mul z)
+    (((walks_circle_integrable g (i-1)).const_mul (x:ℂ)).add
+      ((walks_circle_integrable g (i+1)).const_mul (x:ℂ)))
+  change (∫ t : TCircle, z*(fourier i t*g t) -
+    ((x:ℂ)*(fourier (i-1) t*g t)+(x:ℂ)*(fourier (i+1) t*g t)) ∂haarAddCircle) =
+    (∫ t : TCircle, z*(fourier i t*g t) ∂haarAddCircle) -
+      (∫ t : TCircle, (x:ℂ)*(fourier (i-1) t*g t)+
+        (x:ℂ)*(fourier (i+1) t*g t) ∂haarAddCircle) at hsub
+  rw [← hsub]
+  apply integral_congr_ae
+  filter_upwards [] with t
+  rw [show i-1=i+(-1) by ring,fourier_add,fourier_add]
+  change _ = fourier i t*(circleDen x z t*g t)
+  unfold circleDen
+  ring
+
+def walksCircleDivide (x : ℝ) (z : ℂ)
+    (hz : ∀ t : ℝ, z ≠ ((2*x*Real.cos t:ℝ):ℂ))
+    (g : C(TCircle,ℂ)) : C(TCircle,ℂ) where
+  toFun t := g t/circleDen x z t
+  continuous_toFun := g.continuous.div
+    (continuous_const.sub (continuous_const.mul
+      ((fourier 1).continuous.add (fourier (-1)).continuous)))
+    (circle_den_ne x z hz)
+
+/-- The true resolvent acts by division by the frozen denominator
+on every continuous circle multiplier. -/
+theorem walks_circle_resolvent (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain x) (g : C(TCircle,ℂ)) :
+    resolvent (J (frozenBonds x hx hx2)) z (walksCircleVector g) =
+      walksCircleVector (walksCircleDivide x z
+        (frozen_domain_avoids_symbol x hx z hz) g) := by
+  let hs := frozen_domain_avoids_symbol x hx z hz
+  let A := J (frozenBonds x hx hx2)
+  let R := resolvent A z
+  let v := walksCircleVector (walksCircleDivide x z hs g)
+  have hmul : walksCircleDenMul x z (walksCircleDivide x z hs g) = g := by
+    ext t
+    change circleDen x z t*(g t/circleDen x z t) = g t
+    field_simp [circle_den_ne x z hs t]
+  have he := walks_circle_denominator x hx hx2 z (walksCircleDivide x z hs g)
+  rw [hmul] at he
+  change (z • (1:Op)-A) v = walksCircleVector g at he
+  have h := congrArg (fun u : H => R u) he
+  change (R*(z • (1:Op)-A)) v = R (walksCircleVector g) at h
+  rw [(resolvent_inverse_equations A z
+    (frozen_domain_resolvent x hx hx2 z hz)).2] at h
+  change v = R (walksCircleVector g) at h
+  exact h.symm
+
+def walksCircleShift (g : C(TCircle,ℂ)) : C(TCircle,ℂ) where
+  toFun t := (fourier (-1) t+fourier 1 t)*g t
+  continuous_toFun := ((fourier (-1)).continuous.add (fourier 1).continuous).mul g.continuous
+
+theorem walks_circle_shift (g : C(TCircle,ℂ)) (i : ℤ) :
+    walksCircleVector (walksCircleShift g) i =
+      walksCircleVector g (i-1)+walksCircleVector g (i+1) := by
+  rw [walks_circle_integral,walks_circle_integral g (i-1),
+    walks_circle_integral g (i+1),
+    ← integral_add (walks_circle_integrable g (i-1))
+      (walks_circle_integrable g (i+1))]
+  apply integral_congr_ae
+  filter_upwards [] with t
+  rw [show i-1=i+(-1) by ring,fourier_add,fourier_add]
+  change fourier i t*((fourier (-1) t+fourier 1 t)*g t) = _
+  ring
+
+/-- The exact shift response, evaluated as a second-pole Fourier
+multiplier of the actual infinite-lattice resolvent. -/
+theorem walks_shift_multiplier (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain x) :
+    shiftResponse x z 0 (-1) =
+      multiplierEntry x 2 (fun θ => mode θ*((2*Real.cos θ:ℝ):ℂ)) z := by
+  let hs := frozen_domain_avoids_symbol x hx z hz
+  let g := multiplierColumn x z (-1) hs
+  let A := J (frozenBonds x hx hx2)
+  let R := resolvent A z
+  have hg (i : ℤ) : walksCircleVector g i = frozenKernel x z i (-1) :=
+    inverse_column_literal x z (-1) i hs
+  have hK (i j : ℤ) : entry R i j = frozenKernel x z i j :=
+    (frozen_kernel_actual_inverse x hx hx2 z hs
+      (frozen_domain_resolvent x hx hx2 z hz) i j).symm
+  have he : shiftResponse x z 0 (-1) =
+      R (walksCircleVector (walksCircleShift g)) 0 := by
+    unfold shiftResponse
+    rw [absolute_kernel_apply]
+    apply tsum_congr
+    intro m
+    rw [hK,walks_circle_shift,hg,hg]
+  rw [he]
+  change resolvent (J (frozenBonds x hx hx2)) z
+    (walksCircleVector (walksCircleShift g)) 0 = _
+  rw [walks_circle_resolvent x hx hx2 z hz,
+    walks_circle_coefficient,fourierCoeff_eq_intervalIntegral _ _ (-Real.pi)]
+  rw [show -Real.pi+2*Real.pi=Real.pi by ring]
+  unfold multiplierEntry fourierNorm
+  rw [Complex.real_smul,Complex.ofReal_div,Complex.ofReal_one,one_div]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro θ hθ
+  change fourier (-(-(0:ℤ))) (θ:TCircle) *
+    (((fourier (-1) (θ:TCircle)+fourier 1 (θ:TCircle)) *
+      (fourier (-(-1:ℤ)) (θ:TCircle)/circleDen x z (θ:TCircle)))/
+      circleDen x z (θ:TCircle)) = _
+  have hT : fourier (-1) (θ:TCircle)+fourier 1 (θ:TCircle) =
+      ((2*Real.cos θ:ℝ):ℂ) := by
+    rw [mode_at_real,mode_at_real]
+    simp only [Int.cast_one,Int.cast_neg,one_mul,neg_mul]
+    rw [show -((θ:ℂ)*Complex.I) = ((-θ:ℝ):ℂ)*Complex.I by push_cast; ring]
+    rw [Complex.exp_mul_I,Complex.exp_mul_I]
+    simp only [Complex.ofReal_neg,Complex.cos_neg,Complex.sin_neg,← Complex.ofReal_cos]
+    push_cast
+    ring
+  rw [hT,circle_den_at_real,neg_neg,mode_at_real,mode_at_real]
+  unfold mode symbol
+  norm_num
+  ring
+
+end ActualCircleTransport
+
+/-- The literal first spatially constant insertion, after the
+actual Cauchy contour is evaluated, is a derivative response of
+the holomorphic weight, not merely a monomial identity. -/
+theorem walks_shift_cauchy (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k : ℕ) (hk : k < 3) :
+    contourApply (f k) (γ a) (fun z => shiftResponse (b 0 a) z 0 (-1)) =
+      fourierNorm * ∫ θ in (-Real.pi)..Real.pi,
+        (mode θ*((2*Real.cos θ:ℝ):ℂ))*deriv (f k) (symbol (b 0 a) θ) := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have he : contourApply (f k) (γ a) (fun z => shiftResponse (b 0 a) z 0 (-1)) =
+      contourApply (f k) (γ a) (multiplierEntry (b 0 a) 2
+        (fun θ => mode θ*((2*Real.cos θ:ℝ):ℂ))) := by
+    unfold contourApply
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro t ht
+    have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+    have hz : γ a t ∈ frozenDomain (b 0 a) := by
+      intro hz
+      obtain ⟨y,hy,he⟩ := hz
+      exact (hpath t ht').2 y hy he.symm
+    change f k (γ a t)*shiftResponse (b 0 a) (γ a t) 0 (-1)*deriv (γ a) t =
+      f k (γ a t)*multiplierEntry (b 0 a) 2
+        (fun θ => mode θ*((2*Real.cos θ:ℝ):ℂ)) (γ a t)*deriv (γ a) t
+    rw [walks_shift_multiplier (b 0 a) hb.le (by linarith) (γ a t) hz]
+  rw [he]
+  apply literal_cauchy_evaluation
+  · exact walks_cauchy_product_integrable b f γ hp a ha k hk 2
+      (fun θ => mode θ*((2*Real.cos θ:ℝ):ℂ)) (by unfold mode; fun_prop)
+  · intro θ hθ
+    exact walks_scalar_cauchy_two b f γ hp a ha k hk θ
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -1700,3 +1916,12 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_canonical_odd
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_frozen_phi
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_frozen_removed
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_coefficient
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_integral
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_integrable
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_denominator
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_resolvent
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_shift
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_shift_multiplier
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_shift_cauchy
