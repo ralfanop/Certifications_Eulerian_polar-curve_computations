@@ -318,6 +318,28 @@ theorem contract_geodesic_assembly
     contract_symmetry_second_derivative u t,contract_tangent_square u t,
     h8,h9,hspec u (t-v),hnorm u (t-v)⟩
 
+/-- The actual exponential is a unit with the already certified
+negative-time inverse. Apply Mathlib's spectral inversion theorem
+and the certified parity conjugacy. -/
+theorem contract_spectral_reciprocity (u : Bonds) (t : ℝ) :
+    spectrum ℂ (exponential (J u) t) =
+      (fun z : ℂ => z⁻¹) '' spectrum ℂ (exponential (J u) t) := by
+  let U : Opˣ :=
+    ⟨exponential (J u) t, exponential (J u) (-t),
+      M12KreinExponential.E_inverse u t,
+      by simpa only [neg_neg] using M12KreinExponential.E_inverse u (-t)⟩
+  have h : spectrum ℂ (↑(U⁻¹) : Op) = spectrum ℂ (↑U : Op) :=
+    (contract_exponential_spectrum_even u t).symm
+  change spectrum ℂ (↑U : Op) = (fun z : ℂ => z⁻¹) '' spectrum ℂ (↑U : Op)
+  ext z
+  constructor
+  · intro hz
+    have hz' : z ∈ spectrum ℂ (↑(U⁻¹) : Op) := by rwa [h]
+    exact ⟨z⁻¹, spectrum.inv₀_mem_iff.mpr hz', inv_inv z⟩
+  · rintro ⟨w,hw,rfl⟩
+    have hw' : w ∈ spectrum ℂ (↑(U⁻¹) : Op) := by rwa [h]
+    exact spectrum.inv₀_mem_iff.mpr hw'
+
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
 #print axioms UniformLanczos.KreinExactContract.actual_parity_conjugation
@@ -341,3 +363,5 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_symmetry_derivative
 #print axioms UniformLanczos.KreinExactContract.contract_symmetry_second_derivative
 #print axioms UniformLanczos.KreinExactContract.contract_geodesic_assembly
+
+#print axioms UniformLanczos.KreinExactContract.contract_spectral_reciprocity
