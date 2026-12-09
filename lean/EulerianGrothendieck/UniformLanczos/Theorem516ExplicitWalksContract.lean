@@ -2615,7 +2615,7 @@ theorem walks_first_poles (b : Profiles) (a : ℝ) (z : ℂ)
     (t : TCircle) :
     let x := (b 0 a:ℂ)
     let c := (b 1 a:ℂ)
-    let p := (deriv (b 0) a:ℂ)
+    let p := ((deriv (b 0) a:ℝ):ℂ)
     let P := fourier 1 t
     let Q := fourier (-1) t
     let R := (circleDen (b 0 a) z t)⁻¹
@@ -2628,9 +2628,7 @@ theorem walks_first_poles (b : Profiles) (a : ℝ) (z : ℂ)
     walks_eval_plus_at,walks_eval_times_at,neg_neg,Int.cast_one,Int.cast_neg,
     one_mul,zero_mul,add_zero,Complex.ofReal_zero]
   unfold walksFirstA walksFirstB
-  ring_nf
-  simp only [Complex.I_sq]
-  <;> ring
+  ring_nf <;> simp only [Complex.I_sq] <;> ring
 
 set_option maxHeartbeats 20000000 in
 /-- Exact second-jet pole expansion at every point of the actual
@@ -2640,9 +2638,9 @@ theorem walks_second_poles (b : Profiles) (a : ℝ) (z : ℂ)
     (t : TCircle) :
     let x := (b 0 a:ℂ)
     let c := (b 1 a:ℂ)
-    let p := (deriv (b 0) a:ℂ)
+    let p := ((deriv (b 0) a:ℝ):ℂ)
     let k := (b 2 a:ℂ)
-    let q := (deriv (b 1) a:ℂ)
+    let q := ((deriv (b 1) a:ℝ):ℂ)
     let v := ((iteratedDeriv 2 (b 0) a/2:ℝ):ℂ)
     let P := fourier 1 t
     let Q := fourier (-1) t
@@ -2659,8 +2657,7 @@ theorem walks_second_poles (b : Profiles) (a : ℝ) (z : ℂ)
     walks_eval_plus_at,walks_eval_times_at,neg_neg,Int.cast_one,Int.cast_neg,
     one_mul,zero_mul,add_zero,Complex.ofReal_zero]
   simp only [walksSecondW,walksFirstA,walksFirstB]
-  ring_nf
-  simp only [show Complex.I^3 = -Complex.I by rw [pow_succ,Complex.I_sq]; ring,
+  ring_nf <;> simp only [show Complex.I^3 = -Complex.I by rw [pow_succ,Complex.I_sq]; ring,
     show Complex.I^4 = 1 by rw [show (4:ℕ)=2*2 by decide,pow_mul,Complex.I_sq]; norm_num,
     Complex.I_sq]
   <;> ring
@@ -2668,8 +2665,8 @@ theorem walks_second_poles (b : Profiles) (a : ℝ) (z : ℂ)
 /-- Real-angle weights of the four poles; these are continuous on
 the entire real line, independently of the frozen spectral variable. -/
 def walksSecondWeight (b : Profiles) (a : ℝ) (n : ℕ) (θ : ℝ) : ℂ :=
-  walksSecondW (b 0 a:ℂ) (b 1 a:ℂ) (deriv (b 0) a:ℂ)
-    (b 2 a:ℂ) (deriv (b 1) a:ℂ) ((iteratedDeriv 2 (b 0) a/2:ℝ):ℂ)
+  walksSecondW (b 0 a:ℂ) (b 1 a:ℂ) ((deriv (b 0) a:ℝ):ℂ)
+    (b 2 a:ℂ) ((deriv (b 1) a:ℝ):ℂ) ((iteratedDeriv 2 (b 0) a/2:ℝ):ℂ)
     (mode θ) (mode (-θ)) n
 
 theorem walks_second_weight_continuous (b : Profiles) (a : ℝ) (n : ℕ) :
