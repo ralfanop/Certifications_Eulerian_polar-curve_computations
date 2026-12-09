@@ -1452,6 +1452,174 @@ theorem walks_freud_monomial_differential {n : ℕ}
   simp only [hA,walks_euler_monomial, mul_one,one_mul]
   ring
 
+section CanonicalReflection
+open EulerianBridge.Saddle.ActualGaussianMomentCoefficients20261203
+open EulerianBridge.Saddle.ActualExponentialParity20261202
+open EulerianBridge.Saddle.ActualLogDerivativeJet20261203
+open EulerianBridge.Saddle.ActualUniformLogDerivative20261203
+
+/-- Reflection of every cumulant of positive order, by the already
+certified cumulant derivative and the odd inverse tilt. -/
+theorem walks_cumulant_reflection (n : ℕ) (hn : 0 < n) (s : ℝ) :
+    κ n (-s) = (-1:ℝ)^n*κ n s := by
+  induction n using Nat.strong_induction_on generalizing s with
+  | h n ih =>
+    cases n with
+    | zero => omega
+    | succ n =>
+      by_cases h0 : n = 0
+      · subst n
+        rw [κ_one_eq_Lp,UL.Lp_odd]
+        simp
+      · have hpos : 0 < n := by omega
+        have he : (κ n ∘ fun u : ℝ => -u) =
+            fun u : ℝ => (-1:ℝ)^n*κ n u :=
+          funext (fun u => ih n (by omega) hpos u)
+        have h := (hasDerivAt_κ n (-s)).comp s (hasDerivAt_id s).neg
+        rw [he] at h
+        have hu := h.unique ((hasDerivAt_κ n s).const_mul ((-1:ℝ)^n))
+        simp only [id_eq, mul_neg, mul_one] at hu
+        rw [pow_succ]
+        linarith
+
+/-- Reflection in the real tilt parameter (as opposed to the already
+certified parity in the Fourier integration variable). -/
+theorem walks_raw_phase_reflection (s : ℝ) (N : ℕ) :
+    ParityPair (rawPhase (-s) N) (rawPhase s N) := by
+  intro j
+  rw [raw_coefficient,raw_coefficient]
+  by_cases hj : j<N+1
+  · rw [if_pos hj,if_pos hj]
+    by_cases hz : j=0
+    · simp [hz]
+    · rw [if_neg hz,if_neg hz]
+      unfold ac
+      rw [κc_ofReal,κc_ofReal,walks_cumulant_reflection (j+2) (by omega) s]
+      push_cast
+      rw [pow_add]
+      norm_num
+      <;> ring
+  · simp [hj]
+
+theorem walks_normalized_reflection (s : ℝ) (N L r j : ℕ) :
+    normalizedCoeff (-s) N L r j =
+      (-1:ℂ)^j*normalizedCoeff s N L r j := by
+  unfold normalizedCoeff
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro m hm
+  rw [parity_power (walks_raw_phase_reflection s N) m j,
+    walks_kappa_two_even]
+  ring
+
+theorem walks_denominator_even (s : ℝ) (N : ℕ) :
+    denominatorJet (-s) N = denominatorJet s N := by
+  unfold denominatorJet
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [walks_normalized_reflection,pow_mul]
+  norm_num
+
+theorem walks_numerator_odd (s : ℝ) (N : ℕ) :
+    numeratorJet (-s) N = -numeratorJet s N := by
+  unfold numeratorJet
+  rw [← Finset.sum_neg_distrib]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [walks_normalized_reflection,pow_add,pow_mul]
+  norm_num
+  <;> ring
+
+/-- The canonical coefficients of every finite order inherit the
+oddness of the logarithmic derivative of the centered density. -/
+theorem walks_canonical_odd (k : ℕ) (y : ℝ)
+    (hy : y ∈ Set.Ioo (-(1/2):ℝ) (1/2)) :
+    canonicalF k (-y) = -canonicalF k y := by
+  unfold canonicalF
+  rw [walks_Ip_odd y hy]
+  have he (s : ℝ) (N : ℕ) : derivativeJet (-s) N = -derivativeJet s N := by
+    unfold derivativeJet quotientJet
+    rw [walks_denominator_even,walks_numerator_odd,Complex.ofReal_neg,
+      Polynomial.C_neg]
+    ring
+  rw [he,Polynomial.coeff_neg,Complex.neg_re]
+
+end CanonicalReflection
+
+/-- Every actual frozen canonical response has the manuscript's
+quarter-period normalization. In particular this evaluates the
+full f_2 term without a polynomial approximation of f_2. -/
+theorem walks_frozen_phi (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k : ℕ) (hk : k < 3) :
+    b 0 a *
+        (contourApply (f k) (γ a) (fun z => frozenKernel (b 0 a) z 0 (-1))).re =
+      phi k (2*b 0 a) := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have hs : Continuous (symbol (b 0 a)) := by unfold symbol; fun_prop
+  have hc : Continuous (fun θ : ℝ => canonicalF k (2*b 0 a*Real.cos θ)) := by
+    have he : (fun θ : ℝ => canonicalF k (2*b 0 a*Real.cos θ)) =
+        (fun θ : ℝ => (f k (symbol (b 0 a) θ)).re) := by
+      funext θ
+      rw [show f k (symbol (b 0 a) θ) =
+        (canonicalF k (2*b 0 a*Real.cos θ):ℂ) from
+          hp.2.2.1 k hk _ (walks_symbol_band b f γ hp a θ ha).2]
+      simp
+    rw [he]
+    apply continuous_iff_continuousAt.mpr
+    intro θ
+    have hmem : symbol (b 0 a) θ ∈ U :=
+      hband _ (walks_symbol_band b f γ hp a θ ha).1
+    have hfk : ContinuousAt (f k) (symbol (b 0 a) θ) :=
+      (hf k hk).continuousOn.continuousAt (hU.mem_nhds hmem)
+    have hfs : ContinuousAt (f k ∘ symbol (b 0 a)) θ :=
+      hfk.comp (hs.continuousAt : ContinuousAt (symbol (b 0 a)) θ)
+    exact Complex.continuous_re.continuousAt.comp hfs
+  have ho : ∀ y ∈ Set.Icc (-2*b 0 a) (2*b 0 a),
+      canonicalF k (-y) = -canonicalF k y := by
+    intro y hy
+    exact walks_canonical_odd k y ⟨by linarith [hy.1],by linarith [hy.2]⟩
+  rw [walks_frozen_canonical b f γ hp a ha k hk,
+    walks_canonical_fourier_real b f γ hp a ha k hk,
+    walks_quarter_period (b 0 a) hb.le (canonicalF k) hc ho]
+  unfold phi
+  have he : (∫ u in (0:ℝ)..(Real.pi/2),
+      2*b 0 a*Real.sin u*canonicalF k (2*b 0 a*Real.sin u)) =
+      2*b 0 a * ∫ u in (0:ℝ)..(Real.pi/2),
+        canonicalF k (2*b 0 a*Real.sin u)*Real.sin u := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro u hu
+    ring
+  rw [he]
+  field_simp [Real.pi_ne_zero]
+  <;> ring
+
+/-- The genuine f_1 insertion is reduced to the literal shift
+response; the frozen f_2 contribution is evaluated exactly. -/
+theorem walks_second_frozen_removed (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) :
+    b 0 a * actualG f γ (withoutTop b 2) a 2 +
+      b 1 a * actualG f γ b a 1 =
+      b 0 a * (contourApply (f 0) (γ a)
+        (fun z => resolventJet (withoutTop b 2) a z 2 0 (-1))).re +
+      b 0 a * (contourApply (f 1) (γ a)
+        (fun z => resolventJet b a z 1 0 (-1))).re +
+      b 1 a * (contourApply (f 0) (γ a)
+        (fun z => resolventJet b a z 1 0 (-1))).re +
+      b 1 a * (contourApply (f 1) (γ a)
+        (fun z => frozenKernel (b 0 a) z 0 (-1))).re +
+      phi 2 (2*b 0 a) := by
+  unfold actualG
+  rw [walks_second_contour_reduction b f γ hp a ha,
+    walks_full_first_contour b f γ hp a ha]
+  simp only [Complex.add_re]
+  have he := walks_frozen_phi b f γ hp a ha 2 (by omega)
+  linarith only [he]
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -1523,3 +1691,12 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_monomial_spatial_differential
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_monomial_mass_second
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_freud_monomial_differential
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_cumulant_reflection
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_raw_phase_reflection
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_normalized_reflection
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_denominator_even
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_numerator_odd
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_canonical_odd
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_frozen_phi
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_frozen_removed
