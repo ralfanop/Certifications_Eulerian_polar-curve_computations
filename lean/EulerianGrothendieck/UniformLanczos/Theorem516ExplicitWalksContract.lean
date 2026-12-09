@@ -2936,6 +2936,127 @@ theorem walks_angular_primitive_zero (G DG : ℝ → ℂ)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hD hi]
   simp [Real.sin_pi,Real.sin_neg]
 
+/-- Symmetric polynomial form of the four actual angular weights.
+The auxiliary w=P Q is retained until the character relation w=1
+is applied; this makes the algebraic identity unconditional. -/
+def walksSecondEvenW (x c p k q v u w : ℂ) (n : ℕ) : ℂ :=
+  match n with
+  | 0 => k*u^2/2+(v-q)*(u^2-2*w)/2
+  | 1 => c^2*u^3/2+c*p*u*(4*w-3*u^2/2)+p^2*(u^3-5*w*u/2)+
+      x*(-q*u*(u^2-4*w)/2+v*(3*u^3/2-4*w*u))
+  | 2 => -3*c*p*x*u^2*(u^2-4*w)/2+
+      p^2*x*(5*u^4/2-8*w*u^2)+v*x^2*u^2*(u^2-4*w)
+  | 3 => 3*p^2*x^2*u^3*(u^2-4*w)/2
+  | _ => 0
+
+theorem walks_second_even_algebra (x c p k q v P Q : ℂ) (n : ℕ) :
+    (walksSecondW x c p k q v P Q n+
+      walksSecondW x c p k q v Q P n)/2 =
+      walksSecondEvenW x c p k q v (P+Q) (P*Q) n := by
+  rcases n with _|n
+  · simp only [walksSecondW,walksSecondEvenW,walksFirstA,walksFirstB]; ring
+  rcases n with _|n
+  · simp only [walksSecondW,walksSecondEvenW,walksFirstA,walksFirstB]; ring
+  rcases n with _|n
+  · simp only [walksSecondW,walksSecondEvenW,walksFirstA,walksFirstB]; ring
+  rcases n with _|n
+  · simp only [walksSecondW,walksSecondEvenW,walksFirstA,walksFirstB]; ring
+  · simp [walksSecondW,walksSecondEvenW]
+
+/-- The two Fourier characters are reciprocals. -/
+theorem walks_mode_pair (θ : ℝ) : mode θ*mode (-θ) = 1 := by
+  unfold mode
+  rw [← Complex.exp_add]
+  rw [show (θ:ℂ)*Complex.I+((-θ:ℝ):ℂ)*Complex.I = 0 by push_cast; ring]
+  exact Complex.exp_zero
+
+theorem walks_mode_sum (θ : ℝ) :
+    mode θ+mode (-θ) = ((2*Real.cos θ:ℝ):ℂ) := by
+  unfold mode
+  rw [Complex.exp_mul_I,Complex.exp_mul_I]
+  simp only [Complex.ofReal_neg,Complex.cos_neg,Complex.sin_neg,← Complex.ofReal_cos]
+  push_cast
+  ring
+
+/-- The actual second contour can be averaged over opposite angles
+without requiring the holomorphic derivatives to be real-valued. -/
+def walksEvenSecondWeight (b : Profiles) (a : ℝ) (n : ℕ) (θ : ℝ) : ℂ :=
+  walksSecondEvenW (b 0 a:ℂ) (b 1 a:ℂ) ((deriv (b 0) a:ℝ):ℂ)
+    (b 2 a:ℂ) ((deriv (b 1) a:ℝ):ℂ) ((iteratedDeriv 2 (b 0) a/2:ℝ):ℂ)
+    ((2*Real.cos θ:ℝ):ℂ) 1 n
+
+theorem walks_second_weight_even (b : Profiles) (a : ℝ) (n : ℕ) (θ : ℝ) :
+    (walksSecondWeight b a n θ+walksSecondWeight b a n (-θ))/2 =
+      walksEvenSecondWeight b a n θ := by
+  unfold walksSecondWeight walksEvenSecondWeight
+  rw [neg_neg,walks_second_even_algebra,walks_mode_pair,walks_mode_sum]
+
+/-- All holomorphic derivatives on the actual open neighborhood
+exist and are continuous there. This uses Mathlib's existing
+holomorphic differentiation theorem. -/
+theorem walks_iterated_diff (U : Set ℂ) (hU : IsOpen U)
+    (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U) (n : ℕ) :
+    DifferentiableOn ℂ (iteratedDeriv n g) U := by
+  induction n with
+  | zero => simpa only [iteratedDeriv_zero] using hg
+  | succ n ih =>
+    rw [iteratedDeriv_succ]
+    exact ih.deriv hU
+
+theorem walks_angular_derivative_continuous (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k : ℕ) (hk : k < 3) (n : ℕ) :
+    Continuous (fun θ : ℝ => iteratedDeriv n (f k) (symbol (b 0 a) θ)) := by
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have hs : Continuous (symbol (b 0 a)) := by unfold symbol; fun_prop
+  have hd := walks_iterated_diff U hU (f k) (hf k hk).differentiableOn n
+  apply continuous_iff_continuousAt.mpr
+  intro θ
+  have hm : symbol (b 0 a) θ ∈ U :=
+    hband _ (walks_symbol_band b f γ hp a θ ha).1
+  exact (hd.continuousOn.continuousAt (hU.mem_nhds hm)).comp
+    (hs.continuousAt : ContinuousAt (symbol (b 0 a)) θ)
+
+/-- Replace the actual four-pole response by its even polynomial
+density, with the original factorial normalization intact. -/
+theorem walks_angular_response_even (b B : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k : ℕ) (hk : k < 3) (n : ℕ) :
+    walksAngularResponse b B f a k n =
+      fourierNorm * ∫ θ in (-Real.pi)..Real.pi,
+        walksEvenSecondWeight B a n θ *
+          (iteratedDeriv (n+1) (f k) (symbol (b 0 a) θ)/((n+1).factorial:ℂ)) := by
+  let F : ℝ → ℂ := fun θ =>
+    iteratedDeriv (n+1) (f k) (symbol (b 0 a) θ)/((n+1).factorial:ℂ)
+  let G : ℝ → ℂ := fun θ => walksSecondWeight B a n θ*F θ
+  have hF : Continuous F :=
+    (walks_angular_derivative_continuous b f γ hp a ha k hk (n+1)).div_const _
+  have hG : Continuous G := (walks_second_weight_continuous B a n).mul hF
+  have hneg (θ : ℝ) : F (-θ)=F θ := by simp [F,symbol,Real.cos_neg]
+  have hi : IntervalIntegrable G volume (-Real.pi) Real.pi :=
+    hG.intervalIntegrable _ _
+  have hi' : IntervalIntegrable (fun θ : ℝ => G (-θ)) volume (-Real.pi) Real.pi :=
+    (hG.comp continuous_neg).intervalIntegrable _ _
+  have he : (∫ θ in (-Real.pi)..Real.pi, G (-θ)) =
+      ∫ θ in (-Real.pi)..Real.pi, G θ := by
+    simpa only [neg_neg] using
+      intervalIntegral.integral_comp_neg G (a:=(-Real.pi)) (b:=Real.pi)
+  have havg : (∫ θ in (-Real.pi)..Real.pi,
+      (1/2:ℂ)*(G θ+G (-θ))) = ∫ θ in (-Real.pi)..Real.pi, G θ := by
+    rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_add hi hi',he]
+    ring
+  unfold walksAngularResponse
+  change fourierNorm*(∫ θ in (-Real.pi)..Real.pi, G θ) =
+    fourierNorm*(∫ θ in (-Real.pi)..Real.pi, walksEvenSecondWeight B a n θ*F θ)
+  rw [← havg]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro θ hθ
+  dsimp only [G]
+  rw [hneg θ,← walks_second_weight_even B a n θ]
+  ring
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -3077,3 +3198,11 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_double_spatial_ibp
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_constant_mass_ibp
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_primitive_zero
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_even_algebra
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_mode_pair
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_mode_sum
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_weight_even
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_iterated_diff
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_derivative_continuous
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_response_even
