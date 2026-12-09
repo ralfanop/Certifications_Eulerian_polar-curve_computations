@@ -2671,18 +2671,25 @@ def walksSecondWeight (b : Profiles) (a : ℝ) (n : ℕ) (θ : ℝ) : ℂ :=
 
 theorem walks_second_weight_continuous (b : Profiles) (a : ℝ) (n : ℕ) :
     Continuous (walksSecondWeight b a n) := by
-  cases n with
-  | zero => simp only [walksSecondWeight,walksSecondW,walksFirstA,walksFirstB,mode]; fun_prop
-  | succ n =>
-    cases n with
-    | zero => simp only [walksSecondWeight,walksSecondW,walksFirstA,walksFirstB,mode]; fun_prop
-    | succ n =>
-      cases n with
-      | zero => simp only [walksSecondWeight,walksSecondW,walksFirstA,walksFirstB,mode]; fun_prop
-      | succ n =>
-        cases n with
-        | zero => simp only [walksSecondWeight,walksSecondW,walksFirstA,walksFirstB,mode]; fun_prop
-        | succ n => simp only [walksSecondWeight,walksSecondW]; exact continuous_const
+  change Continuous (fun θ : ℝ => walksSecondWeight b a n θ)
+  rcases n with _|n
+  · unfold walksSecondWeight
+    simp only [walksSecondW,walksFirstA,walksFirstB,mode]
+    fun_prop
+  rcases n with _|n
+  · unfold walksSecondWeight
+    simp only [walksSecondW,walksFirstA,walksFirstB,mode]
+    fun_prop
+  rcases n with _|n
+  · unfold walksSecondWeight
+    simp only [walksSecondW,walksFirstA,walksFirstB,mode]
+    fun_prop
+  rcases n with _|n
+  · unfold walksSecondWeight
+    simp only [walksSecondW,walksFirstA,walksFirstB,mode]
+    fun_prop
+  · change Continuous (fun _ : ℝ => (0:ℂ))
+    exact continuous_const
 
 /-- Convert the angular pointwise identity to the actual (0,-1)
 resolvent entry. The four terms are honest Fourier integrals. -/
@@ -2714,6 +2721,7 @@ theorem walks_second_multiplier (b : Profiles) (a : ℝ)
         walksSecondWeight b a 3 θ/(z-symbol (b 0 a) θ)^5 := by
     apply intervalIntegral.integral_congr
     intro θ hθ
+    dsimp only
     rw [walks_second_poles b a z hs (θ:TCircle)]
     simp only [mode_at_real,circle_den_at_real,Int.cast_zero,zero_mul,
       Complex.exp_zero,one_mul,Int.cast_one,Int.cast_neg,neg_mul,
