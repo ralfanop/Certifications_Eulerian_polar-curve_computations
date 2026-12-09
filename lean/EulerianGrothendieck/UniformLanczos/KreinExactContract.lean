@@ -1,3 +1,4 @@
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import UniformLanczos.ActualComplexWeightedHilbert20261201
@@ -296,6 +297,7 @@ theorem contract_symmetry_derivative (u : Bonds) (t : ℝ) :
     rw [Algebra.smul_def]
     norm_num
     <;> noncomm_ring
+    <;> rfl
 
 theorem contract_symmetry_second_derivative (u : Bonds) (t : ℝ) :
     HasDerivAt (fun w : ℝ => 2*J u*symmetry u w)
@@ -401,7 +403,7 @@ theorem contract_exponential_norm (u : Bonds) (t : ℝ) :
     change star (t • J u) = t • J u
     rw [star_smul,(J_selfAdjoint u).star_eq]
     simp
-  have hn : ‖A‖ = |t|*‖J u‖ := by
+  have hn : ‖A‖ = |t| * ‖J u‖ := by
     simp only [A,norm_smul,Real.norm_eq_abs]
   have hmax := IsGreatest.norm_cfc Real.exp A Real.continuous_exp.continuousOn hA
   rw [contract_exponential_cfc,← hn]
