@@ -1799,6 +1799,154 @@ theorem walks_shift_multiplier (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
   field_simp [hd]
   <;> ring
 
+/-- Literal interval form of the actual Hilbert-space coefficients. -/
+theorem walks_circle_interval (g : C(TCircle,ℂ)) (m : ℤ) :
+    walksCircleVector g m = fourierNorm *
+      ∫ θ in (-Real.pi)..Real.pi, fourier m (θ:TCircle)*g (θ:TCircle) := by
+  rw [walks_circle_coefficient,fourierCoeff_eq_intervalIntegral _ _ (-Real.pi)]
+  rw [show -Real.pi+2*Real.pi=Real.pi by ring]
+  simp only [neg_neg,smul_eq_mul,Complex.real_smul,Complex.ofReal_div,
+    Complex.ofReal_one,one_div,fourierNorm]
+
+/-- Application of the ordinary derivative of the Fourier character
+at the literal period 2π. -/
+theorem walks_circle_mode_deriv (m : ℤ) (θ : ℝ) :
+    HasDerivAt (fun t : ℝ => fourier m (t:TCircle))
+      (Complex.I*(m:ℂ)*fourier m (θ:TCircle)) θ := by
+  have h := hasDerivAt_fourier (2*Real.pi) m θ
+  have he : 2*(Real.pi:ℂ)*Complex.I*(m:ℂ)/((2*Real.pi:ℝ):ℂ) *
+      fourier m (θ:TCircle) = Complex.I*(m:ℂ)*fourier m (θ:TCircle) := by
+    push_cast
+    field_simp [Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
+    <;> ring
+  rw [he] at h
+  exact h
+
+/-- Fourier integration by parts on the actual circle: multiplication
+by the lattice coordinate is i times the angular derivative. The
+boundary term vanishes by periodicity; this also covers m=0. -/
+theorem walks_circle_coordinate (g dg : C(TCircle,ℂ))
+    (hd : ∀ θ : ℝ, HasDerivAt (fun t : ℝ => g (t:TCircle))
+      (dg (θ:TCircle)) θ) (m : ℤ) :
+    (m:ℂ)*walksCircleVector g m =
+      Complex.I*walksCircleVector dg m := by
+  let F : ℝ → ℂ := fun t => fourier m (t:TCircle)*g (t:TCircle)
+  let P : ℝ → ℂ := fun t => Complex.I*(m:ℂ)*fourier m (t:TCircle)*g (t:TCircle)
+  let Q : ℝ → ℂ := fun t => fourier m (t:TCircle)*dg (t:TCircle)
+  have hF (θ : ℝ) : HasDerivAt F (P θ+Q θ) θ := by
+    simpa only [F,P,Q] using (walks_circle_mode_deriv m θ).mul (hd θ)
+  have hF0 : F (-Real.pi) = F Real.pi := by
+    have he : ((-Real.pi:ℝ):TCircle) = (Real.pi:TCircle) := by
+      have hh := AddCircle.coe_add_period (2*Real.pi) (-Real.pi)
+      rw [show -Real.pi+2*Real.pi=Real.pi by ring] at hh
+      exact hh.symm
+    simp only [F,he]
+  have hc : Continuous (fun t : ℝ => (t:TCircle)) := AddCircle.continuous_mk' _
+  have hP : Continuous P := by
+    dsimp only [P]
+    exact (continuous_const.mul ((fourier m).continuous.comp hc)).mul
+      (g.continuous.comp hc)
+  have hQ : Continuous Q := by
+    dsimp only [Q]
+    exact ((fourier m).continuous.comp hc).mul (dg.continuous.comp hc)
+  have hiP : IntervalIntegrable P volume (-Real.pi) Real.pi :=
+    hP.intervalIntegrable _ _
+  have hiQ : IntervalIntegrable Q volume (-Real.pi) Real.pi :=
+    hQ.intervalIntegrable _ _
+  have hzero : (∫ t in (-Real.pi)..Real.pi, P t+Q t) = 0 := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t _ => hF t) (hiP.add hiQ),← hF0,sub_self]
+  rw [intervalIntegral.integral_add hiP hiQ] at hzero
+  have hPval : (∫ t in (-Real.pi)..Real.pi, P t) =
+      (Complex.I*(m:ℂ))*(∫ t in (-Real.pi)..Real.pi,
+        fourier m (t:TCircle)*g (t:TCircle)) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro t ht
+    dsimp only [P]
+    ring
+  rw [hPval] at hzero
+  change Complex.I*(m:ℂ)*(∫ t in (-Real.pi)..Real.pi,
+    fourier m (t:TCircle)*g (t:TCircle)) +
+      (∫ t in (-Real.pi)..Real.pi, fourier m (t:TCircle)*dg (t:TCircle)) = 0 at hzero
+  rw [walks_circle_interval g m,walks_circle_interval dg m]
+  linear_combination (-Complex.I*fourierNorm)*hzero
+    <;> rw [Complex.I_sq] <;> ring
+
+/-- Applying the same actual Fourier coordinate identity twice gives
+the quadratic coordinate, with the minus sign from i². -/
+theorem walks_circle_coordinate_square (g dg ddg : C(TCircle,ℂ))
+    (hd : ∀ θ : ℝ, HasDerivAt (fun t : ℝ => g (t:TCircle))
+      (dg (θ:TCircle)) θ)
+    (hdd : ∀ θ : ℝ, HasDerivAt (fun t : ℝ => dg (t:TCircle))
+      (ddg (θ:TCircle)) θ) (m : ℤ) :
+    (m:ℂ)^2*walksCircleVector g m = -walksCircleVector ddg m := by
+  calc
+    _ = (m:ℂ)*((m:ℂ)*walksCircleVector g m) := by ring
+    _ = Complex.I*((m:ℂ)*walksCircleVector dg m) := by
+      rw [walks_circle_coordinate g dg hd m]
+      ring
+    _ = _ := by
+      rw [walks_circle_coordinate dg ddg hdd m,← mul_assoc,Complex.I_mul_I,neg_one_mul]
+
+def walksCircleLeft (g : C(TCircle,ℂ)) : C(TCircle,ℂ) where
+  toFun t := fourier (-1) t*g t
+  continuous_toFun := (fourier (-1)).continuous.mul g.continuous
+
+def walksCircleRight (g : C(TCircle,ℂ)) : C(TCircle,ℂ) where
+  toFun t := fourier 1 t*g t
+  continuous_toFun := (fourier 1).continuous.mul g.continuous
+
+theorem walks_circle_left (g : C(TCircle,ℂ)) (m : ℤ) :
+    walksCircleVector (walksCircleLeft g) m = walksCircleVector g (m-1) := by
+  rw [walks_circle_integral,walks_circle_integral]
+  apply integral_congr_ae
+  filter_upwards [] with t
+  rw [show m-1=m+(-1) by ring,fourier_add]
+  change fourier m t*(fourier (-1) t*g t) = _
+  ring
+
+theorem walks_circle_right (g : C(TCircle,ℂ)) (m : ℤ) :
+    walksCircleVector (walksCircleRight g) m = walksCircleVector g (m+1) := by
+  rw [walks_circle_integral,walks_circle_integral]
+  apply integral_congr_ae
+  filter_upwards [] with t
+  rw [fourier_add]
+  change fourier m t*(fourier 1 t*g t) = _
+  ring
+
+/-- The weighted bond coordinates are not both centered at the same
+lattice site. This explicit formula retains the +1 on the right
+bond and therefore the boundary-independent spatial correction. -/
+theorem walks_circle_weighted_bonds (g dg : C(TCircle,ℂ))
+    (hd : ∀ θ : ℝ, HasDerivAt (fun t : ℝ => g (t:TCircle))
+      (dg (θ:TCircle)) θ) (m : ℤ) :
+    (m:ℂ)*walksCircleVector g (m-1) +
+      ((m+1:ℤ):ℂ)*walksCircleVector g (m+1) =
+      walksCircleVector g (m-1) +
+        Complex.I*(walksCircleVector dg (m-1)+walksCircleVector dg (m+1)) := by
+  have hl := walks_circle_coordinate g dg hd (m-1)
+  have hr := walks_circle_coordinate g dg hd (m+1)
+  push_cast at hl hr ⊢
+  linear_combination hl + hr
+
+/-- Quadratic single insertion in angular variables. The first
+derivative term originates from the left bond's shifted coordinate. -/
+theorem walks_circle_quadratic_bonds (g dg ddg : C(TCircle,ℂ))
+    (hd : ∀ θ : ℝ, HasDerivAt (fun t : ℝ => g (t:TCircle))
+      (dg (θ:TCircle)) θ)
+    (hdd : ∀ θ : ℝ, HasDerivAt (fun t : ℝ => dg (t:TCircle))
+      (ddg (θ:TCircle)) θ) (m : ℤ) :
+    (m:ℂ)^2*walksCircleVector g (m-1) +
+      ((m+1:ℤ):ℂ)^2*walksCircleVector g (m+1) =
+      walksCircleVector g (m-1) + 2*Complex.I*walksCircleVector dg (m-1) -
+        (walksCircleVector ddg (m-1)+walksCircleVector ddg (m+1)) := by
+  have hl := walks_circle_coordinate g dg hd (m-1)
+  have hll := walks_circle_coordinate_square g dg ddg hd hdd (m-1)
+  have hrr := walks_circle_coordinate_square g dg ddg hd hdd (m+1)
+  push_cast at hl hll hrr ⊢
+  linear_combination hll + hrr + 2*hl
+
 end ActualCircleTransport
 
 /-- The literal first spatially constant insertion, after the
@@ -1926,3 +2074,12 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_shift
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_shift_multiplier
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_shift_cauchy
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_interval
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_mode_deriv
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_coordinate
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_coordinate_square
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_left
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_right
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_weighted_bonds
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_circle_quadratic_bonds
