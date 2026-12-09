@@ -600,6 +600,7 @@ theorem contract_even_fixed (x : H) :
   · intro h
     ext k
     have hk := congrArg (fun v : H => v k) h
+    change S0 x k = x k at hk
     rw [S0_apply] at hk
     rw [contract_even_apply]
     by_cases hp : k % 2 = 0
@@ -610,6 +611,7 @@ theorem contract_even_fixed (x : H) :
   · intro h
     ext k
     have hk := congrArg (fun v : H => v k) h
+    change evenProjection x k = x k at hk
     rw [contract_even_apply] at hk
     rw [S0_apply]
     by_cases hp : k % 2 = 0
@@ -643,6 +645,61 @@ theorem contract_odd_power (u : Bonds) (n : ℕ) :
       J u * ((star (block u) * block u)^n * evenProjection) := by
   rw [show 2*n+1 = 1+2*n by omega,pow_add,pow_one,mul_assoc,contract_even_power]
 
+
+/-- The odd eigenspace is the kernel of the even projection. -/
+theorem contract_odd_fixed (x : H) :
+    S0 x = -x ↔ oddProjection x = x := by
+  constructor
+  · intro h
+    ext k
+    have hk := congrArg (fun v : H => v k) h
+    change S0 x k = -(x k) at hk
+    rw [S0_apply] at hk
+    rw [contract_odd_apply]
+    by_cases hp : k % 2 = 0
+    · simp [paritySign,hp] at hk
+      simp [hp]
+      linear_combination -(1/2:ℂ) * hk
+    · simp [hp]
+  · intro h
+    ext k
+    have hk := congrArg (fun v : H => v k) h
+    change oddProjection x k = x k at hk
+    rw [contract_odd_apply] at hk
+    change S0 x k = -(x k)
+    rw [S0_apply]
+    by_cases hp : k % 2 = 0
+    · have hz : x k = 0 := by simpa [hp] using hk.symm
+      simp [paritySign,hp,hz]
+    · simp [paritySign,hp]
+
+/-- The fixed space of the moving symmetry is the exponential image
+of the initial even eigenspace. -/
+theorem contract_fixed_transport (u : Bonds) (t : ℝ) (x : H) :
+    symmetry u t x = x ↔
+      ∃ y : H, S0 y = y ∧ x = exponential (J u) t y := by
+  have hc := M12KreinExponential.symmetry_conjugation u t
+  change exponential (J u) t * S0 * exponential (J u) (-t) = symmetry u t at hc
+  have hi : exponential (J u) (-t) * exponential (J u) t = 1 := by
+    simpa only [exponential_identification,neg_neg] using M12KreinExponential.E_inverse u (-t)
+  have hj : exponential (J u) t * exponential (J u) (-t) = 1 :=
+    M12KreinExponential.E_inverse u t
+  have hia (v : H) : exponential (J u) (-t) (exponential (J u) t v) = v := by
+    have h := congrArg (fun A : Op => A v) hi
+    simpa only [ContinuousLinearMap.mul_apply,ContinuousLinearMap.one_apply] using h
+  have hja (v : H) : exponential (J u) t (exponential (J u) (-t) v) = v := by
+    have h := congrArg (fun A : Op => A v) hj
+    simpa only [ContinuousLinearMap.mul_apply,ContinuousLinearMap.one_apply] using h
+  rw [← hc]
+  simp only [ContinuousLinearMap.mul_apply]
+  constructor
+  · intro h
+    refine ⟨exponential (J u) (-t) x,?_,(hja x).symm⟩
+    have hh := congrArg (fun v : H => exponential (J u) (-t) v) h
+    change exponential (J u) (-t) (exponential (J u) t (S0 (exponential (J u) (-t) x))) = _ at hh
+    rwa [hia] at hh
+  · rintro ⟨y,hy,rfl⟩
+    rw [hia,hy]
 
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
@@ -695,3 +752,6 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_even_fixed
 #print axioms UniformLanczos.KreinExactContract.contract_even_power
 #print axioms UniformLanczos.KreinExactContract.contract_odd_power
+
+#print axioms UniformLanczos.KreinExactContract.contract_odd_fixed
+#print axioms UniformLanczos.KreinExactContract.contract_fixed_transport
