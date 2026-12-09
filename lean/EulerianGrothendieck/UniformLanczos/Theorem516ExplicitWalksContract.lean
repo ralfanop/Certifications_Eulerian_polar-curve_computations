@@ -3291,6 +3291,180 @@ theorem walks_second_actual_moment_reduction (b : Profiles)
   · exact walks_moment_ibp b f γ hp a ha 0 (by omega) 2 2
   · exact walks_moment_ibp b f γ hp a ha 0 (by omega) 3 3
 
+/-- The first full contour is affine in the first bond profile,
+with the coefficient given by the second angular moment. -/
+theorem walks_first_contour_moment (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k : ℕ) (hk : k < 3) :
+    contourApply (f k) (γ a) (fun z => resolventJet b a z 1 0 (-1)) =
+      (b 1 a:ℂ)*walksMoment (b 0 a) (f k) 1 2/2 := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have he : contourApply (f k) (γ a) (fun z => resolventJet b a z 1 0 (-1)) =
+      (b 1 a:ℂ)*contourApply (f k) (γ a) (fun z => shiftResponse (b 0 a) z 0 (-1)) := by
+    unfold contourApply
+    rw [← mul_assoc, mul_comm (b 1 a:ℂ) contourNorm, mul_assoc,← intervalIntegral.integral_const_mul]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro t ht
+    have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+    have hz : γ a t ∈ frozenDomain (b 0 a) := by
+      intro hz
+      obtain ⟨y,hy,he⟩ := hz
+      exact (hpath t ht').2 y hy he.symm
+    dsimp only
+    rw [walks_first_jet_affine b a hb.le (by linarith) (γ a t) hz]
+    ring
+  rw [he,walks_shift_cauchy b f γ hp a ha k hk]
+  let u : ℝ → ℂ := fun θ => ((2*Real.cos θ:ℝ):ℂ)
+  let F : ℝ → ℂ := fun θ => deriv (f k) (symbol (b 0 a) θ)
+  let G : ℝ → ℂ := fun θ => (mode θ*u θ)*F θ
+  have hF : Continuous F := by
+    simpa only [iteratedDeriv_succ,iteratedDeriv_zero] using
+      walks_angular_derivative_continuous b f γ hp a ha k hk 1
+  have hu : Continuous u := by unfold u; fun_prop
+  have hm : Continuous mode := by unfold mode; fun_prop
+  have hG : Continuous G := (hm.mul hu).mul hF
+  have hneg : (∫ θ in (-Real.pi)..Real.pi, G (-θ)) =
+      ∫ θ in (-Real.pi)..Real.pi, G θ := by
+    simpa only [neg_neg] using
+      intervalIntegral.integral_comp_neg G (a:=(-Real.pi)) (b:=Real.pi)
+  have havg : (∫ θ in (-Real.pi)..Real.pi, G θ+G (-θ)) =
+      2*(∫ θ in (-Real.pi)..Real.pi, G θ) := by
+    rw [intervalIntegral.integral_add (hG.intervalIntegrable _ _)
+      ((hG.comp continuous_neg).intervalIntegrable _ _),hneg]
+    ring
+  have hsum : (∫ θ in (-Real.pi)..Real.pi, G θ+G (-θ)) =
+      ∫ θ in (-Real.pi)..Real.pi, u θ^2*F θ := by
+    apply intervalIntegral.integral_congr
+    intro θ hθ
+    dsimp only [G,F,u]
+    simp only [symbol,Real.cos_neg]
+    have h := walks_mode_sum θ
+    linear_combination (norm := ring) (((2*Real.cos θ:ℝ):ℂ)*
+      deriv (f k) ((2*b 0 a*Real.cos θ:ℝ):ℂ))*h
+  rw [hsum] at havg
+  unfold walksMoment
+  simp only [iteratedDeriv_succ,iteratedDeriv_zero]
+  change (b 1 a:ℂ)*(fourierNorm*∫ θ in (-Real.pi)..Real.pi, G θ) =
+    (b 1 a:ℂ)*(fourierNorm*∫ θ in (-Real.pi)..Real.pi, u θ^2*F θ)/2
+  rw [havg]
+  ring
+
+/-- A finite sum of explicit angular weights is a linear
+combination of the actual moments. This helper retains each
+factorial in the coefficient of its corresponding pole. -/
+def walksMomentLinear (x : ℝ) (g : ℂ → ℂ) (n : ℕ)
+    (C : ℕ → ℂ) (N : ℕ) : ℂ :=
+  ∑ m ∈ range N, C m*walksMoment x g n m
+
+theorem walks_moment_linear_integral (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k : ℕ) (hk : k < 3)
+    (n : ℕ) (C : ℕ → ℂ) (N : ℕ) :
+    (fourierNorm * ∫ θ in (-Real.pi)..Real.pi,
+      (∑ m ∈ range N, C m*((2*Real.cos θ:ℝ):ℂ)^m)*
+        iteratedDeriv n (f k) (symbol (b 0 a) θ)) =
+      walksMomentLinear (b 0 a) (f k) n C N := by
+  let u : ℝ → ℂ := fun θ => ((2*Real.cos θ:ℝ):ℂ)
+  let F : ℝ → ℂ := fun θ => iteratedDeriv n (f k) (symbol (b 0 a) θ)
+  have hu : Continuous u := by unfold u; fun_prop
+  have hF : Continuous F :=
+    walks_angular_derivative_continuous b f γ hp a ha k hk n
+  have hi (m : ℕ) : IntervalIntegrable (fun θ => C m*(u θ^m*F θ))
+      volume (-Real.pi) Real.pi :=
+    (continuous_const.mul ((hu.pow m).mul hF)).intervalIntegrable _ _
+  have he : (∫ θ in (-Real.pi)..Real.pi,
+      (∑ m ∈ range N, C m*u θ^m)*F θ) =
+      ∫ θ in (-Real.pi)..Real.pi, ∑ m ∈ range N, C m*(u θ^m*F θ) := by
+    apply intervalIntegral.integral_congr
+    intro θ hθ
+    dsimp only
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro m hm
+    ring
+  change fourierNorm*(∫ θ in (-Real.pi)..Real.pi,
+    (∑ m ∈ range N, C m*u θ^m)*F θ) = _
+  rw [he,intervalIntegral.integral_finset_sum (fun m _ => hi m),Finset.mul_sum]
+  unfold walksMomentLinear
+  apply Finset.sum_congr rfl
+  intro m hm
+  rw [intervalIntegral.integral_const_mul]
+  unfold walksMoment
+  change fourierNorm*(C m*∫ θ in (-Real.pi)..Real.pi, u θ^m*F θ) =
+    C m*(fourierNorm*∫ θ in (-Real.pi)..Real.pi, u θ^m*F θ)
+  ring
+
+/-- Coefficients of the four symmetrized pole polynomials, including
+the factorial division from the scalar Cauchy formula. -/
+def walksPoleCoeff (x c p k q v : ℂ) (n m : ℕ) : ℂ :=
+  match n,m with
+  | 0,0 => -(v-q)
+  | 0,2 => (k+v-q)/2
+  | 1,1 => (4*c*p-5*p^2/2+x*(2*q-4*v))/2
+  | 1,3 => (c^2/2-3*c*p/2+p^2+x*(-q/2+3*v/2))/2
+  | 2,2 => (6*c*p*x-8*p^2*x-4*v*x^2)/6
+  | 2,4 => (-3*c*p*x/2+5*p^2*x/2+v*x^2)/6
+  | 3,3 => -p^2*x^2/4
+  | 3,5 => p^2*x^2/16
+  | _,_ => 0
+
+theorem walks_pole_coeff_exact (x c p k q v u : ℂ) (n : ℕ) :
+    walksSecondEvenW x c p k q v u 1 n/((n+1).factorial:ℂ) =
+      ∑ m ∈ range 6, walksPoleCoeff x c p k q v n m*u^m := by
+  rcases n with _|n
+  · norm_num [walksSecondEvenW,walksPoleCoeff,Finset.sum_range_succ]; ring
+  rcases n with _|n
+  · norm_num [walksSecondEvenW,walksPoleCoeff,Finset.sum_range_succ]; ring
+  rcases n with _|n
+  · norm_num [walksSecondEvenW,walksPoleCoeff,Finset.sum_range_succ]; ring
+  rcases n with _|n
+  · norm_num [walksSecondEvenW,walksPoleCoeff,Finset.sum_range_succ]; ring
+  · simp [walksSecondEvenW,walksPoleCoeff,Finset.sum_range_succ]
+
+theorem walks_angular_response_moment (b B : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k n : ℕ) (hk : k < 3) :
+    walksAngularResponse b B f a k n =
+      walksMomentLinear (b 0 a) (f k) (n+1)
+        (walksPoleCoeff (B 0 a:ℂ) (B 1 a:ℂ) ((deriv (B 0) a:ℝ):ℂ)
+          (B 2 a:ℂ) ((deriv (B 1) a:ℝ):ℂ)
+          ((iteratedDeriv 2 (B 0) a/2:ℝ):ℂ) n) 6 := by
+  rw [walks_angular_response_even b B f γ hp a ha k hk n]
+  rw [← walks_moment_linear_integral b f γ hp a ha k hk (n+1)]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro θ hθ
+  dsimp only [walksEvenSecondWeight]
+  rw [← walks_pole_coeff_exact]
+  ring
+
+/-- The literal second contour and its exterior affine term now
+equal the already reduced finite moment expression. -/
+theorem walks_second_contour_moment_mass (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) :
+    (b 0 a:ℂ)*contourApply (f 0) (γ a)
+      (fun z => resolventJet (withoutTop b 2) a z 2 0 (-1))+
+      (b 1 a:ℂ)*contourApply (f 0) (γ a)
+        (fun z => resolventJet b a z 1 0 (-1)) =
+      walksSecondEulerMass (b 0 a:ℂ) (b 1 a:ℂ)
+        ((deriv (b 0) a:ℝ):ℂ) ((iteratedDeriv 2 (b 0) a/2:ℝ):ℂ)
+        (walksMoment (b 0 a) (f 0)) := by
+  rw [walks_second_top_removed_poles b f γ hp a ha,
+    walks_first_contour_moment b f γ hp a ha 0 (by omega)]
+  simp_rw [walks_angular_response_moment b (withoutTop b 2) f γ hp a ha 0 _ (by omega)]
+  have h0 : withoutTop b 2 0 = b 0 := by simp [withoutTop]
+  have h1 : withoutTop b 2 1 = b 1 := by simp [withoutTop]
+  have h2 : withoutTop b 2 2 a = 0 := by simp [withoutTop]
+  rw [h0,h1,h2]
+  rw [← walks_second_actual_moment_reduction b f γ hp a ha]
+  norm_num [walksMomentLinear,walksPoleCoeff,walksSecondMomentMass,Finset.sum_range_succ]
+  ring
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -3447,3 +3621,9 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_moment_ibp
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_moment_reduction
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_actual_moment_reduction
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_contour_moment
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_moment_linear_integral
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_pole_coeff_exact
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_response_moment
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_contour_moment_mass
