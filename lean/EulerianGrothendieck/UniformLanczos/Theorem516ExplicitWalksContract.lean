@@ -824,6 +824,156 @@ theorem walks_first_identification (b : Profiles) (f : ℕ → ℂ → ℂ)
   field_simp [Real.pi_ne_zero]
   <;> ring
 
+/-- Exact expansion of the second recursive resolvent jet. The two
+insertions retain the literal infinite-lattice kernels. -/
+theorem walks_second_jet_expansion (b : Profiles) (a : ℝ) (z : ℂ)
+    (i j : ℤ) :
+    resolventJet b a z 2 i j =
+      resolventStep b a z 1 (resolventJet b a z 1) i j +
+      resolventStep b a z 2 (frozenKernel (b 0 a) z) i j := by
+  rw [resolventJet]
+  let g : Fin 2 → ℂ := fun k =>
+    resolventStep b a z (k.val+1)
+      (resolventJet b a z (1-k.val)) i j
+  change (∑ k : Fin 2, g k) = _
+  rw [Fin.sum_univ_two]
+  change resolventStep b a z 1 (resolventJet b a z 1) i j +
+      resolventStep b a z 2 (resolventJet b a z 0) i j = _
+  rw [resolvent_zero]
+
+/-- The frozen simple-pole contribution for every actual canonical
+coefficient, including f_2. This reuses the certified scalar Cauchy
+formula and the actual compact-contour Fubini bound. -/
+theorem walks_frozen_canonical (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k : ℕ) (hk : k < 3) :
+    contourApply (f k) (γ a) (fun z => frozenKernel (b 0 a) z 0 (-1)) =
+      fourierNorm * ∫ θ in (-Real.pi)..Real.pi,
+        mode θ*(canonicalF k (2*b 0 a*Real.cos θ):ℂ) := by
+  have he : (fun z => frozenKernel (b 0 a) z 0 (-1)) =
+      multiplierEntry (b 0 a) 1 mode := by
+    funext z
+    exact frozen_entry_multiplier (b 0 a) z
+  rw [he]
+  apply literal_cauchy_evaluation
+  · exact walks_cauchy_product_integrable b f γ hp a ha k hk 1 mode
+      (by unfold mode; fun_prop)
+  · intro θ hθ
+    exact walks_scalar_cauchy_one b f γ hp a ha k hk θ
+
+/-- Exact reduction of the full first contour coefficient. The affine
+first jet is the only extra term beyond the already evaluated frozen
+canonical contribution. -/
+theorem walks_full_first_contour (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) :
+    contourG f γ b a 1 =
+      contourApply (f 0) (γ a) (fun z => resolventJet b a z 1 0 (-1)) +
+      contourApply (f 1) (γ a) (fun z => frozenKernel (b 0 a) z 0 (-1)) := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have hdom : MapsTo (γ a) (Set.Icc (0:ℝ) 1) (frozenDomain (b 0 a)) := by
+    intro t ht hz
+    obtain ⟨y,hy,he⟩ := hz
+    exact (hpath t ht).2 y hy he.symm
+  have hJ (q : ℕ) : ContinuousOn
+      (fun t => resolventJet b a (γ a t) q 0 (-1)) (Set.Icc (0:ℝ) 1) :=
+    (actual_resolvent_jet_holomorphic b a hb.le (by linarith) q 0 (-1)).continuousOn.comp
+      hcont hdom
+  have hF (k : ℕ) (hk : k < 3) : ContinuousOn
+      (fun t => f k (γ a t)) (Set.Icc (0:ℝ) 1) :=
+    (hf k hk).continuousOn.comp hcont (fun t ht => (hpath t ht).1)
+  have hd : ContinuousOn (deriv (γ a)) (Set.Icc (0:ℝ) 1) :=
+    (hcd.continuous_deriv (by norm_num)).continuousOn
+  have hi0 : IntervalIntegrable (fun t => f 0 (γ a t)*
+      resolventJet b a (γ a t) 1 0 (-1)*deriv (γ a) t) volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    exact ((hF 0 (by omega)).mul (hJ 1)).mul hd
+  have hi1 : IntervalIntegrable (fun t => f 1 (γ a t)*
+      frozenKernel (b 0 a) (γ a t) 0 (-1)*deriv (γ a) t) volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    have hK := hJ 0
+    simp only [resolvent_zero] at hK
+    exact ((hF 1 (by omega)).mul hK).mul hd
+  unfold contourG contourApply contourNorm
+  rw [← mul_add, ← intervalIntegral.integral_add hi0 hi1]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro t ht
+  change (∑ k ∈ Finset.range (1+1), f k (γ a t)*
+      resolventJet b a (γ a t) (1-k) 0 (-1))*deriv (γ a) t =
+    f 0 (γ a t)*resolventJet b a (γ a t) 1 0 (-1)*deriv (γ a) t +
+      f 1 (γ a t)*frozenKernel (b 0 a) (γ a t) 0 (-1)*deriv (γ a) t
+  norm_num [Finset.sum_range_succ, resolvent_zero] <;> ring
+
+/-- Split the literal top-removed second contour into its three
+analytic contributions. All three are interval integrable on the
+original contour by the certified holomorphy of the actual jets.
+In particular, the first jet is the full first jet by prefix
+invariance, not an additional approximation. -/
+theorem walks_second_contour_reduction (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) :
+    contourG f γ (withoutTop b 2) a 2 =
+      contourApply (f 0) (γ a)
+        (fun z => resolventJet (withoutTop b 2) a z 2 0 (-1)) +
+      contourApply (f 1) (γ a) (fun z => resolventJet b a z 1 0 (-1)) +
+      contourApply (f 2) (γ a) (fun z => frozenKernel (b 0 a) z 0 (-1)) := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have hbase : withoutTop b 2 0 a = b 0 a := by simp [withoutTop]
+  have hdom : MapsTo (γ a) (Set.Icc (0:ℝ) 1) (frozenDomain (b 0 a)) := by
+    intro t ht hz
+    obtain ⟨y,hy,he⟩ := hz
+    exact (hpath t ht).2 y hy he.symm
+  have hJ (q : ℕ) : ContinuousOn
+      (fun t => resolventJet (withoutTop b 2) a (γ a t) q 0 (-1))
+        (Set.Icc (0:ℝ) 1) := by
+    apply (actual_resolvent_jet_holomorphic (withoutTop b 2) a
+      (by rw [hbase]; exact hb.le) (by rw [hbase]; linarith) q 0 (-1)).continuousOn.comp hcont
+    simpa only [hbase] using hdom
+  have hF (k : ℕ) (hk : k < 3) : ContinuousOn
+      (fun t => f k (γ a t)) (Set.Icc (0:ℝ) 1) :=
+    (hf k hk).continuousOn.comp hcont (fun t ht => (hpath t ht).1)
+  have hd : ContinuousOn (deriv (γ a)) (Set.Icc (0:ℝ) 1) :=
+    (hcd.continuous_deriv (by norm_num)).continuousOn
+  have hi0 : IntervalIntegrable (fun t => f 0 (γ a t)*
+      resolventJet (withoutTop b 2) a (γ a t) 2 0 (-1)*deriv (γ a) t) volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    exact ((hF 0 (by omega)).mul (hJ 2)).mul hd
+  have hi1 : IntervalIntegrable (fun t => f 1 (γ a t)*
+      resolventJet b a (γ a t) 1 0 (-1)*deriv (γ a) t) volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    have h := hJ 1
+    simp_rw [walks_second_prefix_first b a] at h
+    exact ((hF 1 (by omega)).mul h).mul hd
+  have hi2 : IntervalIntegrable (fun t => f 2 (γ a t)*
+      frozenKernel (b 0 a) (γ a t) 0 (-1)*deriv (γ a) t) volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    have h := hJ 0
+    simp only [resolvent_zero,hbase] at h
+    exact ((hF 2 (by omega)).mul h).mul hd
+  unfold contourG contourApply contourNorm
+  rw [← mul_add, ← mul_add, ← intervalIntegral.integral_add (hi0.add hi1) hi2,
+    ← intervalIntegral.integral_add hi0 hi1]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro t ht
+  change (∑ k ∈ Finset.range (2+1), f k (γ a t)*
+      resolventJet (withoutTop b 2) a (γ a t) (2-k) 0 (-1))*deriv (γ a) t =
+    f 0 (γ a t)*resolventJet (withoutTop b 2) a (γ a t) 2 0 (-1)*deriv (γ a) t +
+      f 1 (γ a t)*resolventJet b a (γ a t) 1 0 (-1)*deriv (γ a) t +
+      f 2 (γ a t)*frozenKernel (b 0 a) (γ a t) 0 (-1)*deriv (γ a) t
+  norm_num [Finset.sum_range_succ,resolvent_zero,hbase,
+    walks_second_prefix_first b a] <;> ring
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -871,3 +1021,8 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_canonical_fourier_real
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_quarter_period
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_identification
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_jet_expansion
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_frozen_canonical
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_full_first_contour
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_contour_reduction
