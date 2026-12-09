@@ -2846,6 +2846,99 @@ theorem walks_second_top_removed_poles (b : Profiles) (f : ℕ → ℂ → ℂ)
   walks_second_contour_poles b (withoutTop b 2) f γ hp a ha
     (by simp [withoutTop]) 0 (by omega)
 
+/-- The angular integration-by-parts density. For u=2 cos θ,
+it is the derivative of 2 sin θ times h(u) f(xu). Its two arguments
+F and DF are successive derivatives of the same weight at xu. -/
+def walksAngularIBP (x u h dh F DF : ℂ) : ℂ :=
+  (u*h+(u^2-4)*dh)*F+x*(u^2-4)*h*DF
+
+/-- The first spatial moment has zero integral: its whole even
+angular density is a single exact angular derivative. -/
+theorem walks_first_spatial_ibp (x u F1 F2 : ℂ) :
+    -(u^2-2)/2*F1-x*u*(u^2-4)/4*F2 =
+      walksAngularIBP x u (-u/4) (-1/4) F1 F2 := by
+  unfold walksAngularIBP
+  ring
+
+/-- Exact certificate for the single quadratic spatial insertion.
+The remaining density is the (E²-1) contribution with the literal
+factor 1/6 for v=b₀''/2. -/
+theorem walks_single_spatial_ibp (x u F0 F1 F2 F3 : ℂ) :
+    x*((u^2-2)/2*F1+x*(3*u^3/4-2*u)*F2+
+      x^2*u^2*(u^2-4)/6*F3) -
+      (x^2*u^3*F2+x*u^2*F1-u*F0)/12 =
+    walksAngularIBP x u (x^2*u^2/6) (x^2*u/3) F2 F3+
+    walksAngularIBP x u (x*u/6) (x/6) F1 F2+
+    walksAngularIBP x u (1/12) 0 F0 F1 := by
+  unfold walksAngularIBP
+  ring
+
+/-- The mixed affine-spatial terms in the second Freud coefficient,
+including the exterior first-order factor, are exact derivatives. -/
+theorem walks_mixed_spatial_ibp (x u F1 F2 F3 : ℂ) :
+    -(x^2*u^2*(u^2-4)/4)*F3+
+      x*(3*u-u^3)*F2-(u^2-2)/2*F1 =
+    walksAngularIBP x u (-x*u^2/4) (-x*u/2) F2 F3+
+    walksAngularIBP x u (-u/4) (-1/4) F1 F2 := by
+  unfold walksAngularIBP
+  ring
+
+/-- Exact certificate for the double spatial insertion. The residual
+is (E³-E²-E+1) with the manuscript's factor 1/(24x), including
+the factor u/2 from the first Fourier mode. -/
+theorem walks_double_spatial_ibp (x u F0 F1 F2 F3 F4 : ℂ)
+    (hx : x ≠ 0) :
+    x*(u^3-5*u/2)/2*F2+
+      x^2*(5*u^4/2-8*u^2)/6*F3+
+      x^3*u^3*(u^2-4)/16*F4 -
+      (x^2*u^4*F3+2*x*u^3*F2-u^2*F1+u*F0/x)/48 =
+    walksAngularIBP x u (x^2*u^3/16) (3*x^2*u^2/16) F3 F4+
+    walksAngularIBP x u (7*x*u^2/48) (7*x*u/24) F2 F3+
+    walksAngularIBP x u (u/48) (1/48) F1 F2+
+    walksAngularIBP x u (-1/(48*x)) 0 F0 F1 := by
+  unfold walksAngularIBP
+  field_simp [hx]
+  <;> ring
+
+/-- The constant double insertion and the outer affine factor
+combine to the second derivative of x times the frozen response. -/
+theorem walks_constant_mass_ibp (x u F1 F2 : ℂ) :
+    x*u^3/4*F2+u^2/2*F1 =
+      (2*u^2*F1+x*u^3*F2)/4 := by ring
+
+/-- The classical fundamental theorem applied to the specific
+angular primitive used by the spatial insertions. The endpoints
+vanish at ±π. It is not necessary to introduce an approximation
+of the holomorphic weight by polynomial test functions. -/
+theorem walks_angular_primitive_zero (G DG : ℝ → ℂ)
+    (hG : ∀ θ ∈ uIcc (-Real.pi) Real.pi, HasDerivAt G (DG θ) θ)
+    (hGc : ContinuousOn G (uIcc (-Real.pi) Real.pi))
+    (hDGc : ContinuousOn DG (uIcc (-Real.pi) Real.pi)) :
+    (∫ θ in (-Real.pi)..Real.pi,
+      ((2*Real.cos θ:ℝ):ℂ)*G θ+
+        ((2*Real.sin θ:ℝ):ℂ)*DG θ) = 0 := by
+  have hD (θ : ℝ) (hθ : θ ∈ uIcc (-Real.pi) Real.pi) :
+      HasDerivAt (fun t : ℝ => ((2*Real.sin t:ℝ):ℂ)*G t)
+        (((2*Real.cos θ:ℝ):ℂ)*G θ+
+          ((2*Real.sin θ:ℝ):ℂ)*DG θ) θ := by
+    have hsinR := (Real.hasDerivAt_sin θ).const_mul (2:ℝ)
+    have hcast : HasDerivAt (fun u : ℝ => (u:ℂ)) 1 (2*Real.sin θ) := by
+      simpa using (Complex.ofRealCLM.hasFDerivAt (x:=2*Real.sin θ)).hasDerivAt
+    have hs : HasDerivAt (fun t : ℝ => ((2*Real.sin t:ℝ):ℂ))
+        ((2*Real.cos θ:ℝ):ℂ) θ := by
+      simpa only [Function.comp_def,Complex.real_smul,smul_eq_mul,mul_one] using
+        hcast.scomp θ hsinR
+    exact hs.mul (hG θ hθ)
+  have hi : IntervalIntegrable
+      (fun θ => ((2*Real.cos θ:ℝ):ℂ)*G θ+
+        ((2*Real.sin θ:ℝ):ℂ)*DG θ) volume (-Real.pi) Real.pi := by
+    apply ContinuousOn.intervalIntegrable
+    have hc : Continuous (fun θ : ℝ => ((2*Real.cos θ:ℝ):ℂ)) := by fun_prop
+    have hs : Continuous (fun θ : ℝ => ((2*Real.sin θ:ℝ):ℂ)) := by fun_prop
+    exact (hc.continuousOn.mul hGc).add (hs.continuousOn.mul hDGc)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hD hi]
+  simp [Real.sin_pi,Real.sin_neg]
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -2980,3 +3073,10 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_multiplier_outer_integrable
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_contour_poles
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_top_removed_poles
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_spatial_ibp
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_single_spatial_ibp
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_mixed_spatial_ibp
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_double_spatial_ibp
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_constant_mass_ibp
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_primitive_zero
