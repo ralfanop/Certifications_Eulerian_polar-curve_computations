@@ -1,3 +1,4 @@
+import Mathlib.Analysis.SpecialFunctions.Exponential
 import UniformLanczos.ActualComplexWeightedHilbert20261201
 import EulerianGrothendieck.KreinBilateralJacobi20261127
 import EulerianGrothendieck.KreinEditorialAlgebra
@@ -278,6 +279,45 @@ theorem contract_tangent_nonzero :
 theorem contract_curvature_complete : CurvatureStatement := by
   exact ⟨contract_curvature_general,contract_curvature_witness,contract_tangent_nonzero⟩
 
+/-- Differentiate the actual operator exponential along the real
+geodesic parameter, using Mathlib's Banach-algebra derivative. -/
+theorem contract_symmetry_derivative (u : Bonds) (t : ℝ) :
+    HasDerivAt (symmetry u) (2*J u*symmetry u t) t := by
+  have h := NormedSpace.hasDerivAt_exp_smul_const' (J u) ((2*t:ℝ):ℂ)
+  have hcast : HasDerivAt (fun v : ℝ => (v:ℂ)) 1 t := by
+    simpa using (Complex.ofRealCLM.hasFDerivAt (x:=t)).hasDerivAt
+  have hline : HasDerivAt (fun v : ℝ => ((2*v:ℝ):ℂ)) 2 t := by
+    convert hcast.const_mul (2:ℂ) using 1 <;> simp
+  have hcomp := (h.scomp t hline).mul_const S0
+  convert hcomp using 1
+  · rfl
+  · change 2*J u*(NormedSpace.exp ℂ (((2*t:ℝ):ℂ) • J u)*S0) =
+      ((2:ℂ) • (J u*NormedSpace.exp ℂ (((2*t:ℝ):ℂ) • J u)))*S0
+    rw [Algebra.smul_def]
+    norm_num
+    <;> noncomm_ring
+
+theorem contract_symmetry_second_derivative (u : Bonds) (t : ℝ) :
+    HasDerivAt (fun w : ℝ => 2*J u*symmetry u w)
+      (4*J u*J u*symmetry u t) t := by
+  have h := (contract_symmetry_derivative u t).const_mul (2*J u)
+  convert h using 1 <;> noncomm_ring
+
+/-- Assemble all the algebraic and differential clauses of the
+geodesic contract, retaining the remaining spectral clauses explicitly. -/
+theorem contract_geodesic_assembly
+    (hspec : ∀ (u : Bonds) (t : ℝ),
+      spectrum ℂ (exponential (J u) t) =
+        (fun z : ℂ => z⁻¹) '' spectrum ℂ (exponential (J u) t))
+    (hnorm : ∀ (u : Bonds) (t : ℝ),
+      ‖exponential (J u) t‖ = Real.exp (|t| * ‖J u‖)) :
+    GeodesicStatement := by
+  intro u t v
+  obtain ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := geodesic_algebraic_core u t v
+  exact ⟨h1,h2,h3,h4,h5,h6,h7,contract_symmetry_derivative u t,
+    contract_symmetry_second_derivative u t,contract_tangent_square u t,
+    h8,h9,hspec u (t-v),hnorm u (t-v)⟩
+
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
 #print axioms UniformLanczos.KreinExactContract.actual_parity_conjugation
@@ -297,3 +337,7 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_curvature_witness
 #print axioms UniformLanczos.KreinExactContract.contract_tangent_nonzero
 #print axioms UniformLanczos.KreinExactContract.contract_curvature_complete
+
+#print axioms UniformLanczos.KreinExactContract.contract_symmetry_derivative
+#print axioms UniformLanczos.KreinExactContract.contract_symmetry_second_derivative
+#print axioms UniformLanczos.KreinExactContract.contract_geodesic_assembly
