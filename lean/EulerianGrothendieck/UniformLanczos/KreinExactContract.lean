@@ -290,7 +290,6 @@ theorem contract_symmetry_derivative (u : Bonds) (t : ℝ) :
     convert hcast.const_mul (2:ℂ) using 1 <;> simp
   have hcomp := (h.scomp t hline).mul_const S0
   convert hcomp using 1
-  · rfl
   · change 2*J u*(NormedSpace.exp ℂ (((2*t:ℝ):ℂ) • J u)*S0) =
       ((2:ℂ) • (J u*NormedSpace.exp ℂ (((2*t:ℝ):ℂ) • J u)))*S0
     rw [Algebra.smul_def]
