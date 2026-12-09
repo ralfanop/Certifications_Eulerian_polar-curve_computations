@@ -272,6 +272,7 @@ theorem contract_tangent_nonzero :
   rw [singleBond_action]
     at h
   norm_num [S0_apply,paritySign,lp.single_apply] at h
+  norm_num [Pi.single_apply] at h
 
 /-- Exact curvature component of the existing full KREIN contract. -/
 theorem contract_curvature_complete : CurvatureStatement := by
