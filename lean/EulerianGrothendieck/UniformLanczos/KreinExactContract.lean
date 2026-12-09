@@ -245,6 +245,38 @@ theorem adjacent_bond_double_commutator :
       · subst m; norm_num <;> ring
       · norm_num [h₀,h₁,hneg] <;> ring
 
+/-- The nonflat curvature value follows from the certified adjacent
+bond double commutator, with exactly the normalization of the
+tangent used in the acceptance contract. -/
+theorem contract_curvature_witness :
+    curvature (J (singleBond 0)) (J (singleBond 1)) (J (singleBond 1)) =
+      (-1/4:ℂ) • tangent (J (singleBond 0)) := by
+  rw [contract_curvature_general, adjacent_bond_double_commutator]
+  rw [show (-2:Op) = (-2:ℂ) • (1:Op) by simp [Algebra.smul_def,map_ofNat]]
+  rw [smul_mul_assoc,one_mul,smul_smul,smul_mul_assoc]
+  unfold tangent
+  rw [show (2:Op) = (2:ℂ) • (1:Op) by simp [Algebra.smul_def,map_ofNat]]
+  rw [smul_mul_assoc,one_mul,smul_mul_assoc,smul_smul]
+  norm_num
+
+/-- The curvature witness is nonzero on the actual bilateral space,
+not only on an auxiliary finite-dimensional block. -/
+theorem contract_tangent_nonzero :
+    tangent (J (singleBond 0)) ≠ 0 := by
+  intro hz
+  have h := congrArg (fun A : Op => A (lp.single 2 (-1:ℤ) (1:ℂ)) (0:ℤ)) hz
+  unfold tangent at h
+  rw [show (2:Op) = (2:ℂ) • (1:Op) by simp [Algebra.smul_def,map_ofNat],
+    smul_mul_assoc,one_mul,smul_mul_assoc] at h
+  change (2:ℂ)*J (singleBond 0) (S0 (lp.single 2 (-1:ℤ) (1:ℂ))) 0 = 0 at h
+  rw [singleBond_action]
+    at h
+  norm_num [S0_apply,paritySign,lp.single_apply] at h
+
+/-- Exact curvature component of the existing full KREIN contract. -/
+theorem contract_curvature_complete : CurvatureStatement := by
+  exact ⟨contract_curvature_general,contract_curvature_witness,contract_tangent_nonzero⟩
+
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
 #print axioms UniformLanczos.KreinExactContract.actual_parity_conjugation
@@ -260,3 +292,7 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.singleBond_action
 #print axioms UniformLanczos.KreinExactContract.adjacent_bond_double_commutator
 #print axioms M12KreinExponential.semiconj_tsum_compat
+
+#print axioms UniformLanczos.KreinExactContract.contract_curvature_witness
+#print axioms UniformLanczos.KreinExactContract.contract_tangent_nonzero
+#print axioms UniformLanczos.KreinExactContract.contract_curvature_complete
