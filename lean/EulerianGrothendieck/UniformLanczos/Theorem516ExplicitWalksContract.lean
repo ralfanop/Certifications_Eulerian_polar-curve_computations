@@ -2548,6 +2548,190 @@ theorem walks_multiplier_cauchy_all (b : Profiles) (f : ℕ → ℂ → ℂ)
   · intro θ hθ
     exact walks_scalar_cauchy_all b f γ hp a ha k hk θ n
 
+section ExplicitAngularPoles
+open AddCircle
+open UniformLanczos.Theorem516FrozenInverse20261205
+local instance : Fact (0 < 2*Real.pi) := ⟨by linarith [Real.pi_pos]⟩
+
+/-- Coefficients of the first angular jet in inverse powers of the
+actual frozen denominator. P and Q are the two Fourier characters;
+S=P+Q and T=P-Q. -/
+def walksFirstA (c p P Q : ℂ) : ℂ :=
+  c*(P+Q)*P-p*P^2
+
+def walksFirstB (x p P Q : ℂ) : ℂ :=
+  -p*x*(P+Q)*P*(P-Q)
+
+/-- Four explicit weights of the full quadratic jet, in increasing
+pole order 2,3,4,5. Here v is one half of the second derivative of
+the leading bond. No spectral variable occurs in these weights. -/
+def walksSecondW (x c p k q v P Q : ℂ) (n : ℕ) : ℂ :=
+  let S := P+Q
+  let T := P-Q
+  let A := walksFirstA c p P Q
+  let B := walksFirstB x p P Q
+  let DA := -2*(c-p)*P^2
+  let DB := p*x*P*(T^2+S*T+S^2)
+  match n with
+  | 0 => k*S*P+(v-q)*P^2
+  | 1 => (c*S+p*Q)*A+p*S*DA+
+      x*P*(-q*S*T+v*(-2*Q*T+S*(2*T+S)))
+  | 2 => (c*S+p*Q)*B+p*S*(DB-2*x*T*A)+2*v*x^2*S*P*T^2
+  | 3 => -3*p*x*S*T*B
+  | _ => 0
+
+theorem walks_eval_scalar_at (x : ℝ) (z : ℂ)
+    (hz : ∀ t : ℝ, z ≠ ((2*x*Real.cos t:ℝ):ℂ))
+    (c : ℂ) (t : TCircle) :
+    walksEval x z hz (.scalar c) t = c := rfl
+
+theorem walks_eval_character_at (x : ℝ) (z : ℂ)
+    (hz : ∀ t : ℝ, z ≠ ((2*x*Real.cos t:ℝ):ℂ))
+    (n : ℤ) (t : TCircle) :
+    walksEval x z hz (.character n) t = fourier n t := rfl
+
+theorem walks_eval_inverse_at (x : ℝ) (z : ℂ)
+    (hz : ∀ t : ℝ, z ≠ ((2*x*Real.cos t:ℝ):ℂ))
+    (t : TCircle) :
+    walksEval x z hz .inverseDen t = (circleDen x z t)⁻¹ := by
+  change 1/circleDen x z t = _
+  exact one_div _
+
+theorem walks_eval_plus_at (x : ℝ) (z : ℂ)
+    (hz : ∀ t : ℝ, z ≠ ((2*x*Real.cos t:ℝ):ℂ))
+    (g h : WalksAngularExpr) (t : TCircle) :
+    walksEval x z hz (.plus g h) t =
+      walksEval x z hz g t+walksEval x z hz h t := rfl
+
+theorem walks_eval_times_at (x : ℝ) (z : ℂ)
+    (hz : ∀ t : ℝ, z ≠ ((2*x*Real.cos t:ℝ):ℂ))
+    (g h : WalksAngularExpr) (t : TCircle) :
+    walksEval x z hz (.times g h) t =
+      walksEval x z hz g t*walksEval x z hz h t := rfl
+
+/-- The first actual open angular jet has only poles 2 and 3. -/
+theorem walks_first_poles (b : Profiles) (a : ℝ) (z : ℂ)
+    (hz : ∀ t : ℝ, z ≠ ((2*b 0 a*Real.cos t:ℝ):ℂ))
+    (t : TCircle) :
+    let x := (b 0 a:ℂ)
+    let c := (b 1 a:ℂ)
+    let p := (deriv (b 0) a:ℂ)
+    let P := fourier 1 t
+    let Q := fourier (-1) t
+    let R := (circleDen (b 0 a) z t)⁻¹
+    walksEval (b 0 a) z hz (walksAngularOne b a (-1)) t =
+      walksFirstA c p P Q*R^2+walksFirstB x p P Q*R^3 := by
+  dsimp only
+  simp only [walksAngularOne,walksAngularZero,walksAngularBond,walksAngularShift,
+    walksAngularWeighted,walksAngularQuadratic,walksAngularDeriv,
+    walks_eval_scalar_at,walks_eval_character_at,walks_eval_inverse_at,
+    walks_eval_plus_at,walks_eval_times_at,neg_neg,Int.cast_one,Int.cast_neg,
+    one_mul,zero_mul,add_zero,Complex.ofReal_zero]
+  unfold walksFirstA walksFirstB
+  ring_nf
+  simp only [Complex.I_sq]
+  <;> ring
+
+set_option maxHeartbeats 20000000 in
+/-- Exact second-jet pole expansion at every point of the actual
+circle, before either the angular or contour integration. -/
+theorem walks_second_poles (b : Profiles) (a : ℝ) (z : ℂ)
+    (hz : ∀ t : ℝ, z ≠ ((2*b 0 a*Real.cos t:ℝ):ℂ))
+    (t : TCircle) :
+    let x := (b 0 a:ℂ)
+    let c := (b 1 a:ℂ)
+    let p := (deriv (b 0) a:ℂ)
+    let k := (b 2 a:ℂ)
+    let q := (deriv (b 1) a:ℂ)
+    let v := ((iteratedDeriv 2 (b 0) a/2:ℝ):ℂ)
+    let P := fourier 1 t
+    let Q := fourier (-1) t
+    let R := (circleDen (b 0 a) z t)⁻¹
+    walksEval (b 0 a) z hz (walksAngularTwo b a (-1)) t =
+      walksSecondW x c p k q v P Q 0*R^2+
+      walksSecondW x c p k q v P Q 1*R^3+
+      walksSecondW x c p k q v P Q 2*R^4+
+      walksSecondW x c p k q v P Q 3*R^5 := by
+  dsimp only
+  simp only [walksAngularTwo,walksAngularOne,walksAngularZero,walksAngularBond,
+    walksAngularShift,walksAngularWeighted,walksAngularQuadratic,walksAngularDeriv,
+    walks_eval_scalar_at,walks_eval_character_at,walks_eval_inverse_at,
+    walks_eval_plus_at,walks_eval_times_at,neg_neg,Int.cast_one,Int.cast_neg,
+    one_mul,zero_mul,add_zero,Complex.ofReal_zero]
+  simp only [walksSecondW,walksFirstA,walksFirstB]
+  ring_nf
+  simp only [show Complex.I^3 = -Complex.I by rw [pow_succ,Complex.I_sq]; ring,
+    show Complex.I^4 = 1 by rw [show (4:ℕ)=2*2 by decide,pow_mul,Complex.I_sq]; norm_num,
+    Complex.I_sq]
+  <;> ring
+
+/-- Real-angle weights of the four poles; these are continuous on
+the entire real line, independently of the frozen spectral variable. -/
+def walksSecondWeight (b : Profiles) (a : ℝ) (n : ℕ) (θ : ℝ) : ℂ :=
+  walksSecondW (b 0 a:ℂ) (b 1 a:ℂ) (deriv (b 0) a:ℂ)
+    (b 2 a:ℂ) (deriv (b 1) a:ℂ) ((iteratedDeriv 2 (b 0) a/2:ℝ):ℂ)
+    (mode θ) (mode (-θ)) n
+
+theorem walks_second_weight_continuous (b : Profiles) (a : ℝ) (n : ℕ) :
+    Continuous (walksSecondWeight b a n) := by
+  cases n with
+  | zero => simp only [walksSecondWeight,walksSecondW,walksFirstA,walksFirstB,mode]; fun_prop
+  | succ n =>
+    cases n with
+    | zero => simp only [walksSecondWeight,walksSecondW,walksFirstA,walksFirstB,mode]; fun_prop
+    | succ n =>
+      cases n with
+      | zero => simp only [walksSecondWeight,walksSecondW,walksFirstA,walksFirstB,mode]; fun_prop
+      | succ n =>
+        cases n with
+        | zero => simp only [walksSecondWeight,walksSecondW,walksFirstA,walksFirstB,mode]; fun_prop
+        | succ n => simp only [walksSecondWeight,walksSecondW]; exact continuous_const
+
+/-- Convert the angular pointwise identity to the actual (0,-1)
+resolvent entry. The four terms are honest Fourier integrals. -/
+theorem walks_second_multiplier (b : Profiles) (a : ℝ)
+    (h0 : 0 ≤ b 0 a) (h1 : b 0 a ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain (b 0 a)) :
+    resolventJet b a z 2 0 (-1) =
+      multiplierEntry (b 0 a) 2 (walksSecondWeight b a 0) z+
+      multiplierEntry (b 0 a) 3 (walksSecondWeight b a 1) z+
+      multiplierEntry (b 0 a) 4 (walksSecondWeight b a 2) z+
+      multiplierEntry (b 0 a) 5 (walksSecondWeight b a 3) z := by
+  let hs := frozen_domain_avoids_symbol (b 0 a) h0 z hz
+  rw [walks_angular_two_actual b a h0 h1 z hz,walks_circle_interval]
+  have hi (n : ℕ) : IntervalIntegrable
+      (fun θ : ℝ => walksSecondWeight b a n θ/(z-symbol (b 0 a) θ)^(n+2))
+      volume (-Real.pi) Real.pi := by
+    have hsym : Continuous (symbol (b 0 a)) := by unfold symbol; fun_prop
+    apply Continuous.intervalIntegrable
+    exact (walks_second_weight_continuous b a n).div
+      ((continuous_const.sub hsym).pow (n+2))
+      (fun θ => pow_ne_zero _ (sub_ne_zero.mpr (hs θ)))
+  have he : (∫ θ in (-Real.pi)..Real.pi,
+      fourier (0:ℤ) (θ:TCircle) *
+        walksEval (b 0 a) z hs (walksAngularTwo b a (-1)) (θ:TCircle)) =
+      ∫ θ in (-Real.pi)..Real.pi,
+        walksSecondWeight b a 0 θ/(z-symbol (b 0 a) θ)^2+
+        walksSecondWeight b a 1 θ/(z-symbol (b 0 a) θ)^3+
+        walksSecondWeight b a 2 θ/(z-symbol (b 0 a) θ)^4+
+        walksSecondWeight b a 3 θ/(z-symbol (b 0 a) θ)^5 := by
+    apply intervalIntegral.integral_congr
+    intro θ hθ
+    rw [walks_second_poles b a z hs (θ:TCircle)]
+    simp only [mode_at_real,circle_den_at_real,Int.cast_zero,zero_mul,
+      Complex.exp_zero,one_mul,Int.cast_one,Int.cast_neg,neg_mul,
+      walksSecondWeight,mode,symbol,Complex.ofReal_neg]
+    simp only [div_eq_mul_inv,inv_pow]
+    <;> ring
+  rw [he]
+  rw [intervalIntegral.integral_add (((hi 0).add (hi 1)).add (hi 2)) (hi 3),
+    intervalIntegral.integral_add ((hi 0).add (hi 1)) (hi 2),
+    intervalIntegral.integral_add (hi 0) (hi 1)]
+  unfold multiplierEntry
+  ring
+
+end ExplicitAngularPoles
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -2668,3 +2852,13 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_pole_all
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_scalar_cauchy_all
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_multiplier_cauchy_all
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_eval_scalar_at
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_eval_character_at
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_eval_inverse_at
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_eval_plus_at
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_eval_times_at
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_first_poles
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_poles
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_weight_continuous
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_multiplier
