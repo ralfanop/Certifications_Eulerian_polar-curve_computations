@@ -3587,7 +3587,7 @@ theorem walks_moment_hasDerivAt (U : Set ℂ) (hU : IsOpen U)
       · ring
     have hg' := (hgN.differentiableAt (hU.mem_nhds
       (hband y (Metric.ball_subset_closedBall hy) θ))).hasDerivAt
-    have h := (hg'.scomp y hline).const_mul (u θ)^m
+    have h := (hg'.scomp y hline).const_mul ((u θ)^m : ℂ)
     have hD' : D y θ = u θ^m*(u θ*deriv (iteratedDeriv n g) (symbol y θ)) := by
       simp only [D,iteratedDeriv_succ,pow_succ]
       ring
@@ -3739,6 +3739,7 @@ theorem walks_phi_zero_H : phi 0 = UniformLanczos.Profile.H := by
   unfold phi UniformLanczos.Profile.H UniformLanczos.Hint
   simp only [canonical_f_zero]
   congr 1
+  exact (one_div Real.pi).symm
 
 /-- All three Euler derivatives of the leading response, expressed
 as literal real moments on the open scale domain. -/
