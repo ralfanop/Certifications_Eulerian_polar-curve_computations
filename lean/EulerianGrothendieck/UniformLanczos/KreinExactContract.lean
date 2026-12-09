@@ -21,9 +21,10 @@ open IsometricContinuousFunctionalCalculus
 local instance contract_op_nontrivial : Nontrivial Op := by
   refine ⟨⟨0,1,?_⟩⟩
   intro h
-  have he := congrArg (fun A : Op => A (lp.single 2 (0:ℤ) (1:ℂ)) (0:ℤ)) h
-  change (0:ℂ) = lp.single 2 (0:ℤ) (1:ℂ) 0 at he
-  norm_num [lp.single_apply,Pi.single_apply] at he
+  let v : H := lp.single 2 (0:ℤ) (1:ℂ)
+  have he := congrArg (fun A : Op => A v (0:ℤ)) h
+  change (0:ℂ) = v 0 at he
+  norm_num [v,lp.single_apply,Pi.single_apply] at he
 
 def exponential (A : Op) (t : ℝ) : Op :=
   NormedSpace.exp ℂ ((t : ℂ) • A)
@@ -475,13 +476,28 @@ theorem contract_projection_algebra :
     evenProjection+oddProjection = 1 ∧
     evenProjection-oddProjection = S0 := by
   refine ⟨?_,?_,?_,?_,?_,?_⟩
-  all_goals
-    ext x k
-    simp only [ContinuousLinearMap.mul_apply,ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.sub_apply,ContinuousLinearMap.one_apply,
-      ContinuousLinearMap.zero_apply,Pi.add_apply,Pi.sub_apply,Pi.zero_apply,
-      contract_even_apply,contract_odd_apply,S0_apply,paritySign]
-    split <;> simp
+  · ext x k
+    simp only [ContinuousLinearMap.mul_apply,contract_even_apply]
+    by_cases h : k % 2 = 0 <;> simp [h]
+  · ext x k
+    simp only [ContinuousLinearMap.mul_apply,contract_odd_apply]
+    by_cases h : k % 2 = 0 <;> simp [h]
+  · ext x k
+    simp only [ContinuousLinearMap.mul_apply,ContinuousLinearMap.zero_apply,
+      Pi.zero_apply,contract_even_apply,contract_odd_apply]
+    by_cases h : k % 2 = 0 <;> simp [h]
+  · ext x k
+    simp only [ContinuousLinearMap.mul_apply,ContinuousLinearMap.zero_apply,
+      Pi.zero_apply,contract_even_apply,contract_odd_apply]
+    by_cases h : k % 2 = 0 <;> simp [h]
+  · ext x k
+    change evenProjection x k + oddProjection x k = x k
+    rw [contract_even_apply,contract_odd_apply]
+    by_cases h : k % 2 = 0 <;> simp [h]
+  · ext x k
+    change evenProjection x k - oddProjection x k = S0 x k
+    rw [contract_even_apply,contract_odd_apply,S0_apply]
+    by_cases h : k % 2 = 0 <;> simp [h,paritySign]
 
 /-- The two masks are self-adjoint on the original space. -/
 theorem contract_even_selfAdjoint : IsSelfAdjoint evenProjection := by
@@ -506,7 +522,8 @@ theorem contract_J_switch (u : Bonds) :
       parity_anticomm,sub_neg_eq_add]
   · unfold evenProjection oddProjection
     rw [mul_smul_comm,smul_mul_assoc,mul_sub,add_mul,one_mul,mul_one,
-      parity_anticomm,add_neg_eq_sub]
+      parity_anticomm]
+    simp only [sub_eq_add_neg]
 
 /-- Off-diagonal block and its adjoint reconstruct the full generator. -/
 theorem contract_block_reconstruction (u : Bonds) :
@@ -521,6 +538,38 @@ theorem contract_block_reconstruction (u : Bonds) :
   have hb' : evenProjection*(J u*oddProjection) = J u*oddProjection := by
     rw [h2,← mul_assoc,he]
   rw [hb,hb',← mul_add,hs,mul_one]
+
+/-- The zero-extended off-diagonal block has exactly the required
+initial and final parity supports, before constructing its polar factor. -/
+theorem contract_block_support (u : Bonds) :
+    oddProjection * block u = block u ∧
+    block u * evenProjection = block u ∧
+    evenProjection * block u = 0 ∧
+    block u * oddProjection = 0 := by
+  obtain ⟨he,ho,heo,hoe,_,_⟩ := contract_projection_algebra
+  unfold block
+  refine ⟨?_,?_,?_,?_⟩
+  · rw [← mul_assoc,← mul_assoc,ho]
+  · rw [mul_assoc,he]
+  · rw [← mul_assoc,← mul_assoc,heo,zero_mul,zero_mul]
+  · rw [mul_assoc,heo,mul_zero]
+
+/-- Nilpotence and the positive diagonal block identity on the actual
+bilateral space, needed for the polar and angular constructions. -/
+theorem contract_block_square (u : Bonds) : block u * block u = 0 := by
+  obtain ⟨ho,_,he,_⟩ := contract_block_support u
+  calc
+    block u * block u = block u * (oddProjection * block u) := by rw [ho]
+    _ = 0 := by rw [← mul_assoc,(contract_block_support u).2.2.2,zero_mul]
+
+theorem contract_generator_square (u : Bonds) :
+    J u * J u = block u * star (block u) + star (block u) * block u := by
+  have hb := contract_block_square u
+  have hs : star (block u) * star (block u) = 0 := by
+    simpa only [star_mul,star_zero] using congrArg star hb
+  rw [contract_block_reconstruction u]
+  rw [add_mul,mul_add,mul_add,hb,hs,zero_add,add_zero]
+
 
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
@@ -561,3 +610,7 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_odd_selfAdjoint
 #print axioms UniformLanczos.KreinExactContract.contract_J_switch
 #print axioms UniformLanczos.KreinExactContract.contract_block_reconstruction
+
+#print axioms UniformLanczos.KreinExactContract.contract_block_support
+#print axioms UniformLanczos.KreinExactContract.contract_block_square
+#print axioms UniformLanczos.KreinExactContract.contract_generator_square
