@@ -571,6 +571,79 @@ theorem contract_generator_square (u : Bonds) :
   rw [add_mul,mul_add,mul_add,hb,hs,zero_add,add_zero]
 
 
+/-- Restrict the actual bilateral generator to the even sector. -/
+theorem contract_J_even (u : Bonds) : J u * evenProjection = block u := by
+  have he := (contract_projection_algebra).1
+  unfold block
+  rw [← (contract_J_switch u).1,mul_assoc,he]
+
+theorem contract_J_block (u : Bonds) :
+    J u * block u = star (block u) * block u := by
+  rw [contract_block_reconstruction u,add_mul,contract_block_square,zero_add]
+
+theorem contract_J2_even (u : Bonds) :
+    J u * J u * evenProjection = star (block u) * block u := by
+  rw [mul_assoc,contract_J_even,contract_J_block]
+
+theorem contract_block_modulus_support (u : Bonds) :
+    star (block u) * block u * evenProjection = star (block u) * block u ∧
+    evenProjection * (star (block u) * block u) = star (block u) * block u := by
+  have hb := (contract_block_support u).2.1
+  have hs : evenProjection * star (block u) = star (block u) := by
+    simpa only [star_mul,contract_even_selfAdjoint.star_eq] using congrArg star hb
+  exact ⟨by rw [mul_assoc,hb],by rw [← mul_assoc,hs]⟩
+
+/-- The even eigenspace is precisely the range of the even projection. -/
+theorem contract_even_fixed (x : H) :
+    S0 x = x ↔ evenProjection x = x := by
+  constructor
+  · intro h
+    ext k
+    have hk := congrArg (fun v : H => v k) h
+    rw [S0_apply] at hk
+    rw [contract_even_apply]
+    by_cases hp : k % 2 = 0
+    · simp [hp]
+    · simp [paritySign,hp] at hk
+      simp [hp]
+      linear_combination (1/2:ℂ) * hk
+  · intro h
+    ext k
+    have hk := congrArg (fun v : H => v k) h
+    rw [contract_even_apply] at hk
+    rw [S0_apply]
+    by_cases hp : k % 2 = 0
+    · simp [paritySign,hp]
+    · have hz : x k = 0 := by simpa [hp] using hk.symm
+      simp [paritySign,hp,hz]
+
+/-- Exact even-power coefficients of the exponential on the even sector,
+including the identity term at n=0. -/
+theorem contract_even_power (u : Bonds) (n : ℕ) :
+    (J u)^(2*n) * evenProjection =
+      (star (block u) * block u)^n * evenProjection := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      have h := (contract_block_modulus_support u).2
+      calc
+        _ = (J u)^(2*n) * (J u * J u * evenProjection) := by
+          rw [show 2*(n+1)=2*n+2 by omega,pow_add,pow_two]
+          simp only [mul_assoc]
+        _ = (J u)^(2*n) * (evenProjection * (star (block u) * block u)) := by
+          rw [contract_J2_even,h]
+        _ = (star (block u) * block u)^n * evenProjection *
+              (star (block u) * block u) := by rw [← mul_assoc,ih]
+        _ = _ := by
+          rw [mul_assoc,h,pow_succ,mul_assoc,(contract_block_modulus_support u).1]
+
+/-- Matching odd-power coefficients of the exponential. -/
+theorem contract_odd_power (u : Bonds) (n : ℕ) :
+    (J u)^(2*n+1) * evenProjection =
+      J u * ((star (block u) * block u)^n * evenProjection) := by
+  rw [show 2*n+1 = 1+2*n by omega,pow_add,pow_one,mul_assoc,contract_even_power]
+
+
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
 #print axioms UniformLanczos.KreinExactContract.actual_parity_conjugation
@@ -614,3 +687,11 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_block_support
 #print axioms UniformLanczos.KreinExactContract.contract_block_square
 #print axioms UniformLanczos.KreinExactContract.contract_generator_square
+
+#print axioms UniformLanczos.KreinExactContract.contract_J_even
+#print axioms UniformLanczos.KreinExactContract.contract_J_block
+#print axioms UniformLanczos.KreinExactContract.contract_J2_even
+#print axioms UniformLanczos.KreinExactContract.contract_block_modulus_support
+#print axioms UniformLanczos.KreinExactContract.contract_even_fixed
+#print axioms UniformLanczos.KreinExactContract.contract_even_power
+#print axioms UniformLanczos.KreinExactContract.contract_odd_power
