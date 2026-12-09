@@ -2372,6 +2372,182 @@ theorem walks_shift_cauchy (b : Profiles) (f : ℕ → ℂ → ℂ)
   · intro θ hθ
     exact walks_scalar_cauchy_two b f γ hp a ha k hk θ
 
+/-- The actual normalized contour functional for an arbitrary pole
+order. The exponent n+1 is used so that n is the derivative order. -/
+def walksPole (g : ℂ → ℂ) (γ : ℝ → ℂ) (w : ℂ) (n : ℕ) : ℂ :=
+  contourNorm * ∫ t in (0:ℝ)..1,
+    g (γ t)*((γ t-w)⁻¹)^(n+1)*deriv γ t
+
+theorem walks_pole_integrable (U : Set ℂ) (g : ℂ → ℂ)
+    (hg : ContinuousOn g U) (γ : ℝ → ℂ) (hγ : ContDiff ℝ 1 γ)
+    (w : ℂ) (hpath : MapsTo γ (Set.Icc (0:ℝ) 1) U)
+    (hn : ∀ t ∈ Set.Icc (0:ℝ) 1, γ t ≠ w) (n : ℕ) :
+    IntervalIntegrable (fun t => g (γ t)*((γ t-w)⁻¹)^n*deriv γ t)
+      volume 0 1 := by
+  apply ContinuousOn.intervalIntegrable
+  rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+  have hi : ContinuousOn (fun t => (γ t-w)⁻¹) (Set.Icc (0:ℝ) 1) :=
+    (hγ.continuous.continuousOn.sub continuousOn_const).inv₀
+      (fun t ht => sub_ne_zero.mpr (hn t ht))
+  exact ((hg.comp hγ.continuous.continuousOn hpath).mul (hi.pow n)).mul
+    (hγ.continuous_deriv (by norm_num)).continuousOn
+
+/-- Reuse the certified convex primitive and the prescribed winding
+number for a general holomorphic numerator, including its derivatives. -/
+theorem walks_pole_zero (U : Set ℂ) (hU : IsOpen U) (hconv : Convex ℝ U)
+    (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (γ : ℝ → ℂ) (hγ : ContDiff ℝ 1 γ) (w : ℂ) (hw : w ∈ U)
+    (hclose : γ 0 = γ 1) (hpath : MapsTo γ (Set.Icc (0:ℝ) 1) U)
+    (hn : ∀ t ∈ Set.Icc (0:ℝ) 1, γ t ≠ w)
+    (hindex : contourNorm * (∫ t in (0:ℝ)..1, (γ t-w)⁻¹*deriv γ t) = 1) :
+    walksPole g γ w 0 = g w := by
+  have hr : DifferentiableOn ℂ (dslope g w) U :=
+    (Complex.differentiableOn_dslope (hU.mem_nhds hw)).mpr hg
+  have hi : IntervalIntegrable (fun t => dslope g w (γ t)*deriv γ t)
+      volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    exact (hr.continuousOn.comp hγ.continuous.continuousOn hpath).mul
+      (hγ.continuous_deriv (by norm_num)).continuousOn
+  have hj : IntervalIntegrable (fun t => g w*((γ t-w)⁻¹*deriv γ t))
+      volume 0 1 := by
+    apply ContinuousOn.intervalIntegrable
+    rw [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)]
+    exact continuousOn_const.mul
+      (((hγ.continuous.continuousOn.sub continuousOn_const).inv₀
+        (fun t ht => sub_ne_zero.mpr (hn t ht))).mul
+        (hγ.continuous_deriv (by norm_num)).continuousOn)
+  have he : (∫ t in (0:ℝ)..1, g (γ t)*(γ t-w)⁻¹*deriv γ t) =
+      ∫ t in (0:ℝ)..1, g w*((γ t-w)⁻¹*deriv γ t) +
+        dslope g w (γ t)*deriv γ t := by
+    apply intervalIntegral.integral_congr
+    intro t ht
+    have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+    change g (γ t)*(γ t-w)⁻¹*deriv γ t =
+      g w*((γ t-w)⁻¹*deriv γ t)+dslope g w (γ t)*deriv γ t
+    rw [dslope_of_ne g (hn t ht')]
+    simp only [slope,vsub_eq_sub,smul_eq_mul,div_eq_mul_inv]
+    ring
+  have hz := walks_closed_regular_integral U hU hconv _ hr γ hγ hclose hpath
+  unfold walksPole
+  simp only [zero_add,pow_one]
+  rw [he,intervalIntegral.integral_add hj hi,intervalIntegral.integral_const_mul,
+    hz,add_zero,mul_left_comm contourNorm (g w),hindex,mul_one]
+
+/-- Integration by parts along the prescribed closed contour lowers
+the pole order while differentiating the actual holomorphic weight.
+No circular-contour or star-shaped Taylor disk restriction is added. -/
+theorem walks_pole_step (U : Set ℂ) (hU : IsOpen U)
+    (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (γ : ℝ → ℂ) (hγ : ContDiff ℝ 1 γ) (w : ℂ)
+    (hclose : γ 0 = γ 1) (hpath : MapsTo γ (Set.Icc (0:ℝ) 1) U)
+    (hn : ∀ t ∈ Set.Icc (0:ℝ) 1, γ t ≠ w) (n : ℕ) :
+    ((n+1:ℕ):ℂ)*walksPole g γ w (n+1) =
+      walksPole (deriv g) γ w n := by
+  let F : ℝ → ℂ := fun t => g (γ t)*((γ t-w)⁻¹)^(n+1)
+  let P : ℝ → ℂ := fun t => deriv g (γ t)*((γ t-w)⁻¹)^(n+1)*deriv γ t
+  let Q : ℝ → ℂ := fun t => g (γ t)*((γ t-w)⁻¹)^(n+2)*deriv γ t
+  let c : ℂ := ((n+1:ℕ):ℂ)
+  have hd (t : ℝ) (ht : t ∈ uIcc (0:ℝ) 1) :
+      HasDerivAt F (P t-c*Q t) t := by
+    have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+    have hγ' := ((hγ.differentiable (by norm_num)) t).hasDerivAt
+    have hg' := ((hg.differentiableAt (hU.mem_nhds (hpath ht'))).hasDerivAt).scomp t hγ'
+    have hg'' : HasDerivAt (fun u : ℝ => g (γ u))
+        (deriv g (γ t)*deriv γ t) t := by
+      simpa only [Function.comp_def,smul_eq_mul,mul_comm] using hg'
+    have hi : HasDerivAt (fun u : ℂ => u⁻¹)
+        (-((γ t-w)^2)⁻¹) (γ t-w) :=
+      hasDerivAt_inv (sub_ne_zero.mpr (hn t ht'))
+    have hi' : HasDerivAt (fun u : ℝ => (γ u-w)⁻¹)
+        (-((γ t-w)⁻¹)^2*deriv γ t) t := by
+      simpa only [Function.comp_def,smul_eq_mul,mul_comm,inv_pow] using
+        hi.scomp t (hγ'.sub_const w)
+    have hp := hi'.fun_pow (n+1)
+    have hprod := hg''.mul hp
+    convert hprod using 1
+    dsimp only [P,Q,c]
+    simp only [Nat.add_sub_cancel]
+    simp only [show n+2=n+1+1 by omega,pow_succ]
+    ring
+  have hiP : IntervalIntegrable P volume 0 1 :=
+    walks_pole_integrable U (deriv g) (hg.deriv hU).continuousOn γ hγ w hpath hn (n+1)
+  have hiQ : IntervalIntegrable Q volume 0 1 :=
+    walks_pole_integrable U g hg.continuousOn γ hγ w hpath hn (n+2)
+  have hzero : (∫ t in (0:ℝ)..1, P t-c*Q t)=0 := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hiP.sub (hiQ.const_mul c))]
+    simp only [F,hclose,sub_self]
+  rw [intervalIntegral.integral_sub hiP (hiQ.const_mul c),
+    intervalIntegral.integral_const_mul,sub_eq_zero] at hzero
+  unfold walksPole
+  change c*(contourNorm*(∫ t in (0:ℝ)..1, Q t)) =
+    contourNorm*(∫ t in (0:ℝ)..1, P t)
+  rw [hzero]
+  ring
+
+/-- Apply the lower-pole identity successively, with all derivative
+orders justified on the same actual holomorphic neighborhood. -/
+theorem walks_pole_all (U : Set ℂ) (hU : IsOpen U) (hconv : Convex ℝ U)
+    (γ : ℝ → ℂ) (hγ : ContDiff ℝ 1 γ) (w : ℂ) (hw : w ∈ U)
+    (hclose : γ 0 = γ 1) (hpath : MapsTo γ (Set.Icc (0:ℝ) 1) U)
+    (hn : ∀ t ∈ Set.Icc (0:ℝ) 1, γ t ≠ w)
+    (hindex : contourNorm * (∫ t in (0:ℝ)..1, (γ t-w)⁻¹*deriv γ t) = 1)
+    (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U) (n : ℕ) :
+    walksPole g γ w n = iteratedDeriv n g w/(n.factorial:ℂ) := by
+  induction n generalizing g with
+  | zero =>
+    rw [walks_pole_zero U hU hconv g hg γ hγ w hw hclose hpath hn hindex]
+    simp
+  | succ n ih =>
+    have he := walks_pole_step U hU g hg γ hγ w hclose hpath hn n
+    rw [ih (deriv g) (hg.deriv hU)] at he
+    rw [iteratedDeriv_succ',Nat.factorial_succ,Nat.cast_mul]
+    have hN : ((n+1:ℕ):ℂ) ≠ 0 := by exact_mod_cast (Nat.succ_ne_zero n)
+    have hF : (n.factorial:ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_ne_zero n)
+    apply (eq_div_iff (mul_ne_zero hN hF)).2
+    calc
+      walksPole g γ w (n+1)*(((n+1:ℕ):ℂ)*(n.factorial:ℂ)) =
+          (((n+1:ℕ):ℂ)*walksPole g γ w (n+1))*(n.factorial:ℂ) := by ring
+      _ = iteratedDeriv n (deriv g) w := by rw [he,div_mul_cancel₀ _ hF]
+
+/-- The certified Cauchy adapter for every higher pole of the
+actual angular representation. -/
+theorem walks_scalar_cauchy_all (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) (k : ℕ) (hk : k < 3) (θ : ℝ) (n : ℕ) :
+    scalarCauchy (f k) (γ a) (b 0 a) θ (n+1) =
+      iteratedDeriv n (f k) (symbol (b 0 a) θ)/(n.factorial:ℂ) := by
+  obtain ⟨hy,hy'⟩ := walks_symbol_band b f γ hp a θ ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  let y := 2*b 0 a*Real.cos θ
+  let w : ℂ := (y:ℂ)
+  have hw : w ∈ U := hband y hy
+  have hmap : MapsTo (γ a) (Set.Icc (0:ℝ) 1) U :=
+    fun t ht => (hpath t ht).1
+  have hn : ∀ t ∈ Set.Icc (0:ℝ) 1, γ a t ≠ w :=
+    fun t ht => (hpath t ht).2 y hy
+  have he := walks_pole_all U hU hconv (γ a) hcd w hw hclose hmap hn
+    (hindex y hy).2 (f k) (hf k hk).differentiableOn n
+  simpa only [walksPole,scalarCauchy,symbol,div_eq_mul_inv,inv_pow,w,y] using he
+
+/-- Exchange the actual contour and angular integrations for any
+higher pole. The integrable majorant is already certified, and the
+numerator is the actual canonical holomorphic extension. -/
+theorem walks_multiplier_cauchy_all (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) (k : ℕ) (hk : k < 3) (n : ℕ) (w : ℝ → ℂ)
+    (hw : Continuous w) :
+    contourApply (f k) (γ a) (multiplierEntry (b 0 a) (n+1) w) =
+      fourierNorm * ∫ θ in (-Real.pi)..Real.pi,
+        w θ*(iteratedDeriv n (f k) (symbol (b 0 a) θ)/(n.factorial:ℂ)) := by
+  apply literal_cauchy_evaluation
+  · exact walks_cauchy_product_integrable b f γ hp a ha k hk (n+1) w hw
+  · intro θ hθ
+    exact walks_scalar_cauchy_all b f γ hp a ha k hk θ n
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -2485,3 +2661,10 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_zero_actual
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_one_actual
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_two_actual
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_pole_integrable
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_pole_zero
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_pole_step
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_pole_all
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_scalar_cauchy_all
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_multiplier_cauchy_all
