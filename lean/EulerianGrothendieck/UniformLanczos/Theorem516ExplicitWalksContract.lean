@@ -1805,8 +1805,8 @@ theorem walks_circle_interval (g : C(TCircle,ℂ)) (m : ℤ) :
       ∫ θ in (-Real.pi)..Real.pi, fourier m (θ:TCircle)*g (θ:TCircle) := by
   rw [walks_circle_coefficient,fourierCoeff_eq_intervalIntegral _ _ (-Real.pi)]
   rw [show -Real.pi+2*Real.pi=Real.pi by ring]
-  simp only [neg_neg,smul_eq_mul,Complex.real_smul,Complex.ofReal_div,
-    Complex.ofReal_one,one_div,fourierNorm]
+  simp only [neg_neg,smul_eq_mul,Complex.real_smul,one_div,fourierNorm,
+    Complex.ofReal_inv]
 
 /-- Application of the ordinary derivative of the Fourier character
 at the literal period 2π. -/
@@ -2021,7 +2021,9 @@ theorem walks_circle_insertion (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
       (frozen_domain_avoids_symbol x hx z hz)
       (frozen_domain_resolvent x hx hx2 z hz) i m).symm
   have he := congrArg (fun v : H => v i) (walks_circle_resolvent x hx hx2 z hz u)
-  change R (walksCircleVector u) i = _ at he
+  change R (walksCircleVector u) i =
+    walksCircleVector (walksCircleDivide x z
+      (frozen_domain_avoids_symbol x hx z hz) u) i at he
   rw [← he,absolute_kernel_apply]
   apply tsum_congr
   intro m
@@ -2087,16 +2089,16 @@ theorem walks_angular_deriv_correct (x : ℝ) (z : ℂ)
       rw [he] at h
       exact h
     have hn : D θ ≠ 0 := circle_den_ne x z hz (θ:TCircle)
-    have hi : HasDerivAt (fun u : ℂ => u⁻¹) (-(D θ)^2⁻¹) (D θ) :=
+    have hi : HasDerivAt (fun u : ℂ => u⁻¹) (-((D θ)^2)⁻¹) (D θ) :=
       hasDerivAt_inv hn
     have h := hi.scomp θ hd
     change HasDerivAt (fun t : ℝ => (D t)⁻¹)
-      ((-(D θ)^2⁻¹)*d) θ at h
-    have he : (-(D θ)^2⁻¹)*d =
+      ((-((D θ)^2)⁻¹)*d) θ at h
+    have he : (-((D θ)^2)⁻¹)*d =
         walksEval x z hz (walksAngularDeriv x .inverseDen) (θ:TCircle) := by
       simp only [walksAngularDeriv,walksEval,ContinuousMap.mul_apply,
         ContinuousMap.add_apply,ContinuousMap.const_apply]
-      change (-(D θ)^2⁻¹)*d =
+      change (-((D θ)^2)⁻¹)*d =
         ((x:ℂ)*Complex.I*(fourier 1 (θ:TCircle)+
           (-1)*fourier (-1) (θ:TCircle))) *
           ((1/D θ)*(1/D θ))
@@ -2260,44 +2262,77 @@ theorem walks_angular_one_actual (b : Profiles) (a : ℝ)
 /-- Exact assembly of the second-order *kernel* on the actual
 infinite lattice. This is a rational angular formula, not an
 identity restricted to polynomial test functions. -/
+set_option maxHeartbeats 20000000 in
 theorem walks_angular_two_actual (b : Profiles) (a : ℝ)
     (h0 : 0 ≤ b 0 a) (h1 : b 0 a ≤ 1/2)
     (z : ℂ) (hz : z ∈ frozenDomain (b 0 a)) (i j : ℤ) :
     resolventJet b a z 2 i j =
       walksCircleVector (walksEval (b 0 a) z
         (frozen_domain_avoids_symbol (b 0 a) h0 z hz) (walksAngularTwo b a j)) i := by
+  let x := b 0 a
   let hs := frozen_domain_avoids_symbol (b 0 a) h0 z hz
-  have he := walks_angular_insertion (b 0 a) (b 1 a) (deriv (b 0) a) 0
-    h0 h1 z hz (walksAngularOne b a j) i
-  have hf := walks_angular_insertion (b 0 a) (b 2 a) (deriv (b 1) a)
-    (iteratedDeriv 2 (b 0) a/2) h0 h1 z hz (walksAngularZero j) i
-  have hj (m : ℤ) : bondJet b a 2 m =
-      b 2 a + deriv (b 1) a*(m:ℝ) +
-        (iteratedDeriv 2 (b 0) a/2)*(m:ℝ)^2 := by
-    rw [UniformLanczos.Theorem516ActualPairProducts20261206.actual_bond_jet_two]
+  let G0 := walksEval x z hs (walksAngularZero j)
+  let G1 := walksEval x z hs (walksAngularOne b a j)
+  let c := b 1 a
+  let p := deriv (b 0) a
+  let k := b 2 a
+  let q := deriv (b 1) a
+  let v := iteratedDeriv 2 (b 0) a/2
+  let V1 : ℤ → ℝ := fun m => c+p*(m:ℝ)+0*(m:ℝ)^2
+  let V2 : ℤ → ℝ := fun m => k+q*(m:ℝ)+v*(m:ℝ)^2
+  let E1 : WalksAngularExpr := .times .inverseDen
+    (walksAngularBond x c p 0 (walksAngularOne b a j))
+  let E2 : WalksAngularExpr := .times .inverseDen
+    (walksAngularBond x k q v (walksAngularZero j))
+  have hG0 (m : ℤ) : frozenKernel x z m j =
+      walksCircleVector G0 m := by
+    have hh := walks_angular_zero_actual b a h0 z hz m j
+    simpa only [resolvent_zero] using hh
+  have hG1 (m : ℤ) : resolventJet b a z 1 m j =
+      walksCircleVector G1 m :=
+    walks_angular_one_actual b a h0 h1 z hz m j
+  have hB1 (m : ℤ) : bondJet b a 1 m = V1 m := by
+    rw [UniformLanczos.Theorem516ActualPairProducts20261206.actual_bond_jet_one]
+    dsimp only [V1,c,p]
     ring
-  rw [walks_second_jet_expansion]
-  change _ = walksCircleVector
-    (walksEval (b 0 a) z hs (.times .inverseDen (walksAngularBond (b 0 a)
-      (b 1 a) (deriv (b 0) a) 0 (walksAngularOne b a j))) +
-     walksEval (b 0 a) z hs (.times .inverseDen (walksAngularBond (b 0 a)
-      (b 2 a) (deriv (b 1) a) (iteratedDeriv 2 (b 0) a/2) (walksAngularZero j)))) i
-  rw [walks_circle_add]
+  have hB2 (m : ℤ) : bondJet b a 2 m = V2 m := by
+    rw [UniformLanczos.Theorem516ActualPairProducts20261206.actual_bond_jet_two]
+    dsimp only [V2,k,q,v]
+    ring
   have hstep1 : resolventStep b a z 1 (resolventJet b a z 1) i j =
-      walksCircleVector (walksEval (b 0 a) z hs (.times .inverseDen
-        (walksAngularBond (b 0 a) (b 1 a) (deriv (b 0) a) 0 (walksAngularOne b a j)))) i := by
-    unfold resolventStep
-    simp_rw [walks_angular_one_actual b a h0 h1 z hz,
-      UniformLanczos.Theorem516ActualPairProducts20261206.actual_bond_jet_one]
-    simpa only [zero_mul,add_zero,mul_comm] using he
-  have hstep2 : resolventStep b a z 2 (frozenKernel (b 0 a) z) i j =
-      walksCircleVector (walksEval (b 0 a) z hs (.times .inverseDen
-        (walksAngularBond (b 0 a) (b 2 a) (deriv (b 1) a)
-          (iteratedDeriv 2 (b 0) a/2) (walksAngularZero j)))) i := by
-    unfold resolventStep
-    simp_rw [← resolvent_zero b a z,walks_angular_zero_actual b a h0 z hz,hj]
-    exact hf
-  rw [hstep1,hstep2]
+      walksCircleVector (walksEval x z hs E1) i := by
+    calc
+      _ = ∑' m : ℤ, frozenKernel x z i m *
+          ((V1 m:ℂ)*walksCircleVector G1 (m-1) +
+           (V1 (m+1):ℂ)*walksCircleVector G1 (m+1)) := by
+        unfold resolventStep
+        apply tsum_congr
+        intro m
+        rw [hB1 m,hB1 (m+1),hG1 (m-1),hG1 (m+1)]
+      _ = _ := walks_angular_insertion x c p 0 h0 h1 z hz
+        (walksAngularOne b a j) i
+  have hstep2 : resolventStep b a z 2 (frozenKernel x z) i j =
+      walksCircleVector (walksEval x z hs E2) i := by
+    calc
+      _ = ∑' m : ℤ, frozenKernel x z i m *
+          ((V2 m:ℂ)*walksCircleVector G0 (m-1) +
+           (V2 (m+1):ℂ)*walksCircleVector G0 (m+1)) := by
+        unfold resolventStep
+        apply tsum_congr
+        intro m
+        rw [hB2 m,hB2 (m+1),hG0 (m-1),hG0 (m+1)]
+      _ = _ := walks_angular_insertion x k q v h0 h1 z hz
+        (walksAngularZero j) i
+  calc
+    _ = resolventStep b a z 1 (resolventJet b a z 1) i j +
+        resolventStep b a z 2 (frozenKernel x z) i j :=
+      walks_second_jet_expansion b a z i j
+    _ = walksCircleVector (walksEval x z hs E1) i +
+        walksCircleVector (walksEval x z hs E2) i :=
+      congrArg₂ (fun u w : ℂ => u+w) hstep1 hstep2
+    _ = walksCircleVector (walksEval x z hs E1 + walksEval x z hs E2) i :=
+      (walks_circle_add (walksEval x z hs E1) (walksEval x z hs E2) i).symm
+    _ = _ := rfl
 
 end ActualCircleTransport
 
