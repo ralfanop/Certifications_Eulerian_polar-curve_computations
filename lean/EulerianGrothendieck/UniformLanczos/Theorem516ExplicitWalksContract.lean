@@ -2091,9 +2091,9 @@ theorem walks_angular_deriv_correct (x : ℝ) (z : ℂ)
     have hn : D θ ≠ 0 := circle_den_ne x z hz (θ:TCircle)
     have hi : HasDerivAt (fun u : ℂ => u⁻¹) (-((D θ)^2)⁻¹) (D θ) :=
       hasDerivAt_inv hn
-    have h := hi.scomp θ hd
-    change HasDerivAt (fun t : ℝ => (D t)⁻¹)
-      ((-((D θ)^2)⁻¹)*d) θ at h
+    have h : HasDerivAt (fun t : ℝ => (D t)⁻¹)
+        ((-((D θ)^2)⁻¹)*d) θ := by
+      simpa only [Function.comp_def,smul_eq_mul,mul_comm] using hi.scomp θ hd
     have he : (-((D θ)^2)⁻¹)*d =
         walksEval x z hz (walksAngularDeriv x .inverseDen) (θ:TCircle) := by
       simp only [walksAngularDeriv,walksEval,ContinuousMap.mul_apply,
@@ -2259,10 +2259,10 @@ theorem walks_angular_one_actual (b : Profiles) (a : ℝ)
     h0 h1 z hz (walksAngularZero j) i
   simpa [walksAngularOne,zero_mul,add_zero,mul_comm] using he
 
+set_option maxHeartbeats 20000000 in
 /-- Exact assembly of the second-order *kernel* on the actual
 infinite lattice. This is a rational angular formula, not an
 identity restricted to polynomial test functions. -/
-set_option maxHeartbeats 20000000 in
 theorem walks_angular_two_actual (b : Profiles) (a : ℝ)
     (h0 : 0 ≤ b 0 a) (h1 : b 0 a ≤ 1/2)
     (z : ℂ) (hz : z ∈ frozenDomain (b 0 a)) (i j : ℤ) :
