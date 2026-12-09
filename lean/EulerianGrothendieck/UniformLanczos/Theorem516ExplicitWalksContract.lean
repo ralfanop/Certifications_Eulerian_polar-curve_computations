@@ -961,10 +961,23 @@ theorem walks_second_contour_reduction (b : Profiles) (f : ℕ → ℂ → ℂ)
     simp only [resolvent_zero,hbase] at h
     exact ((hF 2 (by omega)).mul h).mul hd
   unfold contourG contourApply contourNorm
-  dsimp only
-  rw [← mul_add, ← mul_add, ← intervalIntegral.integral_add (hi0.add hi1) hi2,
-    ← intervalIntegral.integral_add hi0 hi1]
+  rw [← mul_add, ← mul_add]
   congr 1
+  let F0 : ℝ → ℂ := fun t => f 0 (γ a t)*
+    resolventJet (withoutTop b 2) a (γ a t) 2 0 (-1)*deriv (γ a) t
+  let F1 : ℝ → ℂ := fun t => f 1 (γ a t)*
+    resolventJet b a (γ a t) 1 0 (-1)*deriv (γ a) t
+  let F2 : ℝ → ℂ := fun t => f 2 (γ a t)*
+    frozenKernel (b 0 a) (γ a t) 0 (-1)*deriv (γ a) t
+  change _ = ((∫ t in (0:ℝ)..1, F0 t) + ∫ t in (0:ℝ)..1, F1 t) +
+    ∫ t in (0:ℝ)..1, F2 t
+  have h01 : (∫ t in (0:ℝ)..1, F0 t + F1 t) =
+      (∫ t in (0:ℝ)..1, F0 t) + ∫ t in (0:ℝ)..1, F1 t :=
+    intervalIntegral.integral_add hi0 hi1
+  have h012 : (∫ t in (0:ℝ)..1, (F0 t + F1 t) + F2 t) =
+      (∫ t in (0:ℝ)..1, F0 t + F1 t) + ∫ t in (0:ℝ)..1, F2 t :=
+    intervalIntegral.integral_add (hi0.add hi1) hi2
+  rw [← h01, ← h012]
   apply intervalIntegral.integral_congr
   intro t ht
   change (∑ k ∈ Finset.range (2+1), f k (γ a t)*
@@ -1038,8 +1051,8 @@ theorem walks_second_single_insertion (b : Profiles) (a : ℝ)
     rw [UniformLanczos.Theorem516ActualPairProducts20261206.actual_bond_jet_two]
     simp [withoutTop,p,v] <;> ring
   calc
-    _ = ∑' m : ℤ, (p:ℂ)*(walksSpatialTerm x z 0 m + walksSpatialTerm x z 1 m) +
-        (v:ℂ)*(walksSquareTerm x z 0 m + walksSquareTerm x z 1 m) := by
+    _ = ∑' m : ℤ, ((p:ℂ)*(walksSpatialTerm x z 0 m + walksSpatialTerm x z 1 m) +
+        (v:ℂ)*(walksSquareTerm x z 0 m + walksSquareTerm x z 1 m)) := by
       unfold resolventStep
       apply tsum_congr
       intro m
@@ -1079,13 +1092,13 @@ theorem walks_closed_pole_two (γ : ℝ → ℂ) (hγ : ContDiff ℝ 1 γ)
         (((γ t-w)^2)⁻¹*deriv γ t) t := by
     have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
       simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
-    have h := (((hγ.differentiable (by norm_num)) t).hasDerivAt.sub_const w).fun_inv
-      (sub_ne_zero.mpr (hn t ht'))
-    have he : -(-deriv γ t/(γ t-w)^2) = ((γ t-w)^2)⁻¹*deriv γ t := by
-      rw [neg_div,neg_neg,div_eq_mul_inv,mul_comm]
-    have h' := h.neg
-    rw [he] at h'
-    exact h'
+    have hsub : HasDerivAt (fun u : ℝ => γ u-w) (deriv γ t) t :=
+      ((hγ.differentiable (by norm_num)) t).hasDerivAt.sub_const w
+    have hInv : HasDerivAt (fun u : ℂ => u⁻¹)
+        (-((γ t-w)^2)⁻¹) (γ t-w) :=
+      hasDerivAt_inv (sub_ne_zero.mpr (hn t ht'))
+    have h := (hInv.scomp t hsub).neg
+    simpa only [Function.comp_def,smul_eq_mul,mul_neg,neg_neg,mul_comm] using h
   have hi : IntervalIntegrable (fun t => ((γ t-w)^2)⁻¹*deriv γ t)
       volume 0 1 := by
     apply ContinuousOn.intervalIntegrable
@@ -1157,8 +1170,7 @@ theorem walks_scalar_cauchy_two (b : Profiles) (f : ℕ → ℂ → ℂ)
     dsimp only [r]
     rw [dslope_of_ne g hne]
     dsimp only [g]
-    rw [dslope_of_ne (f k) hne]
-    simp only [slope,vsub_eq_sub,smul_eq_mul]
+    simp only [slope,vsub_eq_sub,smul_eq_mul,dslope_of_ne (f k) hne]
     field_simp [sub_ne_zero.mpr hne]
     <;> ring
   unfold scalarCauchy
@@ -1253,7 +1265,10 @@ theorem walks_double_weight_summable (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
          ((1+d (v.2+h-1) (-1))*Real.exp (-c*d (v.2+h-1) (-1)))) := by ring
     _ ≤ 2*A^3*((C c 1*F v.1)*(C c 1*G v.2)) := by
       apply mul_le_mul_of_nonneg_left _ (by positivity)
-      apply mul_le_mul _ _ (by positivity) (by positivity)
+      apply mul_le_mul _ _ (by
+        have hd := d_nonneg (v.2+h-1) (-1)
+        exact mul_nonneg (by linarith) (Real.exp_nonneg _)) (by
+        exact mul_nonneg hC (by dsimp [F]; positivity))
       · simpa only [F,pow_one] using
           weighted_exp_bound c _ hc (d_nonneg 0 (v.1-e)) 1
       · simpa only [G,pow_one] using
@@ -1322,6 +1337,121 @@ theorem walks_double_mixed_pair_zero (x : ℝ) (z : ℂ) (e h : ℤ) :
   rw [tsum_neg] at he
   rw [← he,add_neg_cancel]
 
+/-- The ordinary derivative of a monomial with its literal
+Fourier moment as a constant coefficient. -/
+theorem walks_deriv_monomial (n : ℕ) (c : ℝ) :
+    deriv (fun x : ℝ => c*x^n) =
+      fun x => c*(n:ℝ)*x^(n-1) := by
+  funext x
+  have h := (((hasDerivAt_id x).fun_pow n).const_mul c).deriv
+  simpa only [id_eq, mul_one, mul_assoc] using h
+
+/-- The Euler derivative acts diagonally on the actual monomial
+response; the multiplier is the walk length, not a formal symbol. -/
+theorem walks_euler_monomial (n : ℕ) (c : ℝ) :
+    eulerDerivative (fun x : ℝ => c*x^n) =
+      fun x => ((n:ℝ)*c)*x^n := by
+  funext x
+  unfold eulerDerivative
+  rw [walks_deriv_monomial]
+  cases n with
+  | zero => simp
+  | succ n =>
+    simp only [Nat.succ_sub_one, pow_succ, Nat.cast_succ]
+    ring
+
+/-- The Fourier response of the monomial of degree n. Its
+coefficient is the exact frozen angular moment (no discretization). -/
+def walksMonomialResponse (n : ℕ) (x : ℝ) : ℝ :=
+  (2*Real.pi)⁻¹ * ∫ θ in (-Real.pi)..Real.pi,
+    (2*x*Real.cos θ)^n*Real.cos θ
+
+theorem walks_monomial_response_scale (n : ℕ) :
+    walksMonomialResponse n =
+      fun x => walksMonomialResponse n 1*x^n := by
+  funext x
+  unfold walksMonomialResponse
+  have he : (∫ θ in (-Real.pi)..Real.pi,
+      (2*x*Real.cos θ)^n*Real.cos θ) =
+      x^n*(∫ θ in (-Real.pi)..Real.pi,
+        (2*(1:ℝ)*Real.cos θ)^n*Real.cos θ) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro θ hθ
+    change (2*x*Real.cos θ)^n*Real.cos θ =
+      x^n*((2*(1:ℝ)*Real.cos θ)^n*Real.cos θ)
+    rw [show 2*x*Real.cos θ=x*(2*1*Real.cos θ) by ring,mul_pow]
+    ring
+  rw [he]
+  ring
+
+/-- The two spatial polynomials in the manuscript are exactly the
+second and mixed two-insertion moment weights. This identity acts
+on the literal Fourier response of each monomial. -/
+theorem walks_monomial_spatial_differential (n : ℕ) (x p q : ℝ) :
+    let A := walksMonomialResponse n
+    let E := eulerDerivative
+    q/12*(E (E A) x-A x) +
+      p^2/(24*x)*(E (E (E A)) x-E (E A) x-E A x+A x) =
+      (q/12*((n:ℝ)^2-1)+
+        p^2/(24*x)*((n:ℝ)-1)*((n:ℝ)^2-1))*A x := by
+  dsimp only
+  rw [walks_monomial_response_scale n]
+  simp only [walks_euler_monomial]
+  ring
+
+/-- The mass-weighted second derivative supplies the constant-bond
+two-insertion weight n(n+1). -/
+theorem walks_monomial_mass_second (n : ℕ) (hn : 0 < n) (x : ℝ) :
+    x*iteratedDeriv 2 (fun u : ℝ => u*u^n) x =
+      (n:ℝ)*((n:ℝ)+1)*x^n := by
+  have hf : (fun u : ℝ => u*u^n) = fun u => (1:ℝ)*u^(n+1) := by
+    funext u
+    rw [pow_succ]
+    ring
+  rw [hf, show (2:ℕ)=1+1 by decide,iteratedDeriv_succ,iteratedDeriv_one,
+    walks_deriv_monomial]
+  simp only [Nat.add_sub_cancel,Nat.cast_add,Nat.cast_one,one_mul]
+  rw [walks_deriv_monomial]
+  have hp := pow_succ x (n-1)
+  rw [Nat.sub_add_cancel (show 1 ≤ n by omega)] at hp
+  rw [hp]
+  ring
+
+/-- The actual normalized open-walk Freud numerator equals the
+differential expression at each monomial, including the external
+first-order bond. The analytic extension from these polynomial
+tests to the actual holomorphic weight is a separate obligation. -/
+theorem walks_freud_monomial_differential {n : ℕ}
+    [Nonempty (UniformLanczos.Theorem516ActualWalkAverages20261206.Walk n 1)]
+    (hn : 1 < n) (b : Profiles) (a : ℝ) (hb : b 0 a ≠ 0) :
+    b 0 a * UniformLanczos.Theorem516ActualWalkAverages20261206.average
+      (fun w : UniformLanczos.Theorem516ActualWalkAverages20261206.Walk n 1 =>
+        (UniformLanczos.Theorem516WalkCoefficientTransfer20261208.truncatedWalk
+          (withoutTop b 2) a (-1) 2 w).coeff 2) +
+    b 1 a * UniformLanczos.Theorem516ActualWalkAverages20261206.average
+      (fun w : UniformLanczos.Theorem516ActualWalkAverages20261206.Walk n 1 =>
+        (UniformLanczos.Theorem516WalkCoefficientTransfer20261208.truncatedWalk
+          b a (-1) 1 w).coeff 1) =
+    let x := b 0 a
+    let A : ℝ → ℝ := fun u => u^n
+    let E := eulerDerivative
+    (b 1 a)^2/2*iteratedDeriv 2 (fun u => u*A u) x +
+      iteratedDeriv 2 (b 0) a/12*(E (E A) x-A x) +
+      (deriv (b 0) a)^2/(24*x)*
+        (E (E (E A)) x-E (E A) x-E A x+A x) := by
+  rw [freud_open_second_withoutTop hn b a hb]
+  dsimp only
+  have hA : (fun u : ℝ => u^n) = (fun u : ℝ => (1:ℝ)*u^n) := by
+    funext u; simp
+  have hmass := walks_monomial_mass_second n (by omega) (b 0 a)
+  have hm : iteratedDeriv 2 (fun u : ℝ => u*u^n) (b 0 a) =
+      (n:ℝ)*((n:ℝ)+1)*(b 0 a)^n/(b 0 a) :=
+    (eq_div_iff hb).2 (by simpa only [mul_comm] using hmass)
+  rw [hm]
+  simp only [hA,walks_euler_monomial, mul_one,one_mul]
+  ring
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -1386,3 +1516,10 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_double_mixed_summable
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_double_mixed_reflection
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_double_mixed_pair_zero
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_deriv_monomial
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_euler_monomial
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_monomial_response_scale
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_monomial_spatial_differential
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_monomial_mass_second
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_freud_monomial_differential
