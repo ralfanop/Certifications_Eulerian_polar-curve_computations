@@ -3057,6 +3057,113 @@ theorem walks_angular_response_even (b B : Profiles) (f : ℕ → ℂ → ℂ)
   rw [hneg θ,← walks_second_weight_even B a n θ]
   ring
 
+/-- The density used in the explicit algebraic reductions is the
+actual derivative of a periodic angular primitive. Here h is any
+entire multiplier, and g is the actual holomorphic weight (or one
+of its derivatives) on the given neighborhood of the band. -/
+theorem walks_ibp_integral_zero (U : Set ℂ) (hU : IsOpen U)
+    (x : ℝ) (g h : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (hh : Differentiable ℂ h) (hmem : ∀ θ : ℝ, symbol x θ ∈ U) :
+    (∫ θ in (-Real.pi)..Real.pi,
+      walksAngularIBP (x:ℂ) ((2*Real.cos θ:ℝ):ℂ)
+        (h ((2*Real.cos θ:ℝ):ℂ)) (deriv h ((2*Real.cos θ:ℝ):ℂ))
+        (g (symbol x θ)) (deriv g (symbol x θ))) = 0 := by
+  let u : ℝ → ℂ := fun θ => ((2*Real.cos θ:ℝ):ℂ)
+  let v : ℝ → ℂ := fun θ => ((2*Real.sin θ:ℝ):ℂ)
+  let G : ℝ → ℂ := fun θ => h (u θ)*g (symbol x θ)
+  let DG : ℝ → ℂ := fun θ =>
+    -v θ*(deriv h (u θ)*g (symbol x θ)+(x:ℂ)*h (u θ)*deriv g (symbol x θ))
+  have hu (θ : ℝ) : HasDerivAt u (-v θ) θ := by
+    have hcos := (Real.hasDerivAt_cos θ).const_mul (2:ℝ)
+    have hcast : HasDerivAt (fun t : ℝ => (t:ℂ)) 1 (2*Real.cos θ) := by
+      simpa using (Complex.ofRealCLM.hasFDerivAt (x:=2*Real.cos θ)).hasDerivAt
+    simpa only [u,v,Function.comp_def,Complex.real_smul,smul_eq_mul,mul_one,
+      mul_neg,Complex.ofReal_neg] using hcast.scomp θ hcos
+  have hsym (θ : ℝ) : HasDerivAt (symbol x) (-(x:ℂ)*v θ) θ := by
+    have he : symbol x = fun t => (x:ℂ)*u t := by
+      funext t
+      unfold symbol u
+      push_cast
+      ring
+    rw [he]
+    simpa only [mul_neg,neg_mul] using (hu θ).const_mul (x:ℂ)
+  have hG (θ : ℝ) : HasDerivAt G (DG θ) θ := by
+    have h1 := (hh (u θ)).hasDerivAt.scomp θ (hu θ)
+    have h2 := (hg.differentiableAt (hU.mem_nhds (hmem θ))).hasDerivAt.scomp
+      θ (hsym θ)
+    have hprod := h1.mul h2
+    change HasDerivAt G
+      ((-v θ • deriv h (u θ))*g (symbol x θ)+
+        h (u θ)*((-(x:ℂ)*v θ) • deriv g (symbol x θ))) θ at hprod
+    have he :
+        (-v θ • deriv h (u θ))*g (symbol x θ)+
+          h (u θ)*((-(x:ℂ)*v θ) • deriv g (symbol x θ)) = DG θ := by
+      simp only [smul_eq_mul,DG]
+      ring
+    rw [he] at hprod
+    exact hprod
+  have huc : Continuous u := by unfold u; fun_prop
+  have hvc : Continuous v := by unfold v; fun_prop
+  have hsc : Continuous (symbol x) := by unfold symbol; fun_prop
+  have hgc : Continuous (fun θ => g (symbol x θ)) := by
+    apply continuous_iff_continuousAt.mpr
+    intro θ
+    exact (hg.continuousOn.continuousAt (hU.mem_nhds (hmem θ))).comp
+      (hsc.continuousAt : ContinuousAt (symbol x) θ)
+  have hgdc : Continuous (fun θ => deriv g (symbol x θ)) := by
+    apply continuous_iff_continuousAt.mpr
+    intro θ
+    exact ((hg.deriv hU).continuousOn.continuousAt (hU.mem_nhds (hmem θ))).comp
+      (hsc.continuousAt : ContinuousAt (symbol x) θ)
+  have hhd : Continuous (deriv h) := by
+    exact continuousOn_univ.mp (hh.differentiableOn.deriv isOpen_univ).continuousOn
+  have hGc : Continuous G := (hh.continuous.comp huc).mul hgc
+  have hDGc : Continuous DG :=
+    hvc.neg.mul (((hhd.comp huc).mul hgc).add
+      ((continuous_const.mul (hh.continuous.comp huc)).mul hgdc))
+  have hz := walks_angular_primitive_zero G DG (fun θ _ => hG θ)
+    hGc.continuousOn hDGc.continuousOn
+  have he : (∫ θ in (-Real.pi)..Real.pi, u θ*G θ+v θ*DG θ) =
+      ∫ θ in (-Real.pi)..Real.pi,
+        walksAngularIBP (x:ℂ) (u θ) (h (u θ)) (deriv h (u θ))
+          (g (symbol x θ)) (deriv g (symbol x θ)) := by
+    apply intervalIntegral.integral_congr
+    intro θ hθ
+    have htrig : -(v θ)^2 = (u θ)^2-4 := by
+      have ht := congrArg (fun t : ℝ => (t:ℂ)) (Real.sin_sq_add_cos_sq θ)
+      push_cast at ht
+      dsimp only [v,u]
+      push_cast
+      linear_combination -4*ht
+    calc
+      _ = u θ*h (u θ)*g (symbol x θ) +
+        (-(v θ)^2)*(deriv h (u θ)*g (symbol x θ)+
+          (x:ℂ)*h (u θ)*deriv g (symbol x θ)) := by
+            dsimp only [G,DG]
+            ring
+      _ = _ := by rw [htrig]; unfold walksAngularIBP; ring
+  rw [← he]
+  exact hz
+
+/-- Apply the primitive identity to any of the actual canonical
+holomorphic derivatives, rather than to monomial test functions. -/
+theorem walks_ibp_canonical_zero (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3)
+    (a : ℝ) (ha : 0 < a) (k : ℕ) (hk : k < 3)
+    (n : ℕ) (h : ℂ → ℂ) (hh : Differentiable ℂ h) :
+    (∫ θ in (-Real.pi)..Real.pi,
+      walksAngularIBP (b 0 a:ℂ) ((2*Real.cos θ:ℝ):ℂ)
+        (h ((2*Real.cos θ:ℝ):ℂ)) (deriv h ((2*Real.cos θ:ℝ):ℂ))
+        (iteratedDeriv n (f k) (symbol (b 0 a) θ))
+        (iteratedDeriv (n+1) (f k) (symbol (b 0 a) θ))) = 0 := by
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  have hmem (θ : ℝ) : symbol (b 0 a) θ ∈ U :=
+    hband _ (walks_symbol_band b f γ hp a θ ha).1
+  have hd := walks_iterated_diff U hU (f k) (hf k hk).differentiableOn n
+  rw [iteratedDeriv_succ]
+  exact walks_ibp_integral_zero U hU (b 0 a) (iteratedDeriv n (f k)) h hd hh hmem
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -3206,3 +3313,6 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_iterated_diff
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_derivative_continuous
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_response_even
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_ibp_integral_zero
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_ibp_canonical_zero
