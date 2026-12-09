@@ -2732,6 +2732,120 @@ theorem walks_second_multiplier (b : Profiles) (a : ℝ)
 
 end ExplicitAngularPoles
 
+/-- Integrability of the actual outer contour multiplier, obtained
+directly from the already certified product majorant and Fubini.
+In particular, no continuity assumption on the integral is added. -/
+theorem walks_multiplier_outer_integrable (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) (k : ℕ) (hk : k < 3) (p : ℕ)
+    (w : ℝ → ℂ) (hw : Continuous w) :
+    IntervalIntegrable (fun t => contourNorm*
+      (f k (γ a t)*multiplierEntry (b 0 a) p w (γ a t)*deriv (γ a) t))
+      volume 0 1 := by
+  let F : ℝ → ℝ → ℂ := fun t θ =>
+    (contourNorm*f k (γ a t)*deriv (γ a) t)*
+      (fourierNorm*(w θ/(γ a t-symbol (b 0 a) θ)^p))
+  have ht : (0:ℝ) ≤ 1 := by norm_num
+  have hθ : -Real.pi ≤ Real.pi := by linarith [Real.pi_pos]
+  have hpF : Integrable (Function.uncurry F)
+      ((volume.restrict (Set.Ioc (0:ℝ) 1)).prod
+        (volume.restrict (Set.Ioc (-Real.pi) Real.pi))) := by
+    rw [Measure.prod_restrict]
+    simpa only [F,uIoc_of_le ht,uIoc_of_le hθ] using
+      walks_cauchy_product_integrable b f γ hp a ha k hk p w hw
+  have hrow (t : ℝ) :
+      (∫ θ, F t θ ∂(volume.restrict (Set.Ioc (-Real.pi) Real.pi))) =
+        contourNorm*(f k (γ a t)*multiplierEntry (b 0 a) p w (γ a t)*deriv (γ a) t) := by
+    rw [← intervalIntegral.integral_of_le hθ]
+    unfold F multiplierEntry
+    rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_const_mul]
+    ring
+  have hi := hpF.integral_prod_left
+  simp_rw [Function.uncurry,hrow] at hi
+  exact (intervalIntegrable_iff_integrableOn_Ioc_of_le ht).mpr hi
+
+/-- The four higher-pole responses of the actual holomorphic weight.
+These are the evaluated contour contributions, not a formal
+application of a derivative to the monomial moments. -/
+def walksAngularResponse (b : Profiles) (B : Profiles) (f : ℕ → ℂ → ℂ)
+    (a : ℝ) (k n : ℕ) : ℂ :=
+  fourierNorm * ∫ θ in (-Real.pi)..Real.pi,
+    walksSecondWeight B a n θ *
+      (iteratedDeriv (n+1) (f k) (symbol (b 0 a) θ)/((n+1).factorial:ℂ))
+
+/-- Complete evaluation of the contour of the actual second
+resolvent jet as four angular differential integrals. B may be the
+profile with its top coefficient deleted. -/
+theorem walks_second_contour_poles (b B : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) (hbase : B 0 a = b 0 a) (k : ℕ) (hk : k < 3) :
+    contourApply (f k) (γ a) (fun z => resolventJet B a z 2 0 (-1)) =
+      walksAngularResponse b B f a k 0+walksAngularResponse b B f a k 1+
+      walksAngularResponse b B f a k 2+walksAngularResponse b B f a k 3 := by
+  obtain ⟨hb,hb'⟩ := walks_actual_band b f γ hp a ha
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
+    hp.2.2.2.1 a ha
+  let M : ℕ → ℂ → ℂ := fun n => multiplierEntry (b 0 a) (n+2)
+    (walksSecondWeight B a n)
+  let G : ℕ → ℝ → ℂ := fun n t =>
+    contourNorm*(f k (γ a t)*M n (γ a t)*deriv (γ a) t)
+  have hi (n : ℕ) : IntervalIntegrable (G n) volume 0 1 :=
+    walks_multiplier_outer_integrable b f γ hp a ha k hk (n+2)
+      (walksSecondWeight B a n) (walks_second_weight_continuous B a n)
+  have he (n : ℕ) : (∫ t in (0:ℝ)..1, G n t) =
+      walksAngularResponse b B f a k n := by
+    unfold G
+    rw [intervalIntegral.integral_const_mul]
+    change contourApply (f k) (γ a) (M n) = _
+    unfold M walksAngularResponse
+    exact walks_multiplier_cauchy_all b f γ hp a ha k hk (n+1)
+      (walksSecondWeight B a n) (walks_second_weight_continuous B a n)
+  have hjet (t : ℝ) (ht : t ∈ uIcc (0:ℝ) 1) :
+      resolventJet B a (γ a t) 2 0 (-1) =
+        M 0 (γ a t)+M 1 (γ a t)+M 2 (γ a t)+M 3 (γ a t) := by
+    have ht' : t ∈ Set.Icc (0:ℝ) 1 := by
+      simpa only [uIcc_of_le (show (0:ℝ) ≤ 1 by norm_num)] using ht
+    have hz : γ a t ∈ frozenDomain (B 0 a) := by
+      rw [hbase]
+      intro hz
+      obtain ⟨y,hy,he⟩ := hz
+      exact (hpath t ht').2 y hy he.symm
+    have h := walks_second_multiplier B a (by rw [hbase]; exact hb.le)
+      (by rw [hbase]; linarith) (γ a t) hz
+    rw [hbase] at h
+    exact h
+  calc
+    _ = ∫ t in (0:ℝ)..1, G 0 t+G 1 t+G 2 t+G 3 t := by
+      unfold contourApply
+      rw [← intervalIntegral.integral_const_mul]
+      apply intervalIntegral.integral_congr
+      intro t ht
+      change contourNorm*(f k (γ a t)*resolventJet B a (γ a t) 2 0 (-1)*
+        deriv (γ a) t) = _
+      rw [hjet t ht]
+      dsimp only [G]
+      ring
+    _ = (∫ t in (0:ℝ)..1, G 0 t)+(∫ t in (0:ℝ)..1, G 1 t)+
+        (∫ t in (0:ℝ)..1, G 2 t)+(∫ t in (0:ℝ)..1, G 3 t) := by
+      rw [intervalIntegral.integral_add (((hi 0).add (hi 1)).add (hi 2)) (hi 3),
+        intervalIntegral.integral_add ((hi 0).add (hi 1)) (hi 2),
+        intervalIntegral.integral_add (hi 0) (hi 1)]
+    _ = _ := by rw [he 0,he 1,he 2,he 3]
+
+/-- Direct specialization to the top-removed profile used in
+Theorem 5.16, leaving no uncomputed resolvent in the second contour. -/
+theorem walks_second_top_removed_poles (b : Profiles) (f : ℕ → ℂ → ℂ)
+    (γ : ℝ → ℝ → ℂ) (hp : ProfileConditions b f γ 3) (a : ℝ)
+    (ha : 0 < a) :
+    contourApply (f 0) (γ a)
+      (fun z => resolventJet (withoutTop b 2) a z 2 0 (-1)) =
+      walksAngularResponse b (withoutTop b 2) f a 0 0+
+      walksAngularResponse b (withoutTop b 2) f a 0 1+
+      walksAngularResponse b (withoutTop b 2) f a 0 2+
+      walksAngularResponse b (withoutTop b 2) f a 0 3 :=
+  walks_second_contour_poles b (withoutTop b 2) f γ hp a ha
+    (by simp [withoutTop]) 0 (by omega)
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -2862,3 +2976,7 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_poles
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_weight_continuous
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_multiplier
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_multiplier_outer_integrable
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_contour_poles
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_top_removed_poles
