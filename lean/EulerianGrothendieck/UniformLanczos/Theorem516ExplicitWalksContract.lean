@@ -1645,7 +1645,6 @@ theorem walks_circle_integral (g : C(TCircle,ℂ)) (i : ℤ) :
       ∫ t : TCircle, fourier i t*g t ∂haarAddCircle := by
   rw [walks_circle_coefficient,fourierCoeff]
   simp only [neg_neg,smul_eq_mul]
-  rfl
 
 theorem walks_circle_integrable (g : C(TCircle,ℂ)) (i : ℤ) :
     Integrable (fun t : TCircle => fourier i t*g t) haarAddCircle := by
@@ -1795,8 +1794,10 @@ theorem walks_shift_multiplier (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
     ring
   rw [hT,circle_den_at_real,neg_neg,mode_at_real,mode_at_real]
   unfold mode symbol
-  norm_num
-  ring
+  have hd : z-((2*x*Real.cos θ:ℝ):ℂ) ≠ 0 := sub_ne_zero.mpr (hs θ)
+  simp only [Int.cast_zero,Int.cast_one,zero_mul,Complex.exp_zero,one_mul]
+  field_simp [hd]
+  <;> ring
 
 end ActualCircleTransport
 
