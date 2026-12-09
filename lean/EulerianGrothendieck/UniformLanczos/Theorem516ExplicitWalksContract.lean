@@ -3465,6 +3465,134 @@ theorem walks_second_contour_moment_mass (b : Profiles) (f : ℕ → ℂ → ℂ
   norm_num [walksMomentLinear,walksPoleCoeff,walksSecondMomentMass,Finset.sum_range_succ]
   ring
 
+/-- The actual compact spectral band admits a uniform local
+enlargement of the real scale inside the same holomorphic domain.
+Convexity is used only for the segment joining the two endpoints. -/
+theorem walks_local_band (U : Set ℂ) (hU : IsOpen U) (hconv : Convex ℝ U)
+    (x : ℝ) (hneg : ((-2*x:ℝ):ℂ) ∈ U) (hpos : ((2*x:ℝ):ℂ) ∈ U) :
+    ∃ ε > 0, ∀ y ∈ Metric.closedBall x ε, ∀ θ : ℝ, symbol y θ ∈ U := by
+  obtain ⟨r,hr,hrsub⟩ := Metric.isOpen_iff.mp hU _ hneg
+  obtain ⟨s,hs,hssub⟩ := Metric.isOpen_iff.mp hU _ hpos
+  let ε := min r s/4
+  have hε : 0 < ε := by dsimp [ε]; positivity
+  refine ⟨ε,hε,?_⟩
+  intro y hy θ
+  have hy' : |y-x| ≤ ε := by
+    simpa only [Metric.mem_closedBall,Real.dist_eq] using hy
+  have her : 2*ε < r := by
+    have he := min_le_left r s
+    dsimp only [ε]
+    linarith
+  have hes : 2*ε < s := by
+    have he := min_le_right r s
+    dsimp only [ε]
+    linarith
+  have hminus : ((-2*y:ℝ):ℂ) ∈ U := by
+    apply hrsub
+    rw [Metric.mem_ball,dist_eq_norm,← Complex.ofReal_sub,Complex.norm_real]
+    rw [show -2*y-(-2*x)=(-2)*(y-x) by ring,abs_mul]
+    norm_num
+    linarith
+  have hplus : ((2*y:ℝ):ℂ) ∈ U := by
+    apply hssub
+    rw [Metric.mem_ball,dist_eq_norm,← Complex.ofReal_sub,Complex.norm_real]
+    rw [show 2*y-2*x=2*(y-x) by ring,abs_mul]
+    norm_num
+    linarith
+  let t := (1+Real.cos θ)/2
+  have ht : t ∈ Set.Icc (0:ℝ) 1 := by
+    dsimp only [t]
+    exact ⟨by linarith [Real.neg_one_le_cos θ],by linarith [Real.cos_le_one θ]⟩
+  have he := walks_segment_mem U hconv _ _ hminus hplus t ht
+  have heq : ((-2*y:ℝ):ℂ)+(t:ℂ)*(((2*y:ℝ):ℂ)-((-2*y:ℝ):ℂ)) =
+      symbol y θ := by
+    unfold symbol t
+    push_cast
+    ring
+  rwa [heq] at he
+
+/-- Differentiation of the actual moments with respect to the scale
+of the frozen band. The uniform compact bound permits Mathlib's
+dominated differentiation theorem, with no extra profile hypothesis. -/
+theorem walks_moment_hasDerivAt (U : Set ℂ) (hU : IsOpen U)
+    (hconv : Convex ℝ U) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g U)
+    (x : ℝ) (hneg : ((-2*x:ℝ):ℂ) ∈ U) (hpos : ((2*x:ℝ):ℂ) ∈ U)
+    (n m : ℕ) :
+    HasDerivAt (fun y : ℝ => walksMoment y g n m)
+      (walksMoment x g (n+1) (m+1)) x := by
+  obtain ⟨ε,hε,hband⟩ := walks_local_band U hU hconv x hneg hpos
+  let u : ℝ → ℂ := fun θ => ((2*Real.cos θ:ℝ):ℂ)
+  let F : ℝ → ℝ → ℂ := fun y θ => u θ^m*iteratedDeriv n g (symbol y θ)
+  let D : ℝ → ℝ → ℂ := fun y θ => u θ^(m+1)*iteratedDeriv (n+1) g (symbol y θ)
+  let μ := volume.restrict (Set.Ioc (-Real.pi) Real.pi)
+  let K : Set (ℝ × ℝ) := Metric.closedBall x ε ×ˢ Set.Icc (-Real.pi) Real.pi
+  have hK : IsCompact K := (isCompact_closedBall x ε).prod isCompact_Icc
+  have hθ : -Real.pi ≤ Real.pi := by linarith [Real.pi_pos]
+  have hsym : Continuous (fun v : ℝ × ℝ => symbol v.1 v.2) := by
+    unfold symbol
+    fun_prop
+  have hu : Continuous u := by unfold u; fun_prop
+  have hmap : MapsTo (fun v : ℝ × ℝ => symbol v.1 v.2) K U :=
+    fun v hv => hband v.1 hv.1 v.2
+  have hgN := walks_iterated_diff U hU g hg n
+  have hgD := walks_iterated_diff U hU g hg (n+1)
+  have hD : ContinuousOn (fun v : ℝ × ℝ => D v.1 v.2) K :=
+    (((hu.comp continuous_snd).pow (m+1)).continuousOn).mul
+      (hgD.continuousOn.comp hsym.continuousOn hmap)
+  obtain ⟨M,hM⟩ := hK.exists_bound_of_continuousOn hD
+  have hFi (y : ℝ) (hy : y ∈ Metric.closedBall x ε) : Integrable (F y) μ := by
+    have hc : Continuous (symbol y) := by unfold symbol; fun_prop
+    have hFcont : ContinuousOn (F y) (Set.Icc (-Real.pi) Real.pi) :=
+      (hu.pow m).continuousOn.mul
+        (hgN.continuousOn.comp hc.continuousOn (fun θ _ => hband y hy θ))
+    have hi : IntervalIntegrable (F y) volume (-Real.pi) Real.pi := by
+      apply ContinuousOn.intervalIntegrable
+      simpa only [uIcc_of_le hθ] using hFcont
+    exact hi.1
+  have hxc := Metric.mem_closedBall_self hε.le (x:=x)
+  have hDc : ContinuousOn (D x) (Set.Icc (-Real.pi) Real.pi) := by
+    have hc : Continuous (fun θ : ℝ => (x,θ)) := by fun_prop
+    exact hD.comp hc.continuousOn (fun θ h => ⟨hxc,h⟩)
+  have hDi : IntervalIntegrable (D x) volume (-Real.pi) Real.pi := by
+    apply ContinuousOn.intervalIntegrable
+    simpa only [uIcc_of_le hθ] using hDc
+  have hFm : ∀ᶠ y in 𝓝 x, AEStronglyMeasurable (F y) μ := by
+    filter_upwards [Metric.ball_mem_nhds x hε] with y hy
+    exact (hFi y (Metric.ball_subset_closedBall hy)).aestronglyMeasurable
+  have htmem : ∀ᵐ θ ∂μ, θ ∈ Set.Ioc (-Real.pi) Real.pi :=
+    ae_restrict_mem measurableSet_Ioc
+  have hb : ∀ᵐ θ ∂μ, ∀ y ∈ Metric.ball x ε, ‖D y θ‖ ≤ |M| := by
+    filter_upwards [htmem] with θ ht
+    intro y hy
+    exact (hM (y,θ) ⟨Metric.ball_subset_closedBall hy,ht.1.le,ht.2⟩).trans
+      (le_abs_self M)
+  have hdiff : ∀ᵐ θ ∂μ, ∀ y ∈ Metric.ball x ε,
+      HasDerivAt (fun z => F z θ) (D y θ) y := by
+    filter_upwards [htmem] with θ ht
+    intro y hy
+    have hcast : HasDerivAt (fun z : ℝ => (z:ℂ)) 1 y := by
+      simpa using (Complex.ofRealCLM.hasFDerivAt (x:=y)).hasDerivAt
+    have hline : HasDerivAt (fun z : ℝ => symbol z θ) (u θ) y := by
+      convert hcast.mul_const (u θ) using 1
+      · funext z
+        unfold symbol u
+        push_cast
+        ring
+      · ring
+    have hg' := (hgN.differentiableAt (hU.mem_nhds
+      (hband y (Metric.ball_subset_closedBall hy) θ))).hasDerivAt
+    have h := (hg'.scomp y hline).const_mul (u θ)^m
+    have hD' : D y θ = u θ^m*(u θ*deriv (iteratedDeriv n g) (symbol y θ)) := by
+      simp only [D,iteratedDeriv_succ,pow_succ]
+      ring
+    rw [hD']
+    simpa only [F,Function.comp_def,smul_eq_mul] using h
+  have hconst : Integrable (fun _ : ℝ => |M|) μ := integrable_const _
+  obtain ⟨_,hP⟩ := hasDerivAt_integral_of_dominated_loc_of_deriv_le hε
+    hFm (hFi x hxc) hDi.1.aestronglyMeasurable hb hconst hdiff
+  have h := hP.const_mul fourierNorm
+  simpa only [walksMoment,intervalIntegral.integral_of_le hθ,F,D,μ,u] using h
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -3627,3 +3755,6 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_pole_coeff_exact
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_angular_response_moment
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_contour_moment_mass
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_local_band
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_moment_hasDerivAt
