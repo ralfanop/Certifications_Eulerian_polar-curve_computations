@@ -1173,6 +1173,155 @@ theorem walks_scalar_cauchy_two (b : Profiles) (f : ℕ → ℂ → ℂ)
   rw [mul_left_comm contourNorm (g w),hnorm,mul_one]
   exact dslope_same (f k) w
 
+/-- Three literal frozen kernels along two consecutive insertions,
+indexed by the right endpoints of the crossed bonds. The indices
+e and h distinguish the two orientations of each edge. -/
+def walksDoubleKernel (x : ℝ) (z : ℂ) (e h : ℤ) (v : ℤ × ℤ) : ℂ :=
+  frozenKernel x z 0 (v.1-e) *
+    frozenKernel x z (v.1+e-1) (v.2-h) *
+    frozenKernel x z (v.2+h-1) (-1)
+
+/-- Reversal followed by reflection about the midpoint of the open
+entry interchanges the two bond orientations and negates their
+coordinates. This is an exact identity of the literal Fourier kernel. -/
+theorem walks_double_reflection (x : ℝ) (z : ℂ) (e h : ℤ) (m n : ℤ) :
+    walksDoubleKernel x z h e (-n,-m) =
+      walksDoubleKernel x z e h (m,n) := by
+  unfold walksDoubleKernel
+  dsimp only
+  rw [walks_frozen_difference x z 0 (-n-h) (n+h-1) (-1) (by omega),
+    walks_frozen_difference x z (-n+h-1) (-m-e) (m+e-1) (n-h) (by omega),
+    walks_frozen_difference x z (-m+e-1) (-1) 0 (m-e) (by omega)]
+  ring
+
+/-- Product summability for the two independent endpoint envelopes.
+The intermediate resolvent factor is bounded by its uniform local
+norm. This is a joint absolute bound, not just iterated convergence. -/
+theorem walks_double_weight_summable (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain x) (e h : ℤ)
+    (w : ℤ × ℤ → ℂ)
+    (hw : ∀ v, ‖w v‖ ≤
+      2*(1+d 0 (v.1-e))*(1+d (v.2+h-1) (-1))) :
+    Summable (fun v : ℤ × ℤ => walksDoubleKernel x z e h v*w v) := by
+  obtain ⟨U,A,c,hU,hzU,hsub,hA,hc,hK⟩ := frozen_local_decay x hx hx2 z hz
+  have hC : 0 ≤ C c 1 := by unfold C; positivity
+  have hbound (i j : ℤ) : ‖frozenKernel x z i j‖ ≤ A := by
+    have he : Real.exp (-c*d i j) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by nlinarith [mul_nonneg hc.le (d_nonneg i j)])
+    exact (hK z hzU i j).trans (by simpa using mul_le_mul_of_nonneg_left he hA)
+  let F : ℤ → ℝ := fun m => ((1+d 0 (m-e))^2)⁻¹
+  let G : ℤ → ℝ := fun n => ((1+d (n+h-1) (-1))^2)⁻¹
+  have hF : Summable F := by
+    have he := (Equiv.subRight e).summable_iff.mpr (shifted_envelope_summable 0)
+    exact he
+  have hG : Summable G := by
+    have he : G = fun n : ℤ => ((1+d (-h) n)^2)⁻¹ := by
+      funext n
+      dsimp only [G]
+      have hh : d (n+h-1) (-1) = d (-h) n := by
+        unfold d
+        push_cast
+        rw [show (n:ℝ)+(h:ℝ)-1-(-1) = -(-(h:ℝ)-(n:ℝ)) by ring,abs_neg]
+      rw [hh]
+    rw [he]
+    exact shifted_envelope_summable (-h)
+  have hFG : Summable (fun v : ℤ × ℤ => F v.1*G v.2) := by
+    apply (summable_prod_of_nonneg (fun v => by dsimp [F,G]; positivity)).mpr
+    refine ⟨fun m => hG.mul_left (F m), ?_⟩
+    simp_rw [tsum_mul_left]
+    exact hF.mul_right (∑' n, G n)
+  let D : ℝ := 2*A^3*(C c 1)^2
+  have hD : 0 ≤ D := by dsimp [D]; positivity
+  apply Summable.of_norm
+  apply Summable.of_nonneg_of_le (fun _ => norm_nonneg _) _
+    (hFG.mul_left D)
+  intro v
+  have hm := hK z hzU 0 (v.1-e)
+  have hn := hK z hzU (v.2+h-1) (-1)
+  have hj := hbound (v.1+e-1) (v.2-h)
+  unfold walksDoubleKernel
+  simp only [norm_mul]
+  calc
+    _ ≤ (A*Real.exp (-c*d 0 (v.1-e)) * A *
+          (A*Real.exp (-c*d (v.2+h-1) (-1)))) *
+        (2*(1+d 0 (v.1-e))*(1+d (v.2+h-1) (-1))) := by
+      apply mul_le_mul _ (hw v) (by positivity) (by positivity)
+      exact mul_le_mul (mul_le_mul hm hj (norm_nonneg _) (by positivity))
+        hn (norm_nonneg _) (by positivity)
+    _ = 2*A^3 *
+        (((1+d 0 (v.1-e))*Real.exp (-c*d 0 (v.1-e))) *
+         ((1+d (v.2+h-1) (-1))*Real.exp (-c*d (v.2+h-1) (-1)))) := by ring
+    _ ≤ 2*A^3*((C c 1*F v.1)*(C c 1*G v.2)) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply mul_le_mul _ _ (by positivity) (by positivity)
+      · simpa only [F,pow_one] using
+          weighted_exp_bound c _ hc (d_nonneg 0 (v.1-e)) 1
+      · simpa only [G,pow_one] using
+          weighted_exp_bound c _ hc (d_nonneg (v.2+h-1) (-1)) 1
+    _ = D*(F v.1*G v.2) := by dsimp only [D]; ring
+
+/-- The mixed term of the two affine first-order bond insertions. -/
+def walksDoubleMixed (x : ℝ) (z : ℂ) (e h : ℤ) (v : ℤ × ℤ) : ℂ :=
+  walksDoubleKernel x z e h v * (((v.1+v.2:ℤ):ℝ):ℂ)
+
+theorem walks_double_mixed_summable (x : ℝ) (hx : 0 ≤ x) (hx2 : x ≤ 1/2)
+    (z : ℂ) (hz : z ∈ frozenDomain x) (e h : ℤ)
+    (he : |(e:ℝ)| ≤ 1) (hh : |(h:ℝ)| ≤ 1) :
+    Summable (walksDoubleMixed x z e h) := by
+  apply walks_double_weight_summable x hx hx2 z hz e h
+  intro v
+  have hm : |(v.1:ℝ)| ≤ 1+d 0 (v.1-e) := by
+    unfold d
+    push_cast
+    rw [zero_sub,abs_neg]
+    have ha := abs_add_le ((v.1:ℝ)-(e:ℝ)) (e:ℝ)
+    rw [sub_add_cancel] at ha
+    linarith
+  have hn : |(v.2:ℝ)| ≤ 1+d (v.2+h-1) (-1) := by
+    unfold d
+    push_cast
+    rw [show (v.2:ℝ)+(h:ℝ)-1-(-1)=(v.2:ℝ)+(h:ℝ) by ring]
+    have ha := abs_add_le ((v.2:ℝ)+(h:ℝ)) (-(h:ℝ))
+    rw [add_neg_cancel_right,abs_neg] at ha
+    linarith
+  simp only [Complex.norm_real,Real.norm_eq_abs,Int.cast_add]
+  have hab := abs_add_le (v.1:ℝ) (v.2:ℝ)
+  have hd1 := d_nonneg 0 (v.1-e)
+  have hd2 := d_nonneg (v.2+h-1) (-1)
+  nlinarith [mul_nonneg hd1 hd2]
+
+/-- The mixed summand changes sign under the same reflection. -/
+theorem walks_double_mixed_reflection (x : ℝ) (z : ℂ)
+    (e h m n : ℤ) :
+    walksDoubleMixed x z h e (-n,-m) =
+      -walksDoubleMixed x z e h (m,n) := by
+  unfold walksDoubleMixed
+  rw [walks_double_reflection]
+  dsimp only
+  push_cast
+  ring
+
+/-- The two reflected orientation classes cancel exactly in the
+joint lattice sum. In particular, no mixed b_1 b_0' term survives
+when the four orientations are added. -/
+theorem walks_double_mixed_pair_zero (x : ℝ) (z : ℂ) (e h : ℤ) :
+    (∑' v : ℤ × ℤ, walksDoubleMixed x z e h v) +
+      (∑' v : ℤ × ℤ, walksDoubleMixed x z h e v) = 0 := by
+  let R : (ℤ × ℤ) ≃ (ℤ × ℤ) :=
+    ⟨fun v => (-v.2,-v.1),fun v => (-v.2,-v.1),
+      by intro v; simp,by intro v; simp⟩
+  have he := R.tsum_eq (walksDoubleMixed x z h e)
+  change (∑' v : ℤ × ℤ, walksDoubleMixed x z h e (-v.2,-v.1)) =
+    ∑' v : ℤ × ℤ, walksDoubleMixed x z h e v at he
+  have hh (v : ℤ × ℤ) :
+      walksDoubleMixed x z h e (-v.2,-v.1) =
+        -walksDoubleMixed x z e h v := by
+    rcases v with ⟨m,n⟩
+    exact walks_double_mixed_reflection x z e h m n
+  simp_rw [hh] at he
+  rw [tsum_neg] at he
+  rw [← he,add_neg_cancel]
+
 /-- Full gate retains the analytic transport itself as a conclusion,
 in addition to the explicit formulas of the revised manuscript.
 The recurrence hypotheses are explicit; no coefficient identity is
@@ -1231,3 +1380,9 @@ end UniformLanczos.Theorem516ExplicitWalksContract
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_second_jet_spatial_reduction
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_closed_pole_two
 #print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_scalar_cauchy_two
+
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_double_reflection
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_double_weight_summable
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_double_mixed_summable
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_double_mixed_reflection
+#print axioms UniformLanczos.Theorem516ExplicitWalksContract.walks_double_mixed_pair_zero
