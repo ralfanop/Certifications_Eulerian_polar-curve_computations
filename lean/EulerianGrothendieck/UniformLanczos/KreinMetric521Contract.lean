@@ -261,6 +261,42 @@ theorem metric_walk_bessel_series (b : Profiles) (a t : ℝ) :
   unfold besselLeading
   exact tsum_congr (metric_walk_bessel_term b a t)
 
+/-- An exponential majorant for the literal leading closed-walk
+summand. The extra factorial is retained in the Bessel series. -/
+theorem metric_walk_bessel_majorant (b : Profiles) (a t : ℝ) (l : ℕ) :
+    0 ≤ walkTerm b a t 0 l ∧
+    walkTerm b a t 0 l ≤ ((2*t*b 0 a)^2)^l/(l.factorial:ℝ) := by
+  rw [metric_walk_bessel_term, pow_mul]
+  have hf : (1:ℝ) ≤ (l.factorial:ℝ) := by
+    exact_mod_cast (show 1 ≤ l.factorial from Nat.factorial_pos l)
+  have hp : 0 < (l.factorial:ℝ) := by positivity
+  have hn : 0 ≤ ((2*t*b 0 a)^2)^l := by positivity
+  refine ⟨div_nonneg hn (by positivity), ?_⟩
+  apply div_le_div_of_nonneg_left hn hp
+  nlinarith only [mul_nonneg (sub_nonneg.mpr hf) hp.le]
+
+/-- Absolute summability of the literal leading coefficient, including
+the zero-time and zero-bond cases, via the existing exponential series. -/
+theorem metric_walk_bessel_summable (b : Profiles) (a t : ℝ) :
+    Summable (walkTerm b a t 0) := by
+  exact Summable.of_nonneg_of_le
+    (fun l => (metric_walk_bessel_majorant b a t l).1)
+    (fun l => (metric_walk_bessel_majorant b a t l).2)
+    (Real.summable_pow_div_factorial ((2*t*b 0 a)^2))
+
+theorem metric_walk_bessel_hasSum (b : Profiles) (a t : ℝ) :
+    HasSum (walkTerm b a t 0) (besselLeading (b 0 a) t) := by
+  rw [← metric_walk_bessel_series b a t]
+  exact (metric_walk_bessel_summable b a t).hasSum
+
+/-- The leading contour identity follows from the all-order transfer
+clause once that independent analytic obligation is established. -/
+theorem metric_leading_from_transfer (b : Profiles) (γ : ℝ → ℝ → ℂ)
+    (a t : ℝ)
+    (h : contourCoefficient b γ a t 0 = ((∑' l, walkTerm b a t 0 l):ℝ)) :
+    contourCoefficient b γ a t 0 = (besselLeading (b 0 a) t:ℂ) := by
+  rw [h,metric_walk_bessel_series]
+
 end UniformLanczos.KreinMetric521Contract
 #print axioms UniformLanczos.KreinMetric521Contract.metric_zero
 
@@ -276,3 +312,8 @@ end UniformLanczos.KreinMetric521Contract
 #print axioms UniformLanczos.KreinMetric521Contract.metric_central_factorial
 #print axioms UniformLanczos.KreinMetric521Contract.metric_walk_bessel_term
 #print axioms UniformLanczos.KreinMetric521Contract.metric_walk_bessel_series
+
+#print axioms UniformLanczos.KreinMetric521Contract.metric_walk_bessel_majorant
+#print axioms UniformLanczos.KreinMetric521Contract.metric_walk_bessel_summable
+#print axioms UniformLanczos.KreinMetric521Contract.metric_walk_bessel_hasSum
+#print axioms UniformLanczos.KreinMetric521Contract.metric_leading_from_transfer
