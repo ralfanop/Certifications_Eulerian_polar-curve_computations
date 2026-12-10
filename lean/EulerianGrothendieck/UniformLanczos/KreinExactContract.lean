@@ -754,6 +754,101 @@ theorem contract_angular_radius (u : Bonds) (t : ℝ) (P : Op)
     (Real.exp_le_exp.mpr (by linarith [abs_nonneg t])) hs
   exact ⟨by rw [hr,hn,(contract_angular_scalar t).2],hr⟩
 
+/-- The real scalar logarithm with its removable value at zero. -/
+def gaussianLogCore (x : ℝ) : ℝ :=
+  Real.log (if x=0 then 1 else Real.sinh x/x)
+
+def gaussianLogPolynomial (x : ℝ) : ℝ :=
+  x^2/6-x^4/180+x^6/2835
+
+/-- Exact scaling of the logarithmic error. This step is algebraic
+and does not assume the desired uniform Gaussian estimate. -/
+theorem contract_gaussian_scaled_error (M : ℕ) (hM : 0 < M) (tau : ℝ) :
+    Real.log (eulerianMetric M (Real.sqrt (M:ℝ)*tau)) -
+        (tau^2/6-tau^4/(180*(M:ℝ))+tau^6/(2835*(M:ℝ)^2)) =
+      (M:ℝ)*(gaussianLogCore (tau/Real.sqrt (M:ℝ)) -
+        gaussianLogPolynomial (tau/Real.sqrt (M:ℝ))) := by
+  let R : ℝ := Real.sqrt (M:ℝ)
+  have hMp : (0:ℝ)<(M:ℝ) := by exact_mod_cast hM
+  have hR : 0<R := Real.sqrt_pos.2 hMp
+  have hR2 : R^2 = (M:ℝ) := Real.sq_sqrt hMp.le
+  have hx : R*tau/(M:ℝ)=tau/R := by
+    rw [← hR2]
+    field_simp [hR.ne'] <;> ring
+  have hlog : Real.log (eulerianMetric M (R*tau)) =
+      (M:ℝ)*gaussianLogCore (tau/R) := by
+    unfold eulerianMetric gaussianLogCore
+    rw [Real.log_pow]
+    by_cases ht : tau=0
+    · simp [ht]
+    · rw [if_neg (mul_ne_zero hR.ne' ht),
+        if_neg (div_ne_zero ht hR.ne'), hx]
+  have hpoly : (M:ℝ)*gaussianLogPolynomial (tau/R) =
+      tau^2/6-tau^4/(180*(M:ℝ))+tau^6/(2835*(M:ℝ)^2) := by
+    unfold gaussianLogPolynomial
+    rw [← hR2]
+    field_simp [hR.ne'] <;> ring
+  change Real.log (eulerianMetric M (R*tau)) - _ =
+    (M:ℝ)*(gaussianLogCore (tau/R)-gaussianLogPolynomial (tau/R))
+  rw [hlog,← hpoly]
+  ring
+
+/-- Transport a scalar eighth-order remainder to the scaled error.
+The remaining analytic task is precisely the local scalar bound. -/
+theorem contract_gaussian_scaled_bound (M : ℕ) (hM : 0<M)
+    (tau K delta : ℝ) (hK : 0≤K)
+    (hrem : ∀ x : ℝ, |x|≤delta →
+      |gaussianLogCore x-gaussianLogPolynomial x|≤K*|x|^8)
+    (hsmall : |tau/Real.sqrt (M:ℝ)|≤delta) :
+    |Real.log (eulerianMetric M (Real.sqrt (M:ℝ)*tau)) -
+        (tau^2/6-tau^4/(180*(M:ℝ))+tau^6/(2835*(M:ℝ)^2))| ≤
+      K*|tau|^8/(M:ℝ)^3 := by
+  have hMp : (0:ℝ)<(M:ℝ) := by exact_mod_cast hM
+  have hR : 0<Real.sqrt (M:ℝ) := Real.sqrt_pos.2 hMp
+  have hR2 : (Real.sqrt (M:ℝ))^2=(M:ℝ) := Real.sq_sqrt hMp.le
+  rw [contract_gaussian_scaled_error M hM tau,abs_mul,abs_of_nonneg hMp.le]
+  calc
+    _ ≤ (M:ℝ)*(K*|tau/Real.sqrt (M:ℝ)|^8) :=
+      mul_le_mul_of_nonneg_left (hrem _ hsmall) hMp.le
+    _ = _ := by
+      rw [abs_div,abs_of_nonneg hR.le,← hR2]
+      field_simp [hR.ne'] <;> ring
+
+/-- Uniform Gaussian clause derived from a single local scalar
+eighth-order estimate. The threshold is independent of tau. -/
+theorem contract_gaussian_uniform_from_scalar
+    (delta K : ℝ) (hd : 0<delta) (hK : 0<K)
+    (hrem : ∀ x : ℝ, |x|≤delta →
+      |gaussianLogCore x-gaussianLogPolynomial x|≤K*|x|^8) :
+    GaussianStatement := by
+  refine ⟨contract_gaussian_ratio,?_⟩
+  intro T hT
+  obtain ⟨m,hm⟩ := exists_nat_gt ((T/delta)^2)
+  let M0 : ℕ := max 1 m
+  refine ⟨K*T^8,by positivity,M0,by dsimp [M0]; omega,?_⟩
+  intro M hM tau ht
+  have hM0 : 0<M := by dsimp [M0] at hM; omega
+  have hmM : m≤M := (le_max_right 1 m).trans hM
+  have hmMc : (m:ℝ)≤(M:ℝ) := by exact_mod_cast hmM
+  have hMp : (0:ℝ)<(M:ℝ) := by exact_mod_cast hM0
+  have hR : 0<Real.sqrt (M:ℝ) := Real.sqrt_pos.2 hMp
+  have hR2 := Real.sq_sqrt hMp.le
+  have hroot : T/delta ≤ Real.sqrt (M:ℝ) := by
+    by_contra! hn
+    have hp := mul_pos (sub_pos.mpr hn)
+      (show 0<T/delta+Real.sqrt (M:ℝ) by positivity)
+    nlinarith only [hp,hm,hmMc,hR2]
+  have hsmall : |tau/Real.sqrt (M:ℝ)|≤delta := by
+    rw [abs_div,abs_of_nonneg hR.le]
+    apply (div_le_iff₀ hR).2
+    have hh := (div_le_iff₀ hd).1 hroot
+    exact ht.trans (by simpa only [mul_comm] using hh)
+  have hb := contract_gaussian_scaled_bound M hM0 tau K delta hK.le hrem hsmall
+  refine hb.trans ?_
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) ht 8) hK.le
+
+
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
 #print axioms UniformLanczos.KreinExactContract.actual_parity_conjugation
@@ -812,3 +907,7 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_interval_radius
 #print axioms UniformLanczos.KreinExactContract.contract_angular_scalar
 #print axioms UniformLanczos.KreinExactContract.contract_angular_radius
+
+#print axioms UniformLanczos.KreinExactContract.contract_gaussian_scaled_error
+#print axioms UniformLanczos.KreinExactContract.contract_gaussian_scaled_bound
+#print axioms UniformLanczos.KreinExactContract.contract_gaussian_uniform_from_scalar
