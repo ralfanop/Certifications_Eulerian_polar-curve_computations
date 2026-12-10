@@ -476,7 +476,7 @@ polynomial growth of the displacement into an exponential majorant. -/
 theorem metric_walk_term_majorant (b : Profiles) (a t : ℝ)
     (q l : ℕ) :
     |walkTerm b a t q l| ≤
-      (|2*t|*(metricJetConstant b a q*((q:ℝ)+1)))^(2*l) *
+      (|2*t| *(metricJetConstant b a q*((q:ℝ)+1)))^(2*l) *
         (((2*l:ℕ):ℝ)+1)^q / ((l.factorial:ℝ)^2) := by
   classical
   let A := metricJetConstant b a q*((q:ℝ)+1)
@@ -496,12 +496,76 @@ theorem metric_walk_term_majorant (b : Profiles) (a t : ℝ)
   change |(2*t)^(2*l)/((2*l).factorial:ℝ) * ∑ w, P w| ≤ _
   rw [abs_mul,abs_div,abs_pow,abs_of_nonneg (by positivity : 0≤((2*l).factorial:ℝ))]
   calc
-    _ ≤ (|2*t|^(2*l)/((2*l).factorial:ℝ)) *
+    _ ≤ (|2*t| ^(2*l)/((2*l).factorial:ℝ)) *
         ((((2*l).choose l:ℕ):ℝ)*(A^(2*l)*L^q)) :=
       mul_le_mul_of_nonneg_left hs (by positivity)
-    _ = (|2*t|*A)^(2*l)*L^q *
+    _ = (|2*t| *A)^(2*l)*L^q *
         ((((2*l).choose l:ℕ):ℝ)/((2*l).factorial:ℝ)) := by rw [mul_pow]; ring
-    _ = _ := by rw [metric_central_factorial]; dsimp [A,L]; ring
+    _ = _ := by rw [metric_central_factorial] <;> dsimp [A,L] <;> ring
+
+
+/-- The displacement factor can be absorbed into a fixed exponential
+without changing the order of the coefficient. -/
+theorem metric_displacement_exponential (l : ℕ) :
+    ((2*l:ℕ):ℝ)+1 ≤ (3:ℝ)^l := by
+  induction l with
+  | zero => norm_num
+  | succ l ih =>
+      rw [pow_succ]
+      push_cast at ih ⊢
+      have hl : (0:ℝ) ≤ l := by positivity
+      nlinarith only [ih,hl]
+
+/-- An exponential-series majorant for every extracted order q.
+All constants depend on the finite jet and t, not the walk length. -/
+theorem metric_walk_exponential_majorant (b : Profiles) (a t : ℝ)
+    (q l : ℕ) :
+    |walkTerm b a t q l| ≤
+      ((|2*t| * (metricJetConstant b a q*((q:ℝ)+1)))^2 * (3:ℝ)^q)^l /
+        (l.factorial:ℝ) := by
+  let A : ℝ := |2*t| * (metricJetConstant b a q*((q:ℝ)+1))
+  have hC := metric_jet_constant_ge_one b a q
+  have hA : 0 ≤ A := by
+    dsimp [A]
+    positivity
+  have hf : (1:ℝ) ≤ (l.factorial:ℝ) := by
+    exact_mod_cast (show 1 ≤ l.factorial from Nat.factorial_pos l)
+  have hp : 0 < (l.factorial:ℝ) := by positivity
+  have hL : 0 ≤ ((2*l:ℕ):ℝ)+1 := by positivity
+  have hpow : (((2*l:ℕ):ℝ)+1)^q ≤ (3:ℝ)^(q*l) := by
+    calc
+      _ ≤ ((3:ℝ)^l)^q :=
+        pow_le_pow_left₀ hL (metric_displacement_exponential l) q
+      _ = _ := by rw [← pow_mul,Nat.mul_comm l q]
+  change |walkTerm b a t q l| ≤ (A^2*(3:ℝ)^q)^l/(l.factorial:ℝ)
+  calc
+    _ ≤ A^(2*l)*(((2*l:ℕ):ℝ)+1)^q / ((l.factorial:ℝ)^2) :=
+      metric_walk_term_majorant b a t q l
+    _ ≤ A^(2*l)*(3:ℝ)^(q*l) / ((l.factorial:ℝ)^2) := by
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      exact mul_le_mul_of_nonneg_left hpow (by positivity)
+    _ = (A^2*(3:ℝ)^q)^l / ((l.factorial:ℝ)^2) := by
+      rw [pow_mul A 2 l,pow_mul (3:ℝ) q l,mul_pow]
+    _ ≤ _ := by
+      apply div_le_div_of_nonneg_left (by positivity) hp
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hf) hp.le]
+
+/-- Absolute summability of the actual all-order closed-walk series.
+This proves the summability clause of Theorem 5.21 independently of
+the contour exchange and of the uniform metric remainder. -/
+theorem metric_walk_all_orders_abs_summable (b : Profiles) (a t : ℝ)
+    (q : ℕ) : Summable (fun l => |walkTerm b a t q l|) := by
+  exact Summable.of_nonneg_of_le
+    (fun l => abs_nonneg _)
+    (metric_walk_exponential_majorant b a t q)
+    (Real.summable_pow_div_factorial
+      ((|2*t| * (metricJetConstant b a q*((q:ℝ)+1)))^2 * (3:ℝ)^q))
+
+theorem metric_walk_all_orders_summable (b : Profiles) (a t : ℝ)
+    (q : ℕ) : Summable (walkTerm b a t q) := by
+  have h : Summable (fun l => ‖walkTerm b a t q l‖) := by
+    simpa only [Real.norm_eq_abs] using metric_walk_all_orders_abs_summable b a t q
+  exact h.of_norm
 
 
 end UniformLanczos.KreinMetric521Contract
@@ -534,3 +598,8 @@ end UniformLanczos.KreinMetric521Contract
 #print axioms UniformLanczos.KreinMetric521Contract.metric_literal_bond_coeff
 #print axioms UniformLanczos.KreinMetric521Contract.metric_literal_walk_majorant
 #print axioms UniformLanczos.KreinMetric521Contract.metric_walk_term_majorant
+
+#print axioms UniformLanczos.KreinMetric521Contract.metric_displacement_exponential
+#print axioms UniformLanczos.KreinMetric521Contract.metric_walk_exponential_majorant
+#print axioms UniformLanczos.KreinMetric521Contract.metric_walk_all_orders_abs_summable
+#print axioms UniformLanczos.KreinMetric521Contract.metric_walk_all_orders_summable
