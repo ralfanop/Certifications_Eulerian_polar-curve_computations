@@ -500,7 +500,11 @@ theorem metric_walk_term_majorant (b : Profiles) (a t : ℝ)
         ((((2*l).choose l:ℕ):ℝ)*(A^(2*l)*L^q)) :=
       mul_le_mul_of_nonneg_left hs (by positivity)
     _ = (|2*t| *A)^(2*l)*L^q *
-        ((((2*l).choose l:ℕ):ℝ)/((2*l).factorial:ℝ)) := by rw [mul_pow]; ring
+        ((((2*l).choose l:ℕ):ℝ)/((2*l).factorial:ℝ)) := by
+      rw [show (|2*t| * A)^(2*l) = |2*t| ^(2*l)*A^(2*l) from mul_pow _ _ _]
+      dsimp only [A]
+      simp only [mul_pow]
+      ring
     _ = _ := by rw [metric_central_factorial] <;> dsimp [A,L] <;> ring
 
 
@@ -545,7 +549,9 @@ theorem metric_walk_exponential_majorant (b : Profiles) (a t : ℝ)
       apply div_le_div_of_nonneg_right _ (by positivity)
       exact mul_le_mul_of_nonneg_left hpow (by positivity)
     _ = (A^2*(3:ℝ)^q)^l / ((l.factorial:ℝ)^2) := by
-      rw [pow_mul A 2 l,pow_mul (3:ℝ) q l,mul_pow]
+      rw [pow_mul A 2 l,pow_mul (3:ℝ) q l]
+      exact congrArg (fun x : ℝ => x / ((l.factorial:ℝ)^2))
+        (mul_pow (A^2) ((3:ℝ)^q) l).symm
     _ ≤ _ := by
       apply div_le_div_of_nonneg_left (by positivity) hp
       nlinarith only [mul_nonneg (sub_nonneg.mpr hf) hp.le]
@@ -566,6 +572,72 @@ theorem metric_walk_all_orders_summable (b : Profiles) (a t : ℝ)
   have h : Summable (fun l => ‖walkTerm b a t q l‖) := by
     simpa only [Real.norm_eq_abs] using metric_walk_all_orders_abs_summable b a t q
   exact h.of_norm
+
+
+/-- A compact bound on the literal finite jet constant. Only the
+profiles through the requested order need be analytic. -/
+theorem metric_compact_jet_constant (b : Profiles) (S : Set ℝ)
+    (hS : IsCompact S) (hpos : S ⊆ Ioi 0) (q : ℕ)
+    (hb : ∀ k ≤ q, AnalyticOnNhd ℝ (b k) (Ioi 0)) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ a ∈ S, metricJetConstant b a q ≤ C := by
+  have hc : ContinuousOn (fun a => metricJetConstant b a q) S := by
+    unfold metricJetConstant
+    apply continuousOn_const.add
+    apply continuousOn_finset_sum
+    intro j hj
+    apply continuousOn_finset_sum
+    intro k hk
+    have hjq : j ≤ q := by have := Finset.mem_range.mp hj; omega
+    have hkj : k ≤ j := by have := Finset.mem_range.mp hk; omega
+    exact ((UniformLanczos.ActualProfileRegularity20261205.derivative_continuity_on_open
+      (b k) (Ioi 0) isOpen_Ioi (hb k (hkj.trans hjq)) (j-k)).mono hpos).abs.div_const _
+  obtain ⟨C,hC⟩ := hS.exists_bound_of_continuousOn hc
+  refine ⟨1+|C|,by linarith [abs_nonneg C],?_⟩
+  intro a ha
+  have h := hC a ha
+  rw [Real.norm_eq_abs,abs_of_nonneg
+    ((show (0:ℝ)≤1 by norm_num).trans (metric_jet_constant_ge_one b a q))] at h
+  linarith [le_abs_self C]
+
+/-- A single factorial majorant on a compact proportional-index set
+and a bounded time interval, with no dependence on the lattice size. -/
+theorem metric_compact_walk_majorant (b : Profiles) (S : Set ℝ)
+    (hS : IsCompact S) (hpos : S ⊆ Ioi 0) (q : ℕ)
+    (hb : ∀ k ≤ q, AnalyticOnNhd ℝ (b k) (Ioi 0))
+    (T : ℝ) (hT : 0 ≤ T) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ a ∈ S, ∀ t : ℝ, |t| ≤ T → ∀ l : ℕ,
+      |walkTerm b a t q l| ≤ D^l/(l.factorial:ℝ) := by
+  obtain ⟨C,hC,hbound⟩ := metric_compact_jet_constant b S hS hpos q hb
+  have hC0 : 0 ≤ C := by linarith
+  let D : ℝ := ((2*T)*(C*((q:ℝ)+1)))^2*(3:ℝ)^q
+  refine ⟨D,by dsimp [D]; positivity,?_⟩
+  intro a ha t ht l
+  have hc := metric_jet_constant_ge_one b a q
+  have hca : 0 ≤ metricJetConstant b a q := by linarith
+  have htime : |2*t| ≤ 2*T := by
+    rw [abs_mul,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
+    linarith
+  have hbnd : |2*t| * (metricJetConstant b a q*((q:ℝ)+1)) ≤
+      (2*T)*(C*((q:ℝ)+1)) :=
+    mul_le_mul htime (mul_le_mul_of_nonneg_right (hbound a ha) (by positivity))
+      (by positivity) (by positivity)
+  have hs : (|2*t| * (metricJetConstant b a q*((q:ℝ)+1)))^2*(3:ℝ)^q ≤ D := by
+    dsimp only [D]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hbnd 2) (by positivity)
+  apply (metric_walk_exponential_majorant b a t q l).trans
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  exact pow_le_pow_left₀ (by positivity) hs l
+
+/-- The uniform majorizing sequence is itself summable. This is the
+Weierstrass bound needed for the compact-uniform analytic transfer. -/
+theorem metric_compact_summable_majorant (b : Profiles) (S : Set ℝ)
+    (hS : IsCompact S) (hpos : S ⊆ Ioi 0) (q : ℕ)
+    (hb : ∀ k ≤ q, AnalyticOnNhd ℝ (b k) (Ioi 0))
+    (T : ℝ) (hT : 0 ≤ T) :
+    ∃ d : ℕ → ℝ, Summable d ∧
+      ∀ a ∈ S, ∀ t : ℝ, |t| ≤ T → ∀ l : ℕ, |walkTerm b a t q l| ≤ d l := by
+  obtain ⟨D,_,hD⟩ := metric_compact_walk_majorant b S hS hpos q hb T hT
+  exact ⟨fun l => D^l/(l.factorial:ℝ),Real.summable_pow_div_factorial D,hD⟩
 
 
 end UniformLanczos.KreinMetric521Contract
@@ -603,3 +675,7 @@ end UniformLanczos.KreinMetric521Contract
 #print axioms UniformLanczos.KreinMetric521Contract.metric_walk_exponential_majorant
 #print axioms UniformLanczos.KreinMetric521Contract.metric_walk_all_orders_abs_summable
 #print axioms UniformLanczos.KreinMetric521Contract.metric_walk_all_orders_summable
+
+#print axioms UniformLanczos.KreinMetric521Contract.metric_compact_jet_constant
+#print axioms UniformLanczos.KreinMetric521Contract.metric_compact_walk_majorant
+#print axioms UniformLanczos.KreinMetric521Contract.metric_compact_summable_majorant
