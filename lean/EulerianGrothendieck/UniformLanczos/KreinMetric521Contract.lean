@@ -403,6 +403,107 @@ theorem metric_product_coeff_majorant {ι : Type*} [DecidableEq ι]
           ring
 
 
+/-- A site-independent majorant for every Taylor coefficient up to Q,
+formed from the literal derivatives at the chosen proportional index. -/
+def metricJetConstant (b : Profiles) (a : ℝ) (Q : ℕ) : ℝ :=
+  1 + ∑ q ∈ range (Q+1), ∑ k ∈ range (q+1),
+    |iteratedDeriv (q-k) (b k) a| / ((q-k).factorial:ℝ)
+
+theorem metric_jet_constant_ge_one (b : Profiles) (a : ℝ) (Q : ℕ) :
+    1 ≤ metricJetConstant b a Q := by
+  unfold metricJetConstant
+  have hn : 0 ≤ ∑ q ∈ range (Q+1), ∑ k ∈ range (q+1),
+      |iteratedDeriv (q-k) (b k) a| / ((q-k).factorial:ℝ) :=
+    Finset.sum_nonneg (fun q _ => Finset.sum_nonneg (fun k _ => by positivity))
+  linarith
+
+theorem metric_jet_constant_bound (b : Profiles) (a L : ℝ)
+    (hL : 1 ≤ L) (Q r : ℕ) (hr : r ≤ Q) (m : ℤ)
+    (hm : |(m:ℝ)| ≤ L) :
+    |bondJet b a r m| ≤ metricJetConstant b a Q * L^r := by
+  apply (metric_bond_jet_majorant b a L hL r m hm).trans
+  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  have h := Finset.single_le_sum
+    (s:=range (Q+1))
+    (f:=fun q => ∑ k ∈ range (q+1),
+      |iteratedDeriv (q-k) (b k) a| / ((q-k).factorial:ℝ))
+    (fun q _ => Finset.sum_nonneg (fun k _ => by positivity))
+    (Finset.mem_range.mpr (show r<Q+1 by omega))
+  unfold metricJetConstant
+  linarith
+
+/-- The all-order coefficient of a literal truncated bond polynomial,
+not an abstract substitute for the manuscript's walk weights. -/
+theorem metric_literal_bond_coeff (b : Profiles) (a : ℝ)
+    (Q r : ℕ) (hr : r ≤ Q) (m : ℤ) :
+    (∑ k ∈ range (Q+1), Polynomial.monomial k (bondJet b a k m)).coeff r =
+      bondJet b a r m := by
+  classical
+  rw [Polynomial.finset_sum_coeff]
+  rw [Finset.sum_eq_single r]
+  · simp [Polynomial.coeff_monomial]
+  · intro k hk hne
+    simp [Polynomial.coeff_monomial,hne,Ne.symm hne]
+  · intro h
+    exact (h (Finset.mem_range.mpr (by omega))).elim
+
+/-- The polynomial majorant specialized to every actual closed walk.
+The exponent of the displacement factor remains the extracted order. -/
+theorem metric_literal_walk_majorant {n : ℕ} (b : Profiles) (a : ℝ)
+    (q : ℕ) (w : Walk n 0) :
+    |(∏ k : Fin n, ∑ r ∈ range (q+1),
+      Polynomial.monomial r (bondJet b a r (walkBondIndex 0 w k))).coeff q| ≤
+      (metricJetConstant b a q*((q:ℝ)+1))^n*((n:ℝ)+1)^q := by
+  classical
+  let P : Fin n → Polynomial ℝ := fun k =>
+    ∑ r ∈ range (q+1), Polynomial.monomial r (bondJet b a r (walkBondIndex 0 w k))
+  have hL : (1:ℝ) ≤ (n:ℝ)+1 := by
+    have hn : (0:ℝ) ≤ n := by positivity
+    linarith
+  have hp : ∀ k r, r ≤ q →
+      |(P k).coeff r| ≤ metricJetConstant b a q*((n:ℝ)+1)^r := by
+    intro k r hr
+    dsimp [P]
+    rw [metric_literal_bond_coeff b a q r hr]
+    exact metric_jet_constant_bound b a _ hL q r hr _
+      (metric_walk_bond_bound w k)
+  have h := metric_product_coeff_majorant P q (metricJetConstant b a q)
+    ((n:ℝ)+1) (metric_jet_constant_ge_one b a q) hL hp Finset.univ q le_rfl
+  simpa only [P,Finset.card_univ,Fintype.card_fin] using h
+
+/-- Closed-walk series estimate at every order, before absorbing the
+polynomial growth of the displacement into an exponential majorant. -/
+theorem metric_walk_term_majorant (b : Profiles) (a t : ℝ)
+    (q l : ℕ) :
+    |walkTerm b a t q l| ≤
+      (|2*t|*(metricJetConstant b a q*((q:ℝ)+1)))^(2*l) *
+        (((2*l:ℕ):ℝ)+1)^q / ((l.factorial:ℝ)^2) := by
+  classical
+  let A := metricJetConstant b a q*((q:ℝ)+1)
+  let L : ℝ := ((2*l:ℕ):ℝ)+1
+  let P := fun w : Walk (2*l) 0 =>
+    (∏ k : Fin (2*l), ∑ r ∈ range (q+1),
+      Polynomial.monomial r (bondJet b a r (walkBondIndex 0 w k))).coeff q
+  have hs : |∑ w, P w| ≤ (((2*l).choose l:ℕ):ℝ)*(A^(2*l)*L^q) := by
+    calc
+      _ ≤ ∑ w, |P w| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _w : Walk (2*l) 0, A^(2*l)*L^q := by
+        apply Finset.sum_le_sum
+        intro w _
+        exact metric_literal_walk_majorant b a q w
+      _ = _ := by rw [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,metric_closed_walk_count]
+  unfold walkTerm
+  change |(2*t)^(2*l)/((2*l).factorial:ℝ) * ∑ w, P w| ≤ _
+  rw [abs_mul,abs_div,abs_pow,abs_of_nonneg (by positivity : 0≤((2*l).factorial:ℝ))]
+  calc
+    _ ≤ (|2*t|^(2*l)/((2*l).factorial:ℝ)) *
+        ((((2*l).choose l:ℕ):ℝ)*(A^(2*l)*L^q)) :=
+      mul_le_mul_of_nonneg_left hs (by positivity)
+    _ = (|2*t|*A)^(2*l)*L^q *
+        ((((2*l).choose l:ℕ):ℝ)/((2*l).factorial:ℝ)) := by rw [mul_pow]; ring
+    _ = _ := by rw [metric_central_factorial]; dsimp [A,L]; ring
+
+
 end UniformLanczos.KreinMetric521Contract
 #print axioms UniformLanczos.KreinMetric521Contract.metric_zero
 
@@ -427,3 +528,9 @@ end UniformLanczos.KreinMetric521Contract
 #print axioms UniformLanczos.KreinMetric521Contract.metric_walk_bond_bound
 #print axioms UniformLanczos.KreinMetric521Contract.metric_bond_jet_majorant
 #print axioms UniformLanczos.KreinMetric521Contract.metric_product_coeff_majorant
+
+#print axioms UniformLanczos.KreinMetric521Contract.metric_jet_constant_ge_one
+#print axioms UniformLanczos.KreinMetric521Contract.metric_jet_constant_bound
+#print axioms UniformLanczos.KreinMetric521Contract.metric_literal_bond_coeff
+#print axioms UniformLanczos.KreinMetric521Contract.metric_literal_walk_majorant
+#print axioms UniformLanczos.KreinMetric521Contract.metric_walk_term_majorant
