@@ -849,6 +849,60 @@ theorem contract_gaussian_uniform_from_scalar
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) ht 8) hK.le
 
 
+/-- The actual coefficients vanish on the nonpositive bond labels,
+including the bond between -1 and 0. -/
+theorem contract_actual_bond_nonpositive (M : ℕ) (k : ℤ) (hk : k ≤ 0) :
+    actualBond M k = 0 := by
+  simp [actualBond,not_lt.mpr hk]
+
+/-- The full bilateral operator has a zero negative-index component;
+this must not be lost in passing to the unilateral weighted model. -/
+theorem contract_actual_negative_row (M : ℕ) (u : Bonds)
+    (hu : ∀ k : ℤ, u.1 k = actualBond M k) (x : H) (k : ℤ)
+    (hk : k < 0) : J u x k = 0 := by
+  rw [J_apply,hu k,hu (k+1),contract_actual_bond_nonpositive M k (by omega),
+    contract_actual_bond_nonpositive M (k+1) (by omega)]
+  simp
+
+/-- Every negative coordinate basis vector lies in the kernel of the
+actual bilateral operator, for any M for which the bond bound holds. -/
+theorem contract_actual_negative_basis (M : ℕ) (u : Bonds)
+    (hu : ∀ k : ℤ, u.1 k = actualBond M k) (j : ℤ) (hj : j < 0) :
+    J u (lp.single 2 j (1:ℂ)) = 0 := by
+  ext k
+  by_cases hk : k < 0
+  · rw [contract_actual_negative_row M u hu _ k hk]
+    rfl
+  · have hp : k+1 ≠ j := by omega
+    rw [J_apply,hu k,hu (k+1)]
+    by_cases h : k=0
+    · subst k
+      rw [contract_actual_bond_nonpositive M 0 le_rfl]
+      simp [lp.single_apply,Pi.single_apply,show j ≠ (1:ℤ) by omega]
+    · have hm : k-1 ≠ j := by omega
+      simp [lp.single_apply,Pi.single_apply,Ne.symm hm,Ne.symm hp]
+
+/-- The zero spectral point of the bilateral operator is genuine,
+arising from its actual negative-index kernel. -/
+theorem contract_actual_zero_spectrum (M : ℕ) (u : Bonds)
+    (hu : ∀ k : ℤ, u.1 k = actualBond M k) :
+    (0:ℂ) ∈ spectrum ℂ (J u) := by
+  by_contra h
+  have hunit := (spectrum.zero_notMem_iff ℂ).mp h
+  obtain ⟨U,hU⟩ := hunit
+  let v : H := lp.single 2 (-1:ℤ) (1:ℂ)
+  have hv : J u v = 0 := contract_actual_negative_basis M u hu (-1) (by omega)
+  have hi : (↑(U⁻¹):Op) * J u = 1 := by
+    rw [← hU]
+    exact U.inv_val
+  have hz := congrArg (fun A : Op => A v) hi
+  change (↑(U⁻¹):Op) (J u v) = v at hz
+  rw [hv,map_zero] at hz
+  have he := congrArg (fun x : H => x (-1:ℤ)) hz
+  change (0:ℂ) = v (-1:ℤ) at he
+  norm_num [v,lp.single_apply,Pi.single_apply] at he
+
+
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
 #print axioms UniformLanczos.KreinExactContract.actual_parity_conjugation
@@ -911,3 +965,8 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_gaussian_scaled_error
 #print axioms UniformLanczos.KreinExactContract.contract_gaussian_scaled_bound
 #print axioms UniformLanczos.KreinExactContract.contract_gaussian_uniform_from_scalar
+
+#print axioms UniformLanczos.KreinExactContract.contract_actual_bond_nonpositive
+#print axioms UniformLanczos.KreinExactContract.contract_actual_negative_row
+#print axioms UniformLanczos.KreinExactContract.contract_actual_negative_basis
+#print axioms UniformLanczos.KreinExactContract.contract_actual_zero_spectrum
