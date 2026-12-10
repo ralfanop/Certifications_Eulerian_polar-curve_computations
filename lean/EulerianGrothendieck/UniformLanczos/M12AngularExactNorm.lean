@@ -63,7 +63,7 @@ theorem angular_cfc_norm_exact (u : Bonds) (t : ℝ) (hJ : ‖J u‖=1/2) :
     linarith
   · have h := norm_apply_le_norm_cfc (angularScalar t) (polarModulus u) he hc hD
     rw [Real.norm_eq_abs,angular_abs t (1/2) (by norm_num)] at h
-    simpa only [div_eq_mul_inv,one_div] using h
+    simpa only [div_eq_mul_inv,one_div,one_mul] using h
 
 theorem angular_actual_norm_exact (u : Bonds) (V : Op) (t : ℝ)
     (hV : PolarBlock u (polarModulus u) V) (hJ : ‖J u‖=1/2) :

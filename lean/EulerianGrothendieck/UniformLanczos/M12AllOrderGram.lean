@@ -15,7 +15,7 @@ namespace UniformLanczos.M12AllOrderGram
 The proof uses a positive-measure open interval rather than requiring
 continuity of the density at the two endpoints. -/
 theorem moment_square_pos (M : ℕ) (hM : 0<M) (p : ℝ[X]) (hp : p≠0) :
-    0<momentFunctional M hM (p*p) := by
+    0 < momentFunctional M hM (p*p) := by
   obtain ⟨x,hx,hpx⟩ := interior_nonroot p hp
   let U : Set ℝ := Ioo (-(1/2:ℝ)) (1/2) ∩ {y | p.eval y ≠ 0}
   have hU : IsOpen U := isOpen_Ioo.inter
