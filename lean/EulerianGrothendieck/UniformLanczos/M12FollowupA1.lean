@@ -13,7 +13,8 @@ theorem polar_modulus_support (u : Bonds) :
     polarModulus u * evenProjection = polarModulus u ∧
     evenProjection * polarModulus u = polarModulus u := by
   have hz : polarModulus u * oddProjection = 0 := by
-    ext x
+    apply ContinuousLinearMap.ext
+    intro x
     change polarModulus u (oddProjection x)=0
     apply (contract_polar_kernel u _).2
     have h := congrArg (fun A : Op => A x) (contract_block_support u).2.2.2

@@ -46,7 +46,9 @@ theorem modulus_cosh_unit (u : Bonds) (t : ℝ) :
     Real.continuous_exp.comp (continuous_const.mul continuous_id)
   have hm : Continuous (fun x : ℝ => Real.exp ((-t)*x)) :=
     Real.continuous_exp.comp (continuous_const.mul continuous_id)
-  rw [modulus_exp_cfc,modulus_exp_cfc,← cfc_add _ _ hp.continuousOn hm.continuousOn]
+  rw [modulus_exp_cfc,modulus_exp_cfc,
+    ← cfc_add D (fun x : ℝ => Real.exp (t*x))
+      (fun x : ℝ => Real.exp ((-t)*x)) hp.continuousOn hm.continuousOn]
   apply (isUnit_cfc_iff _ D (hp.add hm).continuousOn hD).2
   intro x _
   exact (add_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
