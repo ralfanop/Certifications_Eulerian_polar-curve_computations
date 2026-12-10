@@ -45,7 +45,9 @@ theorem scaled_symmetric_interval (d : ℝ) :
   constructor
   · rintro ⟨x,hx,rfl⟩
     apply abs_le.mp
-    have hx' : |x| ≤ 1/2 := abs_le.mpr hx
+    have hx' : |x| ≤ 1/2 := by
+      apply abs_le.mpr
+      constructor <;> linarith [hx.1,hx.2]
     change |(2*d)*x| ≤ |d|
     rw [abs_mul,abs_mul,abs_of_nonneg (by norm_num : (0:ℝ)≤2)]
     nlinarith [mul_le_mul_of_nonneg_left hx' (abs_nonneg d)]
@@ -56,10 +58,12 @@ theorem scaled_symmetric_interval (d : ℝ) :
       subst y
       exact ⟨0,by norm_num,by simp⟩
     · refine ⟨y/(2*d),?_,?_⟩
-      · apply abs_le.mp
-        rw [abs_div,div_le_iff₀ (abs_pos.mpr (mul_ne_zero (by norm_num) hd)),
+      · change (-1:ℝ)/2 ≤ y/(2*d) ∧ y/(2*d) ≤ 1/2
+        have hh : |y/(2*d)| ≤ 1/2 := by
+          rw [abs_div,div_le_iff₀ (abs_pos.mpr (mul_ne_zero (by norm_num) hd)),
           abs_mul,abs_of_nonneg (by norm_num : (0:ℝ)≤2)]
-        nlinarith [abs_le.mpr hy]
+          nlinarith [abs_le.mpr hy]
+        exact ⟨by linarith [(abs_le.mp hh).1],(abs_le.mp hh).2⟩
       · change (2*d)*(y/(2*d))=y
         field_simp [hd]
 

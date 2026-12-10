@@ -21,7 +21,7 @@ theorem factorial_shift_lower (n N : ℕ) :
           rw [mul_comm]
           apply mul_le_mul_of_nonneg_right _ (by positivity)
           push_cast
-          positivity
+          linarith [show (0:ℝ) ≤ (N:ℝ) by positivity]
 
 theorem factorial_inverse_power (D : ℝ) (hD : 0≤D) (n N : ℕ) :
     D^(n+N)/((n+N).factorial:ℝ) ≤

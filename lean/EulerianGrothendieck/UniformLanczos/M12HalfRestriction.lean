@@ -15,7 +15,8 @@ abbrev HalfOp := Half →L[ℂ] Half
 
 theorem cast_injective : Function.Injective (fun n : ℕ => (n:ℤ)) := by
   intro m n h
-  exact_mod_cast h
+  change (m:ℤ) = (n:ℤ) at h
+  omega
 
 def restrictVector (x : H) : Half :=
   ⟨fun n => x (n:ℤ), by
