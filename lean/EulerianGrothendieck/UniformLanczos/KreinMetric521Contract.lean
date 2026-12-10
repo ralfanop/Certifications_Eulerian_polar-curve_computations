@@ -349,7 +349,7 @@ theorem metric_bond_jet_majorant (b : Profiles) (a L : ℝ)
         _ = (|iteratedDeriv (q-k) (b k) a| / ((q-k).factorial:ℝ)) *
             |(m:ℝ)|^(q-k) := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_left hp (by positivity)
-    _ = _ := Finset.sum_mul _ _ _
+    _ = _ := (Finset.sum_mul _ _ _).symm
 
 /-- Degree-respecting product bound. Only the extracted degree enters
 the displacement exponent, even for arbitrarily long products. -/
@@ -369,13 +369,14 @@ theorem metric_product_coeff_majorant {ι : Type*} [DecidableEq ι]
       have hA : 0 ≤ A := by dsimp [A]; positivity
       have hL0 : 0 ≤ L := by linarith
       have hC0 : 0 ≤ C := by linarith
+      have hqR : (q:ℝ) ≤ (Q:ℝ) := by exact_mod_cast hq
       calc
-        _ ≤ ∑ p ∈ Nat.antidiagonal q, |(P i).coeff p.1 * R.coeff p.2| :=
+        _ ≤ ∑ p ∈ Finset.Nat.antidiagonal q, |(P i).coeff p.1 * R.coeff p.2| :=
           Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _p ∈ Nat.antidiagonal q, C*A^S.card*L^q := by
+        _ ≤ ∑ _p ∈ Finset.Nat.antidiagonal q, C*A^S.card*L^q := by
           apply Finset.sum_le_sum
           intro p hp
-          have hs := Nat.mem_antidiagonal.mp hp
+          have hs := Finset.Nat.mem_antidiagonal.mp hp
           have h1 : p.1 ≤ Q := by omega
           have h2 : p.2 ≤ Q := by omega
           rw [abs_mul]
@@ -388,11 +389,10 @@ theorem metric_product_coeff_majorant {ι : Type*} [DecidableEq ι]
                 _ = C*A^S.card*(L^p.1*L^p.2) := by ring
                 _ = _ := by rw [← pow_add,hs]
         _ = ((q:ℝ)+1)*(C*A^S.card*L^q) := by
-          rw [Finset.sum_const, Nat.card_antidiagonal, nsmul_eq_mul]
-          push_cast
-          ring
+          rw [Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul]
+          push_cast <;> ring
         _ ≤ ((Q:ℝ)+1)*(C*A^S.card*L^q) :=
-          mul_le_mul_of_nonneg_right (by have hq' : (q:ℝ) ≤ (Q:ℝ) := by exact_mod_cast hq; linarith) (by positivity)
+          mul_le_mul_of_nonneg_right (add_le_add_right hqR 1) (by positivity)
         _ = _ := by
           change _ = A^(S.card+1)*L^q
           rw [pow_succ]
