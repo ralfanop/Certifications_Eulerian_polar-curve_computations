@@ -1,6 +1,8 @@
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+import Mathlib.Analysis.InnerProductSpace.Positive
 import UniformLanczos.ActualComplexWeightedHilbert20261201
 import EulerianGrothendieck.KreinBilateralJacobi20261127
 import EulerianGrothendieck.KreinEditorialAlgebra
@@ -903,6 +905,82 @@ theorem contract_actual_zero_spectrum (M : ℕ) (u : Bonds)
   norm_num [v,lp.single_apply,Pi.single_apply] at he
 
 
+/-- The actual positive modulus of the off-diagonal Jacobi block. -/
+def polarModulus (u : Bonds) : Op := CFC.sqrt (star (block u)*block u)
+
+theorem contract_polar_modulus (u : Bonds) :
+    IsSelfAdjoint (polarModulus u) ∧
+    (∀ x : H, 0 ≤ (⟪x,polarModulus u x⟫_ℂ).re) ∧
+    polarModulus u * polarModulus u = star (block u)*block u := by
+  have h : 0 ≤ polarModulus u := CFC.sqrt_nonneg _
+  have hp := ContinuousLinearMap.nonneg_iff_isPositive.mp h
+  exact ⟨hp.isSelfAdjoint,fun x => hp.re_inner_nonneg_right x,
+    CFC.sqrt_mul_sqrt_self _ (star_mul_self_nonneg _)⟩
+
+/-- The equality of norms makes the range prescription D x ↦ B x
+well-defined even when the positive modulus has a nonzero kernel. -/
+theorem contract_polar_modulus_norm (u : Bonds) (x : H) :
+    ‖polarModulus u x‖ = ‖block u x‖ := by
+  obtain ⟨ha,_,hs⟩ := contract_polar_modulus u
+  have hD := ContinuousLinearMap.apply_norm_sq_eq_inner_adjoint_right (polarModulus u) x
+  have hB := ContinuousLinearMap.apply_norm_sq_eq_inner_adjoint_right (block u) x
+  change ‖polarModulus u x‖^2 =
+    (⟪x,(star (polarModulus u)*polarModulus u) x⟫_ℂ).re at hD
+  change ‖block u x‖^2 =
+    (⟪x,(star (block u)*block u) x⟫_ℂ).re at hB
+  rw [ha.star_eq,hs] at hD
+  nlinarith [norm_nonneg (polarModulus u x),norm_nonneg (block u x)]
+
+theorem contract_polar_kernel (u : Bonds) (x : H) :
+    polarModulus u x = 0 ↔ block u x = 0 := by
+  rw [← norm_eq_zero,contract_polar_modulus_norm, norm_eq_zero]
+
+theorem contract_polar_range_wellDefined (u : Bonds) (x y : H)
+    (h : polarModulus u x = polarModulus u y) : block u x = block u y := by
+  have hz : polarModulus u (x-y)=0 := by rw [map_sub,h,sub_self]
+  have hb := (contract_polar_kernel u (x-y)).mp hz
+  rw [map_sub,sub_eq_zero] at hb
+  exact hb
+
+/-- Construct the isometric range prescription, before extension to
+the closure and by zero on the orthogonal complement. -/
+def polarRangeMap (u : Bonds) :
+    LinearMap.range (polarModulus u).toLinearMap →ₗ[ℂ] H where
+  toFun y := block u (Classical.choose y.property)
+  map_add' y z := by
+    have hy := Classical.choose_spec y.property
+    have hz := Classical.choose_spec z.property
+    have hsum := Classical.choose_spec (y+z).property
+    rw [← map_add]
+    apply contract_polar_range_wellDefined u
+    change polarModulus u (Classical.choose (y+z).property) =
+      polarModulus u (Classical.choose y.property + Classical.choose z.property)
+    rw [map_add]
+    exact hsum.trans (congrArg₂ (· + ·) hy hz).symm
+  map_smul' c y := by
+    have hy := Classical.choose_spec y.property
+    have hc := Classical.choose_spec (c • y).property
+    rw [← map_smul]
+    apply contract_polar_range_wellDefined u
+    change polarModulus u (Classical.choose (c • y).property) =
+      polarModulus u (c • Classical.choose y.property)
+    rw [map_smul]
+    exact hc.trans (congrArg (fun z : H => c • z) hy).symm
+
+theorem contract_polar_range_map_apply (u : Bonds) (x : H) :
+    polarRangeMap u ⟨polarModulus u x,⟨x,rfl⟩⟩ = block u x := by
+  apply contract_polar_range_wellDefined u
+  exact Classical.choose_spec (show polarModulus u x ∈
+    LinearMap.range (polarModulus u).toLinearMap from ⟨x,rfl⟩)
+
+theorem contract_polar_range_map_norm (u : Bonds)
+    (y : LinearMap.range (polarModulus u).toLinearMap) :
+    ‖polarRangeMap u y‖ = ‖y‖ := by
+  change ‖block u (Classical.choose y.property)‖ = ‖(y:H)‖
+  rw [← contract_polar_modulus_norm u]
+  exact congrArg norm (Classical.choose_spec y.property)
+
+
 end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.actual_curvature_fourfold
 #print axioms UniformLanczos.KreinExactContract.actual_parity_conjugation
@@ -970,3 +1048,10 @@ end UniformLanczos.KreinExactContract
 #print axioms UniformLanczos.KreinExactContract.contract_actual_negative_row
 #print axioms UniformLanczos.KreinExactContract.contract_actual_negative_basis
 #print axioms UniformLanczos.KreinExactContract.contract_actual_zero_spectrum
+
+#print axioms UniformLanczos.KreinExactContract.contract_polar_modulus
+#print axioms UniformLanczos.KreinExactContract.contract_polar_modulus_norm
+#print axioms UniformLanczos.KreinExactContract.contract_polar_kernel
+#print axioms UniformLanczos.KreinExactContract.contract_polar_range_wellDefined
+#print axioms UniformLanczos.KreinExactContract.contract_polar_range_map_apply
+#print axioms UniformLanczos.KreinExactContract.contract_polar_range_map_norm
