@@ -297,6 +297,109 @@ theorem metric_leading_from_transfer (b : Profiles) (γ : ℝ → ℝ → ℂ)
     contourCoefficient b γ a t 0 = (besselLeading (b 0 a) t:ℂ) := by
   rw [h,metric_walk_bessel_series]
 
+/-- Uniform displacement bound for the integer bond crossed by a
+closed walk of arbitrary length. -/
+theorem metric_walk_bond_bound {n : ℕ} (w : Walk n 0) (k : Fin n) :
+    |(walkBondIndex 0 w k : ℝ)| ≤ (n:ℝ)+1 := by
+  rw [walkBondIndex_cast,centered_coordinate_prefix]
+  norm_num
+  let A : ℝ := ∑ i : Fin n, if i < k then increment w i else 0
+  have hA : |A| ≤ (n:ℝ) := by
+    calc
+      |A| ≤ ∑ i : Fin n, |if i < k then increment w i else 0| := by
+        dsimp [A]
+        exact Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _i : Fin n, (1:ℝ) := by
+        apply Finset.sum_le_sum
+        intro i _
+        unfold increment step
+        split <;> cases w.val i <;> norm_num
+      _ = _ := by simp
+  have hk : |increment w k / 2 + 1/2| ≤ 1 := by
+    unfold increment step
+    cases w.val k <;> norm_num
+  change |A + increment w k / 2 + 1/2| ≤ _
+  calc
+    _ = |A + (increment w k / 2 + 1/2)| := by rw [add_assoc]
+    _ ≤ |A| + |increment w k / 2 + 1/2| := abs_add_le _ _
+    _ ≤ _ := add_le_add hA hk
+
+/-- Each literal Taylor bond coefficient grows at most like a fixed
+power of the displacement scale, not a power proportional to the
+walk length. The derivative constant is independent of the site. -/
+theorem metric_bond_jet_majorant (b : Profiles) (a L : ℝ)
+    (hL : 1 ≤ L) (q : ℕ) (m : ℤ) (hm : |(m:ℝ)| ≤ L) :
+    |bondJet b a q m| ≤
+      (∑ k ∈ range (q+1),
+        |iteratedDeriv (q-k) (b k) a| / ((q-k).factorial:ℝ)) * L^q := by
+  unfold bondJet
+  calc
+    _ ≤ ∑ k ∈ range (q+1),
+        |(m:ℝ)^(q-k)/((q-k).factorial:ℝ)*iteratedDeriv (q-k) (b k) a| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ k ∈ range (q+1),
+        (|iteratedDeriv (q-k) (b k) a| / ((q-k).factorial:ℝ)) * L^q := by
+      apply Finset.sum_le_sum
+      intro k _
+      rw [abs_mul,abs_div,abs_pow,abs_of_nonneg (by positivity : 0 ≤ ((q-k).factorial:ℝ))]
+      have hp : |(m:ℝ)|^(q-k) ≤ L^q :=
+        (pow_le_pow_left₀ (abs_nonneg _) hm _).trans
+          (pow_le_pow_right₀ hL (Nat.sub_le q k))
+      calc
+        _ = (|iteratedDeriv (q-k) (b k) a| / ((q-k).factorial:ℝ)) *
+            |(m:ℝ)|^(q-k) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left hp (by positivity)
+    _ = _ := Finset.sum_mul _ _ _
+
+/-- Degree-respecting product bound. Only the extracted degree enters
+the displacement exponent, even for arbitrarily long products. -/
+theorem metric_product_coeff_majorant {ι : Type*} [DecidableEq ι]
+    (P : ι → Polynomial ℝ) (Q : ℕ) (C L : ℝ)
+    (hC : 1 ≤ C) (hL : 1 ≤ L)
+    (hP : ∀ i r, r ≤ Q → |(P i).coeff r| ≤ C*L^r)
+    (S : Finset ι) (q : ℕ) (hq : q ≤ Q) :
+    |(∏ i ∈ S, P i).coeff q| ≤ (C*((Q:ℝ)+1))^S.card * L^q := by
+  induction S using Finset.induction_on generalizing q with
+  | empty =>
+      cases q <;> simp [Polynomial.coeff_one] <;> positivity
+  | @insert i S hi ih =>
+      rw [Finset.prod_insert hi, Finset.card_insert_of_notMem hi, Polynomial.coeff_mul]
+      let A : ℝ := C*((Q:ℝ)+1)
+      let R : Polynomial ℝ := ∏ j ∈ S, P j
+      have hA : 0 ≤ A := by dsimp [A]; positivity
+      have hL0 : 0 ≤ L := by linarith
+      have hC0 : 0 ≤ C := by linarith
+      calc
+        _ ≤ ∑ p ∈ Nat.antidiagonal q, |(P i).coeff p.1 * R.coeff p.2| :=
+          Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ _p ∈ Nat.antidiagonal q, C*A^S.card*L^q := by
+          apply Finset.sum_le_sum
+          intro p hp
+          have hs := Nat.mem_antidiagonal.mp hp
+          have h1 : p.1 ≤ Q := by omega
+          have h2 : p.2 ≤ Q := by omega
+          rw [abs_mul]
+          have hr : |R.coeff p.2| ≤ A^S.card*L^p.2 := ih p.2 h2
+          calc
+            _ ≤ (C*L^p.1)*(A^S.card*L^p.2) :=
+              mul_le_mul (hP i p.1 h1) hr (abs_nonneg _) (by positivity)
+            _ = _ := by
+              calc
+                _ = C*A^S.card*(L^p.1*L^p.2) := by ring
+                _ = _ := by rw [← pow_add,hs]
+        _ = ((q:ℝ)+1)*(C*A^S.card*L^q) := by
+          rw [Finset.sum_const, Nat.card_antidiagonal, nsmul_eq_mul]
+          push_cast
+          ring
+        _ ≤ ((Q:ℝ)+1)*(C*A^S.card*L^q) :=
+          mul_le_mul_of_nonneg_right (by have hq' : (q:ℝ) ≤ (Q:ℝ) := by exact_mod_cast hq; linarith) (by positivity)
+        _ = _ := by
+          change _ = A^(S.card+1)*L^q
+          rw [pow_succ]
+          dsimp [A]
+          ring
+
+
 end UniformLanczos.KreinMetric521Contract
 #print axioms UniformLanczos.KreinMetric521Contract.metric_zero
 
@@ -317,3 +420,7 @@ end UniformLanczos.KreinMetric521Contract
 #print axioms UniformLanczos.KreinMetric521Contract.metric_walk_bessel_summable
 #print axioms UniformLanczos.KreinMetric521Contract.metric_walk_bessel_hasSum
 #print axioms UniformLanczos.KreinMetric521Contract.metric_leading_from_transfer
+
+#print axioms UniformLanczos.KreinMetric521Contract.metric_walk_bond_bound
+#print axioms UniformLanczos.KreinMetric521Contract.metric_bond_jet_majorant
+#print axioms UniformLanczos.KreinMetric521Contract.metric_product_coeff_majorant
