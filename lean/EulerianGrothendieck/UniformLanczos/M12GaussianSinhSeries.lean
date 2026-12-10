@@ -18,18 +18,21 @@ theorem sinh_core_hasSum (x : ℝ) :
   by_cases hx : x=0
   · subst x
     rw [show sinhCore 0=1 by simp [sinhCore]]
-    apply hasSum_single 0
-    · intro n hn
+    let f : ℕ → ℝ := fun n => 0^(2*n)/((2*n+1).factorial:ℝ)
+    have hf : ∀ n : ℕ, n ≠ 0 → f n = 0 := by
+      intro n hn
       have hpow : 2*n≠0 := by omega
-      simp [zero_pow hpow]
-    · norm_num
+      simp [f,zero_pow hpow]
+    have h := hasSum_single (f := f) 0 hf
+    have h0 : f 0 = 1 := by norm_num [f]
+    rw [h0] at h
+    exact h
   · rw [sinhCore,if_neg hx]
     have h := (Real.hasSum_sinh x).div_const x
     convert h using 1
     funext n
     rw [pow_succ]
-    field_simp [hx]
-    ring
+    field_simp [hx] <;> ring
 
 theorem sinh_core_tsum (x : ℝ) :
     sinhCore x=∑' n : ℕ, x^(2*n)/((2*n+1).factorial:ℝ) :=

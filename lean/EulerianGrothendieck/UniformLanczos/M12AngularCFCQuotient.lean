@@ -35,7 +35,7 @@ theorem angular_cfc_product (u : Bonds) (V : Op) (t : ℝ) :
     Real.continuous_exp.comp (continuous_const.mul continuous_id)
   rw [modulus_exp_cfc,modulus_exp_cfc,mul_assoc,← cfc_add D _ _ hp.continuousOn hm.continuousOn,
     ← cfc_mul _ _ D (angular_scalar_continuous t).continuousOn (hp.add hm).continuousOn,
-    ← cfc_sub]
+    ← cfc_sub (fun x : ℝ => Real.exp (t*x)) (fun x : ℝ => Real.exp ((-t)*x)) D hp.continuousOn hm.continuousOn]
   congr 1
   apply cfc_congr
   intro x hx

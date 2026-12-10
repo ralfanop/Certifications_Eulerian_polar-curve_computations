@@ -31,7 +31,7 @@ theorem actual_modulus_spectral_bound (u : Bonds) :
 theorem actual_modulus_endpoint (u : Bonds) :
     ‖J u‖∈spectrum ℝ (polarModulus u) := by
   rw [← modulus_norm_eq_generator u]
-  exact norm_mem_spectrum_of_nonneg (CFC.sqrt_nonneg _)
+  exact CStarAlgebra.norm_mem_spectrum_of_nonneg (CFC.sqrt_nonneg _)
 
 /-- The endpoint at one half is attained, not merely a supremum
 of the bounded real spectrum. -/

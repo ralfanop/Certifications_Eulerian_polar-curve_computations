@@ -1,5 +1,6 @@
 import UniformLanczos.M12FollowupM3
 import UniformLanczos.KreinExactContract
+import EulerianGrothendieck.JacobiPropagation20261127
 
 set_option maxHeartbeats 6000000
 set_option synthInstance.maxHeartbeats 1000000
@@ -12,17 +13,7 @@ namespace UniformLanczos.M12ActualExponentialTail
 
 /-- Bounded entry functional on the literal bilateral algebra. -/
 def entryEvaluation (j k : ℤ) : Op →L[ℂ] ℂ :=
-  (show Op →ₗ[ℂ] ℂ from
-    { toFun := fun A => entry A j k
-      map_add' _ _ := rfl
-      map_smul' _ _ := rfl }).mkContinuous 1 (fun A => by
-        unfold entry
-        rw [one_mul]
-        calc
-          _ ≤ ‖A (lp.single 2 k (1:ℂ))‖ :=
-            lp.norm_apply_le_norm (by norm_num : (2:ℝ≥0∞)≠0) _ _
-          _ ≤ ‖A‖*‖lp.single 2 k (1:ℂ)‖ := A.le_opNorm _
-          _ = _ := by rw [lp.norm_single (by norm_num : (0:ℝ≥0∞)<2)]; simp)
+  M12JacobiPropagation.entryMap j k
 
 theorem actual_exp_entry_hasSum (u : Bonds) (c : ℂ) (j k : ℤ) :
     HasSum (fun n : ℕ => (n.factorial:ℂ)⁻¹ * entry ((c • J u)^n) j k)
@@ -30,23 +21,23 @@ theorem actual_exp_entry_hasSum (u : Bonds) (c : ℂ) (j k : ℤ) :
   have h := (NormedSpace.expSeries_summable' (𝕂:=ℂ) (c • J u)).hasSum.mapL
     (entryEvaluation j k)
   rw [NormedSpace.exp_eq_tsum ℂ]
-  exact h
+  simpa only [entryEvaluation,map_smul,M12JacobiPropagation.entryMap_apply,smul_eq_mul] using h
 
 theorem actual_exp_term_bound (u : Bonds) (c : ℂ) (j k : ℤ) (n : ℕ) :
     ‖(n.factorial:ℂ)⁻¹ * entry ((c • J u)^n) j k‖ ≤
       ‖c‖^n/(n.factorial:ℝ) := by
-  have hentry (A : Op) : ‖entry A j k‖≤‖A‖ := by
-    unfold entry
-    calc
-      _ ≤ ‖A (lp.single 2 k (1:ℂ))‖ :=
-        lp.norm_apply_le_norm (by norm_num : (2:ℝ≥0∞)≠0) _ _
-      _ ≤ ‖A‖*‖lp.single 2 k (1:ℂ)‖ := A.le_opNorm _
-      _ = _ := by rw [lp.norm_single (by norm_num : (0:ℝ≥0∞)<2)]; simp
+  have hentry (A : Op) : ‖entry A j k‖≤‖A‖ :=
+    M12JacobiPropagation.entry_norm_le A j k
   rw [norm_mul,norm_inv,Complex.norm_natCast,div_eq_inv_mul]
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   calc
     _ ≤ ‖(c • J u)^n‖ := hentry _
-    _ ≤ ‖c • J u‖^n := norm_pow_le _ _
+    _ ≤ ‖c • J u‖^n := by
+      by_cases hn : n = 0
+      · subst n
+        simp only [pow_zero]
+        exact ContinuousLinearMap.norm_id_le
+      · exact norm_pow_le' _ (Nat.pos_of_ne_zero hn)
     _ = (‖c‖*‖J u‖)^n := by rw [norm_smul]
     _ ≤ (‖c‖*1)^n :=
       pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left (J_norm_le u) (norm_nonneg _)) _

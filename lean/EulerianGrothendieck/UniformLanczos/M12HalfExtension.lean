@@ -22,7 +22,8 @@ def liftFunction (x : Half) : ℤ → ℂ :=
 theorem lift_function_negative (x : Half) (k : ℤ) (hk : k < 0) :
     liftFunction x k = 0 := by
   have h : k ∉ Set.range (fun n : ℕ => (n:ℤ)) := by
-    rintro ⟨n, rfl⟩
+    rintro ⟨n, hn⟩
+    change (n : ℤ) = k at hn
     omega
   unfold liftFunction
   rw [Function.extend_apply' _ _ _ h]
@@ -72,7 +73,9 @@ def halfLift : Half →L[ℂ] H :=
         · rw [← Int.toNat_of_nonneg hk]
           simp only [lift_function_nat]; rfl
         · simp only [lift_function_negative _ _ (lt_of_not_ge hk),mul_zero] }).mkContinuous 1
-    (fun x => by rw [lift_vector_norm,one_mul])
+    (fun x => by
+      change ‖liftVector x‖ ≤ 1 * ‖x‖
+      rw [lift_vector_norm,one_mul])
 
 @[simp] theorem lift_apply_nat (x : Half) (n : ℕ) :
     halfLift x (n:ℤ) = x n := lift_function_nat x n

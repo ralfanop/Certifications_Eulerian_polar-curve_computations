@@ -22,8 +22,12 @@ theorem log_cubic_remainder (y : ℝ) (hy : |y|≤1/2) :
   rw [he,abs_neg] at h
   refine h.trans ?_
   apply (div_le_iff₀ (by linarith : 0<1-|y|)).2
+  change |y|^4 ≤ (2*|y|^4)*(1-|y|)
   have hp : 0≤|y|^4 := by positivity
-  nlinarith [mul_nonneg hp (show 0≤1-2*|y| by linarith)]
+  calc
+    |y|^4 = |y|^4 * 1 := by ring
+    _ ≤ |y|^4 * (2*(1-|y|)) := mul_le_mul_of_nonneg_left (by linarith) hp
+    _ = _ := by ring
 
 /-- A uniform Lipschitz constant for the particular cubic polynomial
 on the domain where the logarithm remainder is used. -/
@@ -49,7 +53,9 @@ theorem log_jet_lipschitz (u v : ℝ) (hu : |u|≤1/2) (hv : |v|≤1/2) :
       _ ≤ |(1:ℝ)|+|(u+v)/2|+|(u^2+u*v+v^2)/3| :=
         add_le_add_right (abs_sub _ _) _
       _ ≤ _ := by rw [abs_div,abs_div]; norm_num; linarith
-  exact mul_le_mul_of_nonneg_left hb (abs_nonneg _)
+  calc
+    _ ≤ |u-v| * 2 := mul_le_mul_of_nonneg_left hb (abs_nonneg (u-v))
+    _ = _ := mul_comm _ _
 
 end UniformLanczos.M12GaussianLogCubic
 #print axioms UniformLanczos.M12GaussianLogCubic.log_cubic_remainder

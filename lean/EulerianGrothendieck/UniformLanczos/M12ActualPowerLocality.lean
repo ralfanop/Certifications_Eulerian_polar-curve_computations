@@ -12,7 +12,7 @@ namespace UniformLanczos.M12ActualPowerLocality
 finite bond window. The equality concerns the literal operators,
 not a separately defined walk model. -/
 theorem power_locality (u v : Bonds) (n : ℕ) (j k : ℤ)
-    (h : ∀ m : ℤ, k-(n:ℤ)≤m → m≤k+(n:ℤ)+1 → u.1 m=v.1 m) :
+    (h : ∀ m : ℤ, k - (n : ℤ) ≤ m → m ≤ k + (n : ℤ) + 1 → u.1 m = v.1 m) :
     entry ((J u)^n) k j=entry ((J v)^n) k j := by
   induction n generalizing k with
   | zero => simp
@@ -28,7 +28,7 @@ theorem power_locality (u v : Bonds) (n : ℕ) (j k : ℤ)
     rw [hleft,hright]
 
 theorem diagonal_power_locality (u v : Bonds) (n L : ℕ) (j : ℤ)
-    (hn : n≤L) (h : ∀ m : ℤ, j-(L:ℤ)≤m → m≤j+(L:ℤ)+1 → u.1 m=v.1 m) :
+    (hn : n≤L) (h : ∀ m : ℤ, j - (L : ℤ) ≤ m → m ≤ j + (L : ℤ) + 1 → u.1 m = v.1 m) :
     entry ((J u)^n) j j=entry ((J v)^n) j j := by
   apply power_locality
   intro m hm hp
