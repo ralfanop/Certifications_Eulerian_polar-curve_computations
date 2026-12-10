@@ -21,9 +21,12 @@ theorem angular_range_from_factor (u : Bonds) (t : ℝ) (g : ℝ → ℝ)
   let D := polarModulus u
   have hD : IsSelfAdjoint D := (contract_polar_modulus u).1
   have he : cfc (angularScalar t) D=D*cfc g D := by
-    rw [← cfc_id ℝ D,← cfc_mul id g D continuous_id.continuousOn hg]
-    apply cfc_congr
-    exact hfactor
+    calc
+      _ = cfc (fun x : ℝ => id x*g x) D := by
+        apply cfc_congr
+        exact hfactor
+      _ = cfc (id : ℝ → ℝ) D*cfc g D := cfc_mul id g D continuous_id.continuousOn hg
+      _ = _ := by rw [cfc_id]
   intro x
   refine ⟨cfc g D x,?_⟩
   rw [he]

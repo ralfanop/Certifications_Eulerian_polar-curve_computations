@@ -13,7 +13,7 @@ namespace UniformLanczos.M12BilateralSplit
 
 theorem restrict_lift (x : Half) : halfRestrict (halfLift x) = x := by
   apply lp.ext; funext n
-  rw [restrict_apply,lift_apply_nat]
+  rw [M12HalfRestriction.restrict_apply,lift_apply_nat]
 
 def plusProjection : Op := halfLift.comp halfRestrict
 def minusProjection : Op := 1 - plusProjection
@@ -22,7 +22,7 @@ theorem plus_projection_apply (x : H) (k : ℤ) :
     plusProjection x k = if 0 ≤ k then x k else 0 := by
   change halfLift (halfRestrict x) k = _
   by_cases hk : 0 ≤ k
-  · rw [if_pos hk,← Int.toNat_of_nonneg hk,lift_apply_nat,restrict_apply]
+  · rw [if_pos hk,← Int.toNat_of_nonneg hk,lift_apply_nat,M12HalfRestriction.restrict_apply]
   · rw [if_neg hk,lift_apply_negative _ _ (lt_of_not_ge hk)]
 
 theorem minus_projection_apply (x : H) (k : ℤ) :
@@ -46,7 +46,7 @@ theorem split_projection_algebra :
       halfLift (halfRestrict x)
     rw [restrict_lift]
   refine ⟨hp,?_,?_,?_,?_⟩
-  · unfold minusProjection; rw [sub_mul,mul_sub,one_mul,mul_one,hp]; abel
+  · unfold minusProjection; simp only [sub_mul,mul_sub,one_mul,mul_one,hp]; abel
   · unfold minusProjection; rw [mul_sub,mul_one,hp,sub_self]
   · unfold minusProjection; rw [sub_mul,one_mul,hp,sub_self]
   · unfold minusProjection; abel

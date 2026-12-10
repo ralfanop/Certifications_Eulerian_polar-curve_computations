@@ -15,9 +15,12 @@ theorem sinh_remainder_eighth : ∃ K : ℝ, 0<K ∧
     ∀ x : ℝ, |x|≤1 → |sinhCore x-1-sinhJet x|≤K*|x|^8 := by
   let a : ℕ → ℝ := fun n => 1/((2*(n+4)+1).factorial:ℝ)
   have hs : Summable a := by
-    have h := (Real.summable_pow_div_factorial 1).comp_injective
-      (f := fun n : ℕ => 2*(n+4)+1) (by intro i j hij; omega)
-    simpa [a] using h
+    have hi : Function.Injective (fun n : ℕ => 2*(n+4)+1) := by
+      intro i j hij
+      change 2*(i+4)+1 = 2*(j+4)+1 at hij
+      omega
+    have h := (Real.summable_pow_div_factorial 1).comp_injective hi
+    simpa [a,Function.comp_def] using h
   have ha (n : ℕ) : 0≤a n := by dsimp [a]; positivity
   let K := 1+∑' n, a n
   have hK : 0<K := by dsimp [K]; linarith [tsum_nonneg ha]
@@ -35,19 +38,23 @@ theorem sinh_remainder_eighth : ∃ K : ℝ, 0<K ∧
     linarith
   have hmajor (n : ℕ) : |f (n+4)|≤|x|^8*a n := by
     dsimp [f,a]
-    rw [abs_div,abs_of_nonneg (by positivity : 0≤((2*(n+4)+1).factorial:ℝ)),abs_pow,
-      show 2*(n+4)=8+2*n by omega,pow_add]
+    rw [abs_div,abs_of_nonneg (by positivity : 0≤((2*(n+4)+1).factorial:ℝ)),abs_pow]
     have hp : |x|^(2*n)≤1 := pow_le_one₀ (abs_nonneg _) hx
+    have hpow : |x|^(2*(n+4)) ≤ |x|^8 := by
+      rw [show 2*(n+4)=8+2*n by omega,pow_add]
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left hp (by positivity : 0≤|x|^8)
     calc
-      _ ≤ (|x|^8*1)/((2*(n+4)+1).factorial:ℝ) :=
-        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hp (by positivity)) (by positivity)
+      _ ≤ |x|^8/((2*(n+4)+1).factorial:ℝ) :=
+        div_le_div_of_nonneg_right hpow (by positivity)
       _ = _ := by ring
   have hmaj := hs.mul_left (|x|^8)
   have hnorm := Summable.of_nonneg_of_le (fun n => abs_nonneg (f (n+4))) hmajor hmaj
   rw [htail]
   calc
     _ ≤ ∑' n, |f (n+4)| := by
-      simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hnorm
+      have hn : Summable (fun n : ℕ => ‖f (n+4)‖) := by
+        simpa only [Real.norm_eq_abs] using hnorm
+      simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hn
     _ ≤ ∑' n, |x|^8*a n := hnorm.tsum_le_tsum hmajor hmaj
     _ = |x|^8*(∑' n,a n) := tsum_mul_left
     _ ≤ K*|x|^8 := by dsimp [K]; nlinarith [pow_nonneg (abs_nonneg x) 8]

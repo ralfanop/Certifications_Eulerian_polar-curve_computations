@@ -48,14 +48,14 @@ theorem actual_exponential_restriction (M : ℕ) [Fact (4 ≤ M)] (u : Bonds)
   have hs := hF.unique hG
   change halfRestrict ((∑' n : ℕ, (n.factorial:ℂ)⁻¹ • A^n) x) =
     (∑' n : ℕ, (n.factorial:ℂ)⁻¹ • B^n) (halfRestrict x) at hs
-  rw [NormedSpace.exp_eq_tsum ℂ,NormedSpace.exp_eq_tsum ℂ]
+  rw [NormedSpace.exp_eq_tsum,NormedSpace.exp_eq_tsum]
   exact hs
 
 theorem zero_basis_restrict :
     halfRestrict (lp.single 2 (0:ℤ) (1:ℂ)) =
       lp.single 2 (0:ℕ) (1:ℂ) := by
   apply lp.ext; funext n
-  rw [restrict_apply]
+  rw [M12HalfRestriction.restrict_apply]
   by_cases hn : n=0
   · subst n; simp
   · have hzn : (n:ℤ) ≠ 0 := by exact_mod_cast hn

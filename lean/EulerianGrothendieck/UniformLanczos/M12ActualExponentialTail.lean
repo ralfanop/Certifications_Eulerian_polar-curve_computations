@@ -20,7 +20,7 @@ theorem actual_exp_entry_hasSum (u : Bonds) (c : ℂ) (j k : ℤ) :
       (entry (NormedSpace.exp ℂ (c • J u)) j k) := by
   have h := (NormedSpace.expSeries_summable' (𝕂:=ℂ) (c • J u)).hasSum.mapL
     (entryEvaluation j k)
-  rw [NormedSpace.exp_eq_tsum ℂ]
+  rw [NormedSpace.exp_eq_tsum]
   simpa only [entryEvaluation,map_smul,M12JacobiPropagation.entryMap_apply,smul_eq_mul] using h
 
 theorem actual_exp_term_bound (u : Bonds) (c : ℂ) (j k : ℤ) (n : ℕ) :
