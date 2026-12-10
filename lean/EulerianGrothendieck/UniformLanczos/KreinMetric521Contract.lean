@@ -363,38 +363,41 @@ theorem metric_product_coeff_majorant {ι : Type*} [DecidableEq ι]
   | empty =>
       cases q <;> simp [Polynomial.coeff_one] <;> positivity
   | @insert i S hi ih =>
-      rw [Finset.prod_insert hi, Finset.card_insert_of_notMem hi, Polynomial.coeff_mul]
+      rw [Finset.prod_insert hi, Finset.card_insert_of_notMem hi]
       let A : ℝ := C*((Q:ℝ)+1)
       let R : Polynomial ℝ := ∏ j ∈ S, P j
+      have hconv : (P i * R).coeff q =
+          ∑ k ∈ range (q+1), (P i).coeff k * R.coeff (q-k) := by
+        rw [Polynomial.coeff_mul, Nat.antidiagonal_eq_map]
+        simp
+      change |(P i * R).coeff q| ≤ A^(S.card+1)*L^q
+      rw [hconv]
       have hA : 0 ≤ A := by dsimp [A]; positivity
       have hL0 : 0 ≤ L := by linarith
       have hC0 : 0 ≤ C := by linarith
       have hqR : (q:ℝ) ≤ (Q:ℝ) := by exact_mod_cast hq
       calc
-        _ ≤ ∑ p ∈ Finset.Nat.antidiagonal q, |(P i).coeff p.1 * R.coeff p.2| :=
+        _ ≤ ∑ k ∈ range (q+1), |(P i).coeff k * R.coeff (q-k)| :=
           Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _p ∈ Finset.Nat.antidiagonal q, C*A^S.card*L^q := by
+        _ ≤ ∑ _k ∈ range (q+1), C*A^S.card*L^q := by
           apply Finset.sum_le_sum
-          intro p hp
-          have hs := Finset.Nat.mem_antidiagonal.mp hp
-          have h1 : p.1 ≤ Q := by omega
-          have h2 : p.2 ≤ Q := by omega
+          intro k hk
+          have hkq : k ≤ q := by have := Finset.mem_range.mp hk; omega
+          have h1 : k ≤ Q := hkq.trans hq
+          have h2 : q-k ≤ Q := (Nat.sub_le q k).trans hq
           rw [abs_mul]
-          have hr : |R.coeff p.2| ≤ A^S.card*L^p.2 := ih p.2 h2
+          have hr : |R.coeff (q-k)| ≤ A^S.card*L^(q-k) := ih (q-k) h2
           calc
-            _ ≤ (C*L^p.1)*(A^S.card*L^p.2) :=
-              mul_le_mul (hP i p.1 h1) hr (abs_nonneg _) (by positivity)
-            _ = _ := by
-              calc
-                _ = C*A^S.card*(L^p.1*L^p.2) := by ring
-                _ = _ := by rw [← pow_add,hs]
+            _ ≤ (C*L^k)*(A^S.card*L^(q-k)) :=
+              mul_le_mul (hP i k h1) hr (abs_nonneg _) (by positivity)
+            _ = C*A^S.card*(L^k*L^(q-k)) := by ring
+            _ = _ := by rw [← pow_add,Nat.add_sub_of_le hkq]
         _ = ((q:ℝ)+1)*(C*A^S.card*L^q) := by
-          rw [Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul]
+          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
           push_cast <;> ring
         _ ≤ ((Q:ℝ)+1)*(C*A^S.card*L^q) :=
           mul_le_mul_of_nonneg_right (add_le_add_right hqR 1) (by positivity)
         _ = _ := by
-          change _ = A^(S.card+1)*L^q
           rw [pow_succ]
           dsimp [A]
           ring
