@@ -813,7 +813,9 @@ theorem contract_gaussian_scaled_bound (M : ℕ) (hM : 0<M)
     _ ≤ (M:ℝ)*(K*|tau/Real.sqrt (M:ℝ)|^8) :=
       mul_le_mul_of_nonneg_left (hrem _ hsmall) hMp.le
     _ = _ := by
-      rw [abs_div,abs_of_nonneg hR.le,← hR2]
+      rw [abs_div,abs_of_nonneg hR.le]
+      generalize hroot : Real.sqrt (M:ℝ) = R at hR hR2 ⊢
+      rw [← hR2]
       field_simp [hR.ne'] <;> ring
 
 /-- Uniform Gaussian clause derived from a single local scalar
@@ -913,9 +915,15 @@ theorem contract_polar_modulus (u : Bonds) :
     (∀ x : H, 0 ≤ (⟪x,polarModulus u x⟫_ℂ).re) ∧
     polarModulus u * polarModulus u = star (block u)*block u := by
   have h : 0 ≤ polarModulus u := CFC.sqrt_nonneg _
-  have hp := ContinuousLinearMap.nonneg_iff_isPositive.mp h
-  exact ⟨hp.isSelfAdjoint,fun x => hp.re_inner_nonneg_right x,
-    CFC.sqrt_mul_sqrt_self _ (star_mul_self_nonneg _)⟩
+  have hp : (polarModulus u).IsPositive := by
+    first
+    | exact (ContinuousLinearMap.nonneg_iff_isPositive).mp h
+    | simpa only [sub_zero] using (ContinuousLinearMap.le_def.mp h)
+    | change (polarModulus u - 0).IsPositive at h
+      simpa only [sub_zero] using h
+    | exact?
+  refine ⟨hp.isSelfAdjoint,fun x => hp.re_inner_nonneg_right x,?_⟩
+  exact CFC.sqrt_mul_sqrt_self _ (star_mul_self_nonneg _)
 
 /-- The equality of norms makes the range prescription D x ↦ B x
 well-defined even when the positive modulus has a nonzero kernel. -/
