@@ -26,7 +26,7 @@ theorem sinh_jet_size (x : ℝ) (hx : |x|≤1) :
   · positivity
   · rw [show x^4=|x|^4 by rw [show (4:ℕ)=2*2 by norm_num,pow_mul,pow_mul,sq_abs],
         show x^6=|x|^6 by rw [show (6:ℕ)=2*3 by norm_num,pow_mul,pow_mul,sq_abs],h2]
-    linarith
+    linarith [sq_nonneg |x|]
 
 theorem log_sinh_polynomial_remainder (x : ℝ) (hx : |x|≤1) :
     |logJet (sinhJet x)-gaussianLogPolynomial x|≤|x|^8 := by

@@ -14,14 +14,14 @@ theorem density_interior_pos (M : ℕ) (hM : 0<M) {x : ℝ}
   · subst M
     unfold gM
     norm_num
-    rw [w_one_eq,if_pos ⟨hx.1,hx.2.le⟩]
+    rw [w_one_eq,if_pos ⟨by linarith [hx.1],hx.2.le⟩]
     norm_num
   · unfold gM
     exact mul_pos (by exact_mod_cast hM)
       (w_scaled_pos (by omega : 2≤M) hx)
 
 theorem density_outside (M : ℕ) (hM : 0<M) {x : ℝ}
-    (hx : (1/2:ℝ)<|x|) : gM M x=0 := by
+    (hx : (1/2:ℝ) < |x|) : gM M x=0 := by
   have hm : 0<(M:ℝ) := by exact_mod_cast hM
   unfold gM
   rw [w_support M hM _ (by

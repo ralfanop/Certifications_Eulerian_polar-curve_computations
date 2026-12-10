@@ -30,9 +30,11 @@ theorem polar_exp_coefficient (u : Bonds) (V : Op)
     module
   · have hs : (- (t:ℂ))^(2*k+1) = -((t:ℂ)^(2*k+1)) :=
       (show Odd (2*k+1) from ⟨k,rfl⟩).neg_pow _
-    simp only [smul_pow,Complex.ofReal_neg,hs,smul_neg,smul_smul,mul_neg,neg_smul,add_neg_cancel,zero_mul,zero_add,
-      sub_neg_eq_add,add_mul,mul_add,smul_mul_assoc,mul_smul_comm,smul_smul,odd_polar_power u V hV,
-      mul_assoc]
+    have hminus : (( (2*k+1).factorial:ℂ)⁻¹ • ((((-t:ℝ):ℂ) • polarModulus u)^(2*k+1))) =
+        -(((2*k+1).factorial:ℂ)⁻¹ • (((t:ℂ) • polarModulus u)^(2*k+1))) := by
+      simp only [smul_pow,Complex.ofReal_neg,hs,neg_smul,smul_neg]
+    rw [hminus,add_neg_cancel,zero_mul,zero_add,sub_neg_eq_add,add_mul,mul_add]
+    simp only [smul_pow,smul_mul_assoc,mul_smul_comm,smul_smul,odd_polar_power u V hV,mul_assoc]
     module
 
 theorem exp_operator_hasSum (A : Op) (t : ℝ) :

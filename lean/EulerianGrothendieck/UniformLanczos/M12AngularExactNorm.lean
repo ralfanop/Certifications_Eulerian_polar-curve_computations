@@ -22,11 +22,11 @@ theorem tanh_nonnegative_on_positive (x : ℝ) (hx : 0≤x) : 0≤Real.tanh x :=
   exact div_nonneg (div_nonneg (sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith))) (by norm_num)) (Real.cosh_pos x).le
 
 theorem angular_abs (t x : ℝ) (hx : 0≤x) :
-    |angularScalar t x|=Real.tanh (|t|*x) := by
+    |angularScalar t x|=Real.tanh (|t| * x) := by
   rw [angular_scalar_tanh]
   by_cases ht : 0≤t
   · rw [abs_of_nonneg ht,abs_of_nonneg (tanh_nonnegative_on_positive _ (mul_nonneg ht hx))]
-  · rw [abs_of_neg (lt_of_not_ge ht),neg_mul,Real.tanh_neg]
+  · rw [abs_of_neg (lt_of_not_ge ht),neg_mul]
     have h : 0≤Real.tanh (-(t*x)) :=
       tanh_nonnegative_on_positive _ (neg_nonneg.mpr (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge ht) hx))
     have he : Real.tanh (t*x) = -Real.tanh (-(t*x)) := by rw [Real.tanh_neg,neg_neg]
@@ -50,7 +50,8 @@ theorem angular_cfc_norm_exact (u : Bonds) (t : ℝ) (hJ : ‖J u‖=1/2) :
     ‖cfc (angularScalar t) (polarModulus u)‖=Real.tanh (|t|/2) := by
   obtain ⟨hb,he⟩ := actual_modulus_half_endpoint u hJ
   have hD := (contract_polar_modulus u).1
-  have hc := (angular_scalar_continuous t).continuousOn
+  have hc : ContinuousOn (angularScalar t) (spectrum ℝ (polarModulus u)) :=
+    (angular_scalar_continuous t).continuousOn
   have hnon : 0≤Real.tanh (|t|/2) := tanh_nonnegative_on_positive _ (by positivity)
   apply le_antisymm
   · apply (norm_cfc_le_iff (angularScalar t) (polarModulus u) hnon hc hD).2
