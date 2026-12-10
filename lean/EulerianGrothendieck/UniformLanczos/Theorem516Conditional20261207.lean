@@ -1,5 +1,6 @@
 import UniformLanczos.ActualLocalRecursionUniqueness20261205
 import UniformLanczos.ActualUniformAssembly20261205
+import UniformLanczos.Theorem516CommonContour20261206
 
 noncomputable section
 open Complex Set Finset MeasureTheory
@@ -74,6 +75,140 @@ theorem theorem_5_16_conditional : ConditionalStatement := by
   · intro c hc q hq a ha
     exact recursive_unique_fixed_contour c b f γ (n+1) hc hb q hq ha
 
+/-- R1. Choose actual common extensions and contours without assuming
+AnalyticInputs. Admissibility depends only on the leading profile, so
+the construction is not circular in the recursive coefficients. -/
+theorem actual_canonical_admissibility (N : ℕ) :
+    ∃ (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ),
+      (∀ q<N, ∀ x ∈ Ioo (-(1/2):ℝ) (1/2),
+        f q (x:ℂ) = (canonicalF q x:ℂ)) ∧
+      (∀ a>0, AdmissibleAt f γ (actualProfile f γ) N a) := by
+  let c : Profiles := fun _ => leading
+  obtain ⟨f,γ,hf,hγ⟩ :=
+    UniformLanczos.Theorem516CommonContour20261206.canonical_admissible_contours
+      c N (fun _ _ => rfl)
+  refine ⟨f,γ,hf,?_⟩
+  intro a ha
+  have hb : actualProfile f γ 0 a = leading a := by
+    change profile (actualG f γ) 0 a = _
+    rw [profile_zero]
+  have h := hγ a ha
+  unfold AdmissibleAt at h ⊢
+  rw [hb]
+  exact h
+
+/-- R2. Simultaneous reality of the literal and top-deleted
+coefficients for a reflected elliptic contour. Reflection of the
+actual holomorphic extensions is the remaining analytic premise. -/
+theorem actual_ellipse_reality_pair (f : ℕ → ℂ → ℂ) (r e a : ℝ) (q : ℕ)
+    (hf : ∀ k ≤ q+1, ∀ t : ℝ,
+      conj (f k (UniformLanczos.Theorem516CommonContour20261206.ellipse r e t)) =
+        f k (conj (UniformLanczos.Theorem516CommonContour20261206.ellipse r e t))) :
+    let γ : ℝ → ℝ → ℂ := fun _ =>
+      UniformLanczos.Theorem516CommonContour20261206.ellipse r e
+    (∀ p ≤ q+1, (contourG f γ (actualProfile f γ) a p).im = 0) ∧
+    (contourG f γ (withoutTop (actualProfile f γ) (q+1)) a (q+1)).im = 0 := by
+  dsimp only
+  constructor
+  · intro p hp
+    exact UniformLanczos.Theorem516CommonContour20261206.ellipse_contour_real
+      f _ a r e p (fun k hk => hf k (hk.trans hp))
+  · exact UniformLanczos.Theorem516CommonContour20261206.ellipse_contour_real
+      f _ a r e (q+1) hf
+
+/-- R3. Finite-order analytic data can be zero-extended in the order
+index. The global Taylor estimates need no analytic hypotheses on
+coefficients that do not occur in the requested finite expansion. -/
+def finiteProfile (b : Profiles) (N : ℕ) : Profiles :=
+  fun k => if k<N then b k else fun _ => 0
+
+theorem finite_profile_analytic (b : Profiles) (N : ℕ)
+    (hb : ∀ k<N, AnalyticOnNhd ℝ (b k) (Ioi 0)) :
+    ∀ k, AnalyticOnNhd ℝ (finiteProfile b N k) (Ioi 0) := by
+  intro k
+  by_cases hk : k<N
+  · simpa [finiteProfile,hk] using hb k hk
+  · simpa [finiteProfile,hk] using
+      (analyticOnNhd_const : AnalyticOnNhd ℝ (fun _ : ℝ => (0:ℝ)) (Ioi 0))
+
+theorem finite_profile_jet (b : Profiles) (N q : ℕ) (hq : q<N)
+    (a : ℝ) (m : ℤ) :
+    bondJet (finiteProfile b N) a q m = bondJet b a q m := by
+  apply bond_prefix
+  intro k hk
+  simp [finiteProfile,hk.trans_lt hq]
+
+theorem finite_profile_resolvent (b : Profiles) (N q : ℕ) (hq : q<N)
+    (a : ℝ) (z : ℂ) :
+    resolventJet (finiteProfile b N) a z q = resolventJet b a z q := by
+  apply resolvent_prefix
+  intro k hk
+  simp [finiteProfile,hk.trans_lt hq]
+
+theorem finite_profile_contour (b : Profiles) (N q : ℕ) (hq : q<N)
+    (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ) (a : ℝ) :
+    contourG f γ (finiteProfile b N) a q = contourG f γ b a q := by
+  apply contour_prefix
+  intro k hk
+  simp [finiteProfile,hk.trans_lt hq]
+
+/-- R4. The recursive uniqueness induction works across arbitrary
+admissible extensions once the contour functional is invariant for
+the same profile. No equality of global extensions is required.
+The contour deformation itself remains an independent obligation. -/
+theorem recursive_unique_contour_transport
+    (b c : Profiles) (f g : ℕ → ℂ → ℂ) (γ η : ℝ → ℝ → ℂ) (N : ℕ)
+    (hb : ProfileConditions b f γ N) (hc : ProfileConditions c g η N)
+    (htransport : ∀ (d : Profiles) (a : ℝ), 0<a → ∀ q<N,
+      contourG f γ d a q = contourG g η d a q) :
+    ∀ q<N, EqOn (b q) (c q) (Ioi 0) := by
+  obtain ⟨_,hb0,_,_,_,_,hbrec⟩ := hb
+  obtain ⟨_,hc0,_,_,_,_,hcrec⟩ := hc
+  intro q hq
+  induction q using Nat.strong_induction_on with
+  | h q ih =>
+    intro a ha
+    have hap : 0<a := ha
+    cases q with
+    | zero => exact (hb0 a hap).trans (hc0 a hap).symm
+    | succ n =>
+      have hp : ∀ k < n+1, EqOn (b k) (c k) (Ioi 0) :=
+        fun k hk => ih k hk (hk.trans hq)
+      have hzero : b 0 a = c 0 a := hp 0 (by omega) ha
+      have ht : ∀ k ≤ n+1, EqOn (withoutTop b (n+1) k)
+          (withoutTop c (n+1) k) (Ioi 0) := by
+        intro k hk x hx
+        by_cases he : k=n+1
+        · simp [withoutTop,he]
+        · simpa only [withoutTop,if_neg he] using hp k (by omega) hx
+      have htop : actualG f γ (withoutTop b (n+1)) a (n+1) =
+          actualG g η (withoutTop c (n+1)) a (n+1) := by
+        apply congrArg Complex.re
+        exact (contour_prefix_positive f γ _ _ a ha (n+1) ht).trans
+          (htransport _ a hap (n+1) hq)
+      have hsum : (∑ k ∈ range n, b (k+1) a*actualG f γ b a (n-k)) =
+          ∑ k ∈ range n, c (k+1) a*actualG g η c a (n-k) := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        have hk' := mem_range.mp hk
+        have hG : actualG f γ b a (n-k) = actualG g η c a (n-k) := by
+          apply congrArg Complex.re
+          exact (contour_prefix_positive f γ b c a ha (n-k)
+            (fun l hl => hp l (by omega))).trans
+            (htransport c a hap (n-k) (by omega))
+        rw [hp (k+1) (by omega) ha,hG]
+      change b (n+1) a = c (n+1) a
+      rw [(hbrec a hap n hq).2,(hcrec a hap n hq).2,hzero,htop,hsum]
+
+
 end UniformLanczos.Theorem516Conditional20261207
 
 #print axioms UniformLanczos.Theorem516Conditional20261207.theorem_5_16_conditional
+
+#print axioms UniformLanczos.Theorem516Conditional20261207.actual_canonical_admissibility
+#print axioms UniformLanczos.Theorem516Conditional20261207.actual_ellipse_reality_pair
+#print axioms UniformLanczos.Theorem516Conditional20261207.finite_profile_analytic
+#print axioms UniformLanczos.Theorem516Conditional20261207.finite_profile_jet
+#print axioms UniformLanczos.Theorem516Conditional20261207.finite_profile_resolvent
+#print axioms UniformLanczos.Theorem516Conditional20261207.finite_profile_contour
+#print axioms UniformLanczos.Theorem516Conditional20261207.recursive_unique_contour_transport
