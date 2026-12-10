@@ -3,7 +3,7 @@ import UniformLanczos.ActualUniformAssembly20261205
 import UniformLanczos.Theorem516CommonContour20261206
 
 noncomputable section
-open Complex Set Finset MeasureTheory
+open Complex ComplexConjugate Set Finset MeasureTheory
 open UniformLanczos.ActualFormalJacobiJets20261204
 open UniformLanczos.ActualRecursiveProfile20261204
 open UniformLanczos.ActualUniformAssembly20261205
