@@ -16,7 +16,7 @@ def restrictedEvaluation (x : H) : Op →L[ℂ] Half :=
   (show Op →ₗ[ℂ] Half from
     { toFun := fun A => halfRestrict (A x)
       map_add' A B := by change halfRestrict (A x+B x)=_; rw [map_add]
-      map_smul' c A := by change halfRestrict (c • A x)=_; rw [map_smul] }).mkContinuous ‖x‖
+      map_smul' c A := by change halfRestrict (c • A x)=_; rw [map_smul]; rfl }).mkContinuous ‖x‖
     (fun A => (restrict_norm (A x)).trans (by rw [mul_comm]; exact A.le_opNorm x))
 
 def halfEvaluation (x : Half) : HalfOp →L[ℂ] Half :=

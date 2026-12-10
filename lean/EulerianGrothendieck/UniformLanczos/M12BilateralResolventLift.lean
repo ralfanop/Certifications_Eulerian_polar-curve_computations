@@ -51,6 +51,7 @@ theorem lift_resolvent (M : ℕ) [Fact (4 ≤ M)] (u : Bonds)
     change L (W x)=x
     rw [hL,hRW,hW,smul_add,smul_smul,mul_inv_cancel₀ hz,one_smul,← map_smul]
     have hh := congrArg (fun y : Half => halfLift y) (hAB (halfRestrict x))
+    change halfLift (z • B (halfRestrict x)-A (B (halfRestrict x))) = halfLift (halfRestrict x) at hh
     rw [map_sub] at hh
     calc
       _ = (halfLift (z • B (halfRestrict x))-halfLift (A (B (halfRestrict x))))+

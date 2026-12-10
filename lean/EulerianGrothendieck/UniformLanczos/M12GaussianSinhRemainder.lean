@@ -23,7 +23,8 @@ theorem sinh_remainder_eighth : ∃ K : ℝ, 0<K ∧
     simpa [a,Function.comp_def] using h
   have ha (n : ℕ) : 0≤a n := by dsimp [a]; positivity
   let K := 1+∑' n, a n
-  have hK : 0<K := by dsimp [K]; linarith [tsum_nonneg ha]
+  have hnon : 0 ≤ ∑' n : ℕ, a n := tsum_nonneg ha
+  have hK : 0<K := by dsimp [K]; linarith
   refine ⟨K,hK,?_⟩
   intro x hx
   let f : ℕ → ℝ := fun n => x^(2*n)/((2*n+1).factorial:ℝ)

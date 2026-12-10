@@ -23,6 +23,8 @@ theorem coordinate_power_ae (M : ℕ) (n : ℕ) (v : ComplexH M) :
     filter_upwards [complex_coordinate_ae M (((complexCoordinate M)^n) v),ih] with x hx hy
     change complexCoordinate M (((complexCoordinate M)^n) v) x =
       (((x:ℝ):ℂ)^(n+1))*v x
+    change complexCoordinate M (((complexCoordinate M)^n) v) x =
+      ((x:ℝ):ℂ)*(((complexCoordinate M)^n) v) x at hx
     rw [hx,hy,pow_succ',mul_assoc]
 
 /-- All weighted Jacobi powers intertwine the actual coordinate

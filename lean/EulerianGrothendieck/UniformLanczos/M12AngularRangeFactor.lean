@@ -26,7 +26,7 @@ theorem angular_range_from_factor (u : Bonds) (t : ℝ) (g : ℝ → ℝ)
         apply cfc_congr
         exact hfactor
       _ = cfc (id : ℝ → ℝ) D*cfc g D := cfc_mul id g D continuous_id.continuousOn hg
-      _ = _ := by rw [cfc_id]
+      _ = _ := by rw [cfc_id ℝ D hD]
   intro x
   refine ⟨cfc g D x,?_⟩
   rw [he]

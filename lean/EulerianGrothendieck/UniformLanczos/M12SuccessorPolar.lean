@@ -15,7 +15,7 @@ namespace UniformLanczos.M12SuccessorPolar
 /-- Construct the zero-extended polar factor on the actual bilateral space,
 using the isometric prescription on the range of the positive modulus
 and the continuous extension to its closure. -/
-theorem polar_complete (u : Bonds) : ∃ D V : Op, PolarBlock u D V := by
+theorem polar_literal_complete (u : Bonds) : ∃ V : Op, PolarBlock u (polarModulus u) V := by
   let D := polarModulus u
   have hD : IsSelfAdjoint D := (contract_polar_modulus u).1
   let R := LinearMap.range D.toLinearMap
@@ -62,7 +62,7 @@ theorem polar_complete (u : Bonds) : ∃ D V : Op, PolarBlock u D V := by
       exact h
     change R.topologicalClosureᗮ = _
     rw [← R.orthogonal_orthogonal_eq_closure, (Rᗮ).orthogonal_orthogonal, hr]
-  refine ⟨D,V,hD,(contract_polar_modulus u).2.1,
+  refine ⟨V,hD,(contract_polar_modulus u).2.1,
     (contract_polar_modulus u).2.2,?_,?_,?_,?_⟩
   · apply ContinuousLinearMap.ext
     intro x
@@ -89,5 +89,10 @@ theorem polar_complete (u : Bonds) : ∃ D V : Op, PolarBlock u D V := by
         rw [ho,he]
       _ = _ := by noncomm_ring
 
+theorem polar_complete (u : Bonds) : ∃ D V : Op, PolarBlock u D V := by
+  obtain ⟨V,hV⟩ := polar_literal_complete u
+  exact ⟨polarModulus u,V,hV⟩
+
 end UniformLanczos.M12SuccessorPolar
+#print axioms UniformLanczos.M12SuccessorPolar.polar_literal_complete
 #print axioms UniformLanczos.M12SuccessorPolar.polar_complete
