@@ -17,11 +17,11 @@ theorem angular_quotient_unique (u : Bonds) (V : Op) (t : ℝ) :
   obtain ⟨U,hU⟩ : IsUnit C := modulus_cosh_unit u t
   refine ⟨A * (↑(U⁻¹):Op),?_,?_⟩
   · change (A * (↑(U⁻¹):Op))*C = A
-    rw [← hU,mul_assoc,U.inv_val,mul_one]
+    rw [← hU,mul_assoc,show (↑(U⁻¹):Op) * (↑U:Op) = 1 from U.inv_val,mul_one]
   · intro Q hQ
     change Q*C = A at hQ
     calc
-      Q = Q*(↑U:Op)*(↑(U⁻¹):Op) := by rw [mul_assoc,U.val_inv,mul_one]
+      Q = Q*(↑U:Op)*(↑(U⁻¹):Op) := by rw [mul_assoc,show (↑U:Op) * (↑(U⁻¹):Op) = 1 from U.val_inv,mul_one]
       _ = A*(↑(U⁻¹):Op) := by rw [hU,hQ]
 
 /-- The angular operator vanishes at the initial point. -/
@@ -31,10 +31,11 @@ theorem angular_initial (u : Bonds) (V P : Op)
     P = 0 := by
   have hz : exponential (polarModulus u) 0 = 1 := by
     simp [exponential]
-  rw [neg_zero,hz,sub_self,mul_zero,mul_add,mul_one] at h
-  have h' : (2:ℕ) • P = 0 := by simpa only [two_nsmul] using h
-  have h'' : (2:ℂ) • P = 0 := by simpa using h'
-  exact (smul_eq_zero.mp h'').resolve_left (by norm_num)
+  obtain ⟨Q,hQ,huniq⟩ := angular_quotient_unique u V 0
+  have hzero : (0:Op)*(exponential (polarModulus u) 0 + exponential (polarModulus u) (-0)) =
+      V*(exponential (polarModulus u) 0 - exponential (polarModulus u) (-0)) := by
+    rw [neg_zero,hz,sub_self,mul_zero,zero_mul]
+  exact (huniq P h).trans (huniq 0 hzero).symm
 
 end UniformLanczos.M12SuccessorAngular
 #print axioms UniformLanczos.M12SuccessorAngular.angular_quotient_unique

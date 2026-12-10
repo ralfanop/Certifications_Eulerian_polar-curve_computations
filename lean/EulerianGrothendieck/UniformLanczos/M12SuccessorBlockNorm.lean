@@ -23,7 +23,7 @@ theorem parity_pythagoras (x : H) :
   have hs := congrArg (fun A : Op => A x) (contract_projection_algebra).2.2.2.2.1
   change evenProjection x + oddProjection x = x at hs
   rw [hs] at h
-  exact h
+  simpa only [pow_two] using h
 
 /-- The norm of the parity block is exactly the norm of the full Jacobi
 generator. No assertion of global unitarity of the polar factor is needed. -/
@@ -71,7 +71,7 @@ theorem block_norm_eq_generator (u : Bonds) : ‖block u‖ = ‖J u‖ := by
     have hb2 := pow_le_pow_left₀ (norm_nonneg _) hb 2
     have hs2 := pow_le_pow_left₀ (norm_nonneg _) hs 2
     have hsq : ‖J u x‖^2 ≤ (‖block u‖*‖x‖)^2 := calc
-      _ = ‖star (block u) x‖^2+‖block u x‖^2 := hp
+      _ = ‖star (block u) x‖^2+‖block u x‖^2 := by simpa only [pow_two] using hp
       _ ≤ (‖block u‖*‖oddProjection x‖)^2+
           (‖block u‖*‖evenProjection x‖)^2 := add_le_add hs2 hb2
       _ = _ := by rw [mul_pow,mul_pow,mul_pow,parity_pythagoras x]; ring

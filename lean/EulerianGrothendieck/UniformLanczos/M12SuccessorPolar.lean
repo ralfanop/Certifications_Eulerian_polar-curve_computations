@@ -2,6 +2,9 @@ import UniformLanczos.M12FollowupA1
 import Mathlib.Analysis.Normed.Operator.Completeness
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
+set_option maxHeartbeats 6000000
+set_option synthInstance.maxHeartbeats 1000000
+
 noncomputable section
 open Set
 open scoped InnerProductSpace
