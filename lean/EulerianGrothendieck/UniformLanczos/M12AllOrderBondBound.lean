@@ -1,7 +1,7 @@
 import UniformLanczos.M12AllOrderLiteralJacobi
 import UniformLanczos.KreinExactContract
 
-set_option maxHeartbeats 6000000
+set_option maxHeartbeats 12000000
 set_option synthInstance.maxHeartbeats 1000000
 noncomputable section
 open Set
@@ -33,12 +33,20 @@ theorem all_order_bond_bound (M : ℕ) (hM : 0<M) (k : ℤ) :
     have he : (n:ℤ)+1=k := by dsimp [n]; omega
     have hmat := complex_matrix_adjacent M n
     rw [he] at hmat
-    have hnorm : ‖complexJacobi M (lp.single 2 n (1:ℂ)) (n+1)‖≤1/2 := calc
-      _ ≤ ‖complexJacobi M (lp.single 2 n (1:ℂ))‖ :=
-        lp.norm_apply_le_norm (by norm_num : (2:ℝ≥0∞)≠0) _ _
-      _ ≤ ‖complexJacobi M‖*‖lp.single 2 n (1:ℂ)‖ := (complexJacobi M).le_opNorm _
-      _ = ‖complexJacobi M‖ := by rw [lp.norm_single (by norm_num : (0:ℝ≥0∞)<2)]; simp
-      _ ≤ _ := all_order_coordinate_bound M
+    let A : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2 := complexJacobi M
+    let x : lp (fun _ : ℕ => ℂ) 2 := lp.single 2 n (1:ℂ)
+    have hx : ‖x‖ = 1 := by
+      dsimp only [x]
+      rw [lp.norm_single (by norm_num : (0:ℝ≥0∞)<2)]
+      simp
+    have hA : ‖A‖ ≤ 1/2 := all_order_coordinate_bound M
+    have hAx : ‖A x‖ ≤ ‖A‖ * ‖x‖ := ContinuousLinearMap.le_opNorm A x
+    have hcoord : ‖A x (n+1)‖ ≤ ‖A x‖ :=
+      lp.norm_apply_le_norm (by norm_num : (2:ℝ≥0∞)≠0) (A x) (n+1)
+    have hnorm : ‖complexJacobi M (lp.single 2 n (1:ℂ)) (n+1)‖≤1/2 := by
+      change ‖A x (n+1)‖ ≤ 1/2
+      rw [hx,mul_one] at hAx
+      exact hcoord.trans (hAx.trans hA)
     have hnon : 0≤actualBond M k := by
       rw [actualBond,if_pos hk']
       positivity

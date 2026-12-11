@@ -7,6 +7,7 @@ noncomputable section
 open Set Finset MeasureTheory
 open UniformLanczos.ActualFormalJacobiJets20261204 UniformLanczos.KreinMetric521Contract
 open UniformLanczos.Theorem516ActualWalkAverages20261206 UniformLanczos.Theorem516WalkCoefficientTransfer20261208 UniformLanczos.Rate514ConcreteBridge
+open UniformLanczos.Theorem516ActualPairProducts20261206
 namespace UniformLanczos.M12WalkProductPerturbation
 
 /-- Quantitative replacement of the literal factors on one walk.

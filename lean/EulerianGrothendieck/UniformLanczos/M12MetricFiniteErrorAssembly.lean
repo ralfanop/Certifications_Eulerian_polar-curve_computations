@@ -13,7 +13,7 @@ namespace UniformLanczos.M12MetricFiniteErrorAssembly
 /-- Convert the sum of real coefficient tails into the exact
 complex norm used in the metric contract. -/
 theorem metric_coefficient_tail_norm (b : Profiles) (a t : ℝ) (M N L : ℕ) :
-    ‖(∑ q∈range N, ((∑' l, walkTerm b a t q l):ℂ)/(M:ℂ)^q) -
+    ‖(∑ q∈range N, ((∑' l, walkTerm b a t q l:ℝ):ℂ)/(M:ℂ)^q) -
       ∑ q∈range N, ((∑ l∈range L, walkTerm b a t q l:ℝ):ℂ)/(M:ℂ)^q‖ ≤
       ∑ q∈range N, |(∑' l, walkTerm b a t q l) -
         ∑ l∈range L, walkTerm b a t q l|/(M:ℝ)^q := by
@@ -39,7 +39,7 @@ theorem metric_error_from_finite_comparison (b : Profiles) (S : Set ℝ)
           ((∑ l∈range (n+P), walkTerm b ((j:ℝ)/(M:ℝ)) t q l:ℝ):ℂ)/(M:ℂ)^q‖
         ≤ F/(M:ℝ)^P →
       ‖metric M hM j t -
-        ∑ q∈range N, ((∑' l, walkTerm b ((j:ℝ)/(M:ℝ)) t q l):ℂ)/(M:ℂ)^q‖
+        ∑ q∈range N, ((∑' l, walkTerm b ((j:ℝ)/(M:ℝ)) t q l:ℝ):ℂ)/(M:ℂ)^q‖
         ≤ C/(M:ℝ)^P := by
   obtain ⟨A,hA,h⟩ := actual_metric_truncation_rate T hT P δ hδ
   obtain ⟨B,hB,g⟩ := finite_order_walk_tail_rate b S hS hpos N P hb T hT δ hδ
@@ -48,7 +48,7 @@ theorem metric_error_from_finite_comparison (b : Profiles) (S : Set ℝ)
   let x := metric M hM j t
   let y := ∑ l∈range (n+P), expTerm (bonds M hM) ((2*t:ℝ):ℂ) j (2*l)
   let z := ∑ q∈range N, ((∑ l∈range (n+P), walkTerm b ((j:ℝ)/(M:ℝ)) t q l:ℝ):ℂ)/(M:ℂ)^q
-  let w := ∑ q∈range N, ((∑' l, walkTerm b ((j:ℝ)/(M:ℝ)) t q l):ℂ)/(M:ℂ)^q
+  let w := ∑ q∈range N, ((∑' l, walkTerm b ((j:ℝ)/(M:ℝ)) t q l:ℝ):ℂ)/(M:ℂ)^q
   have hxy : ‖x-y‖≤A/(M:ℝ)^P := h M hM j n t ht hcut
   have hyz : ‖y-z‖≤F/(M:ℝ)^P := hfinite
   have hwz : ‖w-z‖≤B/(M:ℝ)^P :=

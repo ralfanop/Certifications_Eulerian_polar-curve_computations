@@ -27,6 +27,7 @@ theorem metric_leading_multiplier (b : Profiles) (γ : ℝ → ℝ → ℂ) (a t
   congr 1
   apply intervalIntegral.integral_congr
   intro v hv
+  dsimp only
   rw [resolvent_zero,frozen_diagonal_multiplier]
 
 end UniformLanczos.M12MetricFrozenDiagonal

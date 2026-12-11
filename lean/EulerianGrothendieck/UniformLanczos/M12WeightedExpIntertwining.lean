@@ -36,8 +36,10 @@ theorem weighted_exp_intertwining (M : ℕ) [Fact (0<M)] (c : ℂ) (v : ComplexH
     dsimp [A,B,F,G,E,halfEvaluation]
     change (n.factorial:ℂ)⁻¹ • ((c • complexJacobi M)^n) (complexUnitary M v) =
       complexUnitary M ((n.factorial:ℂ)⁻¹ • ((c • complexCoordinate M)^n) v)
-    rw [smul_pow,smul_pow,map_smul,map_smul,weighted_power_intertwining]
-    rfl
+    rw [smul_pow,smul_pow]
+    change (n.factorial:ℂ)⁻¹ • (c^n • ((complexJacobi M)^n) (complexUnitary M v)) =
+      complexUnitary M ((n.factorial:ℂ)⁻¹ • (c^n • ((complexCoordinate M)^n) v))
+    rw [map_smul,map_smul,weighted_power_intertwining]
   rw [hterms] at hF
   have h := hF.unique hG
   change (∑' n : ℕ, (n.factorial:ℂ)⁻¹ • A^n) (complexUnitary M v) =

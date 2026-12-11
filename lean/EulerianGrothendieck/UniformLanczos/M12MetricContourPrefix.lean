@@ -7,6 +7,7 @@ noncomputable section
 open Set Finset MeasureTheory
 open UniformLanczos.ActualFormalJacobiJets20261204 UniformLanczos.KreinMetric521Contract
 open UniformLanczos.Theorem516WalkCoefficientTransfer20261208 UniformLanczos.Theorem516ActualWalkAverages20261206
+open UniformLanczos.Theorem516ActualPairProducts20261206
 namespace UniformLanczos.M12MetricContourPrefix
 
 /-- The metric contour coefficient depends only on the literal
@@ -18,6 +19,7 @@ theorem metric_contour_prefix (b c : Profiles) (γ : ℝ → ℝ → ℂ)
   congr 1
   apply intervalIntegral.integral_congr
   intro v hv
+  dsimp only
   rw [resolvent_prefix b c a (γ a v) q h]
 
 theorem metric_walk_prefix (b c : Profiles) (a t : ℝ) (q l : ℕ)
