@@ -41,7 +41,7 @@ theorem coordinate_interior_spectrum (M : ℕ) (hM : 0<M) (x : ℝ)
     rw [norm_indicatorConstLp (by norm_num) (by norm_num)]
     have ht : 0<(weightedMeasure M S).toReal :=
       ENNReal.toReal_pos hmass.ne' (measure_ne_top _ _)
-    positivity
+    first | exact Real.rpow_pos_of_pos ht _ | simpa only [norm_one,mul_one,one_mul] using (Real.rpow_pos_of_pos ht (1 / (2:ℝ))) | positivity
   have hAv : ‖A v‖≤e*‖v‖ := by
     apply Lp.norm_le_mul_norm_of_ae_le_mul
     change ∀ᵐ y ∂weightedMeasure M, ‖((x:ℂ) • v-complexCoordinate M v : ComplexH M) y‖≤e*‖v y‖
@@ -60,8 +60,10 @@ theorem coordinate_interior_spectrum (M : ℕ) (hM : 0<M) (x : ℝ)
     · rw [h4,indicator_of_notMem hy,norm_zero,mul_zero,mul_zero]
   have hvA : B (A v)=v := congrArg (fun T : ComplexH M →L[ℂ] ComplexH M => T v) hBA
   have hle : ‖v‖≤‖B‖*(e*‖v‖) := by
-    rw [← hvA]
-    exact (B.le_opNorm _).trans (mul_le_mul_of_nonneg_left hAv (norm_nonneg _))
+    calc
+      ‖v‖ = ‖B (A v)‖ := congrArg norm hvA.symm
+      _ ≤ ‖B‖ * ‖A v‖ := B.le_opNorm _
+      _ ≤ _ := mul_le_mul_of_nonneg_left hAv (norm_nonneg _)
   have heb : e≤1/(2*(‖B‖+1)) := (min_le_right _ _).trans (min_le_right _ _)
   have hBe : ‖B‖*e≤1/2 := by
     have hh := (le_div_iff₀ (by positivity : 0<2*(‖B‖+1))).mp heb

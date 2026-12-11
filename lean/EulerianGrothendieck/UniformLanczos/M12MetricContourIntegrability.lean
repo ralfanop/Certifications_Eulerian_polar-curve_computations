@@ -37,7 +37,7 @@ theorem metric_profile_contour_integrable (b : Profiles) (f : ℕ → ℂ → �
     (h : ProfileConditions b f γ N) :
     IntervalIntegrable (fun v => Complex.exp (((2*t:ℝ):ℂ)*γ a v)*
       resolventJet b a (γ a v) q 0 0*deriv (γ a) v) volume 0 1 :=
-  metric_contour_integrable b f γ N q a t ha (h.2.1 a ha) (h.2.2.2.1 a ha)
+  metric_contour_integrable b f γ N q a t ha ((h.2.1 a ha).trans (leading_sqrt ha).symm) (h.2.2.2.1 a ha)
 
 end UniformLanczos.M12MetricContourIntegrability
 #print axioms UniformLanczos.M12MetricContourIntegrability.metric_contour_integrable

@@ -13,6 +13,7 @@ open scoped ENNReal InnerProductSpace
 open UniformLanczos.M12AllOrderMoments UniformLanczos.M12AllOrderGram UniformLanczos.M12AllOrderNormalized UniformLanczos.M12AllOrderWeightedMeasure UniformLanczos.M12AllOrderRealBasis UniformLanczos.M12AllOrderParity
 open UniformLanczos.ActualWeightedHilbert20261130 (supportInterval weightedMeasure WeightedH coordinateVector coordinateOperator coordinate_ae coordinate_operator_norm)
 open UniformLanczos.Rate514ConcreteBridge
+local instance : CompactSpace supportInterval := isCompact_iff_compactSpace.mp isCompact_Icc
 namespace UniformLanczos.M12AllOrderRealJacobi
 
 theorem coordinate_poly (M : ℕ) [Fact (0 < M)] (p : ℝ[X]) :
