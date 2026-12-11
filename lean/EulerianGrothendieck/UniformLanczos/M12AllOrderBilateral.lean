@@ -26,9 +26,9 @@ theorem all_order_bilateral_factor (M : ℕ) (hM : 0<M) [Fact (0<M)] (x : H) :
     rw [← hi,lift_apply_nat,complex_jacobi_apply,J_apply]
     simp only [all_order_bonds_literal, M12HalfRestriction.restrict_apply]
     by_cases h0 : i=0
-    · subst i
-      rw [contract_actual_bond_nonpositive M 0 (by omega)]
-      simp
+    · change k.toNat = 0 at h0
+      rw [h0]
+      simp [contract_actual_bond_nonpositive M 0 (by omega)]
     · have he : ((i-1:ℕ):ℤ)=(i:ℤ)-1 := by omega
       rw [he]
       push_cast

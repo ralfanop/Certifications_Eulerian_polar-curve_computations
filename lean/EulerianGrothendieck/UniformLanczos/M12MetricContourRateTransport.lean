@@ -30,7 +30,7 @@ theorem contour_rate_transport (b : Profiles) (γ : ℝ → ℝ → ℂ) (M j N 
     rw [add_comm]
     congr 1
     rw [← Finset.sum_erase_add _ _ hzero]
-    simp only [if_pos rfl,add_zero]
+    simp only [if_true,if_pos rfl,add_zero]
     apply Finset.sum_congr rfl
     intro q hq
     rw [if_neg (Finset.mem_erase.mp hq).1,htransfer q (mem_range.mp (Finset.mem_erase.mp hq).2)]

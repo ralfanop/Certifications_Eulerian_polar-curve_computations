@@ -21,7 +21,7 @@ theorem finite_length_error (b : Profiles) (M j N L : ℕ) (hM : 4 ≤ M) (t : �
     ‖(∑ l ∈ range L, expTerm (bonds M hM) ((2*t:ℝ):ℂ) j (2*l)) -
       ∑ q ∈ range N, ((∑ l ∈ range L, walkTerm b ((j:ℝ)/(M:ℝ)) t q l:ℝ):ℂ)/(M:ℂ)^q‖
       ≤ (∑' l, d l)/(M:ℝ)^N := by
-  push_cast
+  simp only [Complex.ofReal_sum]
   simp_rw [Finset.sum_div]
   rw [Finset.sum_comm (s:=range N) (t:=range L),← Finset.sum_sub_distrib]
   calc

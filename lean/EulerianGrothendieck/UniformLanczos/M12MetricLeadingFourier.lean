@@ -36,6 +36,7 @@ theorem metric_leading_fourier_evaluation (b : Profiles) (f : ℕ → ℂ → �
   congr 1
   apply intervalIntegral.integral_congr
   intro θ hθ
+  dsimp only
   rw [one_mul,hC θ hθ]
 
 /-- At zero time the normalized winding in AdmissibleAt supplies
@@ -56,7 +57,7 @@ theorem metric_leading_zero_time (b : Profiles) (f : ℕ → ℂ → ℂ)
   rw [metric_leading_fourier_evaluation b f γ N a 0 hb hγ hC]
   simp only [mul_zero,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
   rw [intervalIntegral.integral_const]
-  simp only [smul_eq_mul,mul_one]
+  try simp only [smul_eq_mul,mul_one]
   unfold fourierNorm
   push_cast
   have hp : (Real.pi:ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero

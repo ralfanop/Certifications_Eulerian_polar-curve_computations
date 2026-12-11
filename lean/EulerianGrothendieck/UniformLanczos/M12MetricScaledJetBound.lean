@@ -31,7 +31,7 @@ theorem scaled_jet_bound (b : Profiles) (a h L : ℝ) (Q : ℕ) (m : ℤ)
           have hp : (h*L)^q ≤ 1 := by
             simpa using pow_le_pow_left₀ (show 0 ≤ h*L by positivity) hs q
           simpa only [mul_one] using mul_le_mul_of_nonneg_left hp (show 0 ≤ metricJetConstant b a Q by linarith)
-    _ = _ := by simp [Finset.sum_const,nsmul_eq_mul]; push_cast; ring
+    _ = _ := by simp [Finset.sum_const,nsmul_eq_mul] <;> push_cast <;> ring
 
 end UniformLanczos.M12MetricScaledJetBound
 #print axioms UniformLanczos.M12MetricScaledJetBound.scaled_jet_bound
