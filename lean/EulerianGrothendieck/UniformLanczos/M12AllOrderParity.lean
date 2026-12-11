@@ -26,9 +26,7 @@ theorem density_even_ae (M : ℕ) (hM : 0<M) :
         ext x
         simp only [mem_setOf_eq,mem_union,mem_singleton_iff]
         tauto
-      by_cases hmem : x∈Ioc (-1/2:ℝ) (1/2)
-    · rw [if_pos (he.mpr hmem),if_pos hmem]
-    · rw [if_neg (fun h => hmem (he.mp h)),if_neg hmem]
+      rw [he]
       exact measure_union_null (by simp) (by simp)
     filter_upwards [hne] with x hx
     change gM 1 (-x)=gM 1 x
@@ -41,7 +39,9 @@ theorem density_even_ae (M : ℕ) (hM : 0<M) :
       · linarith [h.1]
       · by_contra! hh; exact hx.2 (by linarith [h.2])
       · linarith [h.1]
-    rw [he]
+    by_cases hmem : x∈Ioc (-1/2:ℝ) (1/2)
+    · rw [if_pos (he.mpr hmem),if_pos hmem]
+    · rw [if_neg (fun h => hmem (he.mp h)),if_neg hmem]
   · exact Filter.Eventually.of_forall (actual_gM_even (by omega : 2≤M))
 
 theorem actual_moment_reflection (M : ℕ) (hM : 0 < M)

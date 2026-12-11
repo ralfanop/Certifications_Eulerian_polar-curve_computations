@@ -72,7 +72,9 @@ theorem actual_angular_graph (u : Bonds) (V P : Op)
       calc
         _ = S*evenProjection+V*((exponential D t-exponential D (-t))*evenProjection) := h
         _ = S*evenProjection+(P*S)*evenProjection := by rw [← mul_assoc,← hp']
-        _ = _ := by rw [add_mul,one_mul,add_mul]
+        _ = _ := by
+          rw [show (1+P)*S=S+P*S by rw [add_mul,one_mul]]
+          exact (add_mul S (P*S) evenProjection).symm
     have hh := congrArg (fun A : Op => (1/2:ℂ) • A) hb
     change exponential (J u) t*evenProjection = (1+P)*((1/2:ℂ) • S)*evenProjection
     simpa only [smul_smul,show (1/2:ℂ)*2=1 by norm_num,one_smul,

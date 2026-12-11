@@ -33,7 +33,7 @@ theorem weighted_exp_action (M : ℕ) (c : ℂ) (v : ComplexH M) :
   change (NormedSpace.exp ℂ f) x=NormedSpace.exp ℂ (f x) at he
   rw [he]
   change NormedSpace.exp ℂ (c*((x:ℝ):ℂ))=Complex.exp (c*((x:ℝ):ℂ))
-  rfl
+  rw [Complex.exp_eq_exp_ℂ]
 
 end UniformLanczos.M12WeightedExponentialAction
 #print axioms UniformLanczos.M12WeightedExponentialAction.weighted_exp_action

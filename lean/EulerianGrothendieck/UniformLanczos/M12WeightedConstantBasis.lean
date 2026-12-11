@@ -28,7 +28,7 @@ theorem zeroth_normalized (M : ℕ) (hM : 0<M) :
     change (∫ x : ℝ, (1:ℝ[X]).eval x*gM M x)=1
     simp only [Polynomial.eval_one,one_mul]
     have h := density_mass_complex M hM
-    rw [← integral_ofReal] at h
+    rw [integral_complex_ofReal] at h
     exact_mod_cast h
   simp [normalized,hp,hn]
 

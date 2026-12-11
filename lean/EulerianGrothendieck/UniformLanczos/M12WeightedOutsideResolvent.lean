@@ -20,7 +20,11 @@ theorem coordinate_outside_resolvent (M : ℕ) (z : ℂ)
     IsUnit (z • (1:ComplexH M →L[ℂ] ComplexH M)-complexCoordinate M) := by
   have hn (x : supportInterval) : z-((x:ℝ):ℂ) ≠ 0 := by
     intro h
-    exact hz ⟨(x:ℝ),x.property,(sub_eq_zero.mp h).symm⟩
+    have hx : (x:ℝ) ∈ Icc (-1/2:ℝ) (1/2) := by
+      have h' := x.property
+      change (x:ℝ) ∈ Icc (-(1/2:ℝ)) (1/2) at h'
+      exact ⟨by linarith [h'.1],h'.2⟩
+    exact hz ⟨(x:ℝ),hx,(sub_eq_zero.mp h).symm⟩
   let f : supportInterval → ℂ := fun x => (z-((x:ℝ):ℂ))⁻¹
   have hf : Continuous f :=
     (continuous_const.sub (Complex.continuous_ofReal.comp continuous_subtype_val)).inv₀ hn

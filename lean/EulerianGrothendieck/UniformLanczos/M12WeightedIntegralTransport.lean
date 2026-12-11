@@ -36,8 +36,8 @@ theorem weighted_integral_transport (M : ℕ) (hM : 0<M) (f : ℝ → ℂ) :
 theorem weighted_laplace_metric (M : ℕ) (hM : 0<M) (t : ℝ) :
     (∫ x : supportInterval, Complex.exp (((2*t:ℝ):ℂ)*((x:ℝ):ℂ)) ∂weightedMeasure M) =
       (UniformLanczos.KreinExactContract.eulerianMetric M t:ℂ) := by
-  rw [weighted_integral_transport M hM]
-  exact density_laplace_metric M hM t
+  exact (weighted_integral_transport M hM (fun x : ℝ => Complex.exp (((2*t:ℝ):ℂ)*(x:ℂ)))).trans
+    (density_laplace_metric M hM t)
 
 end UniformLanczos.M12WeightedIntegralTransport
 #print axioms UniformLanczos.M12WeightedIntegralTransport.weighted_integral_transport
