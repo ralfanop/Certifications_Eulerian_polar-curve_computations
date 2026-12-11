@@ -14,7 +14,7 @@ complex Hilbert space, not on an abstract replacement measure. -/
 def multiplierMemLp (M : ℕ) (f : supportInterval → ℂ) (hf : Continuous f)
     (C : ℝ) (hC : ∀ x, ‖f x‖≤C) (v : ComplexH M) :
     MemLp (fun x => f x*v x) 2 (weightedMeasure M) :=
-  (Lp.memLp v).of_le_mul (c:=C) (hf.aestronglyMeasurable.mul v.aestronglyMeasurable)
+  (Lp.memLp v).of_le_mul (c:=C) (hf.aestronglyMeasurable.mul (Lp.aestronglyMeasurable v))
     (Filter.Eventually.of_forall fun x => by
       rw [norm_mul]; exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _))
 
@@ -54,6 +54,7 @@ def multiplier (M : ℕ) (f : supportInterval → ℂ) (hf : Continuous f)
           Lp.coeFn_smul c v,Lp.coeFn_smul c (multiplierVector M f hf C hC v)]
           with x h1 h2 h3 h4
         simp only [Pi.smul_apply,smul_eq_mul] at h3 h4
+        change multiplierVector M f hf C hC (c • v) x = (c • multiplierVector M f hf C hC v) x
         rw [h1,h3,h4,h2]
         ring }).mkContinuous C (multiplier_norm M f hf C hC)
 

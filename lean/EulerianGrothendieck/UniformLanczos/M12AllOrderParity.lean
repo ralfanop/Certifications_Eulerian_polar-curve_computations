@@ -22,8 +22,13 @@ theorem density_even_ae (M : ℕ) (hM : 0<M) :
     have hne : ∀ᵐ x : ℝ ∂volume, x ≠ -(1/2:ℝ) ∧ x ≠ (1/2:ℝ) := by
       rw [ae_iff]
       have he : {x : ℝ | ¬(x ≠ -(1/2:ℝ) ∧ x ≠ (1/2:ℝ))} =
-          {-(1/2:ℝ)} ∪ {(1/2:ℝ)} := by ext x; simp
-      rw [he]
+          {-(1/2:ℝ)} ∪ {(1/2:ℝ)} := by
+        ext x
+        simp only [mem_setOf_eq,mem_union,mem_singleton_iff]
+        tauto
+      by_cases hmem : x∈Ioc (-1/2:ℝ) (1/2)
+    · rw [if_pos (he.mpr hmem),if_pos hmem]
+    · rw [if_neg (fun h => hmem (he.mp h)),if_neg hmem]
       exact measure_union_null (by simp) (by simp)
     filter_upwards [hne] with x hx
     change gM 1 (-x)=gM 1 x

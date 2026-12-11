@@ -8,7 +8,7 @@ noncomputable section
 open M12BilateralJacobi
 open UniformLanczos.KreinExactContract
 open UniformLanczos.M12PolarExponentialBlock UniformLanczos.M12AngularGraphTransfer
-open UniformLanczos.M12FollowupA2 UniformLanczos.M12SuccessorAngular
+open UniformLanczos.M12FollowupA1 UniformLanczos.M12FollowupA2 UniformLanczos.M12SuccessorAngular
 namespace UniformLanczos.M12AngularGraphActual
 
 /-- The cosh factor commutes with the even projection. -/
@@ -58,7 +58,6 @@ theorem actual_angular_graph (u : Bonds) (V P : Op)
   have hc : Commute S evenProjection :=
     (modulus_exp_commutes_even u t).add_left (modulus_exp_commutes_even u (-t))
   have hC : IsUnit C := by
-    obtain ⟨U,hU⟩ := hS
     have hs : IsUnit (algebraMap ℂ Op (1/2:ℂ)) :=
       (isUnit_iff_ne_zero.mpr (by norm_num : (1/2:ℂ)≠0)).map (algebraMap ℂ Op)
     change IsUnit ((1/2:ℂ) • S)
@@ -68,8 +67,13 @@ theorem actual_angular_graph (u : Bonds) (V P : Op)
     have h := polar_exponential_even u V hV t
     change (2:ℂ) • (exponential (J u) t*evenProjection) =
       S*evenProjection+V*((exponential D t-exponential D (-t))*evenProjection) at h
-    rw [← mul_assoc,hP.symm,mul_assoc,← add_mul,one_mul] at h
-    have hh := congrArg (fun A : Op => (1/2:ℂ) • A) h
+    have hp' : P*S = V*(exponential D t-exponential D (-t)) := hP
+    have hb : (2:ℂ) • (exponential (J u) t*evenProjection) = (1+P)*S*evenProjection := by
+      calc
+        _ = S*evenProjection+V*((exponential D t-exponential D (-t))*evenProjection) := h
+        _ = S*evenProjection+(P*S)*evenProjection := by rw [← mul_assoc,← hp']
+        _ = _ := by rw [add_mul,one_mul,add_mul]
+    have hh := congrArg (fun A : Op => (1/2:ℂ) • A) hb
     change exponential (J u) t*evenProjection = (1+P)*((1/2:ℂ) • S)*evenProjection
     simpa only [smul_smul,show (1/2:ℂ)*2=1 by norm_num,one_smul,
       mul_smul_comm,smul_mul_assoc] using hh

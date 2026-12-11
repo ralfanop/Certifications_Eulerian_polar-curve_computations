@@ -1,0 +1,47 @@
+name: M12-E2-WEIGHTED-INTEGRAL-TRANSPORT
+on:
+  pull_request:
+    branches:
+      - 'm12-theorem516-uniform-assembly-20261205'
+    paths:
+      - 'lean/EulerianGrothendieck/UniformLanczos/M12WeightedIntegralTransport.lean'
+      - '.github/workflows/m12-next-e2-weighted-integral-transport.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: M12-E2-WEIGHTED-INTEGRAL-TRANSPORT
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and audit the new mathematical block
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          sys.path.insert(0, 'scripts/m12_seven_ci')
+          import audit
+          assert audit.output(['git','rev-parse','HEAD']) == os.environ['M12_HEAD']
+          audit.shell('stage',audit.EG)
+          audit.pinned()
+          audit.check_modules(['M12WeightedIntegralTransport'],'e2-weighted-integral-transport')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-next-e2-weighted-integral-transport
+          path: m12-seven-logs/
+          if-no-files-found: warn
