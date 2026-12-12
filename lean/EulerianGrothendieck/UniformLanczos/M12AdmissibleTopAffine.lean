@@ -15,7 +15,7 @@ namespace UniformLanczos.M12AdmissibleTopAffine
 theorem admissible_top_term_summable (b : Profiles) (f : ℕ → ℂ → ℂ)
     (γ : ℝ → ℝ → ℂ) (N q : ℕ) (a : ℝ) (ha : 0<a)
     (hb : b 0 a=leading a) (hγ : AdmissibleAt f γ b N a)
-    (t : ℝ) (ht : t∈Icc 0 1) (i j : ℤ) :
+    (t : ℝ) (ht : t ∈ Set.Icc (0:ℝ) 1) (i j : ℤ) :
     Summable (topTerm b a (γ a t) q i j) := by
   have h := admissible_insertion_summable b f γ N a ha hb hγ t ht q q i j
   simpa only [Nat.sub_self,resolvent_zero,topTerm] using h
