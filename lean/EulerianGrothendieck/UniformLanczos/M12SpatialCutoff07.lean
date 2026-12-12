@@ -43,7 +43,7 @@ theorem cutoff_term_majorant (b : Profiles) (a t : ℝ) (q R l : ℕ) :
       mul_le_mul_of_nonneg_left hs (by positivity)
     _ = (|2*t| * A)^(2*l)*L^q*
         ((((2*l).choose l:ℕ):ℝ)/((2*l).factorial:ℝ)) := by
-      rw [mul_pow]
+      rw [mul_pow (|2*t|) A (2*l)]
       ring
     _ = _ := by rw [metric_central_factorial] <;> dsimp [A,L] <;> ring
 
