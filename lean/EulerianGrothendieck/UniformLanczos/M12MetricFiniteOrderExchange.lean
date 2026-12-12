@@ -16,7 +16,7 @@ theorem metric_walk_finite_order_exchange (b : Profiles) (a t h : ℝ) (N : ℕ)
     (metric_walk_all_orders_summable b a t q).mul_left _
   have hsum (s : Finset ℕ) : Summable (fun l : ℕ => ∑ q∈s,h^q*walkTerm b a t q l) := by
     induction s using Finset.induction_on with
-    | empty => simp
+    | empty => simpa only [Finset.sum_empty] using (summable_zero : Summable (fun _ : ℕ => (0:ℝ)))
     | @insert q s hq ih =>
       simp only [Finset.sum_insert hq]
       exact (hs q).add ih
