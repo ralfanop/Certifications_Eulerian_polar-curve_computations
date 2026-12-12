@@ -49,7 +49,8 @@ theorem uniform_shifted_bond_taylor (b : Profiles) (N : ℕ)
   rw [hshift] at hf
   have hf' : |actualBond M ((j:ℤ)+m) -
       ∑ k ∈ range N,(1/(M:ℝ))^k*b k ((j:ℝ)/(M:ℝ)+(m:ℝ)*(1/(M:ℝ)))|
-      ≤ C*(1/(M:ℝ))^N := by simpa only [one_div,inv_pow,div_eq_mul_inv,mul_comm] using hf
+      ≤ C*(1/(M:ℝ))^N := by
+    simpa only [one_div,div_eq_mul_inv,mul_one,one_mul,inv_pow,mul_comm] using hf
   have hjK : (j:ℝ)/(M:ℝ)∈K := ⟨by linarith [hj.1],by linarith [hj.2]⟩
   have hshiftK : (j:ℝ)/(M:ℝ)+(m:ℝ)*(1/(M:ℝ))∈K := by rw [← hshift]; exact hmK
   have ht := hT ((j:ℝ)/(M:ℝ)) (1/(M:ℝ)) (by positivity) (hball hjK) m
@@ -58,7 +59,11 @@ theorem uniform_shifted_bond_taylor (b : Profiles) (N : ℕ)
       ∑ k ∈ range N,(1/(M:ℝ))^k*b k ((j:ℝ)/(M:ℝ)+(m:ℝ)*(1/(M:ℝ))) := by
     apply Finset.sum_congr rfl
     intro k hk
-    simp [extended,retract_identity c η (hball hshiftK),finiteProfile,mem_range.mp hk]
+    have hret : retract c η ((j:ℝ)/(M:ℝ)+(m:ℝ)*(1/(M:ℝ))) =
+        (j:ℝ)/(M:ℝ)+(m:ℝ)*(1/(M:ℝ)) :=
+      retract_identity c η (hball hshiftK)
+    rw [extended,hret]
+    simp only [finiteProfile,if_pos (mem_range.mp hk)]
   have hright : (∑ q ∈ range N,(1/(M:ℝ))^q*bondJet (finiteProfile b N) ((j:ℝ)/(M:ℝ)) q m) =
       ∑ q ∈ range N,(1/(M:ℝ))^q*bondJet b ((j:ℝ)/(M:ℝ)) q m := by
     apply Finset.sum_congr rfl
