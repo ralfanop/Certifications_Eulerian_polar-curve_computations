@@ -44,7 +44,7 @@ theorem admissible_uniform_frozen_decay (b : Profiles) (f : ℕ → ℂ → ℂ)
   have hK : IsCompact ((fun t : ℝ => ‖resolvent T (γ a t)‖) '' Icc 0 1) :=
     isCompact_Icc.image_of_continuousOn hrc
   obtain ⟨C,hC⟩ := hK.bddAbove
-  have hbound (t : ℝ) (ht : t∈Icc 0 1) : ‖resolvent T (γ a t)‖≤max C 0 :=
+  have hbound (t : ℝ) (ht : t∈Icc 0 1) : ‖resolvent T (γ a t)‖ ≤ max C 0 :=
     (hC (Set.mem_image_of_mem _ ht)).trans (le_max_left _ _)
   obtain ⟨c,hc',hdec⟩ := literal_frozen_uniform_decay (max C 0) (le_max_right _ _)
   refine ⟨2*max C 0,c,by positivity,hc',?_⟩
