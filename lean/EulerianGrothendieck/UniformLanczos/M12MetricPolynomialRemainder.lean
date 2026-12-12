@@ -40,7 +40,7 @@ theorem walk_polynomial_remainder {n : ℕ} (w : Walk n 0) (b : Profiles)
     rw [h₁,← Finset.sum_filter]
     congr 1
     ext q
-    simp only [mem_filter,mem_range]
+    simp only [Finset.mem_filter,Finset.mem_range]
     tauto
   change |P.eval h - ∑ q ∈ range N,h^q*P.coeff q| ≤ _
   rw [he,hlow,← Finset.sum_sub_distrib]
@@ -59,7 +59,7 @@ theorem walk_polynomial_remainder {n : ℕ} (w : Walk n 0) (b : Profiles)
         calc
           _ ≤ ((C*((Q:ℝ)+1))^n*((n:ℝ)+1)^q)*h^q :=
             mul_le_mul_of_nonneg_right hm (pow_nonneg hh _)
-          _ = (C*((Q:ℝ)+1))^n*(h*((n:ℝ)+1))^q := by rw [mul_pow]; ring
+          _ = (C*((Q:ℝ)+1))^n*(h*((n:ℝ)+1))^q := by rw [mul_pow]; ac_rfl
           _ ≤ _ := mul_le_mul_of_nonneg_left
             (pow_le_pow_of_le_one (by positivity) hsmall (le_of_not_gt hqN)) (by positivity)
     _ = _ := by simp [D,Finset.sum_const,nsmul_eq_mul] <;> ring
