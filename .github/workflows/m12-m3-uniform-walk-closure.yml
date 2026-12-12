@@ -1,0 +1,107 @@
+name: M12-M3-UNIFORM-WALK-CLOSURE
+on:
+  pull_request:
+    branches:
+      - 'm12-krein-exact-contract-20261208'
+    paths:
+      - 'lean/EulerianGrothendieck/UniformLanczos/M12MetricUniformWalkComparison.lean'
+      - '.github/workflows/m12-m3-uniform-walk-closure.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m12-m3-uniform-walk-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: M12-M3-WALK-WEIGHT-SCALE
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Single exact-head compilation and kernel audit
+        run: |
+          python3 - <<'PY'
+          import os,sys
+          sys.path.insert(0,'scripts/m12_seven_ci')
+          import audit
+          assert audit.output(['git','rev-parse','HEAD']) == os.environ['M12_HEAD']
+          audit.shell('stage',audit.EG)
+          audit.pinned()
+          audit.check_modules(['M12MetricUniformWalkComparison'],'m3-uniform-walk-closure')
+          (audit.LOG/'m3-uniform-walk-closure.head').write_text(os.environ['M12_HEAD']+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-m3-uniform-walk-closure
+          path: m12-seven-logs/
+          if-no-files-found: error
+  verify:
+    needs: build
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: M12-M3-PROPORTIONAL-FACTOR-BOUND
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.proportional_factor_bound
+          - name: M12-M3-ACTUAL-TAYLOR-PRODUCT
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.walk_taylor_product_uniform
+          - name: M12-M3-POLYNOMIAL-LOW-REMAINDER
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.walk_polynomial_low_uniform
+          - name: M12-M3-ACTUAL-LOW-PRODUCT
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.walk_actual_low_uniform
+          - name: M12-M3-CLOSED-LOW-SUM
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.closed_low_sum_uniform
+          - name: M12-M3-LENGTH-LOW-IDENTITY
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.walk_length_low_identity
+          - name: M12-M3-ACTUAL-LENGTH-ERROR
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.actual_length_low_error
+          - name: M12-M3-LENGTH-SUMMABLE-MAJORANT
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.length_error_majorant
+          - name: M12-M3-UNIFORM-FINITE-WINDOW
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.uniform_finite_window
+          - name: M12-M3-PROPORTIONAL-CUTOFF
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.proportional_cutoff
+          - name: M12-M3-UNIFORM-METRIC-WALK-RATE
+            declarations: UniformLanczos.M12MetricUniformWalkComparison.uniform_metric_walk_rate_interval UniformLanczos.M12MetricUniformWalkComparison.uniform_metric_walk_rate_compact
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      DECLARATIONS: ${{ matrix.declarations }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: m12-m3-uniform-walk-closure
+          path: audit-result
+      - name: Verify exact-head kernel evidence for this block
+        run: |
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          p=Path('audit-result')
+          assert (p/'m3-uniform-walk-closure.head').read_text().strip()==os.environ['M12_HEAD']
+          log=(p/'m3-uniform-walk-closure-axioms.log').read_text()
+          assert not re.search(r'\bsorryAx\b|\bLean\.ofReduceBool\b|\.lean:\d+:\d+: error|declaration uses .sorry.',log)
+          for name in os.environ['DECLARATIONS'].split():
+              m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",log)
+              if m:
+                  assert {s.strip() for s in m[1].split(',') if s.strip()} <= {'propext','Classical.choice','Quot.sound'},name
+              else:
+                  assert "'"+name+"' does not depend on any axioms" in log,name
+              print("EXACT HEAD KERNEL AUDIT",name)
+          PY
