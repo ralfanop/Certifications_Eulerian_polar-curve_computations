@@ -22,7 +22,7 @@ theorem finite_rate_drop_one (b : Profiles) (N : ℕ) (hr : FiniteRate b (N+1))
   have hMnat : 1≤M := by omega
   have hMreal : 1≤(M:ℝ) := by exact_mod_cast hMnat
   have hMp : 0<(M:ℝ) := by linarith
-  have hD' : |b N a|≤max D 0 :=
+  have hD' : |b N a| ≤ max D 0 :=
     (hD (Set.mem_image_of_mem _ hj)).trans (le_max_left _ _)
   have h := herr M j hM hj
   rw [Finset.sum_range_succ] at h
