@@ -1,3 +1,4 @@
+import UniformLanczos.M12FollowupM1
 import UniformLanczos.M12MetricUniformShiftedTaylor
 import UniformLanczos.M12MetricPolynomialRemainder
 import UniformLanczos.M12MetricExactWalkTerm
@@ -71,7 +72,8 @@ theorem proportional_factor_bound {n : ℕ} (w : Walk n 0)
     linarith [hu.2]
   · calc
       _ ≤ ((Q:ℝ)+1)*metricJetConstant b a Q :=
-        scaled_jet_bound b a h ((n:ℝ)+1) Q _ hh (by positivity)
+        scaled_jet_bound b a h ((n:ℝ)+1) Q _ hh (by have hn : (0:ℝ) ≤ (n:ℝ) := Nat.cast_nonneg n
+                        linarith)
           (metric_walk_bond_bound w k) hsmall
       _ ≤ ((Q:ℝ)+1)*C :=
         mul_le_mul_of_nonneg_left hjet (by positivity)
@@ -117,7 +119,7 @@ theorem walk_polynomial_low_uniform {n : ℕ} (w : Walk n 0)
     _ ≤ ((n*Q+1:ℕ):ℝ)*(C*((Q:ℝ)+1))^n*(h*((n:ℝ)+1))^(Q+1) :=
       walk_polynomial_remainder w b a h C Q (Q+1) hC hjet hh hsmall
     _ ≤ _ := by
-      rw [mul_pow]
+      rw [mul_pow h ((n:ℝ)+1) (Q+1)]
       apply mul_le_mul_of_nonneg_left _ (by positivity)
       exact mul_le_mul_of_nonneg_left
         (pow_le_pow_left₀ (by positivity : 0≤(n:ℝ)+1) (by linarith : (n:ℝ)+1≤(n:ℝ)+2) _)
@@ -212,7 +214,7 @@ theorem actual_length_low_error (M j Q l : ℕ) (hM : 4≤M)
     intro q _
     dsimp [h]
     push_cast
-    simp only [one_div,inv_pow,div_eq_mul_inv,mul_comm]
+    simp only [one_div,inv_pow,div_eq_mul_inv,mul_comm,mul_one,one_mul]
   have hsum := closed_low_sum_uniform M j Q l hM b a h C D hC hD hjet
     (by dsimp [h]; positivity) hsmall ht
   have he := closed_walk_factorial_error t
@@ -319,7 +321,7 @@ theorem uniform_finite_window (b : Profiles) (Q : ℕ)
     calc
       _ ≤ (1/(M:ℝ))*(ε*(M:ℝ)) :=
         mul_le_mul_of_nonneg_left (hL l hl) (by positivity)
-      _ = ε := by field_simp [hMp.ne']; ring
+      _ = ε := by field_simp [hMp.ne'] <;> ring
       _ ≤ 1 := hε1
   have hlocal (w : Walk (2*l) 0) (k : Fin (2*l)) :=
     hTaylor M j hMM hj (walkBondIndex 0 w k)
@@ -329,7 +331,7 @@ theorem uniform_finite_window (b : Profiles) (Q : ℕ)
   have hm := length_error_majorant Q l A D T t hA hD.le hT ht
   have hf := he.trans (mul_le_mul_of_nonneg_left hm
     (by positivity : 0≤(1/(M:ℝ))^(Q+1)))
-  simpa only [d,one_div,inv_pow,div_eq_mul_inv,mul_comm] using hf
+  simpa only [d,one_div,inv_pow,div_eq_mul_inv,mul_comm,mul_one,one_mul] using hf
 
 theorem proportional_cutoff (ε : ℝ) (hε : 0<ε) (P M : ℕ)
     (hM : 2*(2*(P:ℝ)+1)≤ε*(M:ℝ)) :
