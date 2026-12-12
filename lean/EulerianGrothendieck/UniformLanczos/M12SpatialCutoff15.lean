@@ -28,7 +28,7 @@ theorem cutoff_compact_envelope (b : Profiles) (S : Set ℝ)
   let D := (2*T*(C*((q:ℝ)+1)))^2*(3:ℝ)^q
   refine ⟨D,by dsimp [D]; positivity,?_⟩
   intro a ha t ht R l
-  have hj : 0≤metricJetConstant b a q := by
+  have hj : 0 ≤ metricJetConstant b a q := by
     linarith [metric_jet_constant_ge_one b a q]
   have hC0 : 0≤C := by linarith
   have ht' : |2*t|≤2*T := by
