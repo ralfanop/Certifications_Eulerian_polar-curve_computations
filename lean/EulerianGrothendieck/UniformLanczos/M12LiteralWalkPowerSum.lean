@@ -23,9 +23,16 @@ theorem walk_power_sum_succ (u : ℤ → ℝ) (n : ℕ) (i : ℤ) (d : ℝ) :
   unfold walkPowerSum
   rw [walk_head_sum]
   simp_rw [Fin.prod_univ_succ,head_bond_index,tail_bond_index]
-  simp only [step,if_true,if_false,Bool.false_eq_true,add_zero,sub_neg_eq_add,
-    sub_eq_add_neg,neg_neg,← Finset.mul_sum]
-  first | exact add_comm _ _ | ac_rfl | (ring_nf; rfl)
+  simp only [if_true,if_false,Bool.false_eq_true,add_zero,← Finset.mul_sum]
+  change u (i+1)*walkPowerSum u n (i+1) (d-step true) +
+    u i*walkPowerSum u n (i+(-1)) (d-step false) =
+    u i*walkPowerSum u n (i-1) (d+1) +
+    u (i+1)*walkPowerSum u n (i+1) (d-1)
+  have ht : step true = (1:ℝ) := by norm_num [step]
+  have hf : step false = (-1:ℝ) := by norm_num [step]
+  have hi : i+(-1) = i-1 := by ring
+  rw [ht,hf,sub_neg_eq_add,hi]
+  exact add_comm _ _
 
 end UniformLanczos.M12LiteralWalkPowerSum
 #print axioms UniformLanczos.M12LiteralWalkPowerSum.walk_power_sum_succ
