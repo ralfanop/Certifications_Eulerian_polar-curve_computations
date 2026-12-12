@@ -63,6 +63,9 @@ theorem proportional_factor_bound {n : ℕ} (w : Walk n 0)
     |actualBond M ((j:ℤ)+walkBondIndex 0 w k)|≤C*((Q:ℝ)+1) ∧
     |∑ q ∈ range (Q+1), h^q*bondJet b a q (walkBondIndex 0 w k)|
       ≤C*((Q:ℝ)+1) := by
+  have hL : 1 ≤ (n:ℝ)+1 := by
+    have hn : (0:ℝ) ≤ (n:ℝ) := Nat.cast_nonneg n
+    linarith
   have hQ : 0≤(Q:ℝ) := by positivity
   have hA : 1≤C*((Q:ℝ)+1) := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hC) hQ]
@@ -72,8 +75,7 @@ theorem proportional_factor_bound {n : ℕ} (w : Walk n 0)
     linarith [hu.2]
   · calc
       _ ≤ ((Q:ℝ)+1)*metricJetConstant b a Q :=
-        scaled_jet_bound b a h ((n:ℝ)+1) Q _ hh (by have hn : (0:ℝ) ≤ (n:ℝ) := Nat.cast_nonneg n
-                        linarith)
+        scaled_jet_bound b a h ((n:ℝ)+1) Q _ hh hL
           (metric_walk_bond_bound w k) hsmall
       _ ≤ ((Q:ℝ)+1)*C :=
         mul_le_mul_of_nonneg_left hjet (by positivity)
