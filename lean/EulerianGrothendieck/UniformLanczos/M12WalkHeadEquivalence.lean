@@ -28,13 +28,9 @@ def headWalkEquiv (n : ℕ) (d : ℝ) :
     | inl w =>
       simp only [Sum.elim_inl,prepend_head,dif_pos rfl]
       congr 1
-      apply Subtype.ext
-      exact Fin.tail_cons _ _
     | inr w =>
       simp only [Sum.elim_inr,prepend_head,Bool.false_eq_true,dif_neg]
       congr 1
-      apply Subtype.ext
-      exact Fin.tail_cons _ _
   right_inv w := by
     by_cases h : w.val 0 = true
     · simp only [h,dif_pos,Sum.elim_inl]

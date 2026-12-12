@@ -22,7 +22,9 @@ theorem actual_exp_literal_closed_walk (M : ℕ) (hM : 4≤M)
         ∑ w : Walk (2*l) 0, ∏ k : Fin (2*l),
           actualBond M ((j:ℤ)+walkBondIndex 0 w k):ℝ) := by
   rw [actual_real_exp_term,real_power_literal_walk]
-  simp only [Int.cast_zero,sub_zero,walkPowerSum,bonds]
+  have hz : ((0:ℤ):ℝ)-((0:ℤ):ℝ) = 0 := sub_self _
+  rw [hz]
+  rfl
 
 end UniformLanczos.M12MetricExactWalkTerm
 #print axioms UniformLanczos.M12MetricExactWalkTerm.actual_exp_literal_closed_walk

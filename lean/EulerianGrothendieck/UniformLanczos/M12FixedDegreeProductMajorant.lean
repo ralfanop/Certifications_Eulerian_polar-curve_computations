@@ -44,7 +44,7 @@ theorem fixed_degree_product_majorant {ι : Type*} [DecidableEq ι]
       rw [h₁,← Finset.sum_filter]
       congr 1
       ext k
-      simp only [mem_filter,mem_range]
+      simp only [mem_filter,Finset.mem_range]
       omega
     rw [he]
     calc
@@ -57,7 +57,7 @@ theorem fixed_degree_product_majorant {ι : Type*} [DecidableEq ι]
         · rw [if_pos h,abs_mul]
           calc
             _ ≤ (C*L^k)*(A^S.card*L^(q-k)) :=
-              mul_le_mul (hcoeff i k (by have := mem_range.mp hk; omega))
+              mul_le_mul (hcoeff i k (by have := Finset.mem_range.mp hk; omega))
                 (ih (q-k)) (abs_nonneg _) (by positivity)
             _ = C*A^S.card*(L^k*L^(q-k)) := by ring
             _ = _ := by rw [← pow_add,Nat.add_sub_of_le h]
