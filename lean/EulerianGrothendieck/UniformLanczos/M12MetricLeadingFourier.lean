@@ -58,10 +58,12 @@ theorem metric_leading_zero_time (b : Profiles) (f : ℕ → ℂ → ℂ)
   simp only [mul_zero,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
   rw [intervalIntegral.integral_const]
   rw [Algebra.smul_def,mul_one]
+  have hlen : algebraMap ℝ ℂ (Real.pi - -Real.pi) = ((2*Real.pi:ℝ):ℂ) := by
+    change ((Real.pi - -Real.pi:ℝ):ℂ) = ((2*Real.pi:ℝ):ℂ)
+    exact congrArg (fun x : ℝ => (x:ℂ)) (by ring)
+  rw [hlen]
   unfold fourierNorm
-  push_cast
-  have hp : (Real.pi:ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-  field_simp [hp] <;> ring
+  exact inv_mul_cancel₀ (by exact_mod_cast (show (2*Real.pi:ℝ) ≠ 0 by positivity))
 
 end UniformLanczos.M12MetricLeadingFourier
 #print axioms UniformLanczos.M12MetricLeadingFourier.metric_leading_fourier_exchange

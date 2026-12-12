@@ -24,11 +24,11 @@ theorem coordinate_exact_spectrum (M : ℕ) (hM : 0<M) :
       exact coordinate_outside_resolvent M z h)
   · rintro z ⟨x,hx,rfl⟩
     let S := Complex.ofReal ⁻¹' spectrum ℂ (complexCoordinate M)
-    have hc : IsClosed S := spectrum.isClosed.preimage Complex.continuous_ofReal
+    have hc : IsClosed S := (spectrum.isClosed (𝕜 := ℂ) (complexCoordinate M)).preimage Complex.continuous_ofReal
     have hi : Ioo (-(1/2:ℝ)) (1/2) ⊆ S :=
       fun y hy => coordinate_interior_spectrum M hM y hy
     have hcl := closure_minimal hi hc
-    rw [closure_Ioo (by norm_num : -(1/2:ℝ)<1/2)] at hcl
+    rw [closure_Ioo (by norm_num : -(1/2:ℝ)≠1/2)] at hcl
     exact hcl (show x∈Icc (-(1/2:ℝ)) (1/2) from ⟨by linarith [hx.1],hx.2⟩)
 
 /-- Transport of invertibility through the actual unitary equivalence. -/
@@ -37,7 +37,35 @@ theorem weighted_jacobi_spectrum (M : ℕ) (hM : 0<M) [Fact (0<M)] :
   rw [← coordinate_exact_spectrum M hM]
   let E := complexUnitary M
   let e := E.toContinuousLinearEquiv
-  let F := e.conjContinuousAlgEquiv
+  let F : (ComplexH M →L[ℂ] ComplexH M) ≃ₐ[ℂ]
+      (lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2) :=
+    { toFun := fun A => e.toContinuousLinearMap.comp (A.comp e.symm.toContinuousLinearMap)
+      invFun := fun B => e.symm.toContinuousLinearMap.comp (B.comp e.toContinuousLinearMap)
+      left_inv := by
+        intro A
+        apply ContinuousLinearMap.ext
+        intro v
+        simp
+      right_inv := by
+        intro B
+        apply ContinuousLinearMap.ext
+        intro v
+        simp
+      map_mul' := by
+        intro A B
+        apply ContinuousLinearMap.ext
+        intro v
+        simp [ContinuousLinearMap.mul_apply]
+      map_add' := by
+        intro A B
+        apply ContinuousLinearMap.ext
+        intro v
+        simp
+      commutes' := by
+        intro c
+        apply ContinuousLinearMap.ext
+        intro v
+        simp [Algebra.algebraMap_eq_smul_one] }
   have hF : F (complexCoordinate M)=complexJacobi M := by
     apply ContinuousLinearMap.ext
     intro v

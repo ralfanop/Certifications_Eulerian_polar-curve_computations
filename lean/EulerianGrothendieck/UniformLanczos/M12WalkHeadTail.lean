@@ -33,7 +33,9 @@ theorem prepend_tail {n : ℕ} {d : ℝ} (w : Walk (n+1) d) :
   exact Fin.cons_self_tail w.val
 
 theorem prepend_head {n : ℕ} {d : ℝ} (v : Bool) (w : Walk n (d-step v)) :
-    (prependWalk v w).val 0 = v := Fin.cons_zero _ _
+    (prependWalk v w).val 0 = v := by
+  change Fin.cons v w.val 0 = v
+  exact Fin.cons_zero _ _
 
 end UniformLanczos.M12WalkHeadTail
 #print axioms UniformLanczos.M12WalkHeadTail.prepend_tail
