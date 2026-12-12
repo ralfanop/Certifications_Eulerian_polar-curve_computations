@@ -1,0 +1,7 @@
+# Actual infinite-jet holomorphy, M12, 8 December 2026
+
+The existing weighted_action_bound already contained the termwise summable estimate; factor that proof out as weighted_action_term_bound and reuse it both for the previous bound and for normal convergence. No duplicated classical theorem.
+
+For a fixed profile and parameter a, the new module proves candidates for uniform polynomial growth on an open set U, a summable majorant for every literal insertion, absolute convergence, holomorphy by induction with Complex.differentiableOn_tsum_of_summable_norm, and the local form. This acts directly on ActualFormalJacobiJets20261204.resolventJet and is independent of the two endpoint choices.
+
+The local hypotheses still need to be discharged for the exact frozen inverse on the whole complement of its spectral interval: identify the actual resolvent set, transport its holomorphy to the Fourier kernel, and choose uniform local norm bounds. Existing frozen_kernel_actual_inverse and literal_frozen_uniform_decay are the intended prerequisites. Exterior power coefficient identities, analytic continuation and contour evaluation remain separate obligations. No claim of a completed final gate. No new workflow. All changes are candidates until exact-head compilation and axiom audit.

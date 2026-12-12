@@ -118,24 +118,25 @@ q.write_text(u.replace("intervalIntegral.integral_finsetSum", "intervalIntegral.
 # replaced by an axiom or omitted from those original audits.
 def exact_decl(module, name):
     src = Path(module + ".lean").read_text()
-    m = re.search(r"^theorem " + re.escape(name) + r"\b[\s\S]*?(?=\n(?:theorem |def |abbrev |private theorem |end |/--|#print)|\Z)", src, re.M)
+    m = re.search(r"^(?:theorem|def) " + re.escape(name) + r"\b[\s\S]*?(?=\n(?:theorem |def |abbrev |private theorem |end |/--|#print)|\Z)", src, re.M)
     assert m, (module, name)
     assert "sorry" not in m[0] and "admit" not in m[0]
     return m[0].rstrip() + "\n\n"
 
 parts = ["import EulerianGrothendieck.JacobiResolventWeights20261127\n"
          "import Mathlib.Analysis.Normed.Algebra.Spectrum\n"
+         "import Mathlib.Analysis.Analytic.Constructions\n"
          "set_option maxHeartbeats 6000000\n"
          "set_option synthInstance.maxHeartbeats 1000000\n"
          "noncomputable section\nopen Filter Set Finset\n"
          "open scoped Topology ENNReal\n"
          "open M12BilateralJacobi M12JacobiResolventWeights\n"]
 for ns, module, names in [
-    ("M12JacobiPropagation", "JacobiPropagation20261127", ["entry_norm_le"]),
+    ("M12JacobiPropagation", "JacobiPropagation20261127", ["entry_norm_le", "entryMap", "entryMap_apply"]),
     ("M12AnalyticResolvent", "JacobiAnalyticResolvent20261130", ["resolvent_inverse_equations"]),
     ("M12CauchyResolventCoefficients", "JacobiCauchyResolventCoefficients20261129", ["resolvent_perturbation"]),
     ("M12GeneralContourJets", "JacobiGeneralContourJets20261201", ["uniform_decay_rate", "uniform_resolvent_entry_decay"]),
-    ("M12GeneralContourComposition", "JacobiGeneralContourComposition20261201", ["operator_apply_kernel"]),
+    ("M12GeneralContourComposition", "JacobiGeneralContourComposition20261201", ["operator_apply_kernel", "actual_resolvent_holomorphic"]),
 ]:
     parts.append("namespace " + ns + "\n")
     for name in names:
@@ -150,3 +151,47 @@ for ns, module, names in [
         parts.append(decl)
     parts.append("end " + ns + "\n")
 Path("EulerianGrothendieck/M12FrozenKernelPrerequisites20261206.lean").write_text("".join(parts))
+
+# Reuse the certified bilateral exponential declarations in the pinned
+# project. Only the explicit base-field argument changes.
+q = Path("EulerianGrothendieck/KreinExponential20261127.lean")
+u = q.read_text()
+assert u.count("NormedSpace.exp ((t:ℂ) • J u)") == 1
+u = u.replace("NormedSpace.exp ((t:ℂ) • J u)", "NormedSpace.exp ℂ ((t:ℂ) • J u)")
+assert u.count("NormedSpace.exp_eq_tsum ℂ") == 1
+u = u.replace("NormedSpace.exp_eq_tsum ℂ", "NormedSpace.exp_eq_tsum (𝕂 := ℂ)")
+q.write_text(u)
+
+# Mathlib f897ebcf predates SemiconjBy.tsum_right. Transport the
+# two existing HasSum proofs under continuous left/right multiplication
+# and apply uniqueness of the sum. This changes no declaration type
+# of the original module.
+q = Path("EulerianGrothendieck/KreinExponential20261127.lean")
+u = q.read_text()
+marker = "def E (u : Bonds)"
+assert u.count(marker) == 1
+helper = """theorem semiconj_tsum_compat (A : Op) (f g : ℕ → Op)
+    (hf : Summable f) (hg : Summable g)
+    (h : ∀ n, SemiconjBy A (f n) (g n)) :
+    SemiconjBy A (∑' n, f n) (∑' n, g n) := by
+  change A * (∑' n, f n) = (∑' n, g n) * A
+  have hleft : HasSum (fun n => A * f n) (A * ∑' n, f n) :=
+    hf.hasSum.mul_left A
+  have hright : HasSum (fun n => g n * A) ((∑' n, g n) * A) :=
+    hg.hasSum.mul_right A
+  have he : (fun n => A * f n) = (fun n => g n * A) := by
+    funext n
+    exact h n
+  rw [he] at hleft
+  exact hleft.unique hright
+
+"""
+u = u.replace(marker, helper + marker, 1)
+old = """  exact SemiconjBy.tsum_right S0 (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
+    (NormedSpace.expSeries_summable' (𝕂 := ℂ) _) (fun n => (h.pow_right n).smul_right _)"""
+new = """  exact semiconj_tsum_compat S0 _ _ (NormedSpace.expSeries_summable' (𝕂 := ℂ) _)
+    (NormedSpace.expSeries_summable' (𝕂 := ℂ) _) (fun n => by
+      change S0 * _ = _ * S0
+      rw [mul_smul_comm, smul_mul_assoc, h.pow_right n])"""
+assert u.count(old) == 1
+q.write_text(u.replace(old, new, 1))
