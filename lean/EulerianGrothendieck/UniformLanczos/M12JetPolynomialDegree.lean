@@ -18,17 +18,18 @@ theorem truncated_bond_degree (b : Profiles) (a : ℝ) (Q : ℕ) (m : ℤ) :
   unfold truncatedBond
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro k hk
-  exact (Polynomial.natDegree_monomial_le (bondJet b a k m)).trans
-    (by have := mem_range.mp hk; omega)
+  calc
+    _ ≤ k := by apply Polynomial.natDegree_monomial_le
+    _ ≤ Q := by have := mem_range.mp hk; omega
 
 theorem truncated_walk_degree {n : ℕ} {d : ℝ} (b : Profiles) (a : ℝ)
     (i : ℤ) (Q : ℕ) (w : Walk n d) :
     (truncatedWalk b a i Q w).natDegree ≤ n*Q := by
   unfold truncatedWalk
   calc
-    _ ≤ ∑ k : Fin n, (truncatedBond b a Q (walkBondIndex i w k)).natDegree :=
-      Polynomial.natDegree_prod_le Finset.univ
-        (fun k : Fin n => truncatedBond b a Q (walkBondIndex i w k))
+    (∏ k : Fin n, truncatedBond b a Q (walkBondIndex i w k)).natDegree ≤
+        ∑ k : Fin n, (truncatedBond b a Q (walkBondIndex i w k)).natDegree := by
+      apply Polynomial.natDegree_prod_le
     _ ≤ ∑ _k : Fin n, Q := Finset.sum_le_sum (fun k _ => truncated_bond_degree b a Q _)
     _ = _ := by simp
 
