@@ -20,7 +20,7 @@ namespace UniformLanczos.M12MetricSpatialCutoff
 
 theorem cutoff_term_majorant (b : Profiles) (a t : ℝ) (q R l : ℕ) :
     |cutTerm b a t q R l| ≤
-      (|2*t|*(metricJetConstant b a q*((q:ℝ)+1)))^(2*l)*
+      (|2*t| * (metricJetConstant b a q*((q:ℝ)+1)))^(2*l)*
         (((2*l:ℕ):ℝ)+1)^q/((l.factorial:ℝ)^2) := by
   classical
   let A := metricJetConstant b a q*((q:ℝ)+1)
@@ -38,10 +38,10 @@ theorem cutoff_term_majorant (b : Profiles) (a t : ℝ) (q R l : ℕ) :
   change |(2*t)^(2*l)/((2*l).factorial:ℝ)*∑ w,P w|≤_
   rw [abs_mul,abs_div,abs_pow,abs_of_nonneg (by positivity : 0≤((2*l).factorial:ℝ))]
   calc
-    _ ≤ (|2*t|^(2*l)/((2*l).factorial:ℝ))*
+    _ ≤ (|2*t| ^ (2*l)/((2*l).factorial:ℝ))*
         ((((2*l).choose l:ℕ):ℝ)*(A^(2*l)*L^q)) :=
       mul_le_mul_of_nonneg_left hs (by positivity)
-    _ = (|2*t|*A)^(2*l)*L^q*
+    _ = (|2*t| * A)^(2*l)*L^q*
         ((((2*l).choose l:ℕ):ℝ)/((2*l).factorial:ℝ)) := by
       rw [mul_pow]
       ring

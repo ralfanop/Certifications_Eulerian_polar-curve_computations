@@ -34,7 +34,7 @@ theorem cutoff_compact_envelope (b : Profiles) (S : Set ℝ)
   have ht' : |2*t|≤2*T := by
     rw [abs_mul,show |(2:ℝ)|=2 by norm_num]
     linarith
-  have hA : |2*t|*(metricJetConstant b a q*((q:ℝ)+1))≤2*T*(C*((q:ℝ)+1)) :=
+  have hA : |2*t| * (metricJetConstant b a q*((q:ℝ)+1))≤2*T*(C*((q:ℝ)+1)) :=
     mul_le_mul ht' (mul_le_mul_of_nonneg_right (hc a ha) (by positivity))
       (by positivity) (by positivity)
   have hD : envelope b a t q≤D := by

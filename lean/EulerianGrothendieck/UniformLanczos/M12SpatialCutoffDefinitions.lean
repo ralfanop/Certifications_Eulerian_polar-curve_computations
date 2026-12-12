@@ -31,6 +31,6 @@ def cutTerm (b : Profiles) (a t : ℝ) (q R l : ℕ) : ℝ :=
     ∑ w : Walk (2*l) 0, (cutWalk b a q R w).coeff q
 
 def envelope (b : Profiles) (a t : ℝ) (q : ℕ) : ℝ :=
-  (|2*t|*(metricJetConstant b a q*((q:ℝ)+1)))^2*(3:ℝ)^q
+  (|2*t| * (metricJetConstant b a q*((q:ℝ)+1)))^2*(3:ℝ)^q
 
 end UniformLanczos.M12MetricSpatialCutoff

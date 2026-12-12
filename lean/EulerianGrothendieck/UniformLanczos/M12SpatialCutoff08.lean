@@ -21,7 +21,7 @@ namespace UniformLanczos.M12MetricSpatialCutoff
 theorem cutoff_term_exponential_majorant (b : Profiles) (a t : ℝ)
     (q R l : ℕ) :
     |cutTerm b a t q R l| ≤ (envelope b a t q)^l/(l.factorial:ℝ) := by
-  let A : ℝ := |2*t|*(metricJetConstant b a q*((q:ℝ)+1))
+  let A : ℝ := |2*t| * (metricJetConstant b a q*((q:ℝ)+1))
   have hC := metric_jet_constant_ge_one b a q
   have hA : 0≤A := by dsimp [A]; positivity
   have hf : (1:ℝ)≤(l.factorial:ℝ) := by
