@@ -51,7 +51,10 @@ theorem cutoff_coefficient_global_bound (b : Profiles) (a : ℝ) (Q R k : ℕ)
 def cutoffCoeffOp (b : Profiles) (a : ℝ) (Q R k : ℕ) : Op :=
   if hk : k≤Q then boundedJacobi (fun m => (cutBond b a Q R m).coeff k)
     (cutoffCoefficientBound b a R k)
-    (by unfold cutoffCoefficientBound; positivity [bond_majorant_nonneg b a k])
+    (by
+      unfold cutoffCoefficientBound
+      exact add_nonneg (abs_nonneg _)
+        (mul_nonneg (bond_majorant_nonneg b a k) (pow_nonneg (by positivity) _)))
     (cutoff_coefficient_global_bound b a Q R k hk)
   else 0
 
