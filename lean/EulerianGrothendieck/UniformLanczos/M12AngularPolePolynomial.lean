@@ -38,7 +38,12 @@ theorem angular_pole_polynomial_eval (x : ℝ) (z : ℂ)
       (angularPolePolynomial g).eval₂ (angularEvalAt θ) ((z-symbol x θ)⁻¹) := by
   induction g with
   | scalar c => simp [walksEval,angularPolePolynomial,angularEvalAt]
-  | character n => simp [walksEval,angularPolePolynomial,angularEvalAt,mode_at_real]
+  | character n =>
+    change fourier n (θ:TCircle) =
+      (Polynomial.C (⟨fun t : ℝ => Complex.exp ((n:ℂ)*(t:ℂ)*I),by fun_prop⟩ : C(ℝ,ℂ))).eval₂
+        (angularEvalAt θ) ((z-symbol x θ)⁻¹)
+    rw [Polynomial.eval₂_C]
+    exact mode_at_real n θ
   | inverseDen =>
     rw [walks_eval_inverse_at,angularPolePolynomial,Polynomial.eval₂_X,circle_den_at_real]
     rfl
@@ -50,11 +55,13 @@ theorem angular_pole_polynomial_eval (x : ℝ) (z : ℂ)
 theorem angular_pole_polynomial_range (P : Polynomial (C(ℝ,ℂ))) (θ : ℝ) (v : ℂ) :
     P.eval₂ (angularEvalAt θ) v =
       ∑ n ∈ range (P.natDegree+1), P.coeff n θ*v^n := by
+  have hs : P.support ⊆ range (P.natDegree+1) := by
+    intro n hn
+    exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Polynomial.le_natDegree_of_ne_zero
+      (Polynomial.mem_support_iff.mp hn)))
   rw [Polynomial.eval₂_eq_sum,Polynomial.sum_eq_of_subset
-    (fun n a => angularEvalAt θ a*v^n) (by intro n; simp)]
-  intro n hn
-  exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Polynomial.le_natDegree_of_ne_zero
-    (Polynomial.mem_support_iff.mp hn)))
+    (fun n a => angularEvalAt θ a*v^n) (by intro n; simp) hs]
+  rfl
 
 end UniformLanczos.M12AngularPolePolynomial
 #print axioms UniformLanczos.M12AngularPolePolynomial.angular_pole_polynomial_eval
