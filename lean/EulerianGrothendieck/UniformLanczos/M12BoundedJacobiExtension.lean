@@ -32,10 +32,10 @@ theorem bounded_jacobi_apply (u : ℤ → ℝ) (B : ℝ) (hB : 0≤B)
     (hu : ∀ m, |u m|≤B) (x : H) (m : ℤ) :
     boundedJacobi u B hB hu x m =
       (u m:ℂ)*x (m-1)+(u (m+1):ℂ)*x (m+1) := by
-  change (u m:ℂ)*shift (-1) x m+shift 1
-    (diagonal (fun m => (u m:ℂ)) B hB (fun m => by rw [Complex.norm_real,Real.norm_eq_abs]; exact hu m)) m = _
-  rw [shift_apply,shift_apply]
-  rfl
+  let D : Op := Manuscript16.V166L2SpectralInverse.diagonal
+    (fun m => (u m:ℂ)) B hB (fun m => by rw [Complex.norm_real,Real.norm_eq_abs]; exact hu m)
+  change D (shift (-1) x) m + shift 1 (D x) m = _
+  simp [D,sub_eq_add_neg]
 
 theorem bounded_jacobi_norm (u : ℤ → ℝ) (B : ℝ) (hB : 0≤B)
     (hu : ∀ m, |u m|≤B) : ‖boundedJacobi u B hB hu‖≤2*B := by
