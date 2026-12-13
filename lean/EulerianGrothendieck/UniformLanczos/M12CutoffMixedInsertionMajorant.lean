@@ -37,7 +37,7 @@ theorem cutoff_mixed_insertion_majorant (b : Profiles) (a : ℝ)
       exact mul_nonneg (bond_majorant_nonneg b a k) (pow_nonneg (le_trans zero_le_one (W_ge_one m)) _)
   obtain ⟨D,hD,hgrowth⟩ := uniform_jet_growth b a U A c p hA hc hK j
   let B := bondMajorant b a k
-  let L := 2*A*B*D*2^(p+k)*W i^(p+k)*C c (p+k)
+  let L := 2*A*B*D*2^(p+k)*W i^(p+k)*UniformLanczos.ResolventPolynomialProducts20261129.C c (p+k)
   refine ⟨fun m => L*((1+d i m)^2)⁻¹, (shifted_envelope_summable i).mul_left L,?_⟩
   intro R z hz m
   exact weighted_action_term_bound (frozenKernel (b 0 a) z)

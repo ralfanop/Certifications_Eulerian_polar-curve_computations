@@ -46,7 +46,7 @@ theorem cutoff_mixed_insertion_limit (b : Profiles) (a : ℝ) (z : ℂ)
     simpa only [he] using hK i m
   obtain ⟨D,hD,hgrowth⟩ := uniform_jet_growth b a U A c p hA hc hKU j
   let B := bondMajorant b a k
-  let L := 2*A*B*D*2^(p+k)*W i^(p+k)*C c (p+k)
+  let L := 2*A*B*D*2^(p+k)*W i^(p+k)*UniformLanczos.ResolventPolynomialProducts20261129.C c (p+k)
   let bound : ℤ → ℝ := fun m => L*((1+d i m)^2)⁻¹
   have hs : Summable bound := (shifted_envelope_summable i).mul_left L
   let F : ℕ → ℤ → ℂ := fun R m => frozenKernel (b 0 a) z i m *
