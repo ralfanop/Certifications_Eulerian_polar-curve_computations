@@ -56,6 +56,7 @@ theorem metric_diagonal_affine (b : Profiles) (f : ℕ → ℂ → ℂ)
       (hsum b hb hγ v hv') (hsum c (h0.trans hb) hc v hv')
     have hz : c (n+1) a = 0 := by simp [c,withoutTop]
     rw [hz,sub_zero] at h
+    dsimp only
     rw [← sub_mul,← mul_sub,h]
     ring
   rw [he,intervalIntegral.integral_const_mul]
