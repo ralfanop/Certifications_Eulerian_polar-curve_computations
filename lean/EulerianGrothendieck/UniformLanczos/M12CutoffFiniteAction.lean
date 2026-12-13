@@ -29,18 +29,18 @@ theorem cutoff_action_finite (K : Kernel) (x : ℤ → ℂ) (b : Profiles)
   unfold localAction
   apply tsum_eq_sum
   intro m hm
-  have hn : ¬ (-(R:ℤ)-1≤m ∧ m≤(R:ℤ)) := by simpa only [Finset.mem_Icc] using hm
-  have h0 : ¬ |(m:ℝ)|≤(R:ℝ) := by
+  have hn : ¬ (-(R:ℤ)-1 ≤ m ∧ m ≤ (R:ℤ)) := by simpa only [Finset.mem_Icc] using hm
+  have h0 : ¬ |(m:ℝ)| ≤ (R:ℝ) := by
     intro h
     obtain ⟨hl,hr⟩ := abs_le.mp h
-    have hl' : -(R:ℤ)≤m := by exact_mod_cast hl
-    have hr' : m≤(R:ℤ) := by exact_mod_cast hr
+    have hl' : -(R:ℤ) ≤ m := by exact_mod_cast hl
+    have hr' : m ≤ (R:ℤ) := by exact_mod_cast hr
     exact hn ⟨by omega,hr'⟩
-  have h1 : ¬ |((m+1:ℤ):ℝ)|≤(R:ℝ) := by
+  have h1 : ¬ |((m+1:ℤ):ℝ)| ≤ (R:ℝ) := by
     intro h
     obtain ⟨hl,hr⟩ := abs_le.mp h
-    have hl' : -(R:ℤ)≤m+1 := by exact_mod_cast hl
-    have hr' : m+1≤(R:ℤ) := by exact_mod_cast hr
+    have hl' : -(R:ℤ) ≤ m+1 := by exact_mod_cast hl
+    have hr' : m+1 ≤ (R:ℤ) := by exact_mod_cast hr
     exact hn ⟨by omega,by omega⟩
   rw [cutoff_positive_coefficient b a Q R k m hk hkQ,if_neg h0,
     cutoff_positive_coefficient b a Q R k (m+1) hk hkQ,if_neg h1]
