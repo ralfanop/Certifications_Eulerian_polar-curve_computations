@@ -44,7 +44,12 @@ theorem cutoff_contour_walk_closure (b : Profiles) (f : ℕ → ℂ → ℂ)
   have hcast : Tendsto (fun R : ℕ => ((∑' l,cutTerm b a t q R l:ℝ):ℂ)) atTop
       (𝓝 ((∑' l,walkTerm b a t q l:ℝ):ℂ)) :=
     Complex.continuous_ofReal.continuousAt.tendsto.comp hright
-  exact tendsto_nhds_unique hleft (hcast.congr' hfinite.symm)
+  have heq :
+      (fun R : ℕ => (2*(Real.pi:ℂ)*Complex.I)⁻¹ *
+        (∫ v in (0:ℝ)..1, Complex.exp (((2*t:ℝ):ℂ)*γ a v)*
+          cutoffJet b a (γ a v) q R q 0 0*deriv (γ a) v)) =ᶠ[atTop]
+      (fun R : ℕ => ((∑' l,cutTerm b a t q R l:ℝ):ℂ)) := hfinite
+  exact tendsto_nhds_unique hleft (hcast.congr' (Filter.EventuallyEq.symm heq))
 
 end UniformLanczos.M12CutoffContourWalkClosure
 #print axioms UniformLanczos.M12CutoffContourWalkClosure.cutoff_contour_walk_closure
