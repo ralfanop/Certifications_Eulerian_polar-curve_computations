@@ -42,6 +42,7 @@ theorem cutoff_action_finite (K : Kernel) (x : ℤ → ℂ) (b : Profiles)
     have hl' : -(R:ℤ) ≤ m+1 := by exact_mod_cast hl
     have hr' : m+1 ≤ (R:ℤ) := by exact_mod_cast hr
     exact hn ⟨by omega,by omega⟩
+  dsimp only
   rw [cutoff_positive_coefficient b a Q R k m hk hkQ,if_neg h0,
     cutoff_positive_coefficient b a Q R k (m+1) hk hkQ,if_neg h1]
   simp

@@ -18,7 +18,6 @@ open UniformLanczos.M12MetricSpatialCutoff
 open UniformLanczos.ActualLocalizedRemainder20261205
 open UniformLanczos.ResolventChainLocalization20261129
 open UniformLanczos.ActualFrozenHolomorphicDomain20261208
-open UniformLanczos.M12SpatialCutoff20
 namespace UniformLanczos.M12CutoffWalkSeriesLimit
 
 
