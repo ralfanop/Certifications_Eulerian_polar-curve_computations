@@ -30,7 +30,7 @@ namespace UniformLanczos.M12CutoffOperatorPowerWalk
 theorem cutoff_operator_power_polynomial (b : Profiles) (a h : ℝ)
     (Q R n : ℕ) (i j : ℤ) :
     entry ((cutoffOperator b a Q R h)^n) i j =
-      ((polynomialPowerEntry (cutBond b a Q R) n i j).eval h:ℂ) := by
+      (((polynomialPowerEntry (cutBond b a Q R) n i j).eval h : ℝ) : ℂ) := by
   rw [polynomial_power_eval]
   induction n generalizing i with
   | zero =>
@@ -41,8 +41,8 @@ theorem cutoff_operator_power_polynomial (b : Profiles) (a h : ℝ)
     rw [pow_succ']
     change cutoffOperator b a Q R h (((cutoffOperator b a Q R h)^n) (lp.single 2 j 1)) i = _
     rw [cutoff_operator_apply]
-    change ((cutBond b a Q R i).eval h:ℂ)*entry ((cutoffOperator b a Q R h)^n) (i-1) j+
-      ((cutBond b a Q R (i+1)).eval h:ℂ)*entry ((cutoffOperator b a Q R h)^n) (i+1) j = _
+    change (((cutBond b a Q R i).eval h : ℝ) : ℂ)*entry ((cutoffOperator b a Q R h)^n) (i-1) j+
+      (((cutBond b a Q R (i+1)).eval h : ℝ) : ℂ)*entry ((cutoffOperator b a Q R h)^n) (i+1) j = _
     rw [ih,ih,realPowerEntry]
     push_cast
     rfl

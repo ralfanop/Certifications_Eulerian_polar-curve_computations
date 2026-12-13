@@ -11,6 +11,7 @@ open M12BilateralJacobi
 open Manuscript16.V166L2SpectralInverse
 open UniformLanczos.ActualFormalJacobiJets20261204
 open UniformLanczos.ActualLocalizedAffine20261205
+open UniformLanczos.ActualLocalizedRemainder20261205
 open UniformLanczos.ResolventChainLocalization20261129
 open UniformLanczos.Theorem516FrozenInverse20261205
 open UniformLanczos.ActualFrozenHolomorphicDomain20261208

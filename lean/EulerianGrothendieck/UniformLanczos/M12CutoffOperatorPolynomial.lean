@@ -1,5 +1,6 @@
 import UniformLanczos.M12CutoffBoundedCoefficientOperator
 import UniformLanczos.M12CutoffRecursiveGrowth
+import UniformLanczos.M12SpatialCutoff03
 import UniformLanczos.ActualFrozenHolomorphicDomain20261208
 import Mathlib.Algebra.Polynomial.Roots
 
@@ -28,29 +29,21 @@ def cutoffOperator (b : Profiles) (a : ℝ) (Q R : ℕ) (h : ℝ) : Op :=
 theorem cutoff_bond_eval_coeff (b : Profiles) (a h : ℝ) (Q R : ℕ) (m : ℤ) :
     (cutBond b a Q R m).eval h =
       ∑ k∈range (Q+1), h^k*(cutBond b a Q R m).coeff k := by
-  by_cases hm : |(m:ℝ)|≤(R:ℝ)
-  · simp only [cutBond,if_pos hm]
-    unfold truncatedBond
-    simp only [Polynomial.eval_finset_sum,Polynomial.eval_monomial,mul_comm]
-    apply Finset.sum_congr rfl
+  let P := cutBond b a Q R m
+  have hs : P.support ⊆ range (Q+1) := by
     intro k hk
-    rw [Polynomial.finset_sum_coeff]
-    rw [Finset.sum_eq_single k]
-    · simp
-    · intro r hr hne
-      simp [Polynomial.coeff_monomial,hne,Ne.symm hne]
-    · exact fun hn => (hn hk).elim
-  · simp only [cutBond,if_neg hm,Polynomial.eval_C]
-    rw [Finset.sum_eq_single 0]
-    · simp
-    · intro k hk hne
-      simp [Polynomial.coeff_C,hne,Ne.symm hne]
-    · simp
+    exact Finset.mem_range.mpr (Nat.lt_succ_of_le
+      ((Polynomial.le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hk)).trans
+        (cutoff_bond_degree b a Q R m)))
+  change P.eval h = ∑ k∈range (Q+1), h^k*P.coeff k
+  rw [Polynomial.eval_eq_sum, Polynomial.sum_eq_of_subset
+    (fun k a => a*h^k) (by intro k; simp) hs]
+  exact Finset.sum_congr rfl (fun k _ => mul_comm _ _)
 
 theorem cutoff_operator_apply (b : Profiles) (a h : ℝ) (Q R : ℕ) (x : H) (m : ℤ) :
     cutoffOperator b a Q R h x m =
-      ((cutBond b a Q R m).eval h:ℂ)*x (m-1)+
-      ((cutBond b a Q R (m+1)).eval h:ℂ)*x (m+1) := by
+      (((cutBond b a Q R m).eval h : ℝ) : ℂ)*x (m-1)+
+      (((cutBond b a Q R (m+1)).eval h : ℝ) : ℂ)*x (m+1) := by
   unfold cutoffOperator
   simp only [ContinuousLinearMap.sum_apply,lp.coeFn_sum,Finset.sum_apply,
     ContinuousLinearMap.smul_apply,lp.coeFn_smul,Pi.smul_apply,smul_eq_mul]
