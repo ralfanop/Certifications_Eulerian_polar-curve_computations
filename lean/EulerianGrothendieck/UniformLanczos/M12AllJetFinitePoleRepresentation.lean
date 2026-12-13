@@ -52,8 +52,9 @@ theorem all_jet_finite_pole_representation (b : Profiles) (a : ℝ)
     simp only [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro n hn
-    simp only [w,div_eq_mul_inv,← inv_pow,pow_succ]
-    <;> ring
+    simp only [w,div_eq_mul_inv]
+    rw [← inv_pow, pow_succ]
+    ac_rfl
   rw [he,intervalIntegral.integral_finset_sum hi,Finset.mul_sum]
   rfl
 
