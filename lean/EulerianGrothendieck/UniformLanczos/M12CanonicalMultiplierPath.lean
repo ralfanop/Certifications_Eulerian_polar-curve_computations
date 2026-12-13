@@ -27,8 +27,8 @@ theorem canonical_multiplier_path (b : Profiles) (f g : ℕ → ℂ → ℂ)
     (n : ℕ) (w : ℝ → ℂ) (hw : Continuous w) :
     contourApply (f k) (γ a) (multiplierEntry (b 0 a) (n+1) w) =
     contourApply (g k) (η a) (multiplierEntry (b 0 a) (n+1) w) := by
-  rw [canonical_multiplier_exchange b f γ N a hγ hb k hk (n+1) w hw,
-    canonical_multiplier_exchange b g η N a hη hb k hk (n+1) w hw]
+  rw [canonical_multiplier_exchange b f γ N a hγ hb k (n+1) hk w hw,
+    canonical_multiplier_exchange b g η N a hη hb k (n+1) hk w hw]
   have hsf := canonical_scalar_all_poles b f γ N a hb hγ k hk
   have hsg := canonical_scalar_all_poles b g η N a hb hη k hk
   obtain ⟨U,hU,hUc,hUb,hF,_,_,_,_,_⟩ := hγ

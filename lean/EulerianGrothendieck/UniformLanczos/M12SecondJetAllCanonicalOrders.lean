@@ -65,8 +65,8 @@ theorem second_jet_all_canonical_orders (b B : Profiles) (f : ℕ → ℂ → �
     contourApply (f k) (γ a) (fun z => resolventJet B a z 2 0 (-1)) =
       walksAngularResponse b B f a k 0+walksAngularResponse b B f a k 1+
       walksAngularResponse b B f a k 2+walksAngularResponse b B f a k 3 := by
-  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ :=
-    hγ
+  have hcopy := hγ
+  obtain ⟨U,hU,hconv,hband,hf,hcd,hcont,hclose,hpath,hindex⟩ := hcopy
   let M : ℕ → ℂ → ℂ := fun n => multiplierEntry (b 0 a) (n+2)
     (walksSecondWeight B a n)
   let G : ℕ → ℝ → ℂ := fun n t =>
