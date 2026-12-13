@@ -36,7 +36,7 @@ theorem cutoff_scaled_evaluation_bound (b : Profiles) (a h : ℝ)
     rw [bond_zero] at hbound
     simp only [pow_zero,mul_one] at hbound
     have hq : (0:ℝ)≤(Q:ℝ) := Nat.cast_nonneg Q
-    exact hbound.trans (by nlinarith [mul_nonneg hq (show 0≤metricJetConstant b a Q by linarith)])
+    exact hbound.trans (by nlinarith [mul_nonneg hq (show 0 ≤ metricJetConstant b a Q by linarith)])
 
 end UniformLanczos.M12CutoffScaledEvaluation
 #print axioms UniformLanczos.M12CutoffScaledEvaluation.cutoff_scaled_evaluation_bound
