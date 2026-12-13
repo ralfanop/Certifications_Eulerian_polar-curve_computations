@@ -47,10 +47,10 @@ theorem second_jet_path_independent (b B : Profiles) (f g : ℕ → ℂ → ℂ)
     congr 1
     apply intervalIntegral.integral_congr
     intro θ hθ
+    dsimp only
     rw [hder (n+1) θ]
-  rw [walks_second_contour_poles b B f γ hp a ha hbase k hk,
-    walks_second_contour_poles b B g η hp' a ha hbase k hk]
-  simp only [he]
+  simp only [walks_second_contour_poles b B f γ hp a ha hbase k hk,
+    walks_second_contour_poles b B g η hp' a ha hbase k hk, he]
 
 end UniformLanczos.M12SecondJetPathIndependence
 #print axioms UniformLanczos.M12SecondJetPathIndependence.second_jet_path_independent

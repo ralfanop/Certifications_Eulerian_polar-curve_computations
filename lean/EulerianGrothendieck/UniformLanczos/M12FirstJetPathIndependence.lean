@@ -46,6 +46,7 @@ theorem first_jet_path_independent (b : Profiles) (f g : ℕ → ℂ → ℂ)
     congr 1
     apply intervalIntegral.integral_congr
     intro θ hθ
+    dsimp only
     rw [hder 1 θ]
   rw [walks_first_contour_moment b f γ hp a ha k hk,
     walks_first_contour_moment b g η hp' a ha k hk,he]

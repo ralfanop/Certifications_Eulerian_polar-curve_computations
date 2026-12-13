@@ -29,7 +29,7 @@ theorem mrs_compact_denominator_margin (S : Set ℝ) (hS : IsCompact S)
     change D a≤D x ∧ |(D x)⁻¹|≤(D a)⁻¹
     refine ⟨hle,?_⟩
     rw [abs_of_nonneg (inv_nonneg.mpr hp.le)]
-    exact inv_le_inv_of_le hd hle
+    simpa only [one_div] using (div_le_div_of_nonneg_left (show (0:ℝ) ≤ 1 by norm_num) hd hle)
   · refine ⟨1,one_pos,?_⟩
     intro a ha
     exact (hne ⟨a,ha⟩).elim

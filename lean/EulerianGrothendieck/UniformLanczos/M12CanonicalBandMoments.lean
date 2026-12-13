@@ -41,6 +41,7 @@ theorem canonical_band_moments (b : Profiles) (f g : ℕ → ℂ → ℂ)
   congr 1
   apply intervalIntegral.integral_congr
   intro θ hθ
+  dsimp only
   rw [hder n θ]
 
 end UniformLanczos.M12CanonicalBandMoments
