@@ -49,9 +49,9 @@ theorem cutoff_jet_holomorphic (b : Profiles) (a : ℝ) (U : Set ℂ)
       apply DifferentiableOn.fun_sum
       intro m hm
       have hleft : DifferentiableOn ℂ (fun _ : ℂ => ((cutBond b a Q R m).coeff (k.val+1):ℂ)) U :=
-        differentiableOn_const
+        differentiableOn_const _
       have hright : DifferentiableOn ℂ (fun _ : ℂ => ((cutBond b a Q R (m+1)).coeff (k.val+1):ℂ)) U :=
-        differentiableOn_const
+        differentiableOn_const _
       exact (hhol i m).mul
         ((hleft.mul (ih _ hp (by omega) (m-1) j)).add
          (hright.mul (ih _ hp (by omega) (m+1) j)))
