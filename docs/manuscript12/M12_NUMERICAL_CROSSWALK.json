@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "source": "12.tex",
   "source_archive": "Manuscript_12_20261207_CONDITIONAL_THEOREM516_COMPLETE.zip",
   "source_sha256": "e129cd3e498cb6412b9d6fa73319e6ccdb9e7025fb8ee38724afc9b9126f0099",
@@ -60,7 +60,7 @@
     {
       "record": "eq:rabotnov-ratio (176) r_E(i pi)",
       "label": "eq:rabotnov-ratio",
-      "line": 2104,
+      "line": 2108,
       "formula": "2*sinh(pi/2)/pi",
       "run": 44482708756,
       "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
@@ -87,7 +87,8 @@
         "fractional_places": 1000001,
         "mode": "nearest_strict_rounding_cell"
       },
-      "verification": "exact_rounding_cell"
+      "verification": "exact_rounding_cell",
+      "additional_source_label": "eq:rabotnov-eulerian"
     },
     {
       "record": "eg:eq:15proved (273) critical coefficient in c-1/12",
@@ -140,7 +141,7 @@
     {
       "record": "eg:eq:lambda-min (264) alternate phase candidate",
       "label": "eg:eq:lambda-min",
-      "line": 2670,
+      "line": 2707,
       "formula": "2*pi^2/(3*(pi^2+1))",
       "run": 44482708756,
       "head": "ff2448c0985242937c3abf51709f09cd5a08d6f8",
@@ -869,8 +870,8 @@
     {
       "record": "beta_derivative",
       "label": "eq:lem-stieltjes-deriv",
-      "line": 2992,
-      "formula": "(pi/4)*(beta'(1)/beta(1))",
+      "line": 2993,
+      "formula": "(pi/4)*beta'(1)/beta(1)",
       "run": 46179091196,
       "head": "ebe5774787bf31a6b7b98f5605c0df16b0b4d293",
       "artifact": 15276339991,
@@ -880,7 +881,8 @@
         "fractional_places": 1000001,
         "mode": "toward_zero"
       },
-      "verification": "authenticated_truncation_payload"
+      "verification": "authenticated_truncation_payload",
+      "derived_from": "eq:lem-stieltjes-deriv"
     }
   ],
   "historical_printed_values": [
@@ -946,42 +948,137 @@
     "printed": "0.199496",
     "source": "Eker and Ece, Theorem 2.8; cited criterion, not a computed M12 value"
   },
-  "uncovered": [
+  "uncovered": [],
+  "scope": "All 48 archive records and eight distinct printed scalar placements mapped against the 7 December source. Eker–Ece threshold is an external quoted value. Exact integers and rational formulas do not require numerical rounding certificates. Archived Stieltjes payloads retain their original truncation provenance.",
+  "new_entries": [
     {
+      "record": "endpoint",
       "label": "eq:endpoint",
-      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+      "line": 632,
+      "formula": "2/pi",
+      "printed": "0.6366197723675813",
+      "printed_mode": "nearest",
+      "producer": "scripts/m12_eight_scalar_arb_20261208.py",
+      "precision": {
+        "working_bits": 3600000,
+        "fractional_places": 1000001,
+        "significant_digits": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "required_fresh_arb_and_exact_endpoint_replay"
     },
     {
+      "record": "joining_point",
       "label": "eq:endpoint-part2",
-      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+      "line": 633,
+      "formula": "-2/pi",
+      "printed": "-0.6366197723675813",
+      "printed_mode": "nearest",
+      "producer": "scripts/m12_eight_scalar_arb_20261208.py",
+      "precision": {
+        "working_bits": 3600000,
+        "fractional_places": 1000001,
+        "significant_digits": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "required_fresh_arb_and_exact_endpoint_replay"
     },
     {
+      "record": "angle_degrees",
       "label": "eq:endpoint-part3",
-      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+      "line": 634,
+      "formula": "360*atan(1/pi)/pi",
+      "printed": "35.3135743028257170",
+      "printed_mode": "nearest",
+      "producer": "scripts/m12_eight_scalar_arb_20261208.py",
+      "precision": {
+        "working_bits": 3600000,
+        "fractional_places": 1000001,
+        "significant_digits": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "required_fresh_arb_and_exact_endpoint_replay"
     },
     {
+      "record": "determinant",
       "label": "eq:dE",
-      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+      "line": 668,
+      "formula": "8/pi^3",
+      "printed": "0.2580122754655959",
+      "printed_mode": "nearest",
+      "producer": "scripts/m12_eight_scalar_arb_20261208.py",
+      "precision": {
+        "working_bits": 3600000,
+        "fractional_places": 1000001,
+        "significant_digits": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "required_fresh_arb_and_exact_endpoint_replay"
     },
     {
+      "record": "beta_three",
       "label": "eq:valean-triple-eulerian",
-      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+      "line": 680,
+      "formula": "pi^3/32",
+      "printed": "0.9689461462593694",
+      "printed_mode": "nearest",
+      "producer": "scripts/m12_eight_scalar_arb_20261208.py",
+      "precision": {
+        "working_bits": 3600000,
+        "fractional_places": 1000001,
+        "significant_digits": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "required_fresh_arb_and_exact_endpoint_replay"
     },
     {
+      "record": "bargmann_constant",
       "label": "eq:segal-isolated-constant",
-      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+      "line": 855,
+      "formula": "(pi/e)^(1/4)",
+      "printed": "1.0368450238583971902741679669",
+      "printed_mode": "truncate",
+      "producer": "scripts/m12_eight_scalar_arb_20261208.py",
+      "precision": {
+        "working_bits": 3600000,
+        "fractional_places": 1000001,
+        "significant_digits": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "required_fresh_arb_and_exact_endpoint_replay"
     },
     {
+      "record": "eta_quarter",
       "label": "eq:ul-eta-part2",
-      "reason": "Historical Arb payload has not been authenticated by this five-set audit; historical Lean reference recorded."
+      "line": 1490,
+      "formula": "eta(1/4)",
+      "printed": "-0.184391",
+      "printed_mode": "nearest",
+      "producer": "scripts/m12_eight_scalar_arb_20261208.py",
+      "precision": {
+        "working_bits": 3600000,
+        "fractional_places": 1000001,
+        "significant_digits": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "required_fresh_arb_and_exact_endpoint_replay"
     },
     {
-      "label": "sec:mellin",
+      "record": "polygamma_two_quarter",
+      "label": "cor:geometry-moment",
       "line": 2001,
-      "formula": "psi''(1/4)",
+      "formula": "-56*zeta(3)-2*pi^3",
       "printed": "-129.3277399375369",
-      "reason": "No archived Arb scalar certificate identified in the audited five sets."
+      "printed_mode": "nearest",
+      "producer": "scripts/m12_eight_scalar_arb_20261208.py",
+      "precision": {
+        "working_bits": 3600000,
+        "fractional_places": 1000001,
+        "significant_digits": 1000001,
+        "mode": "nearest_strict_rounding_cell"
+      },
+      "verification": "required_fresh_arb_and_exact_endpoint_replay"
     }
   ],
-  "scope": "All 48 archived record identifiers reconciled against current source labels or Table 1 cells; 7 historical scalar placements and one polygamma value require separate exact numerical provenance. Existing strict acceptance criteria unchanged."
+  "status": "48 historical archive records previously audited; eight additional records mapped to executable producer, acceptance requires successful exact-head production and verification. No new certificate claimed before successful run."
 }

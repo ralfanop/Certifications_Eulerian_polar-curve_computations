@@ -1,0 +1,9 @@
+# M12 WALKS — 8 December 2026
+
+Source: 12.tex in Manuscript_12_20261208_KREIN_ALEPH0_COMPLETE.zip, explicit-coefficient remark following Theorem 5.16, eq. ul-high-b2 and the later eq. ul-krein-walk. The remark explicitly requires Fourier and holomorphic functional-calculus identification beyond the conditional transfer hypotheses.
+
+The finite transfer module identifies the literal degree-one and degree-two truncations, proves coefficient-prefix invariance for the actual polynomial product, specializes certified open-walk moments, treats the single open and empty closed paths, and supplies the spatial Euler weighting identity. These are candidates until the existing WALKS job compiles and audits them.
+
+The exact explicit-coefficient contract defines Phi_q and A_f0 by their actual integrals, the Euler differential operator, and the two contour numerator identities. The final gate requires both analytic identities and the displayed coefficient formulas; recursion_to_explicit only transfers the analytic identities to the formulas and is not the final proof. No analytic identity is assumed in FinalStatement. This is a deliberately stronger analytic target than the manuscript's conditional remark; if extra analytic hypotheses are necessary, reconcile them against the manuscript, not by weakening the acceptance check silently.
+
+Open: count and sum the monomial walk contributions for the actual holomorphic functional, uniform convergence and justified differentiation, analytic transport to the recursive contour coefficients. No complete final module or certificate claimed. No new workflow.
