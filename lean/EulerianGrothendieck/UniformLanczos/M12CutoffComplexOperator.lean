@@ -6,6 +6,7 @@ noncomputable section
 open Set Finset Filter MeasureTheory Complex
 open scoped Topology
 open M12BilateralJacobi
+open UniformLanczos.Theorem516FrozenInverse20261205
 open UniformLanczos.ActualFormalJacobiJets20261204
 open UniformLanczos.M12MetricSpatialCutoff
 open UniformLanczos.M12CutoffBoundedCoefficientOperator
