@@ -20,14 +20,17 @@ theorem walk_all_degree_majorant {n : ℕ} (w : Walk n 0)
     |(truncatedWalk b a 0 Q w).coeff q| ≤
       (C*((Q:ℝ)+1))^n*((n:ℝ)+1)^q := by
   unfold truncatedWalk
+  have hL : 1 ≤ (n:ℝ)+1 := by
+    have hn : (0:ℝ) ≤ (n:ℝ) := Nat.cast_nonneg n
+    linarith
   have h := fixed_degree_product_majorant (Finset.univ : Finset (Fin n))
     (fun k => truncatedBond b a Q (walkBondIndex 0 w k)) Q C ((n:ℝ)+1)
-    hC (by positivity) (fun k => truncated_bond_degree b a Q _)
+    hC hL (fun k => truncated_bond_degree b a Q _)
     (by
       intro k p hp
       unfold truncatedBond
       rw [metric_literal_bond_coeff b a Q p hp]
-      exact (metric_jet_constant_bound b a ((n:ℝ)+1) (by positivity)
+      exact (metric_jet_constant_bound b a ((n:ℝ)+1) hL
         Q p hp _ (metric_walk_bond_bound w k)).trans
         (mul_le_mul_of_nonneg_right hjet (by positivity))) q
   simpa only [Finset.card_univ,Fintype.card_fin] using h

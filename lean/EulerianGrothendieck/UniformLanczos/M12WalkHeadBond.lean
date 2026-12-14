@@ -23,7 +23,10 @@ theorem tail_bond_index {n : ℕ} {d : ℝ} (v : Bool)
       walkBondIndex (i+(if v then 1 else -1)) w k := by
   unfold walkBondIndex
   rw [Fin.sum_univ_succ]
-  simp only [Fin.zero_lt_succ,if_true,Fin.succ_lt_succ_iff,integerStep,
+  have hk : (0 : Fin (n+1)) < k.succ := by
+    change 0 < k.val + 1
+    omega
+  simp only [hk,if_true,Fin.succ_lt_succ_iff,integerStep,
     prependWalk,Fin.cons_zero,Fin.cons_succ]
   ring
 
