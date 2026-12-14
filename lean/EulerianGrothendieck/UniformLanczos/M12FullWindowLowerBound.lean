@@ -22,7 +22,7 @@ theorem averaged_lower (K : ℝ → ℤ → ℤ → ℝ) (W : Finset ℤ)
     apply continuous_finset_sum W
     intro m hm
     exact ((hCont k m).mul continuous_const).mul continuous_const
-  have hi := intervalIntegral.integral_mono_on
+  have hi := intervalIntegral.integral_mono_on (μ := volume)
     (by norm_num : (0:ℝ)≤1)
     (continuous_const.intervalIntegrable (0:ℝ) 1)
     (hcont.intervalIntegrable 0 1)
