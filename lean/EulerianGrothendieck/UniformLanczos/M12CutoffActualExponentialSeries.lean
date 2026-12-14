@@ -1,5 +1,5 @@
 import UniformLanczos.M12CutoffComplexOperator
-import UniformLanczos.M12ActualExponentialTail
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 set_option maxHeartbeats 16000000
 set_option synthInstance.maxHeartbeats 1000000
@@ -15,7 +15,6 @@ open UniformLanczos.M12CutoffPolynomialPower
 open UniformLanczos.M12CutoffOperatorPowerWalk
 
 open UniformLanczos.M12CutoffComplexOperator
-open UniformLanczos.M12ActualExponentialTail
 namespace UniformLanczos.M12CutoffActualExponentialSeries
 
 /-- The actual operator exponential for the bounded cutoff has an
@@ -26,9 +25,9 @@ theorem cutoff_exp_entry_hasSum (b : Profiles) (a : ℝ) (Q R : ℕ)
       entry ((c • cutoffComplexOperator b a Q R w)^n) i j)
       (entry (NormedSpace.exp ℂ (c • cutoffComplexOperator b a Q R w)) i j) := by
   have h := (NormedSpace.expSeries_summable' (𝕂:=ℂ)
-    (c • cutoffComplexOperator b a Q R w)).hasSum.mapL (entryEvaluation i j)
+    (c • cutoffComplexOperator b a Q R w)).hasSum.mapL (M12JacobiPropagation.entryMap i j)
   rw [NormedSpace.exp_eq_tsum]
-  simpa only [entryEvaluation,map_smul,M12JacobiPropagation.entryMap_apply,smul_eq_mul] using h
+  simpa only [map_smul,M12JacobiPropagation.entryMap_apply,smul_eq_mul] using h
 
 theorem cutoff_exp_term_bound (b : Profiles) (a : ℝ) (Q R : ℕ)
     (w c : ℂ) (i j : ℤ) (n : ℕ) :
