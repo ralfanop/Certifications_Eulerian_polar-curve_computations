@@ -40,7 +40,7 @@ theorem walk_polynomial_remainder {n : ℕ} (w : Walk n 0) (b : Profiles)
     rw [h₁,← Finset.sum_filter]
     congr 1
     ext q
-    simp only [mem_filter,mem_range]
+    simp only [mem_filter,Finset.mem_range]
     tauto
   change |P.eval h - ∑ q ∈ range N,h^q*P.coeff q| ≤ _
   rw [he,hlow,← Finset.sum_sub_distrib]
