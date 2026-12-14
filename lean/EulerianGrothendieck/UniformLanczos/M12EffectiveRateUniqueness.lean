@@ -46,10 +46,10 @@ theorem grid_tendsto (a : ℝ) (ha : 0<a) :
 /-- Uniqueness belongs to the actual expansion, independently of the
 choice of complex contour or of a formal representation of the coefficients. -/
 theorem effective_rate_unique (N : ℕ) (b c : Profiles)
-    (hb : ∀ q<N, ContinuousOn (b q) (Ioi 0))
-    (hc : ∀ q<N, ContinuousOn (c q) (Ioi 0))
+    (hb : ∀ q<N, ContinuousOn (b q) (Set.Ioi (0:ℝ)))
+    (hc : ∀ q<N, ContinuousOn (c q) (Set.Ioi (0:ℝ)))
     (hrb : FiniteRate b N) (hrc : FiniteRate c N) :
-    ∀ q<N, EqOn (b q) (c q) (Ioi 0) := by
+    ∀ q<N, EqOn (b q) (c q) (Set.Ioi (0:ℝ)) := by
   induction N with
   | zero => intro q hq; omega
   | succ N ih =>
@@ -65,7 +65,7 @@ theorem effective_rate_unique (N : ℕ) (b c : Profiles)
     have hap : 0<a := ha
     let S := Icc (a/2) (a+1)
     have hS : IsCompact S := isCompact_Icc
-    have hpos : S ⊆ Ioi 0 := fun x hx => by
+    have hpos : S ⊆ Set.Ioi (0:ℝ) := fun x hx => by
       have h : a/2≤x := hx.1
       exact show 0<x by linarith
     obtain ⟨C,hC,Mb,hMb,eb⟩ := hrb S hS hpos
@@ -82,7 +82,7 @@ theorem effective_rate_unique (N : ℕ) (b c : Profiles)
       have hmc : Mc≤M := (le_max_right _ _).trans hlarge
       have hm : 0<(M:ℝ) := by exact_mod_cast (show 0<M by omega)
       let x := grid a M
-      have hx : x ∈ Ioi 0 := hpos hM
+      have hx : x ∈ Set.Ioi (0:ℝ) := hpos hM
       have hs : (∑ k∈range N,b k x/(M:ℝ)^k) =
           ∑ k∈range N,c k x/(M:ℝ)^k := by
         apply Finset.sum_congr rfl
@@ -148,8 +148,8 @@ def RevisedStatement : Prop :=
   ∀ N : ℕ, 0<N →
     ∃ (b : Profiles) (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ),
       ProfileConditions b f γ N ∧ FiniteRate b N ∧
-      (∀ c : Profiles, (∀ q<N, ContinuousOn (c q) (Ioi 0)) →
-        FiniteRate c N → ∀ q<N, EqOn (b q) (c q) (Ioi 0))
+      (∀ c : Profiles, (∀ q<N, ContinuousOn (c q) (Set.Ioi (0:ℝ))) →
+        FiniteRate c N → ∀ q<N, EqOn (b q) (c q) (Set.Ioi (0:ℝ)))
 
 theorem revised_from_existence
     (h : ∀ N : ℕ, 0<N →
