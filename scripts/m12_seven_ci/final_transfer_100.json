@@ -1,7 +1,7 @@
 {
   "source_head": "61b013feec80d3f2641becde421fb1a1d50084ed",
   "previous_audit_head": "e3f442889153045ffa282782d982912506d0c7a3",
-  "scope": "M12 theorem 5.21 bounded cutoff and analytic transfer prerequisites; no claim of final theorem closure",
+  "scope": "Priority candidates for M12 theorem 5.21 bounded cutoff and analytic transfer prerequisites. Exact-head selection excludes prior 350 and fills from tracked declarations; the resolved 100-entry manifest is emitted in every job.",
   "entries": [
     {
       "index": 351,
