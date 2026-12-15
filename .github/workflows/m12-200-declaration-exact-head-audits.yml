@@ -1,0 +1,293 @@
+name: M12-ADDITIONAL-200-DECLARATION-EXACT-HEAD-AUDITS
+on:
+  pull_request:
+    branches: [m12-eight-scalar-reconciliation-20261208]
+    paths:
+      - '.github/workflows/m12-200-declaration-exact-head-audits.yml'
+      - 'lean/EulerianGrothendieck/UniformLanczos/**'
+      - 'scripts/m12_seven_ci/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m12-200-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    name: M12 select 200 additional distinct tracked mathematical declarations
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.inventory.outputs.matrix }}
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Inventory genuine declarations in the exact source tree
+        id: inventory
+        run: |
+          python3 - <<'PY'
+          import json,os,re,subprocess
+          from pathlib import Path
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['M12_HEAD']
+          tracked=subprocess.check_output(['git','ls-files','lean/EulerianGrothendieck/UniformLanczos/M12*.lean'],text=True).splitlines()
+          priority=re.compile(r'Metric|Walk|Contour|Admissible|Followup|Canonical|Rate|Cutoff|Gaussian')
+          rows=[]
+          seen=set()
+          for path in sorted(tracked,key=lambda p:(not bool(priority.search(Path(p).stem)),p)):
+              src=Path(path).read_text()
+              for name in re.findall(r'^#print axioms (\S+)\s*$',src,re.M):
+                  short=name.rsplit('.',1)[-1]
+                  if name in seen or not re.search(r'^theorem '+re.escape(short)+r'\b',src,re.M):
+                      continue
+                  seen.add(name)
+                  rows.append({'module':Path(path).stem,'declaration':name})
+          previous={x['declaration'] for x in rows[:150]}
+          assert len(previous)==150, 'Cannot reconstruct the previous inventory'
+          rows=rows[150:]
+          # Extend to the other tracked UniformLanczos theorem modules if needed.
+          extra=subprocess.check_output(['git','ls-files','lean/EulerianGrothendieck/UniformLanczos/*.lean'],text=True).splitlines()
+          for path in sorted(set(extra)-set(tracked)):
+              src=Path(path).read_text()
+              for name in re.findall(r'^#print axioms (\S+)\s*
+          for i,row in enumerate(rows,1):
+              row['id']=f'{i:03d}'
+          assert len({x['declaration'] for x in rows})==200
+          matrix=json.dumps({'include':rows},separators=(',',':'))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('matrix='+matrix+'\n')
+          Path('m12-200-manifest.json').write_text(json.dumps({'head':os.environ['M12_HEAD'],'entries':rows},indent=2)+'\n')
+          print('Selected 200 distinct actual declarations in',len({x['module'] for x in rows}),'modules')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m12-200-manifest
+          path: m12-200-manifest.json
+          if-no-files-found: error
+  build:
+    needs: plan
+    name: M12 shared exact-head Lean compilation and kernel evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: m12-200-manifest
+          path: inventory
+      - name: Install pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile actual modules and audit kernel dependencies
+        run: |
+          python3 - <<'PY'
+          import os,sys,json,re
+          from pathlib import Path
+          sys.path.insert(0,'scripts/m12_seven_ci')
+          import audit
+          assert audit.output(['git','rev-parse','HEAD'])==os.environ['M12_HEAD']
+          manifest=json.loads(Path('inventory/m12-200-manifest.json').read_text())
+          assert manifest['head']==os.environ['M12_HEAD']
+          entries=manifest['entries']
+          assert len(entries)==200 and len({x['declaration'] for x in entries})==200
+          audit.shell('stage',audit.EG)
+          audit.pinned()
+          (audit.LOG/'m12-200.head').write_text(os.environ['M12_HEAD']+'\n')
+          (audit.LOG/'m12-200-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          failed=[]
+          for module in sorted({x['module'] for x in entries}):
+              source=(audit.EG/'UniformLanczos'/(module+'.lean')).read_text()
+              names=[x['declaration'] for x in entries if x['module']==module]
+              assert all(re.search(r'^#print axioms '+re.escape(n)+r'\s*$',source,re.M) for n in names)
+              try:
+                  audit.check_modules([module],'m12-200-'+module)
+                  (audit.LOG/('m12-200-'+module+'.passed')).write_text(os.environ['M12_HEAD']+'\n')
+              except Exception as e:
+                  failed.append(module)
+                  print('FAILED MODULE',module,e,flush=True)
+          assert not failed,failed
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-200-kernel-evidence
+          path: m12-seven-logs/
+          if-no-files-found: error
+  verify:
+    needs: [plan, build]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' }}
+    name: M12-200-${{ matrix.id }} ${{ matrix.declaration }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      AUDIT_ID: ${{ matrix.id }}
+      MODULE: ${{ matrix.module }}
+      DECLARATION: ${{ matrix.declaration }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: m12-200-kernel-evidence
+          path: evidence
+      - name: Independent declaration-specific exact-head evidence check
+        run: |
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          p=Path('evidence')
+          head=os.environ['M12_HEAD']
+          assert (p/'m12-200.head').read_text().strip()==head
+          module=os.environ['MODULE']
+          name=os.environ['DECLARATION']
+          manifest=json.loads((p/'m12-200-manifest.json').read_text())
+          assert manifest['head']==head
+          assert {'id':os.environ['AUDIT_ID'],'module':module,'declaration':name} in manifest['entries']
+          assert (p/('m12-200-'+module+'.passed')).read_text().strip()==head
+          log=(p/('m12-200-'+module+'-axioms.log')).read_text()
+          assert not re.search(r'\bsorryAx\b|\bLean\.ofReduceBool\b|\.lean:\d+:\d+: error|declaration uses .sorry.',log)
+          m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",log)
+          if m:
+              assert {x.strip() for x in m[1].split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},name
+          else:
+              assert "'"+name+"' does not depend on any axioms" in log,name
+          print('EXACT HEAD KERNEL AUDIT',name)
+          PY
+,src,re.M):
+                  short=name.rsplit('.',1)[-1]
+                  if name in seen or not re.search(r'^theorem '+re.escape(short)+r'\b',src,re.M):
+                      continue
+                  seen.add(name)
+                  rows.append({'module':Path(path).stem,'declaration':name})
+          assert len(rows)>=200, f'Only {len(rows)} additional actual declarations available'
+          rows=rows[:200]
+          assert not previous.intersection(x['declaration'] for x in rows)
+          for i,row in enumerate(rows,1):
+              row['id']=f'{i:03d}'
+          assert len({x['declaration'] for x in rows})==200
+          matrix=json.dumps({'include':rows},separators=(',',':'))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('matrix='+matrix+'\n')
+          Path('m12-200-manifest.json').write_text(json.dumps({'head':os.environ['M12_HEAD'],'entries':rows},indent=2)+'\n')
+          print('Selected 200 distinct actual declarations in',len({x['module'] for x in rows}),'modules')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m12-200-manifest
+          path: m12-200-manifest.json
+          if-no-files-found: error
+  build:
+    needs: plan
+    name: M12 shared exact-head Lean compilation and kernel evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: m12-200-manifest
+          path: inventory
+      - name: Install pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile actual modules and audit kernel dependencies
+        run: |
+          python3 - <<'PY'
+          import os,sys,json,re
+          from pathlib import Path
+          sys.path.insert(0,'scripts/m12_seven_ci')
+          import audit
+          assert audit.output(['git','rev-parse','HEAD'])==os.environ['M12_HEAD']
+          manifest=json.loads(Path('inventory/m12-200-manifest.json').read_text())
+          assert manifest['head']==os.environ['M12_HEAD']
+          entries=manifest['entries']
+          assert len(entries)==200 and len({x['declaration'] for x in entries})==200
+          audit.shell('stage',audit.EG)
+          audit.pinned()
+          (audit.LOG/'m12-200.head').write_text(os.environ['M12_HEAD']+'\n')
+          (audit.LOG/'m12-200-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          failed=[]
+          for module in sorted({x['module'] for x in entries}):
+              source=(audit.EG/'UniformLanczos'/(module+'.lean')).read_text()
+              names=[x['declaration'] for x in entries if x['module']==module]
+              assert all(re.search(r'^#print axioms '+re.escape(n)+r'\s*$',source,re.M) for n in names)
+              try:
+                  audit.check_modules([module],'m12-200-'+module)
+                  (audit.LOG/('m12-200-'+module+'.passed')).write_text(os.environ['M12_HEAD']+'\n')
+              except Exception as e:
+                  failed.append(module)
+                  print('FAILED MODULE',module,e,flush=True)
+          assert not failed,failed
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-200-kernel-evidence
+          path: m12-seven-logs/
+          if-no-files-found: error
+  verify:
+    needs: [plan, build]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' }}
+    name: M12-200-${{ matrix.id }} ${{ matrix.declaration }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      AUDIT_ID: ${{ matrix.id }}
+      MODULE: ${{ matrix.module }}
+      DECLARATION: ${{ matrix.declaration }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: m12-200-kernel-evidence
+          path: evidence
+      - name: Independent declaration-specific exact-head evidence check
+        run: |
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          p=Path('evidence')
+          head=os.environ['M12_HEAD']
+          assert (p/'m12-200.head').read_text().strip()==head
+          module=os.environ['MODULE']
+          name=os.environ['DECLARATION']
+          manifest=json.loads((p/'m12-200-manifest.json').read_text())
+          assert manifest['head']==head
+          assert {'id':os.environ['AUDIT_ID'],'module':module,'declaration':name} in manifest['entries']
+          assert (p/('m12-200-'+module+'.passed')).read_text().strip()==head
+          log=(p/('m12-200-'+module+'-axioms.log')).read_text()
+          assert not re.search(r'\bsorryAx\b|\bLean\.ofReduceBool\b|\.lean:\d+:\d+: error|declaration uses .sorry.',log)
+          m=re.search(r"'"+re.escape(name)+r"' depends on axioms: \[([^\]]*)\]",log)
+          if m:
+              assert {x.strip() for x in m[1].split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},name
+          else:
+              assert "'"+name+"' does not depend on any axioms" in log,name
+          print('EXACT HEAD KERNEL AUDIT',name)
+          PY
