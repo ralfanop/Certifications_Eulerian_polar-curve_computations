@@ -1,0 +1,14 @@
+name: M12-INDEPENDENT-AUDIT-143
+on:
+  pull_request:
+    branches: [m12-eight-scalar-reconciliation-20261208]
+    paths:
+      - '.github/workflows/m12-independent-audit-143.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certify:
+    uses: ./.github/workflows/m12-independent-audit-reusable.yml
+    with:
+      index: 143
