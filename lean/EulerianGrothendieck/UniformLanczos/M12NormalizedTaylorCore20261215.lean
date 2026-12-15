@@ -126,7 +126,7 @@ theorem convolution_series (f g : ℂ → Op) (p q : FormalMultilinearSeries ℂ
       (fun n : ℕ => ∑ k∈range (n+1), p k (fun _ => v) * q (n-k) (fun _ => v)) :=
     funext (fun n => convolution_eval p q n v)
   rw [he,zero_add]
-  exact h
+  simpa only [zero_add] using h
 
 theorem taylor_product (f g : ℂ → Op) (n : ℕ)
     (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0) :
