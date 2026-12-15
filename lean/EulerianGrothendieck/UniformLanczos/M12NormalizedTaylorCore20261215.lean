@@ -33,7 +33,8 @@ theorem series_norm (c : ℕ → Op) (n : ℕ) : ‖seriesOf c n‖ = ‖c n‖ 
   simp [seriesOf]
 
 theorem series_coeff (c : ℕ → Op) (n : ℕ) : coefficient (seriesOf c) n = c n := by
-  simp [coefficient,series_eval]
+  change seriesOf c n (fun _ => (1:ℂ)) = c n
+  rw [series_eval,one_pow,one_smul]
 
 theorem series_reconstruct (p : FormalMultilinearSeries ℂ ℂ Op) :
     seriesOf (coefficient p) = p := by
@@ -76,9 +77,13 @@ theorem convolution_eval (p q : FormalMultilinearSeries ℂ ℂ Op) (n : ℕ) (w
   intro k hk
   have hkn : k≤n := by have := Finset.mem_range.mp hk; omega
   have hp : p k (fun _ => w) = w^k • coefficient p k := by
-    rw [← series_reconstruct p,series_eval]
+    calc
+      p k (fun _ => w) = seriesOf (coefficient p) k (fun _ => w) := by rw [series_reconstruct]
+      _ = _ := series_eval _ _ _
   have hq : q (n-k) (fun _ => w) = w^(n-k) • coefficient q (n-k) := by
-    rw [← series_reconstruct q,series_eval]
+    calc
+      q (n-k) (fun _ => w) = seriesOf (coefficient q) (n-k) (fun _ => w) := by rw [series_reconstruct]
+      _ = _ := series_eval _ _ _
   rw [hp,hq,smul_mul_assoc,mul_smul_comm,smul_smul,← pow_add,Nat.add_sub_of_le hkn]
 
 theorem convolution_series (f g : ℂ → Op) (p q : FormalMultilinearSeries ℂ ℂ Op)
@@ -94,11 +99,13 @@ theorem convolution_series (f g : ℂ → Op) (p q : FormalMultilinearSeries ℂ
   have hwf : w∈EMetric.ball (0:ℂ) p.radius := by
     rw [mem_emetric_ball_zero_iff]
     have he : ‖w‖₊ = ρ := NNReal.eq (by exact hwn)
+    change (↑‖w‖₊ : ℝ≥0∞) < p.radius
     rw [he]
     exact hrf.trans_le hf.r_le
   have hwg : w∈EMetric.ball (0:ℂ) q.radius := by
     rw [mem_emetric_ball_zero_iff]
     have he : ‖w‖₊ = ρ := NNReal.eq (by exact hwn)
+    change (↑‖w‖₊ : ℝ≥0∞) < q.radius
     rw [he]
     exact hrg.trans_le hg.r_le
   have hs := summable_norm_sum_mul_range_of_summable_norm
@@ -115,7 +122,11 @@ theorem convolution_series (f g : ℂ → Op) (p q : FormalMultilinearSeries ℂ
   have hnq := q.summable_norm_apply (EMetric.ball_subset_ball hg.r_le hvg)
   have h := hasSum_sum_range_mul_of_summable_norm hnp hnq
   rw [(hf.hasSum hvf).tsum_eq,(hg.hasSum hvg).tsum_eq] at h
-  exact h.congr (fun n => (convolution_eval p q n v).symm)
+  have he : (fun n : ℕ => seriesOf (convolution p q) n (fun _ => v)) =
+      (fun n : ℕ => ∑ k∈range (n+1), p k (fun _ => v) * q (n-k) (fun _ => v)) :=
+    funext (fun n => convolution_eval p q n v)
+  rw [he,zero_add]
+  exact h
 
 theorem taylor_product (f g : ℂ → Op) (n : ℕ)
     (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0) :
@@ -144,7 +155,7 @@ theorem finite_polynomial_taylor (c : ℕ → Op) (Q n : ℕ)
     simp_rw [series_eval]
     apply hasSum_sum_of_ne_finset_zero
     intro k hk
-    rw [hc k (by have := Finset.notMem_range.mp hk; omega),smul_zero]
+    rw [hc k (by have hkn : ¬ k < Q+1 := fun h => hk (Finset.mem_range.mpr h); omega),smul_zero]
   rw [taylor_from_series _ _ 1 h,series_coeff]
 
 end M12NormalizedCauchy
