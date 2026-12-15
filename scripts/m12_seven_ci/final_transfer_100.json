@@ -1,0 +1,507 @@
+{
+  "source_head": "61b013feec80d3f2641becde421fb1a1d50084ed",
+  "previous_audit_head": "e3f442889153045ffa282782d982912506d0c7a3",
+  "scope": "M12 theorem 5.21 bounded cutoff and analytic transfer prerequisites; no claim of final theorem closure",
+  "entries": [
+    {
+      "index": 351,
+      "module": "UniformLanczos.M12CutoffActualResolventJet",
+      "declaration": "UniformLanczos.M12CutoffActualResolventJet.cutoff_operator_analytic"
+    },
+    {
+      "index": 352,
+      "module": "UniformLanczos.M12CutoffActualResolventJet",
+      "declaration": "UniformLanczos.M12CutoffActualResolventJet.cutoff_resolvent_analytic"
+    },
+    {
+      "index": 353,
+      "module": "UniformLanczos.M12CutoffActualResolventJet",
+      "declaration": "UniformLanczos.M12CutoffActualResolventJet.cutoff_inverse_near_zero"
+    },
+    {
+      "index": 354,
+      "module": "UniformLanczos.M12CutoffActualResolventJet",
+      "declaration": "UniformLanczos.M12CutoffActualResolventJet.cutoff_insertion_entry"
+    },
+    {
+      "index": 355,
+      "module": "UniformLanczos.M12CutoffActualResolventJet",
+      "declaration": "UniformLanczos.M12CutoffActualResolventJet.cutoff_operator_jet_entry"
+    },
+    {
+      "index": 356,
+      "module": "UniformLanczos.M12NormalizedTaylorCore20261215",
+      "declaration": "M12NormalizedCauchy.taylor_from_series"
+    },
+    {
+      "index": 357,
+      "module": "UniformLanczos.M12NormalizedTaylorCore20261215",
+      "declaration": "M12NormalizedCauchy.taylor_product"
+    },
+    {
+      "index": 358,
+      "module": "UniformLanczos.M12NormalizedTaylorCore20261215",
+      "declaration": "M12NormalizedCauchy.finite_polynomial_taylor"
+    },
+    {
+      "index": 359,
+      "module": "UniformLanczos.M12CutoffActualTaylor",
+      "declaration": "UniformLanczos.M12CutoffActualTaylor.cutoff_derivative_succ"
+    },
+    {
+      "index": 360,
+      "module": "UniformLanczos.M12CutoffActualTaylor",
+      "declaration": "UniformLanczos.M12CutoffActualTaylor.factor_taylor_zero"
+    },
+    {
+      "index": 361,
+      "module": "UniformLanczos.M12CutoffActualTaylor",
+      "declaration": "UniformLanczos.M12CutoffActualTaylor.factor_taylor_succ"
+    },
+    {
+      "index": 362,
+      "module": "UniformLanczos.M12CutoffActualTaylor",
+      "declaration": "UniformLanczos.M12CutoffActualTaylor.inverse_taylor_zero"
+    },
+    {
+      "index": 363,
+      "module": "UniformLanczos.M12CutoffActualTaylor",
+      "declaration": "UniformLanczos.M12CutoffActualTaylor.inverse_product_coeff"
+    },
+    {
+      "index": 364,
+      "module": "UniformLanczos.M12CutoffActualTaylor",
+      "declaration": "UniformLanczos.M12CutoffActualTaylor.inverse_taylor_recursion"
+    },
+    {
+      "index": 365,
+      "module": "UniformLanczos.M12CutoffActualTaylor",
+      "declaration": "UniformLanczos.M12CutoffActualTaylor.inverse_taylor_operator_jet"
+    },
+    {
+      "index": 366,
+      "module": "UniformLanczos.M12CutoffActualTaylor",
+      "declaration": "UniformLanczos.M12CutoffActualTaylor.actual_taylor_cutoff_jet"
+    },
+    {
+      "index": 367,
+      "module": "UniformLanczos.M12CutoffContourWalkClosure",
+      "declaration": "UniformLanczos.M12CutoffContourWalkClosure.cutoff_contour_walk_closure"
+    },
+    {
+      "index": 368,
+      "module": "UniformLanczos.M12MetricAssemblyFromCutoff",
+      "declaration": "UniformLanczos.M12MetricAssemblyFromCutoff.metric_from_cutoff_identity"
+    },
+    {
+      "index": 369,
+      "module": "UniformLanczos.M12CutoffMetricContourLimit",
+      "declaration": "UniformLanczos.M12CutoffMetricContourLimit.cutoff_metric_contour_limit"
+    },
+    {
+      "index": 370,
+      "module": "UniformLanczos.M12CutoffAdmissibleContourLimit",
+      "declaration": "UniformLanczos.M12CutoffAdmissibleContourLimit.cutoff_admissible_contour_limit"
+    },
+    {
+      "index": 371,
+      "module": "UniformLanczos.M12CutoffOperatorResolventJet",
+      "declaration": "UniformLanczos.M12CutoffOperatorResolventJet.cutoff_op_jet_entry"
+    },
+    {
+      "index": 372,
+      "module": "UniformLanczos.M12CutoffUniformCauchy",
+      "declaration": "UniformLanczos.M12CutoffUniformCauchy.cutoff_uniform_cauchy_at_proportional_scale"
+    },
+    {
+      "index": 373,
+      "module": "UniformLanczos.M12CutoffUniformExponentialTail",
+      "declaration": "UniformLanczos.M12CutoffUniformExponentialTail.cutoff_term_hasSum"
+    },
+    {
+      "index": 374,
+      "module": "UniformLanczos.M12CutoffUniformExponentialTail",
+      "declaration": "UniformLanczos.M12CutoffUniformExponentialTail.cutoff_tail_uniform"
+    },
+    {
+      "index": 375,
+      "module": "UniformLanczos.M12CutoffWalkSeriesLimit",
+      "declaration": "UniformLanczos.M12CutoffWalkSeriesLimit.cutoff_walk_series_limit"
+    },
+    {
+      "index": 376,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.walk_weight_scale"
+    },
+    {
+      "index": 377,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.proportional_factor_bound"
+    },
+    {
+      "index": 378,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.walk_taylor_product_uniform"
+    },
+    {
+      "index": 379,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.walk_polynomial_low_uniform"
+    },
+    {
+      "index": 380,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.walk_actual_low_uniform"
+    },
+    {
+      "index": 381,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.closed_low_sum_uniform"
+    },
+    {
+      "index": 382,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.walk_length_low_identity"
+    },
+    {
+      "index": 383,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.actual_length_low_error"
+    },
+    {
+      "index": 384,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.length_error_majorant"
+    },
+    {
+      "index": 385,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.uniform_finite_window"
+    },
+    {
+      "index": 386,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.proportional_cutoff"
+    },
+    {
+      "index": 387,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.uniform_metric_walk_rate_interval"
+    },
+    {
+      "index": 388,
+      "module": "UniformLanczos.M12MetricUniformWalkComparison",
+      "declaration": "UniformLanczos.M12MetricUniformWalkComparison.uniform_metric_walk_rate_compact"
+    },
+    {
+      "index": 389,
+      "module": "UniformLanczos.M12CutoffComplexExponentialPolynomial",
+      "declaration": "UniformLanczos.M12CutoffComplexExponentialPolynomial.complex_even_polynomial_eval"
+    },
+    {
+      "index": 390,
+      "module": "UniformLanczos.M12CutoffComplexExponentialPolynomial",
+      "declaration": "UniformLanczos.M12CutoffComplexExponentialPolynomial.complex_even_polynomial_error"
+    },
+    {
+      "index": 391,
+      "module": "UniformLanczos.M12CutoffEvenExponentialPolynomial",
+      "declaration": "UniformLanczos.M12CutoffEvenExponentialPolynomial.cutoff_even_exp_coeff"
+    },
+    {
+      "index": 392,
+      "module": "UniformLanczos.M12CutoffEvenExponentialPolynomial",
+      "declaration": "UniformLanczos.M12CutoffEvenExponentialPolynomial.cutoff_even_exp_eval"
+    },
+    {
+      "index": 393,
+      "module": "UniformLanczos.M12CutoffEvenExponentialPolynomial",
+      "declaration": "UniformLanczos.M12CutoffEvenExponentialPolynomial.cutoff_even_exp_coeff_remainder"
+    },
+    {
+      "index": 394,
+      "module": "UniformLanczos.M12CutoffComplexPowerPolynomial",
+      "declaration": "UniformLanczos.M12CutoffComplexPowerPolynomial.complex_bond_eval"
+    },
+    {
+      "index": 395,
+      "module": "UniformLanczos.M12CutoffComplexPowerPolynomial",
+      "declaration": "UniformLanczos.M12CutoffComplexPowerPolynomial.complex_cutoff_apply"
+    },
+    {
+      "index": 396,
+      "module": "UniformLanczos.M12CutoffComplexPowerPolynomial",
+      "declaration": "UniformLanczos.M12CutoffComplexPowerPolynomial.complex_power_polynomial"
+    },
+    {
+      "index": 397,
+      "module": "UniformLanczos.M12CutoffComplexParity",
+      "declaration": "UniformLanczos.M12CutoffComplexParity.odd_return_polynomial"
+    },
+    {
+      "index": 398,
+      "module": "UniformLanczos.M12CutoffComplexParity",
+      "declaration": "UniformLanczos.M12CutoffComplexParity.complex_cutoff_odd_diagonal"
+    },
+    {
+      "index": 399,
+      "module": "UniformLanczos.M12CutoffComplexParity",
+      "declaration": "UniformLanczos.M12CutoffComplexParity.complex_cutoff_odd_term"
+    },
+    {
+      "index": 400,
+      "module": "UniformLanczos.M12CutoffComplexParity",
+      "declaration": "UniformLanczos.M12CutoffComplexParity.complex_cutoff_even_sum"
+    },
+    {
+      "index": 401,
+      "module": "UniformLanczos.M12CutoffPerturbationNorm",
+      "declaration": "UniformLanczos.M12CutoffPerturbationNorm.perturbation_bound_nonneg"
+    },
+    {
+      "index": 402,
+      "module": "UniformLanczos.M12CutoffPerturbationNorm",
+      "declaration": "UniformLanczos.M12CutoffPerturbationNorm.cutoff_difference_sum"
+    },
+    {
+      "index": 403,
+      "module": "UniformLanczos.M12CutoffPerturbationNorm",
+      "declaration": "UniformLanczos.M12CutoffPerturbationNorm.cutoff_difference_norm"
+    },
+    {
+      "index": 404,
+      "module": "UniformLanczos.M12CutoffPerturbationNorm",
+      "declaration": "UniformLanczos.M12CutoffPerturbationNorm.cutoff_neumann_margin"
+    },
+    {
+      "index": 405,
+      "module": "UniformLanczos.M12CutoffRecursiveGrowth",
+      "declaration": "UniformLanczos.M12CutoffRecursiveGrowth.cutoff_rec_growth"
+    },
+    {
+      "index": 406,
+      "module": "UniformLanczos.M12CutoffRecursiveGrowth",
+      "declaration": "UniformLanczos.M12CutoffRecursiveGrowth.cutoff_coefficient_bound"
+    },
+    {
+      "index": 407,
+      "module": "UniformLanczos.M12CutoffRecursiveGrowth",
+      "declaration": "UniformLanczos.M12CutoffRecursiveGrowth.cutoff_jet_growth"
+    },
+    {
+      "index": 408,
+      "module": "UniformLanczos.M12CutoffRecursiveLimit",
+      "declaration": "UniformLanczos.M12CutoffRecursiveLimit.cutoff_jet_limit"
+    },
+    {
+      "index": 409,
+      "module": "UniformLanczos.M12CutoffRecursivePrefix",
+      "declaration": "UniformLanczos.M12CutoffRecursivePrefix.cutoff_rec_prefix"
+    },
+    {
+      "index": 410,
+      "module": "UniformLanczos.M12CutoffRecursivePrefix",
+      "declaration": "UniformLanczos.M12CutoffRecursivePrefix.cutoff_jet_order_prefix"
+    },
+    {
+      "index": 411,
+      "module": "UniformLanczos.M12CutoffMixedInsertionLimit",
+      "declaration": "UniformLanczos.M12CutoffMixedInsertionLimit.cutoff_mixed_insertion_limit"
+    },
+    {
+      "index": 412,
+      "module": "UniformLanczos.M12CutoffMixedInsertionMajorant",
+      "declaration": "UniformLanczos.M12CutoffMixedInsertionMajorant.cutoff_mixed_insertion_majorant"
+    },
+    {
+      "index": 413,
+      "module": "UniformLanczos.M12CutoffOperatorPolynomial",
+      "declaration": "UniformLanczos.M12CutoffOperatorPolynomial.cutoff_bond_eval_coeff"
+    },
+    {
+      "index": 414,
+      "module": "UniformLanczos.M12CutoffOperatorPolynomial",
+      "declaration": "UniformLanczos.M12CutoffOperatorPolynomial.cutoff_operator_apply"
+    },
+    {
+      "index": 415,
+      "module": "UniformLanczos.M12CutoffOperatorPolynomial",
+      "declaration": "UniformLanczos.M12CutoffOperatorPolynomial.cutoff_operator_zero"
+    },
+    {
+      "index": 416,
+      "module": "UniformLanczos.M12CutoffOperatorPowerWalk",
+      "declaration": "UniformLanczos.M12CutoffOperatorPowerWalk.cutoff_operator_power_polynomial"
+    },
+    {
+      "index": 417,
+      "module": "UniformLanczos.M12CutoffOperatorPowerWalk",
+      "declaration": "UniformLanczos.M12CutoffOperatorPowerWalk.cutoff_even_power_walk_polynomial"
+    },
+    {
+      "index": 418,
+      "module": "UniformLanczos.M12CutoffOperatorPowerWalk",
+      "declaration": "UniformLanczos.M12CutoffOperatorPowerWalk.cutoff_exponential_power_coefficient"
+    },
+    {
+      "index": 419,
+      "module": "UniformLanczos.M12BoundedJacobiExtension",
+      "declaration": "UniformLanczos.M12BoundedJacobiExtension.bounded_jacobi_apply"
+    },
+    {
+      "index": 420,
+      "module": "UniformLanczos.M12BoundedJacobiExtension",
+      "declaration": "UniformLanczos.M12BoundedJacobiExtension.bounded_jacobi_norm"
+    },
+    {
+      "index": 421,
+      "module": "UniformLanczos.M12BoundedJacobiExtension",
+      "declaration": "UniformLanczos.M12BoundedJacobiExtension.bounded_jacobi_real_power"
+    },
+    {
+      "index": 422,
+      "module": "UniformLanczos.M12CompactContourMajorant",
+      "declaration": "UniformLanczos.M12CompactContourMajorant.admissible_uniform_frozen_decay"
+    },
+    {
+      "index": 423,
+      "module": "UniformLanczos.M12CompactContourMajorant",
+      "declaration": "UniformLanczos.M12CompactContourMajorant.admissible_insertion_normal_majorant"
+    },
+    {
+      "index": 424,
+      "module": "UniformLanczos.M12CutoffActualExponentialSeries",
+      "declaration": "UniformLanczos.M12CutoffActualExponentialSeries.cutoff_exp_entry_hasSum"
+    },
+    {
+      "index": 425,
+      "module": "UniformLanczos.M12CutoffActualExponentialSeries",
+      "declaration": "UniformLanczos.M12CutoffActualExponentialSeries.cutoff_exp_term_bound"
+    },
+    {
+      "index": 426,
+      "module": "UniformLanczos.M12CutoffBoundedCoefficientOperator",
+      "declaration": "UniformLanczos.M12CutoffBoundedCoefficientOperator.cutoff_coefficient_global_bound"
+    },
+    {
+      "index": 427,
+      "module": "UniformLanczos.M12CutoffBoundedCoefficientOperator",
+      "declaration": "UniformLanczos.M12CutoffBoundedCoefficientOperator.cutoff_coeff_op_apply"
+    },
+    {
+      "index": 428,
+      "module": "UniformLanczos.M12CutoffBoundedCoefficientOperator",
+      "declaration": "UniformLanczos.M12CutoffBoundedCoefficientOperator.cutoff_zero_op"
+    },
+    {
+      "index": 429,
+      "module": "UniformLanczos.M12CutoffComplexOperator",
+      "declaration": "UniformLanczos.M12CutoffComplexOperator.cutoff_complex_real"
+    },
+    {
+      "index": 430,
+      "module": "UniformLanczos.M12CutoffComplexOperator",
+      "declaration": "UniformLanczos.M12CutoffComplexOperator.cutoff_complex_zero"
+    },
+    {
+      "index": 431,
+      "module": "UniformLanczos.M12CutoffComplexOperator",
+      "declaration": "UniformLanczos.M12CutoffComplexOperator.cutoff_complex_continuous"
+    },
+    {
+      "index": 432,
+      "module": "UniformLanczos.M12CutoffComplexOperator",
+      "declaration": "UniformLanczos.M12CutoffComplexOperator.cutoff_complex_tendsto_frozen"
+    },
+    {
+      "index": 433,
+      "module": "UniformLanczos.M12CutoffDiskMajorant",
+      "declaration": "UniformLanczos.M12CutoffDiskMajorant.disk_bound_nonneg"
+    },
+    {
+      "index": 434,
+      "module": "UniformLanczos.M12CutoffDiskMajorant",
+      "declaration": "UniformLanczos.M12CutoffDiskMajorant.cutoff_disk_norm"
+    },
+    {
+      "index": 435,
+      "module": "UniformLanczos.M12CutoffDiskMajorant",
+      "declaration": "UniformLanczos.M12CutoffDiskMajorant.cutoff_disk_exp_majorant"
+    },
+    {
+      "index": 436,
+      "module": "UniformLanczos.M12CutoffFiniteAction",
+      "declaration": "UniformLanczos.M12CutoffFiniteAction.cutoff_action_finite"
+    },
+    {
+      "index": 437,
+      "module": "UniformLanczos.M12CutoffJetHolomorphy",
+      "declaration": "UniformLanczos.M12CutoffJetHolomorphy.cutoff_jet_holomorphic"
+    },
+    {
+      "index": 438,
+      "module": "UniformLanczos.M12CutoffLocalProfileTransport",
+      "declaration": "UniformLanczos.M12CutoffLocalProfileTransport.cutoff_local_profile_transport"
+    },
+    {
+      "index": 439,
+      "module": "UniformLanczos.M12CutoffOrderPrefix",
+      "declaration": "UniformLanczos.M12CutoffOrderPrefix.cutoff_order_prefix"
+    },
+    {
+      "index": 440,
+      "module": "UniformLanczos.M12CutoffPolynomialPower",
+      "declaration": "UniformLanczos.M12CutoffPolynomialPower.polynomial_power_eval"
+    },
+    {
+      "index": 441,
+      "module": "UniformLanczos.M12CutoffPolynomialPower",
+      "declaration": "UniformLanczos.M12CutoffPolynomialPower.polynomial_power_walk"
+    },
+    {
+      "index": 442,
+      "module": "UniformLanczos.M12CutoffProportionalTransfer",
+      "declaration": "UniformLanczos.M12CutoffProportionalTransfer.cutoff_proportional_transfer"
+    },
+    {
+      "index": 443,
+      "module": "UniformLanczos.M12CutoffScaledEvaluation",
+      "declaration": "UniformLanczos.M12CutoffScaledEvaluation.cutoff_scaled_evaluation_bound"
+    },
+    {
+      "index": 444,
+      "module": "UniformLanczos.M12MovingWeightedActionLimit",
+      "declaration": "UniformLanczos.M12MovingWeightedActionLimit.moving_weighted_action_limit"
+    },
+    {
+      "index": 445,
+      "module": "UniformLanczos.M12CutoffFiniteOrderTransport",
+      "declaration": "UniformLanczos.M12CutoffFiniteOrderTransport.cutoff_finite_order_inverse_rate"
+    },
+    {
+      "index": 446,
+      "module": "UniformLanczos.M12CutoffExteriorLimit",
+      "declaration": "UniformLanczos.M12CutoffExteriorLimit.cutoff_exterior_limit"
+    },
+    {
+      "index": 447,
+      "module": "UniformLanczos.M12SpatialCutoff01",
+      "declaration": "UniformLanczos.M12MetricSpatialCutoff.cutoff_frozen_coefficient"
+    },
+    {
+      "index": 448,
+      "module": "UniformLanczos.M12SpatialCutoff02",
+      "declaration": "UniformLanczos.M12MetricSpatialCutoff.cutoff_positive_coefficient"
+    },
+    {
+      "index": 449,
+      "module": "UniformLanczos.M12SpatialCutoff03",
+      "declaration": "UniformLanczos.M12MetricSpatialCutoff.cutoff_bond_degree"
+    },
+    {
+      "index": 450,
+      "module": "UniformLanczos.M12SpatialCutoff04",
+      "declaration": "UniformLanczos.M12MetricSpatialCutoff.cutoff_walk_stable"
+    }
+  ]
+}
