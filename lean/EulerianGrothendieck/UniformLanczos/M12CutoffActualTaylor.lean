@@ -1,5 +1,5 @@
 import UniformLanczos.M12CutoffActualResolventJet
-import EulerianGrothendieck.M12NormalizedTaylorCore20261215
+import UniformLanczos.M12NormalizedTaylorCore20261215
 
 set_option maxHeartbeats 16000000
 set_option synthInstance.maxHeartbeats 1000000
@@ -26,27 +26,17 @@ def inverse (b : Profiles) (a : ℝ) (Q R : ℕ) (z w : ℂ) : Op :=
 theorem cutoff_derivative_succ (b : Profiles) (a : ℝ) (Q R n : ℕ) :
     iteratedDeriv (n+1) (cutoffComplexOperator b a Q R) (0:ℂ) =
       if n<Q then ((n+1).factorial:ℂ) • cutoffCoeffOp b a Q R (n+1) else 0 := by
-  have he : cutoffComplexOperator b a Q R =
-      fun w => cutoffCoeffOp b a Q R 0 +
-        ∑ k∈range Q, w^(k+1) • cutoffCoeffOp b a Q R (k+1) := by
-    funext w
-    unfold cutoffComplexOperator
-    rw [Finset.sum_range_succ']
-    simp only [pow_zero,one_smul,add_comm]
-  rw [he,iteratedDeriv_const_add (by omega : 0<n+1)]
-  rw [iteratedDeriv_fun_sum (fun k _ => by fun_prop)]
-  have ht (k : ℕ) :
-      iteratedDeriv (n+1) (fun w : ℂ => w^(k+1) • cutoffCoeffOp b a Q R (k+1)) 0 =
-        if k=n then ((n+1).factorial:ℂ) • cutoffCoeffOp b a Q R (n+1) else 0 := by
-    rw [iteratedDeriv_smul_const (by fun_prop),iteratedDeriv_fun_pow_zero]
-    by_cases h : k=n
-    · subst k
-      simp
-    · have h' : n+1≠k+1 := by omega
-      rw [if_neg h',if_neg h,Nat.cast_zero]
-      exact zero_smul ℂ _
-  simp_rw [ht]
-  simp [Finset.sum_ite_eq']
+  have h := finite_polynomial_taylor (cutoffCoeffOp b a Q R) Q (n+1)
+    (fun k hk => by rw [cutoffCoeffOp,dif_neg (by omega : ¬ k≤Q)])
+  change taylor (cutoffComplexOperator b a Q R) (n+1) = _ at h
+  have hfac : ((n+1).factorial:ℂ)≠0 := by exact_mod_cast Nat.factorial_ne_zero (n+1)
+  have h' := congrArg (fun A : Op => ((n+1).factorial:ℂ) • A) h
+  unfold taylor at h'
+  rw [smul_smul,mul_inv_cancel₀ hfac,one_smul] at h'
+  rw [h']
+  by_cases hn : n<Q
+  · rw [if_pos hn]
+  · rw [if_neg hn,cutoffCoeffOp,dif_neg (by omega : ¬ n+1≤Q),smul_zero]
 
 theorem factor_taylor_zero (b : Profiles) (a : ℝ) (Q R : ℕ) (z : ℂ)
     (h0 : 0≤b 0 a) (h1 : b 0 a≤1/2) :

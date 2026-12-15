@@ -116,7 +116,18 @@ theorem cutoff_operator_jet_entry (b : Profiles) (a : ℝ) (Q R n : ℕ)
           entry (operatorJet T (cutoffCoeffOp b a Q R) (n-k.val)) m j =
             cutoffJet b a z Q R (n-k.val) m j :=
         ih (n-k.val) (by omega) (by omega) m
-      simp only [hK,hprev,cutoffJet]
+      change localAction (fun x y => entry T x y)
+          (fun m => (cutBond b a Q R m).coeff (k.val+1))
+          (fun m => entry (operatorJet T (cutoffCoeffOp b a Q R) (n-k.val)) m j) i =
+        localAction (frozenKernel (b 0 a) z)
+          (fun m => (cutBond b a Q R m).coeff (k.val+1))
+          (fun m => cutoffRec (frozenKernel (b 0 a) z)
+            (fun l m => (cutBond b a Q R m).coeff l) (n-k.val) m j) i
+      rw [show (fun x y => entry T x y) = frozenKernel (b 0 a) z from
+        funext (fun x => funext (hK x))]
+      congr 1
+      funext m
+      exact hprev m
 
 end UniformLanczos.M12CutoffActualResolventJet
 #print axioms UniformLanczos.M12CutoffActualResolventJet.cutoff_operator_analytic
