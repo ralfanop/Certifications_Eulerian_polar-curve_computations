@@ -195,3 +195,21 @@ new = """  exact semiconj_tsum_compat S0 _ _ (NormedSpace.expSeries_summable' (ð
       rw [mul_smul_comm, smul_mul_assoc, h.pow_right n])"""
 assert u.count(old) == 1
 q.write_text(u.replace(old, new, 1))
+
+
+# The normalized Taylor product is already proved in the root project.
+# Reuse its exact source declarations in the pinned cutoff environment
+# without importing the unrelated exterior-disk specialization.
+core = ("import EulerianGrothendieck.KreinBilateralJacobi20261127\n"
+        "import Mathlib.Analysis.Analytic.Constructions\n"
+        "import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas\n"
+        "set_option maxHeartbeats 6000000\n"
+        "set_option synthInstance.maxHeartbeats 1000000\n"
+        "noncomputable section\nopen Filter Finset\n"
+        "open scoped Topology\n"
+        "namespace M12NormalizedCauchy\nopen M12BilateralJacobi\n")
+for name in ("taylor", "factorial_scalar_identity", "taylor_zero",
+             "taylor_const", "taylor_congr", "taylor_product"):
+    core += exact_decl("JacobiNormalizedCauchy20261130", name)
+core += "end M12NormalizedCauchy\n"
+Path("EulerianGrothendieck/M12NormalizedTaylorCore20261215.lean").write_text(core)
