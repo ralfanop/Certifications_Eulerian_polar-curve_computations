@@ -1,0 +1,7 @@
+# Krein exact contract — manuscript 12, 7 December 2026
+Source: 12.tex in Manuscript_12_20261207_CONDITIONAL_THEOREM516_COMPLETE.zip, lines 1864–1899 and 1922–1935.
+- GeodesicStatement: theorem thm:ul-krein-geodesic; eq:ul-krein-geodesic, actual bounded bilateral Jacobi model, symmetry, positivity, conjugation, two derivatives, transvection product, reciprocal spectrum and norm.
+- EulerianStatement: cor:ul-krein-metric, eq:ul-krein-eulerian, eq:ul-krein-angular, eq:ul-krein-radius. All positive M, literal actualBond, exact spectrum, cyclic diagonal and angular graph on the original Hilbert space.
+- GaussianStatement: eq:ul-krein-gaussian and the preceding exact quotient.
+- CurvatureStatement: prop:ul-krein-curvature, eq:ul-krein-curvature, adjacent half-bonds and nonzero tangent. The algebra is reused.
+The polar block is represented on the full Hilbert space with zero extension, rather than a finite matrix. Classical cited geometry and functional calculus are to be used as existing results, not re-proved. The contract is a candidate proposition and the two specialized declarations are candidates pending CI. The full final proof is not present. The existing final gate remains unchanged.

@@ -97,10 +97,10 @@ def arb_reuse():
     if not p.is_file():
         raise RuntimeError("OPEN: complete numerical equation/value/rounding-cell crosswalk not deposited")
     data=json.loads(p.read_text())
-    assert data["source"]=="Manuscript_12_20261202_EQSPACING13.tex"
-    assert data["uncovered"]==[] and data["entries"]
-    # The independently executable verification must check every rounding cell.
-    run(["python3",str(ROOT/"scripts/m12_verify_numerical_crosswalk.py"),str(p)])
+    assert data["source"]=="12.tex"
+    assert data["uncovered"]==[] and len(data["entries"])==48 and len(data["new_entries"])==8
+    run(["python3",str(ROOT/"scripts/m12_eight_scalar_arb_20261208.py"),str(LOG)],log="m12-eight-scalars.log")
+    run(["python3",str(ROOT/"scripts/m12_verify_numerical_crosswalk.py"),str(LOG)],log="m12-numerical-crosswalk.log")
 
 def main(key):
     assert output(["git","rev-parse","HEAD"])==os.environ["M12_HEAD"]
@@ -135,18 +135,20 @@ def main(key):
         final_gate("recurrence-conditional")
         print("CONDITIONAL REVISION ONLY: original unconditional FinalStatement remains OPEN; no certificate of the original theorem is claimed.")
     elif key=="walks":
+        shell("stage",EG)
         pinned()
-        check_modules(["Theorem516WalkMoments20261206","Theorem516ActualWalkAverages20261206","Theorem516ActualBondMoments20261206","Theorem516ActualPairProducts20261206"],key)
+        check_modules(["Theorem516WalkMoments20261206","Theorem516ActualWalkAverages20261206","Theorem516ActualBondMoments20261206","Theorem516ActualPairProducts20261206","Theorem516WalkCoefficientTransfer20261208","ActualLocalizedRemainder20261205","ActualInfiniteJetHolomorphy20261208","ActualFrozenHolomorphicDomain20261208","Theorem516ExplicitWalksContract"],key)
         final_gate(key)
     elif key=="krein":
         pinned()
-        check_modules(["ActualComplexWeightedHilbert20261201"],key)
+        shell("stage",EG)
+        check_modules(["ActualComplexWeightedHilbert20261201","KreinExactContract"],key)
         shell("krein",LEANS)
         final_gate(key)
     elif key=="metric":
         pinned()
         shell("stage",EG)
-        check_modules(["KreinMetric521Contract"],key)
+        check_modules(["ActualLocalizedRemainder20261205","ActualInfiniteJetHolomorphy20261208","ActualFrozenHolomorphicDomain20261208","KreinMetric521Contract"],key)
         final_gate(key)
     elif key=="arb":
         arb_reuse()

@@ -1,0 +1,5 @@
+# M12 Krein exact — 8 December 2026
+
+Reuse the certified root bilateral exponential in the pinned contract using explicit-field compatibility only. New candidate declarations transport the involution, metric positivity, inverse, conjugation, product and square of the transvection; they also specialize parity of the exponential diagonal and spectrum. The curvature identity is specialized to the actual bilateral generator; an adjacent-bond double commutator is a concrete nonflatness witness prerequisite.
+
+The gate remains unchanged. The full final theorem is not asserted. Outstanding: differential equations, spectral inversion and norm identity, actual recurrence spectral identification and cyclic metric moment, polar angular graph, Gaussian expansion, and full curvature witness assembly. Candidate declarations must pass the pinned compiler and axiom audit.
