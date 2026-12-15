@@ -3,6 +3,19 @@ The original source and every declaration type remain unchanged.
 """
 from pathlib import Path
 
+# Some older workflows stage the frozen-inverse subset directly instead
+# of using stage.sh. Include the two later dependencies from their
+# tracked originals before applying pinned-toolchain compatibility.
+for name in ("KreinEditorialAlgebra", "KreinExponential20261127"):
+    original = Path(name + ".lean")
+    staged = Path("EulerianGrothendieck") / original.name
+    assert original.is_file(), original
+    if staged.is_file():
+        assert staged.read_bytes() == original.read_bytes(), staged
+    else:
+        staged.parent.mkdir(parents=True, exist_ok=True)
+        staged.write_bytes(original.read_bytes())
+
 p = Path("Manuscript16/V166L2SpectralInverse.lean")
 s = p.read_text()
 a = "    apply (lp.memℓp ((M : ℂ) • x)).mono'\n    intro i\n"
@@ -109,10 +122,12 @@ assert u.count("intervalIntegral.integral_finsetSum") == 1
 q.write_text(u.replace("intervalIntegral.integral_finsetSum", "intervalIntegral.integral_finset_sum"))
 
 
-# Only six declarations of the already audited 4.35 operator chain
+# Selected declarations of the already audited 4.35 operator chain
 # enter the literal frozen inverse proof. Compile these exact source
 # slices in the pinned 4.24 environment, with their original names,
 # rather than pulling in unrelated high-derivative API dependencies.
+# Propagation is now imported once from its pinned canonical module:
+# the metric walk chain also uses it, so copying its names here conflicts.
 # The complete original operator modules remain tracked and are
 # separately audited in their original toolchain. No theorem is
 # replaced by an axiom or omitted from those original audits.
@@ -124,6 +139,7 @@ def exact_decl(module, name):
     return m[0].rstrip() + "\n\n"
 
 parts = ["import EulerianGrothendieck.JacobiResolventWeights20261127\n"
+         "import EulerianGrothendieck.JacobiPropagation20261127\n"
          "import Mathlib.Analysis.Normed.Algebra.Spectrum\n"
          "import Mathlib.Analysis.Analytic.Constructions\n"
          "set_option maxHeartbeats 6000000\n"
@@ -132,7 +148,6 @@ parts = ["import EulerianGrothendieck.JacobiResolventWeights20261127\n"
          "open scoped Topology ENNReal\n"
          "open M12BilateralJacobi M12JacobiResolventWeights\n"]
 for ns, module, names in [
-    ("M12JacobiPropagation", "JacobiPropagation20261127", ["entry_norm_le", "entryMap", "entryMap_apply"]),
     ("M12AnalyticResolvent", "JacobiAnalyticResolvent20261130", ["resolvent_inverse_equations"]),
     ("M12CauchyResolventCoefficients", "JacobiCauchyResolventCoefficients20261129", ["resolvent_perturbation"]),
     ("M12GeneralContourJets", "JacobiGeneralContourJets20261201", ["uniform_decay_rate", "uniform_resolvent_entry_decay"]),

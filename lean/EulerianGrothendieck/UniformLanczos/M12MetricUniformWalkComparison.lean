@@ -5,6 +5,7 @@ import UniformLanczos.M12MetricWalkFactorialError
 import UniformLanczos.M12MetricFiniteLengthError
 import UniformLanczos.M12MetricFiniteErrorAssembly
 import UniformLanczos.M12MetricContourRateTransport
+import UniformLanczos.M12FollowupM1
 
 set_option maxHeartbeats 12000000
 set_option synthInstance.maxHeartbeats 1000000
@@ -71,7 +72,7 @@ theorem proportional_factor_bound {n : ℕ} (w : Walk n 0)
     linarith [hu.2]
   · calc
       _ ≤ ((Q:ℝ)+1)*metricJetConstant b a Q :=
-        scaled_jet_bound b a h ((n:ℝ)+1) Q _ hh (by positivity)
+        scaled_jet_bound b a h ((n:ℝ)+1) Q _ hh (by linarith [show (0:ℝ) ≤ n by positivity])
           (metric_walk_bond_bound w k) hsmall
       _ ≤ ((Q:ℝ)+1)*C :=
         mul_le_mul_of_nonneg_left hjet (by positivity)
@@ -117,7 +118,7 @@ theorem walk_polynomial_low_uniform {n : ℕ} (w : Walk n 0)
     _ ≤ ((n*Q+1:ℕ):ℝ)*(C*((Q:ℝ)+1))^n*(h*((n:ℝ)+1))^(Q+1) :=
       walk_polynomial_remainder w b a h C Q (Q+1) hC hjet hh hsmall
     _ ≤ _ := by
-      rw [mul_pow]
+      rw [mul_pow h ((n:ℝ)+1)]
       apply mul_le_mul_of_nonneg_left _ (by positivity)
       exact mul_le_mul_of_nonneg_left
         (pow_le_pow_left₀ (by positivity : 0≤(n:ℝ)+1) (by linarith : (n:ℝ)+1≤(n:ℝ)+2) _)
@@ -173,7 +174,7 @@ theorem walk_length_low_identity (b : Profiles) (a t h : ℝ) (Q l : ℕ) :
         (truncatedWalk b a 0 Q w).coeff q) := by
       apply Finset.sum_congr rfl
       intro q hq
-      rw [literal_walk_sum_common_cutoff b a t q Q l (by have := mem_range.mp hq; omega)]
+      rw [literal_walk_sum_common_cutoff b a t q Q l (by have := Finset.mem_range.mp hq; omega)]
     _ = ∑ q ∈ range (Q+1), ∑ w : Walk (2*l) 0,
         F*(h^q*(truncatedWalk b a 0 Q w).coeff q) := by
       apply Finset.sum_congr rfl
@@ -212,7 +213,7 @@ theorem actual_length_low_error (M j Q l : ℕ) (hM : 4≤M)
     intro q _
     dsimp [h]
     push_cast
-    simp only [one_div,inv_pow,div_eq_mul_inv,mul_comm]
+    simp only [one_div,inv_pow,div_eq_mul_inv,mul_comm,mul_one,one_mul]
   have hsum := closed_low_sum_uniform M j Q l hM b a h C D hC hD hjet
     (by dsimp [h]; positivity) hsmall ht
   have he := closed_walk_factorial_error t
@@ -283,7 +284,7 @@ theorem length_error_majorant (Q l : ℕ) (A D T t : ℝ)
       nlinarith [mul_nonneg (sub_nonneg.mpr hF1) hF.le]
 
 theorem uniform_finite_window (b : Profiles) (Q : ℕ)
-    (hb : ∀ k<Q+1,AnalyticOnNhd ℝ (b k) (Ioi 0))
+    (hb : ∀ k<Q+1,AnalyticOnNhd ℝ (b k) (Set.Ioi (0:ℝ)))
     (hr : FiniteRate b (Q+1)) (lo hi ε T : ℝ)
     (hε : 0<ε) (hε1 : ε≤1) (hlo : ε<lo) (hhi : lo≤hi) (hT : 0≤T) :
     ∃ F : ℝ, 0≤F ∧ ∃ M0 : ℕ, 4≤M0 ∧
@@ -319,7 +320,7 @@ theorem uniform_finite_window (b : Profiles) (Q : ℕ)
     calc
       _ ≤ (1/(M:ℝ))*(ε*(M:ℝ)) :=
         mul_le_mul_of_nonneg_left (hL l hl) (by positivity)
-      _ = ε := by field_simp [hMp.ne']; ring
+      _ = ε := by field_simp [hMp.ne'] <;> ring
       _ ≤ 1 := hε1
   have hlocal (w : Walk (2*l) 0) (k : Fin (2*l)) :=
     hTaylor M j hMM hj (walkBondIndex 0 w k)
@@ -329,7 +330,7 @@ theorem uniform_finite_window (b : Profiles) (Q : ℕ)
   have hm := length_error_majorant Q l A D T t hA hD.le hT ht
   have hf := he.trans (mul_le_mul_of_nonneg_left hm
     (by positivity : 0≤(1/(M:ℝ))^(Q+1)))
-  simpa only [d,one_div,inv_pow,div_eq_mul_inv,mul_comm] using hf
+  simpa only [d,one_div,inv_pow,div_eq_mul_inv,mul_comm,mul_one,one_mul] using hf
 
 theorem proportional_cutoff (ε : ℝ) (hε : 0<ε) (P M : ℕ)
     (hM : 2*(2*(P:ℝ)+1)≤ε*(M:ℝ)) :
@@ -352,7 +353,7 @@ theorem proportional_cutoff (ε : ℝ) (hε : 0<ε) (P M : ℕ)
 premise. Only the previously stated profile analyticity and finite-rate
 conditions remain. -/
 theorem uniform_metric_walk_rate_interval (b : Profiles) (Q : ℕ)
-    (hb : ∀ k<Q+1,AnalyticOnNhd ℝ (b k) (Ioi 0)) (hr : FiniteRate b (Q+1))
+    (hb : ∀ k<Q+1,AnalyticOnNhd ℝ (b k) (Set.Ioi (0:ℝ))) (hr : FiniteRate b (Q+1))
     (lo hi ε T : ℝ) (hε : 0<ε) (hε1 : ε≤1) (hlo : ε<lo)
     (hhi : lo≤hi) (hT : 0≤T) :
     ∃ C : ℝ, 0<C ∧ ∃ M0 : ℕ, 4≤M0 ∧
@@ -382,8 +383,8 @@ theorem uniform_metric_walk_rate_interval (b : Profiles) (Q : ℕ)
     (hfinite M j (n+(Q+1)) hM t hm1 hj ht hwindow)
 
 theorem uniform_metric_walk_rate_compact (b : Profiles) (Q : ℕ)
-    (hb : ∀ k<Q+1,AnalyticOnNhd ℝ (b k) (Ioi 0)) (hr : FiniteRate b (Q+1))
-    (S : Set ℝ) (hS : IsCompact S) (hpos : S⊆Ioi 0) (T : ℝ) (hT : 0≤T) :
+    (hb : ∀ k<Q+1,AnalyticOnNhd ℝ (b k) (Set.Ioi (0:ℝ))) (hr : FiniteRate b (Q+1))
+    (S : Set ℝ) (hS : IsCompact S) (hpos : S⊆Set.Ioi (0:ℝ)) (T : ℝ) (hT : 0≤T) :
     ∃ C : ℝ, 0<C ∧ ∃ M0 : ℕ, 4≤M0 ∧
       ∀ (M j : ℕ) (hM : 4≤M) (t : ℝ), M0≤M →
         (j:ℝ)/(M:ℝ)∈S → |t|≤T →
