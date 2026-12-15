@@ -3,6 +3,19 @@ The original source and every declaration type remain unchanged.
 """
 from pathlib import Path
 
+# Some older workflows stage the frozen-inverse subset directly instead
+# of using stage.sh. Include the two later dependencies from their
+# tracked originals before applying pinned-toolchain compatibility.
+for name in ("KreinEditorialAlgebra", "KreinExponential20261127"):
+    original = Path(name + ".lean")
+    staged = Path("EulerianGrothendieck") / original.name
+    assert original.is_file(), original
+    if staged.is_file():
+        assert staged.read_bytes() == original.read_bytes(), staged
+    else:
+        staged.parent.mkdir(parents=True, exist_ok=True)
+        staged.write_bytes(original.read_bytes())
+
 p = Path("Manuscript16/V166L2SpectralInverse.lean")
 s = p.read_text()
 a = "    apply (lp.memℓp ((M : ℂ) • x)).mono'\n    intro i\n"
