@@ -210,3 +210,4 @@ new = """  exact semiconj_tsum_compat S0 _ _ (NormedSpace.expSeries_summable' (ð
       rw [mul_smul_comm, smul_mul_assoc, h.pow_right n])"""
 assert u.count(old) == 1
 q.write_text(u.replace(old, new, 1))
+
