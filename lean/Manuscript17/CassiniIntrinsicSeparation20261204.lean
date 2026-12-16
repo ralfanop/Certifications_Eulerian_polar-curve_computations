@@ -62,7 +62,7 @@ theorem coordinate_derivative_bound (x v : Point) (hx : Regular x) (i : Fin 3) :
       have h := mul_le_mul_of_nonneg_right (altitude_le_twice_scale x hx) hN
       change x 2 * N ≤ 2 * t x * N at h
       unfold speed
-      change 3*x 2*N ≤ 6*t x*N
+      change 3*x 2*N ≤ 6*(t x*N)
       linarith
 
 theorem coordinate_arc_bound {x y : Point} {l : ℝ}
