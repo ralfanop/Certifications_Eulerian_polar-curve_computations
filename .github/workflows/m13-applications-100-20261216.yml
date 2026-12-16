@@ -52,7 +52,8 @@ jobs:
             EllisKernelApplications20261216)
               modules+=(EulerianPositiveDefinite20261124 EllisFourierClosure20261129) ;;
             EulerianThroatApplications20261216)
-              lake build EulerianGrothendieck.CriticalWindowGammaVacuum
+              mkdir -p /tmp/m13-applications-100-olean/EulerianGrothendieck
+              lake env bash -c 'export LEAN_PATH="/tmp/m13-applications-100-olean:$LEAN_PATH"; lean -M16768 -o /tmp/m13-applications-100-olean/EulerianGrothendieck/CriticalWindowGammaVacuum.olean EulerianGrothendieck/CriticalWindowGammaVacuum.lean' 2>&1 | tee -a /tmp/m13-applications-100.log
               modules+=(CrossThroatElliptic20261125 CrossThroatAGM20261129) ;;
             EulerianMagneticApplications20261216)
               modules+=(MagneticPathGauge20261129) ;;
