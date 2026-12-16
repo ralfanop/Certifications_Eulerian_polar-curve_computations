@@ -8,6 +8,7 @@ core. Reuse the certified Jacobi eigenvectors, rather than proving the
 classical path spectrum again. The occupation representation is an
 algebraic quantized model, not a proof of the full CCR/Fock completion. -/
 noncomputable section
+set_option maxHeartbeats 4000000
 namespace Manuscript14.SevenModeQuantization
 open M14.EulerianSpin Matrix
 open scoped BigOperators
@@ -39,7 +40,6 @@ theorem modal_dot (k : Mode) (a : Current) :
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
       intro l _
-      rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro i _
       ring
@@ -128,14 +128,18 @@ theorem current_pairing (a b : Current) :
     (∑ i,synthesis a i*synthesis b i)=∑ k,mass k*a k*b k := by
   calc
     _ = ∑ k : Mode,a k*(∑ i : Mode,u k i*synthesis b i) := by
-      simp only [synthesis,Finset.sum_mul,Finset.mul_sum]
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro k _
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      ring
+      calc
+        _ = ∑ i : Mode, (∑ k : Mode, a k*u k i)*synthesis b i := rfl
+        _ = ∑ i : Mode, ∑ k : Mode, (a k*u k i)*synthesis b i := by
+          simp only [Finset.sum_mul]
+        _ = ∑ k : Mode, ∑ i : Mode, (a k*u k i)*synthesis b i := Finset.sum_comm
+        _ = _ := by
+          apply Finset.sum_congr rfl
+          intro k _
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro i _
+          ring
     _ = _ := by
       apply Finset.sum_congr rfl
       intro k _
@@ -150,7 +154,7 @@ theorem inductive_energy (L M : ℝ) (a : Current) :
   intro k _
   ring
 
-theorem positive_inductance (L M : ℝ) (hp : ∀ k,0<modalL L M k)
+theorem positive_inductance (L M : ℝ) (hp : ∀ k,0 < modalL L M k)
     (v : Current) (hv : v≠0) : 0<∑ i,v i*inductance L M v i := by
   obtain ⟨a,rfl⟩ := synthesis_surjective v
   rw [inductive_energy]
@@ -167,7 +171,7 @@ theorem positive_inductance (L M : ℝ) (hp : ∀ k,0<modalL L M k)
     ⟨k,Finset.mem_univ _,mul_pos (mul_pos (mass_positive k) (hp k)) (sq_pos_of_ne_zero hk)⟩
 
 theorem positive_inductance_iff (L M : ℝ) :
-    (∀ v : Current,v≠0 → 0<∑ i,v i*inductance L M v i) ↔ ∀ k,0<modalL L M k := by
+    (∀ v : Current,v≠0 → 0<∑ i,v i*inductance L M v i) ↔ ∀ k,0 < modalL L M k := by
   constructor
   · intro h k
     have hp := h (u k) (jacobiSine_nonzero 7 k)
@@ -186,17 +190,17 @@ theorem positive_inductance_iff (L M : ℝ) :
 
 def frequency (L C M : ℝ) (k : Mode) : ℝ := 1/Real.sqrt (C*modalL L M k)
 
-theorem frequency_positive (L C M : ℝ) (hC : 0<C) (hp : ∀ k,0<modalL L M k)
+theorem frequency_positive (L C M : ℝ) (hC : 0<C) (hp : ∀ k,0 < modalL L M k)
     (k : Mode) : 0<frequency L C M k :=
   one_div_pos.mpr (Real.sqrt_pos.2 (mul_pos hC (hp k)))
 
 theorem frequency_dispersion (L C M : ℝ) (hC : 0<C)
-    (hp : ∀ k,0<modalL L M k) (k : Mode) :
+    (hp : ∀ k,0 < modalL L M k) (k : Mode) :
     Manuscript14.SevenLoop.reactanceMode L C M (frequency L C M k) (eig k)=0 :=
   Manuscript14.SevenLoop.natural_frequency L C M (eig k) hC (hp k)
 
 theorem frequency_inductance (L C M : ℝ) (hC : 0<C)
-    (hp : ∀ k,0<modalL L M k) (k : Mode) :
+    (hp : ∀ k,0 < modalL L M k) (k : Mode) :
     (frequency L C M k)^2*C*modalL L M k=1 := by
   have h := frequency_dispersion L C M hC hp k
   unfold Manuscript14.SevenLoop.reactanceMode at h
@@ -204,7 +208,7 @@ theorem frequency_inductance (L C M : ℝ) (hC : 0<C)
   linear_combination h
 
 theorem frequency_injective (L C M : ℝ) (hC : 0<C)
-    (hp : ∀ k,0<modalL L M k) (hM : M≠0) : Function.Injective (frequency L C M) := by
+    (hp : ∀ k,0 < modalL L M k) (hM : M≠0) : Function.Injective (frequency L C M) := by
   intro k l h
   have h1 := frequency_inductance L C M hC hp k
   have h2 := frequency_inductance L C M hC hp l
@@ -256,7 +260,7 @@ theorem vacuum_unique (hbar : ℝ) (w : Mode → ℝ) (hh : 0<hbar)
     have hz : (∑ k,hbar*w k*(n k:ℝ))=0 := by linarith
     funext k
     have hk : hbar*w k*(n k:ℝ)=0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg (fun j _=>by positivity)).1 hz k (Finset.mem_univ _)
+      (Finset.sum_eq_zero_iff_of_nonneg (fun j _=>mul_nonneg (mul_pos hh (hw j)).le (Nat.cast_nonneg _))).1 hz k (Finset.mem_univ _)
     have hn := (mul_eq_zero.mp hk).resolve_left (mul_pos hh (hw k)).ne'
     exact_mod_cast hn
   · rintro rfl
@@ -290,8 +294,7 @@ theorem one_energy_expectation (hbar : ℝ) (w : Mode → ℝ) (c : Mode → ℂ
   have he : star (c k)*((vacuumEnergy hbar w+hbar*w k:ℝ):ℂ)*c k =
       ((vacuumEnergy hbar w+hbar*w k:ℝ):ℂ)*(star (c k)*c k) := by ring
   rw [← mul_assoc,he]
-  simp [Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.sq_norm,Complex.normSq_apply]
-  ring
+  simp [Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.sq_norm,Complex.normSq_apply] <;> ring
 
 theorem normalized_energy (hbar : ℝ) (w : Mode → ℝ) (c : Mode → ℂ)
     (hc : (∑ k,‖c k‖^2)=1) :
@@ -301,7 +304,7 @@ theorem normalized_energy (hbar : ℝ) (w : Mode → ℝ) (c : Mode → ℂ)
   simp only [add_mul,Finset.sum_add_distrib,← Finset.mul_sum,hc,mul_one]
 
 theorem quantum_distinct_gaps (L C M hbar : ℝ) (hC : 0<C)
-    (hp : ∀ k,0<modalL L M k) (hM : M≠0) (hh : hbar≠0) :
+    (hp : ∀ k,0 < modalL L M k) (hM : M≠0) (hh : hbar≠0) :
     Function.Injective (fun k => excitationEnergy hbar (frequency L C M) (oneOccupation k)) := by
   intro k l he
   simp only [one_excitation_energy] at he
