@@ -198,6 +198,7 @@ theorem gram_bound (c : ℝ) (f : Q → ℂ) (hf : Continuous f) (q : Q) :
       · exact (hf.norm.const_mul _).integrable_of_hasCompactSupport
           (HasCompactSupport.of_compactSpace _)
       · exact ae_of_all _ (fun r=>by
+          change ‖kernel c q r * f r‖ ≤ Real.exp |c| * ‖f r‖
           rw [norm_mul]
           exact mul_le_mul_of_nonneg_right (kernel_norm_bound c q r) (norm_nonneg _))
     _ = _ := integral_const_mul _ _
