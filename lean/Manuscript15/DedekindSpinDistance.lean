@@ -163,6 +163,7 @@ theorem distance_from_character_moment (Lvalue : ℝ)
     7 * Lvalue = Real.pi * Real.sqrt 14 := by
   have hm := congrArg (fun k : ℤ => (k : ℝ)) character_first_moment
   push_cast at hm
+  simp only [Int.cast_natCast] at h
   rw [h, hm]
   norm_num
   calc
