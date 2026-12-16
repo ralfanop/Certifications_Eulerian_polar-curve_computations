@@ -180,7 +180,7 @@ theorem normal_contour_cfc (A : Op) (hA : IsStarNormal A)
         hγ.continuous_deriv_one.continuousOn).intervalIntegrable_of_Icc (by norm_num)
     have hs := normalized_simple_pole f γ x hf hγ hclose ha hi (hw x hx)
     unfold poleIntegral at hs
-    rw [pow_one] at hs
+    simp only [pow_one] at hs
     rw [← intervalIntegral.integral_of_le (by norm_num : (0:ℝ)≤1)]
     calc
       _ = contourNorm*(∫ v in (0:ℝ)..1,(f (γ v)/(γ v-x))*deriv γ v) := by
