@@ -45,7 +45,9 @@ theorem polynomial_taylor_coefficient (p : Polynomial ℂ) (n : ℕ) :
           funext (fun w => P.deriv),
         ih, Function.iterate_succ_apply]
   unfold scalarTaylor
-  rw [he,Polynomial.eval_zero,Polynomial.coeff_iterate_derivative]
+  rw [he]
+  dsimp only
+  rw [Polynomial.eval_zero,Polynomial.coeff_iterate_derivative]
   simp only [zero_add,Nat.descFactorial_self,nsmul_eq_mul]
   have hn : (n.factorial:ℂ)≠0 := by exact_mod_cast Nat.factorial_ne_zero n
   rw [← mul_assoc,inv_mul_cancel₀ hn,one_mul]

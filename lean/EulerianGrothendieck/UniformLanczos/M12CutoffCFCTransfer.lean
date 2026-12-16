@@ -87,7 +87,7 @@ theorem real_cutoff_selfadjoint (b : Profiles) (a h : ℝ) (Q R : ℕ) :
 enlarged frozen interval. The existing norm estimate supplies the margin. -/
 theorem real_cutoff_spectrum_enlarged (b : Profiles) (a h ε : ℝ)
     (Q R : ℕ) (h0 : 0≤b 0 a) (h1 : b 0 a≤1/2)
-    (hh : |h|≤1) (hε : |h|*perturbationBound b a Q R≤ε) :
+    (hh : |h| ≤ 1) (hε : |h| * perturbationBound b a Q R ≤ ε) :
     spectrum ℂ (cutoffComplexOperator b a Q R (h:ℂ)) ⊆
       (fun x : ℝ => (x:ℂ)) '' Icc (-2*b 0 a-ε) (2*b 0 a+ε) := by
   let A := cutoffComplexOperator b a Q R (h:ℂ)
@@ -153,7 +153,7 @@ theorem normal_contour_cfc (A : Op) (hA : IsStarNormal A)
     (∫ v in Ioc (0:ℝ) 1, (contourNorm*f (γ v)*deriv γ v) • resolvent A (γ v)) = cfc f A := by
   let F : ℝ → ℂ → ℂ := fun v x =>
     (contourNorm*f (γ v)*deriv γ v)*(γ v-x)⁻¹
-  have hden : Continuous (fun p : ℝ×ℂ => γ p.1-p.2) :=
+  have hden : Continuous (fun p : ℝ × ℂ => γ p.1-p.2) :=
     (hγ.continuous.comp continuous_fst).sub continuous_snd
   have hcoef : Continuous (fun v : ℝ => contourNorm*f (γ v)*deriv γ v) :=
     (continuous_const.mul (hf.continuous.comp hγ.continuous)).mul hγ.continuous_deriv_one
@@ -229,7 +229,7 @@ theorem frozen_exponential_contour (b : Profiles) (f : ℕ → ℂ → ℂ)
     exact (hw y hy).2
   change _ = NormedSpace.exp ℂ (((2*t:ℝ):ℂ) • A)
   rw [normal_contour_cfc A hA (fun z => Complex.exp (((2*t:ℝ):ℂ)*z)) (γ a)
-    (Complex.differentiable_exp.comp (differentiable_const.mul differentiable_id)) hcd hclose ha hw',
+    (by fun_prop : Differentiable ℂ (fun z => Complex.exp (((2*t:ℝ):ℂ)*z))) hcd hclose ha hw',
     normal_exponential_cfc A hA]
 
 end UniformLanczos.M12CutoffCFCTransfer
