@@ -120,8 +120,7 @@ theorem spectral_cost_from_defect (x : ℝ) :
     (1-Real.sqrt (1-defect x))/2=spectralCost x := by
   unfold defect spectralCost
   rw [show 1-(1-4*x^2)= (2*x)^2 by ring,Real.sqrt_sq_eq_abs,abs_mul]
-  norm_num
-  ring
+  norm_num <;> ring
 
 theorem spectral_cost_strict (x : ℝ) (hx : |x|<1/2) :
     0<spectralCost x := by unfold spectralCost; linarith
