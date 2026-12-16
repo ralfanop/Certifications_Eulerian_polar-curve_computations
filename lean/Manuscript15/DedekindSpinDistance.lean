@@ -8,7 +8,7 @@ b2390f9924798802953479dedfc27513e24ac4cfe2dcccd045ee94a5d6cfa4dc.
 This module isolates the finite arithmetic and the scalar comparison.
 The identification with the Kronecker character, analytic class number
 formula, class-group/reduced-form correspondence and geometric distance
-theorem are not asserted as formalised here.
+result are not asserted as formalised here.
 -/
 set_option maxRecDepth 10000
 set_option maxHeartbeats 0
@@ -99,9 +99,7 @@ theorem reduced_forms_exist :
 
 theorem reduced_forms_primitive {a b c : ℤ} (h : Reduced56 a b c) :
     Int.gcd a (Int.gcd b c : ℤ) = 1 := by
-  rcases reduced_classification h with h₁ | h₂ | h₃ | h₄
-  all_goals rcases ‹_ ∧ _ ∧ _› with ⟨rfl, rfl, rfl⟩
-  all_goals decide
+  rcases reduced_classification h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> decide
 
 theorem order_basis_discriminant :
     (2 : ℤ) * (-28) - 0^2 = -56 := by norm_num
@@ -147,7 +145,10 @@ theorem residue_from_field_data (residue : ℝ)
     (h : residue = (2 * Real.pi * 4) / (2 * Real.sqrt 56)) :
     7 * residue = Real.pi * Real.sqrt 14 := by
   rw [h]
-  convert seven_residues_equal_spin_distance using 1 <;> ring
+  calc
+    _ = 7 * (4 * Real.pi / Real.sqrt 56) := by
+      field_simp [ne_of_gt (Real.sqrt_pos.2 (by norm_num : 0 < (56 : ℝ)))] <;> ring
+    _ = _ := seven_residues_equal_spin_distance
 
 /-- Independent first-moment substitution into the odd-character formula,
     whose analytic justification is a separate obligation. -/
@@ -157,8 +158,11 @@ theorem distance_from_character_moment (Lvalue : ℝ)
       (56 * Real.sqrt 56)) :
     7 * Lvalue = Real.pi * Real.sqrt 14 := by
   rw [h, character_first_moment]
-  push_cast
-  convert seven_residues_equal_spin_distance using 1 <;> ring
+  norm_num
+  calc
+    _ = 7 * (4 * Real.pi / Real.sqrt 56) := by
+      field_simp [ne_of_gt (Real.sqrt_pos.2 (by norm_num : 0 < (56 : ℝ)))] <;> ring
+    _ = _ := seven_residues_equal_spin_distance
 
 theorem spin_distance_sq :
     (Real.pi * Real.sqrt 14)^2 = 14 * Real.pi^2 := by
@@ -238,7 +242,6 @@ theorem golden_vs_vertical_factor (C : ℝ) :
 
 end Manuscript15.DedekindSpinDistance
 
-#print axioms Manuscript15.DedekindSpinDistance.are
 #print axioms Manuscript15.DedekindSpinDistance.character_period
 #print axioms Manuscript15.DedekindSpinDistance.character_positive_residues
 #print axioms Manuscript15.DedekindSpinDistance.character_negative_residues
