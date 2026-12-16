@@ -10,8 +10,8 @@ open Finset Real
 def coeff (n : ℕ) : ℝ := 2^(2*n-1)/(Nat.factorial (2*n):ℝ)
 def weight (u : ℝ) (j : ℕ) := coeff (j+2)*u^(2*(j+2))
 def mass (u : ℝ) (N : ℕ) := ∑ j ∈ range N, weight u j
-def first (u : ℝ) (N : ℕ) := ∑ j ∈ range N, (j+2:ℝ)*weight u j
-def mean (u : ℝ) (N : ℕ) := first u N/mass u N
+def firstMoment (u : ℝ) (N : ℕ) := ∑ j ∈ range N, (j+2:ℝ)*weight u j
+def mean (u : ℝ) (N : ℕ) := firstMoment u N/mass u N
 def variance (u : ℝ) (N : ℕ) := (∑ j ∈ range N, ((j+2:ℝ)-mean u N)^2*weight u j)/mass u N
 def elast (m : ℝ) := 1/(m-1)
 def helast (m : ℝ) := m-2
@@ -27,8 +27,8 @@ theorem mass_positive (u : ℝ) (hu : 0 < u) (N : ℕ) (hN : 0 < N) : 0 < mass u
   · intro j hj; exact (weight_positive u hu j).le
   · exact ⟨0,mem_range.mpr hN,weight_positive u hu 0⟩
 theorem excess_first (u : ℝ) (N : ℕ) :
-    first u N-2*mass u N=∑ j ∈ range N, (j:ℝ)*weight u j := by
-  unfold first mass
+    firstMoment u N-2*mass u N=∑ j ∈ range N, (j:ℝ)*weight u j := by
+  unfold firstMoment mass
   rw [Finset.mul_sum,← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro j hj
@@ -129,9 +129,13 @@ theorem condition_elasticity (a P P' : ℝ) (hP : 0 < P) :
 theorem angular_tilt_positive (expectation variance : ℝ)
     (he : 0 < expectation) (hv : 0 ≤ variance) : 0 < expectation+variance := by linarith
 theorem upper_edge_identity (a dPhi : ℝ) (ha : 0 < a) (hd : 0 < dPhi) :
-    2/(a/(2*dPhi))=4*dPhi/a := by field_simp [ha.ne',hd.ne']; <;> ring
+    2/(a/(2*dPhi))=4*dPhi/a := by
+  field_simp [ha.ne',hd.ne']
+  <;> ring
 theorem mrs_denominator_identity (a dPhi : ℝ) (ha : 0 < a) :
-    a/2*(4*dPhi/a)=2*dPhi := by field_simp [ha.ne']; <;> ring
+    a/2*(4*dPhi/a)=2*dPhi := by
+  field_simp [ha.ne']
+  <;> ring
 #print axioms coefficient_positive
 #print axioms weight_positive
 #print axioms mass_positive
