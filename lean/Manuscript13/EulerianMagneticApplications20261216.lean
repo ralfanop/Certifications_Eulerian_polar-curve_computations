@@ -93,7 +93,10 @@ theorem magnetic_gauge_at (A χ : ℝ → ℝ) (q : ℝ) (f : ℝ → ℂ) (x : 
     magneticDerivative (fun t => A t + deriv χ t) q (fun t => phase χ q t * f t) x =
       phase χ q x * magneticDerivative A q f x := by
   unfold magneticDerivative
-  rw [((phase_deriv χ q x hχ).mul hf.hasDerivAt).deriv]
+  have hd : HasDerivAt (fun t => phase χ q t * f t)
+      (((Complex.I * ((q*deriv χ x : ℝ) : ℂ)) * phase χ q x)*f x + phase χ q x*deriv f x) x :=
+    (phase_deriv χ q x hχ).mul hf.hasDerivAt
+  rw [hd.deriv]
   push_cast
   ring
 
