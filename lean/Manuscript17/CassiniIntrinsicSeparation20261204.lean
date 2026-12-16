@@ -15,7 +15,7 @@ theorem coordinate_le_round_norm (v : Point) (i : Fin 3) :
     |v i| ≤ Real.sqrt (sphereDot v v) := by
   have h : (v i)^2 ≤ sphereDot v v := by
     unfold sphereDot
-    fin_cases i <;> nlinarith [sq_nonneg (v 0),sq_nonneg (v 1),sq_nonneg (v 2)]
+    fin_cases i <;> simp <;> nlinarith [sq_nonneg (v 0),sq_nonneg (v 1),sq_nonneg (v 2)]
   simpa only [Real.sqrt_sq_eq_abs] using Real.sqrt_le_sqrt h
 
 theorem regular_coordinate_bound (x : Point) (hx : Regular x) (i : Fin 3) :
@@ -26,7 +26,7 @@ theorem altitude_le_twice_scale (x : Point) (hx : Regular x) :
     x 2 ≤ 2 * t x := by
   have h := denominator_pos x hx.1
   unfold t
-  rw [mul_div_assoc,le_div_iff₀ h]
+  rw [← mul_div_assoc,le_div_iff₀ h]
   nlinarith [mul_nonneg hx.2.le (sq_nonneg (x 2))]
 
 /-- Specific quantitative comparison for the degenerating Cassini metric:
@@ -34,6 +34,7 @@ the derivative of the polynomial embedding is bounded by six times
 the intrinsic speed, uniformly all the way to the equator. -/
 theorem coordinate_derivative_bound (x v : Point) (hx : Regular x) (i : Fin 3) :
     |2*x 2*v 2*x i+(x 2)^2*v i| ≤ 6*speed x v := by
+  have hxpos : 0 < x 2 := hx.2
   let N := Real.sqrt (sphereDot v v)
   have hN : 0 ≤ N := Real.sqrt_nonneg _
   have h2 := coordinate_le_round_norm v 2
@@ -43,17 +44,17 @@ theorem coordinate_derivative_bound (x v : Point) (hx : Regular x) (i : Fin 3) :
   have hxi := regular_coordinate_bound x hx i
   have hq : (x 2)^2 ≤ x 2 := by
     nlinarith [mul_nonneg hx.2.le (sub_nonneg.mpr hx2)]
-  have hfirst : 2*x 2*|v 2|*|x i| ≤ 2*x 2*N := by
+  have hfirst : 2*x 2* |v 2| * |x i| ≤ 2*x 2*N := by
     calc
-      _ ≤ 2*x 2*|v 2|*1 := mul_le_mul_of_nonneg_left hxi (by positivity)
-      _ = 2*x 2*|v 2| := by ring
+      _ ≤ 2*x 2* |v 2| *1 := mul_le_mul_of_nonneg_left hxi (by positivity)
+      _ = 2*x 2* |v 2| := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left h2 (by positivity)
-  have hsecond : (x 2)^2*|v i| ≤ x 2*N :=
+  have hsecond : (x 2)^2* |v i| ≤ x 2*N :=
     (mul_le_mul_of_nonneg_left hi (sq_nonneg _)).trans
       (mul_le_mul_of_nonneg_right hq hN)
   calc
-    _ ≤ |2*x 2*v 2*x i|+|(x 2)^2*v i| := abs_add_le _ _
-    _ = 2*x 2*|v 2|*|x i|+(x 2)^2*|v i| := by
+    _ ≤ |2*x 2*v 2*x i| + |(x 2)^2*v i| := abs_add_le _ _
+    _ = 2*x 2* |v 2| * |x i| +(x 2)^2* |v i| := by
       simp only [abs_mul,abs_of_nonneg (show (0:ℝ) ≤ 2 by norm_num),
         abs_of_pos hx.2,abs_of_nonneg (sq_nonneg (x 2))]
     _ ≤ 3*x 2*N := by linarith
@@ -74,7 +75,8 @@ theorem coordinate_arc_bound {x y : Point} {l : ℝ}
         HasDerivAt F (2*γ u 2*v u 2*γ u i+(γ u 2)^2*v u i) u := by
       convert ((hder u hu 2).pow 2).mul (hder u hu i) using 1
       · rfl
-      · ring
+      · simp only [Pi.pow_apply]
+        ring
     have hdom : ∀ᵐ u ∂(volume.restrict (uIoc a b)),
         ‖deriv F u‖ ≤ 6*speed (γ u) (v u) := by
       filter_upwards [ae_restrict_mem measurableSet_uIoc] with u hu
@@ -100,7 +102,7 @@ theorem coordinate_path_bound {x y : Point} {l : ℝ}
   | nil => simp
   | @cons x y z a b ha hb ih =>
     calc
-      _ ≤ |embedCoord z i-embedCoord y i|+|embedCoord y i-embedCoord x i| :=
+      _ ≤ |embedCoord z i-embedCoord y i| + |embedCoord y i-embedCoord x i| :=
         abs_sub_le _ _ _
       _ ≤ 6*b+6*a := add_le_add ih (coordinate_arc_bound ha i)
       _ = _ := by ring
@@ -118,6 +120,8 @@ theorem coordinate_distance_bound {x y : Point} (h : ∃ l, PathCost x y l)
 
 theorem embedding_injective_regular {x y : Point} (hx : Regular x) (hy : Regular y)
     (h : ∀ i, embedCoord x i = embedCoord y i) : x = y := by
+  have hxpos : 0 < x 2 := hx.2
+  have hypos : 0 < y 2 := hy.2
   have hc : (x 2)^3 = (y 2)^3 := by
     have hh := h 2
     unfold embedCoord at hh
