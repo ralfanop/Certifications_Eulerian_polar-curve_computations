@@ -111,7 +111,9 @@ theorem fixed_flux_eliminate_scale (B Q Ω X : ℝ) (hB : 0 < B) (hX : 0 ≤ X)
     have ha := sq_abs Q
     have hp : 0 ≤ B*Real.sqrt X := mul_nonneg hB.le (Real.sqrt_nonneg _)
     have hab : 0 ≤ |Q| := abs_nonneg _
-    nlinarith [show (B*Real.sqrt X)^2=Q^2 by rw [mul_pow,hs,hQ]]
+    have hh : (B*Real.sqrt X)^2=Q^2 := by rw [mul_pow,hs,hQ]
+    have hz : (|Q|-B*Real.sqrt X)*(|Q|+B*Real.sqrt X)=0 := by nlinarith
+    rcases mul_eq_zero.mp hz with hz | hz <;> linarith
   unfold renAction fixedFluxAction
   rw [hQ,hroot]
   field_simp [ne_of_gt hB] <;> ring
@@ -162,7 +164,8 @@ theorem six_dimensional_flux (a Q : ℝ) (ha : 0 < a)
   have hn : 0 ≤ 2*Real.sqrt 66*a^4 := by positivity
   have hab := abs_nonneg Q
   have hsq := sq_abs Q
-  nlinarith
+  have hz : (|Q|-2*Real.sqrt 66*a^4)*(|Q|+2*Real.sqrt 66*a^4)=0 := by nlinarith
+  rcases mul_eq_zero.mp hz with hz | hz <;> linarith
 
 theorem opposite_lift_length_from_speed (T v q w x u : ℝ)
     (hv : T*v=2*Real.pi*w*u) (hq : T*q=8*Real.pi*w*x)
