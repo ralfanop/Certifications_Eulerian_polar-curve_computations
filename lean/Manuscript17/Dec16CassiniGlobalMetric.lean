@@ -84,7 +84,11 @@ theorem longitude_cos (x : Point) (hx : Regular x) (hc : 0 < Real.cos (lat x)) :
     Real.cos (lat x)*Real.cos (lon x)=x 0 := by
   have hr := longitude_ratio_bound x hx hc
   unfold lon
-  split <;> rw [try Real.cos_neg,Real.cos_arccos hr.1 hr.2] <;> field_simp [hc.ne']
+  split
+  · rw [Real.cos_arccos hr.1 hr.2]
+    field_simp [hc.ne']
+  · rw [Real.cos_neg,Real.cos_arccos hr.1 hr.2]
+    field_simp [hc.ne']
 
 theorem longitude_sin_square (x : Point) (hx : Regular x) (hc : 0 < Real.cos (lat x)) :
     (Real.cos (lat x)*Real.sin (lon x))^2=(x 1)^2 := by
