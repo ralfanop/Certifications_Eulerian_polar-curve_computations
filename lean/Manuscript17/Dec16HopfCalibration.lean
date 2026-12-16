@@ -172,7 +172,7 @@ theorem legendre_first_order_coefficient (θ : ℝ) :
 theorem differential_transport_jet (θ v₁ v₂ : ℝ) :
     -4*((1-height θ^2)*(Real.pi/2)^2*v₂ + Real.pi*height θ*v₁) =
       -4*(p θ*v₂+(Real.pi-2*θ)*v₁) := by
-  rw [← mul_assoc (1-height θ^2), mul_comm (1-height θ^2) ((Real.pi/2)^2),
+  rw [mul_comm (1-height θ^2) ((Real.pi/2)^2),
       legendre_principal_coefficient, legendre_first_order_coefficient]
 
 theorem differential_commutator_jet (θ g g₁ g₂ v v₁ v₂ : ℝ) :
