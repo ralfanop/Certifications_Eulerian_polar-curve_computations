@@ -17,9 +17,11 @@ def averageProfile (x : ℝ) : ℝ := ∫ t in (0:ℝ)..1, profile (x*t)
 
 theorem profile_derivative (x : ℝ) :
     HasDerivAt profile (-x*Real.exp (-x)) x := by
-  unfold profile
-  convert ((hasDerivAt_const x (1:ℝ)).add (hasDerivAt_id x)).mul
-    ((hasDerivAt_id x).neg.exp) using 1 <;> first | (funext t; simp [id_eq, Pi.mul_apply, Pi.add_apply]; ring) | (simp [id_eq]; ring)
+  have h := ((hasDerivAt_const x (1:ℝ)).add (hasDerivAt_id x)).mul ((hasDerivAt_id x).neg.exp)
+  have hh : HasDerivAt (fun t : ℝ => (1+t)*Real.exp (-t))
+      (-(x)*Real.exp (-x)) x := by
+    convert h using 1 <;> first | (funext t; change (1+t)*Real.exp (-t) = (1+t)*Real.exp (-t); rfl) | (simp [id_eq]; ring)
+  exact hh
 
 theorem profile_antitone : AntitoneOn profile (Ici 0) := by
   apply antitoneOn_of_deriv_nonpos (convex_Ici (0:ℝ))
@@ -46,7 +48,10 @@ theorem profile_primitive (x t : ℝ) (hx : x ≠ 0) :
     HasDerivAt (fun v : ℝ => -(v+2/x)*Real.exp (-x*v)) (profile (x*t)) t := by
   have h := (((hasDerivAt_id t).add_const (2/x)).neg).mul
     (((hasDerivAt_id t).const_mul (-x)).exp)
-  convert h using 1 <;> first | (funext v; simp [id_eq, Pi.mul_apply, Pi.neg_apply]; ring) | (simp [profile, id_eq, Pi.neg_apply]; field_simp [hx]; ring)
+  convert h using 1
+  · rfl
+  · simp [profile,id_eq]
+    field_simp [hx] <;> ring
 
 theorem averageProfile_closed (x : ℝ) (hx : x ≠ 0) :
     averageProfile x = 2/x-(1+2/x)*Real.exp (-x) := by
@@ -99,7 +104,7 @@ theorem kernel_profile (a q : ℝ) (ha : 0 < a) :
   have ht' : 0 ≤ t := by
     have hh : t ∈ Icc (0:ℝ) 1 := by simpa using ht
     exact hh.1
-  change Real.pi/(2*a)*(1+a*|t*q|)*Real.exp (-a*|t*q|) = Real.pi/(2*a)*profile (a*|q|*t)
+  change Real.pi/(2*a)*(1+a*|t*q|)*Real.exp (-a*|t*q|) = Real.pi/(2*a)*profile (a*|q| *t)
   rw [abs_mul,abs_of_nonneg ht']
   unfold profile
   ring_nf
