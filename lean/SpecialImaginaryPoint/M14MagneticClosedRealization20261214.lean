@@ -221,9 +221,10 @@ def shiftGraph (h : ℝ) (a1 a2 : Plane → ℝ) (c : ℝ) : Set (H × H) :=
   {p | (p.1,p.2-(c:ℂ) • p.1) ∈ weakOperatorGraph h a1 a2}
 
 theorem shift_graph_closed (h : ℝ) (a1 a2 : Plane → ℝ) (c : ℝ) :
-    IsClosed (shiftGraph h a1 a2 c) :=
-  (weak_graph_closed h a1 a2).preimage
-    (continuous_fst.prodMk (continuous_snd.sub (continuous_const.smul continuous_fst)))
+    IsClosed (shiftGraph h a1 a2 c) := by
+  have hc : Continuous (fun p : H × H => (p.1,p.2-(c:ℂ) • p.1)) :=
+    continuous_fst.prodMk (continuous_snd.sub ((continuous_const : Continuous (fun _ : H × H => (c:ℂ))).smul continuous_fst))
+  exact (weak_graph_closed h a1 a2).preimage hc
 
 theorem shift_lower_bound (h : ℝ) (a1 a2 : Plane → ℝ) (c : ℝ) (hc : 0<c)
     (u w : H) (hp : (u,w) ∈ shiftGraph h a1 a2 c) :
