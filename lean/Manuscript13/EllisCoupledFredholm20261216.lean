@@ -82,11 +82,15 @@ theorem coupled_det_nonnegative (D : TC → ℂ) (hD : ClassicalFredholm D)
     1 ≤ (D (coupledClass T d c hc)).re := by
   rw [coupled_det_value D hD T d c hc,Complex.ofReal_re]
   unfold spectralDet
-  rw [← Real.exp_zero]
-  apply Real.exp_le_exp.mpr
+  calc
+    1 = Real.exp 0 := Real.exp_zero.symm
+    _ ≤ _ := Real.exp_le_exp.mpr (tsum_nonneg (fun i => Real.log_nonneg (by have h := mul_nonneg hc (d.nonneg i); dsimp; linarith)))
+
+/-
   apply tsum_nonneg
   intro i
   exact Real.log_nonneg (by linarith [mul_nonneg hc (d.nonneg i)])
+-/
 
 theorem coupled_det_monotone (D : TC → ℂ) (hD : ClassicalFredholm D)
     (T : TC) (d : PositiveSpectralData T.1) (c e : ℝ) (hc : 0 ≤ c) (he : c ≤ e) :
@@ -99,12 +103,12 @@ theorem coupled_det_monotone (D : TC → ℂ) (hD : ClassicalFredholm D)
   apply Summable.tsum_le_tsum
   · intro i
     exact Real.log_le_log (by linarith [mul_nonneg hc (d.nonneg i)])
-      (add_le_add_left (mul_le_mul_of_nonneg_right he (d.nonneg i)) 1)
+      (by dsimp; linarith [mul_le_mul_of_nonneg_right he (d.nonneg i)])
   · exact log_summable _ (fun i => mul_nonneg hc (d.nonneg i)) (d.summable.mul_left c)
   · exact log_summable _ (fun i => mul_nonneg (hc.trans he) (d.nonneg i)) (d.summable.mul_left e)
 
 def ellisData (a κ : ℝ) (ha : 0 < a) (hk : 0 < κ) :
-    PositiveSpectralData (birmanSchwinger a κ ha hk) :=
+    PositiveSpectralData (ellisTraceClass a κ ha hk).1 :=
   Classical.choice (weighted_spectral_data a κ ha hk)
 
 def coupledEllis (a κ c : ℝ) (ha : 0 < a) (hk : 0 < κ) (hc : 0 ≤ c) : TC :=
@@ -114,8 +118,9 @@ theorem ellisData_mass (a κ : ℝ) (ha : 0 < a) (hk : 0 < κ) :
     (∑' i, (ellisData a κ ha hk).eig i) = Real.pi/(4*a*κ) := by
   let d := ellisData a κ ha hk
   have h := weighted_cfc_traceNorm a κ ha hk
-  rw [cfc_traceNorm_diagonal _ d] at h
-  exact h
+  have h' : ProbabilisticTheory.traceNorm (ellisTraceClass a κ ha hk).1 (ellisTraceClass a κ ha hk).2 = Real.pi/(4*a*κ) := h
+  rw [cfc_traceNorm_diagonal _ d] at h'
+  exact h'
 
 theorem coupledEllis_norm (a κ c : ℝ) (ha : 0 < a) (hk : 0 < κ) (hc : 0 ≤ c) :
     ‖coupledEllis a κ c ha hk hc‖ = c*Real.pi/(4*a*κ) := by
