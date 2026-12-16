@@ -242,7 +242,7 @@ theorem cutoff_contour_coefficient (b : Profiles) (a t : ℝ) (q R : ℕ)
   have hH : AnalyticAt ℂ H 0 := (L.analyticAt _).comp hG
   have hE : AnalyticAt ℂ E 0 := by
     have hA : AnalyticAt ℂ (fun w => (((2*t:ℝ):ℂ)) • cutoffComplexOperator b a q R w) 0 :=
-      (cutoff_operator_analytic b a q R 0).const_smul (((2*t:ℝ):ℂ))
+      (cutoff_operator_analytic b a q R 0).fun_const_smul (c := (((2*t:ℝ):ℂ)))
     exact ((entryMap 0 0).analyticAt _).comp ((NormedSpace.exp_analytic (𝕂 := ℂ) _).comp hA)
   have hrealG : ∀ᶠ h : ℝ in 𝓝 0, ∀ v : PathDomain,
       G (h:ℂ) v = M12CutoffActualTaylor.inverse b a q R (γ v.val) (h:ℂ) :=
