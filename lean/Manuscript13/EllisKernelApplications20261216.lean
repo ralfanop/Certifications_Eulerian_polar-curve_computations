@@ -19,11 +19,13 @@ theorem profile_derivative (x : ℝ) :
     HasDerivAt profile (-x*Real.exp (-x)) x := by
   unfold profile
   convert ((hasDerivAt_const x (1:ℝ)).add (hasDerivAt_id x)).mul
-    ((hasDerivAt_id x).neg.exp) using 1 <;> simp <;> ring
+    ((hasDerivAt_id x).neg.exp) using 1 <;> first | (funext t; simp [id_eq, Pi.mul_apply, Pi.add_apply]; ring) | (simp [id_eq]; ring)
 
 theorem profile_antitone : AntitoneOn profile (Ici 0) := by
   apply antitoneOn_of_deriv_nonpos (convex_Ici (0:ℝ))
   · exact (by unfold profile; fun_prop : Continuous profile).continuousOn
+  · intro x hx
+    exact (profile_derivative x).differentiableAt.differentiableWithinAt
   · intro x hx
     rw [(profile_derivative x).deriv]
     have hx' : 0 ≤ x := by
@@ -36,7 +38,7 @@ theorem profile_pos (x : ℝ) (hx : 0 ≤ x) : 0 < profile x := by
   positivity
 
 theorem profile_le_one (x : ℝ) (hx : 0 ≤ x) : profile x ≤ 1 := by
-  have h := profile_antitone (show (0:ℝ) ∈ Ici 0 from le_rfl)
+  have h := profile_antitone (show (0:ℝ) ∈ Ici 0 by simp)
     (show x ∈ Ici 0 from hx) hx
   simpa [profile] using h
 
@@ -44,7 +46,7 @@ theorem profile_primitive (x t : ℝ) (hx : x ≠ 0) :
     HasDerivAt (fun v : ℝ => -(v+2/x)*Real.exp (-x*v)) (profile (x*t)) t := by
   have h := (((hasDerivAt_id t).add_const (2/x)).neg).mul
     (((hasDerivAt_id t).const_mul (-x)).exp)
-  convert h using 1 <;> simp [profile] <;> field_simp [hx] <;> ring
+  convert h using 1 <;> first | (funext v; simp [id_eq, Pi.mul_apply, Pi.neg_apply]; ring) | (simp [profile, id_eq, Pi.neg_apply]; field_simp [hx]; ring)
 
 theorem averageProfile_closed (x : ℝ) (hx : x ≠ 0) :
     averageProfile x = 2/x-(1+2/x)*Real.exp (-x) := by
@@ -85,7 +87,7 @@ theorem averageProfile_pos (x : ℝ) (hx : 0 ≤ x) : 0 < averageProfile x :=
 
 theorem averageProfile_upper (x : ℝ) (hx : 0 ≤ x) : averageProfile x ≤ 1 := by
   rw [← averageProfile_zero]
-  exact averageProfile_antitone (show (0:ℝ) ∈ Ici 0 from le_rfl) hx hx
+  exact averageProfile_antitone (show (0:ℝ) ∈ Ici 0 by simp) hx hx
 
 theorem kernel_profile (a q : ℝ) (ha : 0 < a) :
     averagedKernel a q = Real.pi/(2*a)*averageProfile (a*|q|) := by
@@ -97,6 +99,7 @@ theorem kernel_profile (a q : ℝ) (ha : 0 < a) :
   have ht' : 0 ≤ t := by
     have hh : t ∈ Icc (0:ℝ) 1 := by simpa using ht
     exact hh.1
+  change Real.pi/(2*a)*(1+a*|t*q|)*Real.exp (-a*|t*q|) = Real.pi/(2*a)*profile (a*|q|*t)
   rw [abs_mul,abs_of_nonneg ht']
   unfold profile
   ring_nf
@@ -119,8 +122,8 @@ theorem kernel_radial_antitone (a p q : ℝ) (ha : 0 < a) (hpq : |p| ≤ |q|) :
     averagedKernel a q ≤ averagedKernel a p := by
   rw [kernel_profile a q ha,kernel_profile a p ha]
   exact mul_le_mul_of_nonneg_left
-    (averageProfile_antitone (show a*|p| ∈ Ici 0 by positivity)
-      (show a*|q| ∈ Ici 0 by positivity) (mul_le_mul_of_nonneg_left hpq ha.le)) (by positivity)
+    (averageProfile_antitone (show a*|p| ∈ Ici 0 by exact mul_nonneg ha.le (abs_nonneg _))
+      (show a*|q| ∈ Ici 0 by exact mul_nonneg ha.le (abs_nonneg _)) (mul_le_mul_of_nonneg_left hpq ha.le)) (by positivity)
 
 theorem kernel_scale (a c q : ℝ) (ha : 0 < a) (hc : 0 < c) :
     c * averagedKernel (a*c) (q/c) = averagedKernel a q := by
