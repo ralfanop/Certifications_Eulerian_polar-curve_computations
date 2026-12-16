@@ -76,11 +76,11 @@ def qprime (x : ℝ) := 4*x^3-x
 theorem quartic_derivative (x : ℝ) : HasDerivAt quartic (qprime x) x := by
   unfold quartic qprime
   convert (((hasDerivAt_id x).pow 4).sub ((hasDerivAt_id x).pow 2 |>.div_const 2)).add
-    (hasDerivAt_const x (1/32:ℝ)) using 1 <;> try (funext y) <;> simp [Pi.sub_apply,Pi.add_apply,Pi.pow_apply] <;> ring
+    (hasDerivAt_const x (1/32:ℝ)) using 1 <;> try (funext y) <;> norm_num [Pi.sub_apply,Pi.add_apply,Pi.pow_apply,id_eq] <;> ring
 
 theorem qprime_derivative (x : ℝ) : HasDerivAt qprime (12*x^2-1) x := by
   unfold qprime
-  convert (((hasDerivAt_id x).pow 3).const_mul 4).sub (hasDerivAt_id x) using 1 <;> try (funext y) <;> simp [Pi.sub_apply,Pi.add_apply,Pi.pow_apply] <;> ring
+  convert (((hasDerivAt_id x).pow 3).const_mul 4).sub (hasDerivAt_id x) using 1 <;> try (funext y) <;> norm_num [Pi.sub_apply,Pi.add_apply,Pi.pow_apply,id_eq] <;> ring
 
 theorem radicand_derivative (x : ℝ) : HasDerivAt radicand (2*qprime x) x := by
   unfold radicand
@@ -121,12 +121,16 @@ theorem morse_second_critical (x : ℝ) (hx : qprime x=0) :
     (pow_ne_zero _ hn)
   have hd' : HasDerivAt (fun y=>qprime y/(Real.sqrt (radicand y))^3) _ x := hd
   rw [hd'.deriv,hx]
+  simp only [Pi.pow_apply]
   field_simp [hn] <;> ring
 
 theorem morse_minima_nondegenerate :
     0<deriv (deriv morse) (1/2) ∧ 0<deriv (deriv morse) (-1/2) := by
-  constructor <;> rw [morse_second_critical _ (by norm_num [qprime])] <;>
-    norm_num <;> exact div_pos (by norm_num) (pow_pos (Real.sqrt_pos.2 (by linarith [radicand_lower _])) _)
+  constructor
+  · rw [morse_second_critical (1/2) (by norm_num [qprime])]
+    exact div_pos (by norm_num) (pow_pos (Real.sqrt_pos.2 (by linarith [radicand_lower (1/2)])) _)
+  · rw [morse_second_critical (-1/2) (by norm_num [qprime])]
+    exact div_pos (by norm_num) (pow_pos (Real.sqrt_pos.2 (by linarith [radicand_lower (-1/2)])) _)
 
 theorem morse_zero_nondegenerate : deriv (deriv morse) 0<0 := by
   rw [morse_second_critical _ (by norm_num [qprime])]
