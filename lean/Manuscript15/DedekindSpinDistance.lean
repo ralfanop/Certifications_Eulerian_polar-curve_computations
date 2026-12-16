@@ -161,7 +161,9 @@ theorem distance_from_character_moment (Lvalue : ℝ)
       ((∑ n ∈ Finset.range 56, (n : ℤ) * chi56 n) : ℝ) /
       (56 * Real.sqrt 56)) :
     7 * Lvalue = Real.pi * Real.sqrt 14 := by
-  rw [h, character_first_moment]
+  have hm := congrArg (fun k : ℤ => (k : ℝ)) character_first_moment
+  push_cast at hm
+  rw [h, hm]
   norm_num
   calc
     _ = 7 * (4 * Real.pi / Real.sqrt 56) := by
