@@ -40,7 +40,7 @@ theorem throatAngle_scale (a x c : ℝ) (hc : c ≠ 0) :
 theorem throatAngle_strictMono (a : ℝ) (ha : 0 < a) :
     StrictMono (throatAngle a) := by
   intro x y hxy
-  exact Real.strictMono_arctan ((div_lt_div_iff_of_pos_right ha).2 hxy)
+  exact Real.arctan_strictMono ((div_lt_div_iff_of_pos_right ha).2 hxy)
 
 def throatGauge (a q : ℝ) : H ≃ₗᵢ[ℂ] H :=
   gaugeUnitary (throatAngle a) (throatAngle_continuous a) q
@@ -98,6 +98,8 @@ theorem magneticGraph_closed (a q k : ℝ) (hk : 0 < k) :
     constructor
     · exact magneticResolvent_unique a q k hk p.1 p.2
     · intro h
+      change p.1 = magneticResolvent a q k hk p.2 at h
+      change magneticShiftedGraph a q k p.1 p.2
       rw [h]
       exact magneticResolvent_graph a q k hk _
   rw [he]
