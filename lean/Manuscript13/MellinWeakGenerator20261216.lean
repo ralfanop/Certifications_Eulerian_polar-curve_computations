@@ -77,14 +77,18 @@ theorem generatorGraph_add (f g u v : H expMeasure)
   rw [map_add,map_add]
   filter_upwards [hf,hg,Lp.coeFn_add (mellinFourier f) (mellinFourier g),
     Lp.coeFn_add (mellinFourier u) (mellinFourier v)] with x h1 h2 h3 h4
-  rw [h3,h4,← h1,← h2,mul_add]
+  rw [h3,h4]
+  change generatorSymbol x*(mellinFourier f x+mellinFourier g x) = mellinFourier u x+mellinFourier v x
+  rw [← h1,← h2,mul_add]
 
 theorem generatorGraph_smul (c : ℂ) (f g : H expMeasure)
     (h : generatorGraph f g) : generatorGraph (c • f) (c • g) := by
   unfold generatorGraph at *
   rw [map_smul,map_smul]
   filter_upwards [h,Lp.coeFn_smul c (mellinFourier f),Lp.coeFn_smul c (mellinFourier g)] with x h1 h2 h3
-  rw [h2,h3,← h1]
+  rw [h2,h3]
+  change generatorSymbol x*(c*mellinFourier f x) = c*mellinFourier g x
+  rw [← h1]
   change generatorSymbol x*(c*mellinFourier f x) = c*(generatorSymbol x*mellinFourier f x)
   ring
 
@@ -136,6 +140,7 @@ theorem maximalGenerator_graph_eq :
   ext p
   constructor
   · rintro ⟨f,h1,h2⟩
+    change generatorGraph p.1 p.2
     rw [h1,h2]
     exact generatorValue_graph f
   · intro hp
