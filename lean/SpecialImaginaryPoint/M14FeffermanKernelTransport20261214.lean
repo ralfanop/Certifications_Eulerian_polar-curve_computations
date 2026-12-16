@@ -61,7 +61,7 @@ theorem kernel_norm_bound (c : ℝ) (q r : Q) : ‖kernel c q r‖≤Real.exp |c
   have hh : |c*axial q*axial r|≤|c| := by
     rw [abs_mul,abs_mul]
     calc
-      |c|*|axial q|*|axial r| ≤ |c|*|axial q|*1 :=
+      |c| * |axial q| * |axial r| ≤ |c| * |axial q| * 1 :=
         mul_le_mul_of_nonneg_left hr (by positivity)
       _ ≤ |c| := by
         rw [mul_one]
@@ -143,8 +143,9 @@ theorem cylinder_gram_pullback (c : ℝ) (f : C × Q → ℂ) (hf : Continuous f
   funext p
   change gram c ((fun q=>f (p.1,q)) ∘ quaternionLeft (phase (conjugate p.1))) p.2 =
     gram c (fun q=>f (p.1,q)) (quaternionLeft (phase (conjugate p.1)) p.2)
-  rw [gram_input_left c _ _ (hf.comp (continuous_const.prodMk continuous_id)),
-    gram_output_left]
+  have hcont : Continuous (fun q : Q => f (p.1,q)) :=
+    hf.comp (continuous_const.prodMk continuous_id)
+  rw [gram_input_left c _ _ hcont,gram_output_left]
 
 def potential (f : C × Q → ℂ) (p : C × Q) : ℂ := (axial p.2^2:ℝ) * f p
 
@@ -173,7 +174,7 @@ theorem axial_law_support : axialLaw (Icc (-1:ℝ) 1)=1 := by
   rw [axialLaw,Measure.map_apply axial_continuous.measurable measurableSet_Icc]
   have he : axial ⁻¹' Icc (-1:ℝ) 1 = univ := by
     ext q
-    simp [axial_range]
+    exact iff_true_intro (axial_range q)
   rw [he,quaternionHaar_mass]
 
 theorem gram_axial_reduction (c : ℝ) (g : ℝ → ℂ) (hg : Continuous g) (q : Q) :
@@ -187,11 +188,11 @@ theorem gram_axial_reduction (c : ℝ) (g : ℝ → ℂ) (hg : Continuous g) (q 
     axial_continuous.measurable hcont.stronglyMeasurable).symm
 
 theorem gram_bound (c : ℝ) (f : Q → ℂ) (hf : Continuous f) (q : Q) :
-    ‖gram c f q‖≤Real.exp |c|*(∫ r,‖f r‖ ∂quaternionHaar) := by
+    ‖gram c f q‖≤Real.exp |c| * (∫ r,‖f r‖ ∂quaternionHaar) := by
   unfold gram
   calc
     _ ≤ ∫ r,‖kernel c q r*f r‖ ∂quaternionHaar := norm_integral_le_integral_norm _
-    _ ≤ ∫ r,Real.exp |c|*‖f r‖ ∂quaternionHaar := by
+    _ ≤ ∫ r,Real.exp |c| * ‖f r‖ ∂quaternionHaar := by
       apply integral_mono_of_nonneg
       · exact ae_of_all _ (fun _=>norm_nonneg _)
       · exact (hf.norm.const_mul _).integrable_of_hasCompactSupport
