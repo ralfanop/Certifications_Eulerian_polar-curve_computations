@@ -72,7 +72,7 @@ theorem compact_band_gap (γ : ℝ → ℂ) (β : ℝ) (hβ : 0≤β)
   obtain ⟨p,hp,hmin⟩ := hk.exists_isMinOn hn hc.continuousOn
   refine ⟨g p, norm_pos_iff.mpr (sub_ne_zero.mpr (ha p.1 hp.1 p.2 hp.2)), ?_⟩
   intro v hv x hx
-  exact hmin ⟨hv,hx⟩
+  exact hmin (show (v,x) ∈ K from ⟨hv,hx⟩)
 
 /-- Extend the winding on the original real interval to a single enlarged
 interval, using the nearest point in the original interval. -/
