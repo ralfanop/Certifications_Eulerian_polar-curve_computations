@@ -60,7 +60,7 @@ theorem cost_rationalised (Δ w : ℝ) (hΔ : 0 < Δ) (hw : |w| < 2*Δ) :
   have hp := Real.sqrt_nonneg (radicand Δ w)
   have hr := Real.sq_sqrt (radicand_positive Δ w hΔ hw).le
   unfold radicand at hr
-  unfold cost
+  unfold cost radicand
   apply (eq_div_iff (show 4*(Δ+Real.sqrt (radicand Δ w)) ≠ 0 by linarith)).2
   nlinarith
 
@@ -106,7 +106,7 @@ theorem inertia_quadratic_term (Δ w : ℝ) (hΔ : 0 < Δ) :
 theorem cost_polynomial_matching (u : ℝ) :
     let p := u/2+u^2/8+u^3/16+5*u^4/128+7*u^5/256
     (1-p)^2-(1-u) =
-      u^6*(21/512+3*u/256+53*u^2/16384+35*u^3/16384+49*u^4/65536) := by
+      u^6*(21/512+3*u/256+81*u^2/16384+35*u^3/16384+49*u^4/65536) := by
   dsimp
   ring
 
@@ -123,7 +123,9 @@ theorem spinor_generator_square (Δ w : ℝ) (a b : ℂ) :
     H₂ Δ w (H₁ Δ w a b) (H₂ Δ w a b) = (radicand Δ w : ℂ)*b := by
   unfold H₁ H₂ radicand
   push_cast
-  constructor <;> ring_nf <;> rw [Complex.I_sq] <;> ring
+  constructor
+  · linear_combination ((w:ℂ)^2*a/4)*Complex.I_sq
+  · linear_combination ((w:ℂ)^2*b/4)*Complex.I_sq
 
 theorem spinor_positive_projection (Δ w : ℝ) (a : ℂ) :
     H₁ Δ w a (-a)+H₂ Δ w a (-a)=Complex.I*w*a := by
@@ -168,7 +170,7 @@ theorem response_local_coefficient (Δ : ℝ) (hΔ : 0 < Δ) :
 theorem response_decay_bound (Δ ξ : ℝ) (hΔ : 0 < Δ) (hξ : ξ ≠ 0) :
     multiplier Δ ξ ≤ 4*Δ/ξ^2 := by
   unfold multiplier
-  have hp : 0 < ξ^2 := sq_pos_of_ne_zero hξ
+  have hp : 0 < ξ^2 := by positivity
   have hd : 0 < 4*Δ^2+ξ^2 := by positivity
   apply (div_le_div_iff₀ hd hp).2
   nlinarith [mul_nonneg hΔ.le (sq_nonneg Δ)]
