@@ -126,17 +126,11 @@ theorem modal_zero_iff (L C M ω : ℝ) (hC : C≠0) (hω : ω≠0) (k : Mode) :
   unfold modalZ Manuscript14.SevenLoop.reactanceMode
   rw [mul_eq_zero]
   simp only [Complex.I_ne_zero,false_or,Complex.ofReal_eq_zero]
-  constructor <;> intro h
-  · have he := congrArg (fun x : ℝ=>x*(ω*C)) h
-    field_simp [hC,hω] at he
-    nlinarith [he]
-  · have he : ω*L-1/(ω*C)+ω*M*eig k=0 := by
-      apply (mul_left_cancel₀ (mul_ne_zero hω hC))
-      have hh : (ω*C)*(ω*L-1/(ω*C)+ω*M*eig k)=
-          (ω^2*L*C-1)+ω^2*M*C*eig k := by
-        field_simp [hω,hC] <;> ring
-      rw [hh,h,mul_zero]
-    exact he
+  have he : (ω*C)*(ω*L-1/(ω*C)+ω*M*eig k)=
+      (ω^2*L*C-1)+ω^2*M*C*eig k := by
+    field_simp [hω,hC] <;> ring
+  rw [← he,mul_eq_zero]
+  simp [hω,hC]
 
 def response (L C M ω : ℝ) (b : Current) : Current :=
   expand (fun k=>coeff b k/modalZ L C M ω k)
@@ -253,7 +247,7 @@ theorem transfer_right_inverse (L C M ω : ℝ) (hn : ∀ k,modalZ L C M ω k≠
     Z L C M ω*transfer L C M ω=1 := by
   ext i j
   have he := congrFun (response_solves L C M ω hn (Pi.single j 1)) i
-  rw [← transfer_apply,Matrix.mulVec_mulVec] at he
+  rw [← transfer_apply,← Matrix.mulVec_mulVec] at he
   simpa [Matrix.mulVec, dotProduct,Pi.single_apply,Matrix.one_apply] using he
 
 theorem impedance_symmetric (L C M ω : ℝ) : (Z L C M ω)ᵀ=Z L C M ω := by
