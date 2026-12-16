@@ -41,7 +41,7 @@ theorem morse_negative (x : ℝ) : morse x<0 := by
   unfold morse
   exact neg_neg_of_pos (inv_pos.mpr (Real.sqrt_pos.2 (by linarith [radicand_lower x])))
 
-theorem morse_order (x y : ℝ) : morse x≤morse y ↔ quartic x≤quartic y := by
+theorem morse_order (x y : ℝ) : morse x ≤ morse y ↔ quartic x≤quartic y := by
   have hx : 0<Real.sqrt (radicand x) := Real.sqrt_pos.2 (by linarith [radicand_lower x])
   have hy : 0<Real.sqrt (radicand y) := Real.sqrt_pos.2 (by linarith [radicand_lower y])
   unfold morse
@@ -59,7 +59,7 @@ theorem morse_order (x y : ℝ) : morse x≤morse y ↔ quartic x≤quartic y :=
     linarith
 
 theorem morse_minimum_locus (x : ℝ) :
-    (∀ y : ℝ,morse x≤morse y) ↔ x=1/2 ∨ x= -1/2 := by
+    (∀ y : ℝ,morse x ≤ morse y) ↔ x=1/2 ∨ x= -1/2 := by
   constructor
   · intro h
     have hh := (morse_order x (1/2)).mp (h (1/2))
@@ -76,11 +76,11 @@ def qprime (x : ℝ) := 4*x^3-x
 theorem quartic_derivative (x : ℝ) : HasDerivAt quartic (qprime x) x := by
   unfold quartic qprime
   convert (((hasDerivAt_id x).pow 4).sub ((hasDerivAt_id x).pow 2 |>.div_const 2)).add
-    (hasDerivAt_const x (1/32:ℝ)) using 1 <;> simp <;> ring
+    (hasDerivAt_const x (1/32:ℝ)) using 1 <;> try (funext y) <;> simp [Pi.sub_apply,Pi.add_apply,Pi.pow_apply] <;> ring
 
 theorem qprime_derivative (x : ℝ) : HasDerivAt qprime (12*x^2-1) x := by
   unfold qprime
-  convert (((hasDerivAt_id x).pow 3).const_mul 4).sub (hasDerivAt_id x) using 1 <;> simp <;> ring
+  convert (((hasDerivAt_id x).pow 3).const_mul 4).sub (hasDerivAt_id x) using 1 <;> try (funext y) <;> simp [Pi.sub_apply,Pi.add_apply,Pi.pow_apply] <;> ring
 
 theorem radicand_derivative (x : ℝ) : HasDerivAt radicand (2*qprime x) x := by
   unfold radicand
@@ -119,13 +119,14 @@ theorem morse_second_critical (x : ℝ) (hx : qprime x=0) :
   have hn := (Real.sqrt_pos.2 hp).ne'
   have hd := (qprime_derivative x).div ((radicand_derivative x).sqrt hp.ne' |>.pow 3)
     (pow_ne_zero _ hn)
-  rw [hd.deriv,hx]
+  have hd' : HasDerivAt (fun y=>qprime y/(Real.sqrt (radicand y))^3) _ x := hd
+  rw [hd'.deriv,hx]
   field_simp [hn] <;> ring
 
 theorem morse_minima_nondegenerate :
     0<deriv (deriv morse) (1/2) ∧ 0<deriv (deriv morse) (-1/2) := by
   constructor <;> rw [morse_second_critical _ (by norm_num [qprime])] <;>
-    norm_num <;> positivity
+    norm_num <;> exact div_pos (by norm_num) (pow_pos (Real.sqrt_pos.2 (by linarith [radicand_lower _])) _)
 
 theorem morse_zero_nondegenerate : deriv (deriv morse) 0<0 := by
   rw [morse_second_critical _ (by norm_num [qprime])]
@@ -192,7 +193,8 @@ theorem reciprocal_morse_second : deriv (deriv reciprocalMorse) 0= -Real.sqrt 2 
   have h2 := ((reciprocal_factor_smooth (1+1)).deriv'.differentiable one_ne_zero 0).hasDerivAt
   have h := (((hasDerivAt_id (0:ℝ)).const_mul (-2)).mul h1).sub
     (((hasDerivAt_id (0:ℝ)).pow 2).mul h2)
-  rw [h.deriv]
+  have h' : HasDerivAt (fun t : ℝ => -2*t*reciprocalFactor t-t^2*deriv reciprocalFactor t) _ 0 := h
+  rw [h'.deriv]
   simp only [id_eq,mul_zero,zero_mul,zero_pow,OfNat.ofNat_ne_zero,not_false_eq_true,
     sub_zero,add_zero,zero_add,pow_one]
   unfold reciprocalFactor reciprocalRadicand
