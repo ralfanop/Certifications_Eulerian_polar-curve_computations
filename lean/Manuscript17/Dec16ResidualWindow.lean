@@ -132,7 +132,8 @@ theorem uniform_coercivity (actual frozen ε : ℝ) (h : |actual-frozen| ≤ ε)
   linarith [normalized_lower_window actual frozen ε h hf]
 theorem window_ratio_difference (L U l u : ℝ) (hL : L ≠ 0) (hl : l ≠ 0) :
     u/l-U/L=((u-U)*L+U*(L-l))/(l*L) := by
-  field_simp [hL,hl]; <;> ring
+  field_simp [hL,hl]
+  <;> ring
 theorem window_ratio_error (L U l u ε M c : ℝ)
     (hc : 0 < c) (hL : c ≤ L) (hl : c ≤ l) (hM : |U| ≤ M)
     (hu : |u-U| ≤ ε) (he : |l-L| ≤ ε) :
@@ -141,7 +142,9 @@ theorem window_ratio_error (L U l u ε M c : ℝ)
   have hlp : 0 < l := hc.trans_le hl
   have hε := (abs_nonneg _).trans hu
   have hMp := (abs_nonneg U).trans hM
-  have hsplit : u/l-U/L=(u-U)/l+U*(L-l)/(l*L) := by field_simp [hLp.ne',hlp.ne']; <;> ring
+  have hsplit : u/l-U/L=(u-U)/l+U*(L-l)/(l*L) := by
+    field_simp [hLp.ne',hlp.ne']
+    <;> ring
   rw [hsplit]
   calc
     _ ≤ |(u-U)/l|+|U*(L-l)/(l*L)| := abs_add_le _ _
