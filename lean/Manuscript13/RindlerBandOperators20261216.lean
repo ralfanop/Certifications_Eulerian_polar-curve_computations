@@ -99,18 +99,18 @@ theorem rindler_lower_multiplier (n : ℤ) (x : ℝ) (hx : x ∈ band) :
   have hpos := multiplier_pos n x
   have hmul := multiplier_inverse n x
   have he : multiplier (-n) x = (multiplier n x)⁻¹ := by
-    apply (eq_inv_iff_mul_eq₀ hpos.ne').2
-    simpa [mul_comm] using hmul
+    apply (eq_div_iff hpos.ne').2
+    simpa [one_div, mul_comm] using hmul
   rw [he] at h
   rw [Real.exp_neg]
-  exact inv_le_of_inv_le₀ hpos (Real.exp_pos _) h
+  exact inv_le_of_inv_le₀ hpos h
 
 theorem rindler_pointwise_ratio (n m : ℤ) (x : ℝ) :
     multiplier n x / multiplier m x = multiplier (n-m) x := by
   rw [show n-m=n+(-m) by abel,multiplier_add]
   have h := multiplier_inverse m x
   field_simp [(multiplier_pos m x).ne']
-  nlinarith [h]
+  rw [mul_assoc, h, mul_one]
 
 theorem rindler_reflection (n : ℤ) (x : ℝ) :
     multiplier n (-x) = multiplier (-n) x := by
