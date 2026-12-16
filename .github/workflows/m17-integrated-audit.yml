@@ -81,6 +81,20 @@ jobs:
           git show '9859cbf5f8b8636eb2183a01d148da54d35560b0:lean/Manuscript17/ExplicitJordanSimilarity20261129.lean' | cmp - 'Manuscript17/ExplicitJordanSimilarity20261129.lean'
           git merge-base --is-ancestor 2d394ccdd87032fd5cdcb0196d809802f89fe1d9 HEAD
           git show '2d394ccdd87032fd5cdcb0196d809802f89fe1d9:lean/Manuscript17/CassiniIntrinsicPath20261129.lean' | cmp - 'Manuscript17/CassiniIntrinsicPath20261129.lean'
+          git merge-base --is-ancestor 84007cc91b15fe45e655e219d814eea7af847649 HEAD
+          git show '84007cc91b15fe45e655e219d814eea7af847649:lean/Manuscript17/CassiniIntrinsicMetric20261203.lean' | cmp - 'Manuscript17/CassiniIntrinsicMetric20261203.lean'
+          git merge-base --is-ancestor 0674ae4cad599d75bf5713731fdc450a6059e33f HEAD
+          git show '0674ae4cad599d75bf5713731fdc450a6059e33f:lean/Manuscript17/CassiniBorelVolume20261129.lean' | cmp - 'Manuscript17/CassiniBorelVolume20261129.lean'
+          git merge-base --is-ancestor a730d2ee80fe6e81f56984763015be77ef918e0a HEAD
+          git show 'a730d2ee80fe6e81f56984763015be77ef918e0a:lean/Manuscript17/CassiniIntrinsicSeparation20261204.lean' | cmp - 'Manuscript17/CassiniIntrinsicSeparation20261204.lean'
+          git merge-base --is-ancestor 1ba540e25c1ccf025d4bf9b22d0d47c02313f3fe HEAD
+          git show '1ba540e25c1ccf025d4bf9b22d0d47c02313f3fe:lean/Manuscript17/Dec16HopfCalibration.lean' | cmp - 'Manuscript17/Dec16HopfCalibration.lean'
+          git merge-base --is-ancestor 16f5bd6e419b31b0655531ab2180d754860f2ab5 HEAD
+          git show '16f5bd6e419b31b0655531ab2180d754860f2ab5:lean/Manuscript17/Dec16PennerShear.lean' | cmp - 'Manuscript17/Dec16PennerShear.lean'
+          git merge-base --is-ancestor c421e302b856b4ed87d154d51259b0a6a0ee6a0f HEAD
+          git show 'c421e302b856b4ed87d154d51259b0a6a0ee6a0f:lean/Manuscript17/Dec16FrickeCover.lean' | cmp - 'Manuscript17/Dec16FrickeCover.lean'
+          git merge-base --is-ancestor 8e698dccf24371757c3359469d80834394051647 HEAD
+          git show '8e698dccf24371757c3359469d80834394051647:lean/Manuscript17/Dec16CircleFourier.lean' | cmp - 'Manuscript17/Dec16CircleFourier.lean'
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
           grep -F '0272bbe1c093d038d7257ab15306abd58245f9ff' lakefile.toml
           curl --proto '=https' --tlsv1.2 -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan.sh
@@ -120,10 +134,17 @@ jobs:
           lake env lean -o '.lake/build/lib/lean/Manuscript17/GlobalJordanBasis20261129.olean' 'Manuscript17/GlobalJordanBasis20261129.lean' 2>&1 | tee '/tmp/m17-audit-GlobalJordanBasis20261129.log'
           lake env lean -o '.lake/build/lib/lean/Manuscript17/ExplicitJordanSimilarity20261129.olean' 'Manuscript17/ExplicitJordanSimilarity20261129.lean' 2>&1 | tee '/tmp/m17-audit-ExplicitJordanSimilarity20261129.log'
           lake env lean -o '.lake/build/lib/lean/Manuscript17/CassiniIntrinsicPath20261129.olean' 'Manuscript17/CassiniIntrinsicPath20261129.lean' 2>&1 | tee '/tmp/m17-audit-CassiniIntrinsicPath20261129.log'
+          lake env lean -o '.lake/build/lib/lean/Manuscript17/CassiniIntrinsicMetric20261203.olean' 'Manuscript17/CassiniIntrinsicMetric20261203.lean' 2>&1 | tee '/tmp/m17-audit-CassiniIntrinsicMetric20261203.log'
+          lake env lean -o '.lake/build/lib/lean/Manuscript17/CassiniBorelVolume20261129.olean' 'Manuscript17/CassiniBorelVolume20261129.lean' 2>&1 | tee '/tmp/m17-audit-CassiniBorelVolume20261129.log'
+          lake env lean -o '.lake/build/lib/lean/Manuscript17/CassiniIntrinsicSeparation20261204.olean' 'Manuscript17/CassiniIntrinsicSeparation20261204.lean' 2>&1 | tee '/tmp/m17-audit-CassiniIntrinsicSeparation20261204.log'
+          lake env lean -o '.lake/build/lib/lean/Manuscript17/Dec16HopfCalibration.olean' 'Manuscript17/Dec16HopfCalibration.lean' 2>&1 | tee '/tmp/m17-audit-Dec16HopfCalibration.log'
+          lake env lean -o '.lake/build/lib/lean/Manuscript17/Dec16PennerShear.olean' 'Manuscript17/Dec16PennerShear.lean' 2>&1 | tee '/tmp/m17-audit-Dec16PennerShear.log'
+          lake env lean -o '.lake/build/lib/lean/Manuscript17/Dec16FrickeCover.olean' 'Manuscript17/Dec16FrickeCover.lean' 2>&1 | tee '/tmp/m17-audit-Dec16FrickeCover.log'
+          lake env lean -o '.lake/build/lib/lean/Manuscript17/Dec16CircleFourier.olean' 'Manuscript17/Dec16CircleFourier.lean' 2>&1 | tee '/tmp/m17-audit-Dec16CircleFourier.log'
           python - <<'PY'
           import re
           from pathlib import Path
-          modules = [["CassiniAreaIntegral20261124",13],["CassiniChartGeometry20261127",13],["StrongCycleGeneral20261127",9],["StrongCycleKrylov20261127",7],["CassiniChartMeasure20261127",9],["CassiniFeffermanTangent20261124",8],["StrongCycleMinpoly20261127",5],["StrongCycleOriginal20261127",5],["CassiniPolynomialLift20261127",8],["StrongCycleChebyshev20261128",7],["ChebyshevCriticalSpectrum20261128",7],["CassiniGlobalImage20261128",9],["CrossConnections20261125",8],["StrongCycleJordan20261128",12],["CassiniGlobalGraph20261128",16],["CassiniMeridianLength20261128",17],["CassiniGlobalVolumeArea20261128",7],["OriginalJordanChains20261128",6],["CassiniIntrinsicCurvature20261128",8],["CassiniCompactLobe20261128",11],["GlobalJordanBasis20261129",5],["ExplicitJordanSimilarity20261129",1],["CassiniIntrinsicPath20261129",9]]
+          modules = [["CassiniAreaIntegral20261124",13],["CassiniChartGeometry20261127",13],["StrongCycleGeneral20261127",9],["StrongCycleKrylov20261127",7],["CassiniChartMeasure20261127",9],["CassiniFeffermanTangent20261124",8],["StrongCycleMinpoly20261127",5],["StrongCycleOriginal20261127",5],["CassiniPolynomialLift20261127",8],["StrongCycleChebyshev20261128",7],["ChebyshevCriticalSpectrum20261128",7],["CassiniGlobalImage20261128",9],["CrossConnections20261125",8],["StrongCycleJordan20261128",12],["CassiniGlobalGraph20261128",16],["CassiniMeridianLength20261128",17],["CassiniGlobalVolumeArea20261128",7],["OriginalJordanChains20261128",6],["CassiniIntrinsicCurvature20261128",8],["CassiniCompactLobe20261128",11],["GlobalJordanBasis20261129",5],["ExplicitJordanSimilarity20261129",1],["CassiniIntrinsicPath20261129",9],["CassiniIntrinsicMetric20261203",11],["CassiniBorelVolume20261129",5],["CassiniIntrinsicSeparation20261204",9],["Dec16HopfCalibration",25],["Dec16PennerShear",25],["Dec16FrickeCover",25],["Dec16CircleFourier",25]]
           total = 0
           for m,n in modules:
               s = Path('/tmp/m17-audit-'+m+'.log').read_text()
@@ -132,8 +153,8 @@ jobs:
               assert len(a)+s.count('does not depend on any axioms') == n
               assert all(set(x.strip() for x in b.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'} for b in a)
               total += n
-          assert total == 200
-          print('SUCCESS M17 integrated 200 reports; standard axioms only')
+          assert total == 325
+          print('SUCCESS M17 integrated 325 reports; standard axioms only')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
