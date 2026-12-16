@@ -1,0 +1,40 @@
+name: M17 Dec16 closed forms million-place Arb
+on:
+  pull_request:
+    paths:
+      - 'numerics/arb/m17_dec16_constants_million.py'
+      - '.github/workflows/m17-dec16-constants-million.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact head and pinned backend
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD | tee exact-head.log
+          python -m pip install 'python-flint==0.9.0'
+      - name: Strict exact rounding cells
+        run: |
+          set -euo pipefail
+          python -I numerics/arb/m17_dec16_constants_million.py | tee arb.log
+          grep -Fx 'SUCCESS M17 DEC16 CLOSED FORMS 20' arb.log
+          sha256sum certificates/*.txt certificates/manifest.json > certificates/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m17-dec16-million-place-certificates
+          path: |
+            certificates/
+            exact-head.log
+            arb.log
+          if-no-files-found: error
