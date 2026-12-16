@@ -32,8 +32,8 @@ theorem density_integrable (f : Field) (hf : Continuous f) (hc : HasCompactSuppo
 theorem moment_integrable (q0 : Plane) (f : Field) (hf : Continuous f) (hc : HasCompactSupport f) :
     Integrable (fun x=>radiusSq q0 x*density f x) volume := by
   have hcont : Continuous (fun x : Plane => radiusSq q0 x*density f x) := by
-    unfold radiusSq density
-    fun_prop
+    have hr : Continuous (radiusSq q0) := by unfold radiusSq; fun_prop
+    exact hr.mul (hf.norm.pow 2)
   have hs : HasCompactSupport (density f) :=
     hc.comp_left (g:=fun z : ℂ => ‖z‖^2) (by simp)
   exact hcont.integrable_of_hasCompactSupport hs.mul_left
@@ -62,6 +62,7 @@ theorem confinement_integral (a1 a2 : Plane → ℝ) (q0 : Plane) (b k : ℝ)
     have hh := mul_le_mul_of_nonneg_right (hb x) (show 0 ≤ density f x by unfold density; positivity)
     nlinarith only [hh]
   have he := integral_mono (h1.add h2) h3 hm
+  change (∫ x : Plane, b*density f x+k*(radiusSq q0 x*density f x)) ≤ _ at he
   rw [integral_add h1 h2,integral_const_mul,integral_const_mul] at he
   exact he
 
@@ -100,7 +101,7 @@ theorem exterior_tail (q0 : Plane) (R : ℝ) (hR : 0 < R)
   have hd := density_integrable f hf hc
   have hm := moment_integrable q0 f hf hc
   apply (le_div_iff₀ (sq_pos_of_ne_zero hR.ne')).2
-  have hi := (hd.const_mul (R^2)).integrableOn
+  have hi := (hd.const_mul (R^2)).integrableOn (s:=exterior q0 R)
   have hj := hm.integrableOn (s:=exterior q0 R)
   have hle : ∀ᵐ x ∂volume.restrict (exterior q0 R),
       R^2*density f x ≤ radiusSq q0 x*density f x := by
