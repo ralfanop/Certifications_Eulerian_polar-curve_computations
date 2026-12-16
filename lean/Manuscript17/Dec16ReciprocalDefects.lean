@@ -44,7 +44,10 @@ def Qh (z w : ℂ) := 27/4*z^2*(w-z)
 theorem Q_derivative (z : ℂ) : HasDerivAt Q (DQ z) z := by
   unfold Q DQ
   convert (((hasDerivAt_id z).pow 2).const_mul (27/4:ℂ)).mul
-    ((hasDerivAt_const z (1:ℂ)).sub (hasDerivAt_id z)) using 1 <;> ring
+    ((hasDerivAt_const z (1:ℂ)).sub (hasDerivAt_id z)) using 1
+  · funext q
+    simp [Pi.mul_apply,Pi.sub_apply,Pi.pow_apply,id_eq] <;> ring
+  · simp [Pi.mul_apply,Pi.sub_apply,Pi.pow_apply,id_eq] <;> ring
 
 theorem Q_zero_locus (z : ℂ) : Q z=0 ↔ z=0 ∨ z=1 := by
   unfold Q
@@ -53,7 +56,7 @@ theorem Q_zero_locus (z : ℂ) : Q z=0 ↔ z=0 ∨ z=1 := by
     rcases mul_eq_zero.mp h with h | h
     · rcases mul_eq_zero.mp h with h | h
       · norm_num at h
-      · left; exact pow_eq_zero h
+      · left; exact (mul_eq_zero.mp (by simpa [pow_two] using h : z*z=0)).elim id id
     · right; linear_combination -h
   · rintro (rfl | rfl) <;> norm_num
 
@@ -146,10 +149,10 @@ theorem Q_infinity_chart (w : ℂ) (hw : w ≠ 0) :
 
 theorem Q_infinity_unit : Qh 1 0= -(27/4) ∧ Qh 1 0 ≠ 0 := by norm_num [Qh]
 
-theorem example_component_genera (g₊ g₋ : ℚ)
-    (hp : g₊=(3-1)^2-2*(delta 2 3+delta 1 3)-delta 2 2)
-    (hm : g₋=(3-1)^2-2*(delta 2 3+delta 1 3)) :
-    g₊=1 ∧ g₋=2 := by
+theorem example_component_genera (gPlus gMinus : ℚ)
+    (hp : gPlus=(3-1)^2-2*(delta 2 3+delta 1 3)-delta 2 2)
+    (hm : gMinus=(3-1)^2-2*(delta 2 3+delta 1 3)) :
+    gPlus=1 ∧ gMinus=2 := by
   rw [delta_example_boundary_sum,delta_ordinary_node] at hp
   rw [delta_example_boundary_sum] at hm
   norm_num at hp hm
