@@ -17,9 +17,8 @@ open UniformLanczos.M12RevisedTransfer
 namespace UniformLanczos.M12Closure
 theorem metric_from_revised (n : ℕ) (f : ℕ → ℂ → ℂ) (γ : ℝ → ℝ → ℂ)
     (h : UniformLanczos.M12RevisedTransfer.Inputs f γ n) :
-    let N := n+1
-    let b := actualProfile f γ
-
+    let N := n+1;
+    let b := actualProfile f γ;
       (∀ a > 0, ∀ t : ℝ, ∀ q < N,
         Summable (walkTerm b a t q) ∧
         contourCoefficient b γ a t q = ((∑' l, walkTerm b a t q l):ℝ)) ∧
@@ -33,7 +32,7 @@ theorem metric_from_revised (n : ℕ) (f : ℕ → ℂ → ℂ) (γ : ℝ → �
             (besselLeading (b 0 ((j:ℝ)/(M:ℝ))) t:ℂ) -
             ∑ q ∈ range N, (if q=0 then 0 else
               contourCoefficient b γ ((j:ℝ)/(M:ℝ)) t q/(M:ℂ)^q)‖ ≤ C/(M:ℝ)^N) := by
-  obtain ⟨hp,hr,_⟩ := recurrence n f γ h
+  obtain ⟨hp,hr,_⟩ := UniformLanczos.M12RevisedTransfer.recurrence n f γ h
   exact kreinMetric521 (n+1) (Nat.succ_pos n) (actualProfile f γ) f γ hp hr
 #print axioms metric_from_revised
 end UniformLanczos.M12Closure
