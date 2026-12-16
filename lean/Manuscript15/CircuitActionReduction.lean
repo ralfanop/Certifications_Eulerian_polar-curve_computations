@@ -16,7 +16,7 @@ def dimFactor (D : ℝ) : ℝ := 2*(D-1)/(D-2)
 def radialScale (D a : ℝ) (k : ℕ) : ℝ := (D-2)*a^k
 def circuitXi (w m C : ℝ) : ℝ := 2*(w+2*(2*m+1))^2-4*w^2+C^2
 def renAction (B Q Ω : ℝ) : ℝ := Real.pi*Ω*Q^2/B
-def fixedFluxAction (Q Ω X : ℝ) : ℝ := Real.pi*Ω*|Q|*Real.sqrt X
+def fixedFluxAction (Q Ω X : ℝ) : ℝ := Real.pi * Ω * |Q| * Real.sqrt X
 def radialBoundary (B u Ω D : ℝ) : ℝ := 4*Ω*(D-1)*B*(1-Real.sqrt (1-u))
 
 theorem dim_factor_excess (D : ℝ) (hD : 2 < D) :
@@ -47,7 +47,7 @@ theorem radial_scale_pos (D a : ℝ) (k : ℕ) (hD : 2 < D) (ha : 0 < a) :
 
 theorem throat_constraint_scaled (D a : ℝ) (k : ℕ) (hD : 2 < D) :
     radialScale D a k ^ 2 * dimFactor D =
-    2*(D-1)*a^(2*k) := by
+    2*(D-1)*(D-2)*a^(2*k) := by
   unfold radialScale dimFactor
   rw [show 2*k=k*2 by omega, pow_mul]
   field_simp [show D-2 ≠ 0 by linarith] <;> ring
@@ -116,7 +116,11 @@ theorem fixed_flux_eliminate_scale (B Q Ω X : ℝ) (hB : 0 < B) (hX : 0 ≤ X)
     rcases mul_eq_zero.mp hz with hz | hz <;> linarith
   unfold renAction fixedFluxAction
   rw [hQ,hroot]
-  field_simp [ne_of_gt hB] <;> ring
+  calc
+    Real.pi * Ω * (B^2*X) / B = Real.pi * Ω * B * X := by
+      field_simp [ne_of_gt hB] <;> ring
+    _ = Real.pi * Ω * B * (Real.sqrt X)^2 := by rw [Real.sq_sqrt hX]
+    _ = _ := by ring
 
 theorem fixed_throat_action_increase (B Ω X Y : ℝ) (hB : 0 < B) (hΩ : 0 < Ω)
     (hXY : X < Y) :
