@@ -1,0 +1,46 @@
+name: M12-521-EXACT-CLOSURE
+on:
+  push:
+    branches: [m12-dec16-perturbed-winding-final]
+    paths:
+      - 'lean/EulerianGrothendieck/UniformLanczos/M12PerturbedWinding.lean'
+      - 'lean/EulerianGrothendieck/UniformLanczos/M12ContourTaylorTransfer.lean'
+      - 'lean/EulerianGrothendieck/UniformLanczos/KreinMetric521Final.lean'
+      - '.github/workflows/m12-521-exact-closure.yml'
+permissions:
+  contents: read
+jobs:
+  exact-closure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Audit only new closure and original metric gate
+        run: |
+          cd scripts/m12_seven_ci
+          python3 - <<'PY'
+          import audit, os
+          assert audit.output(["git","rev-parse","HEAD"]) == os.environ["M12_HEAD"]
+          audit.shell("stage",audit.EG)
+          audit.pinned()
+          audit.check_modules(["M12PerturbedWinding","M12ContourTaylorTransfer","KreinMetric521Final"],"metric-new")
+          audit.final_gate("metric")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-521-exact-closure-evidence
+          path: m12-seven-logs/
+          if-no-files-found: warn
