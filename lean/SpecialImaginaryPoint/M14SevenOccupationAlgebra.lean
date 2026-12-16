@@ -93,10 +93,9 @@ theorem destroy_create_ket (k : Mode) (n : Occupation) :
   rw [create_ket,map_smul,destroy_ket,number_ket,smul_smul,lower_raise]
   have he : (raise k n k:ℝ)=(n k:ℝ)+1 := by
     simp [raise]
-  rw [he,← Complex.ofReal_mul,← pow_two,Real.sq_sqrt (by positivity),
-    ← add_smul]
+  rw [he,← Complex.ofReal_mul,← pow_two,Real.sq_sqrt (by positivity)]
   push_cast
-  simp
+  rw [add_smul,one_smul]
 
 theorem create_destroy (k : Mode) : (create k).comp (destroy k)=number k := by
   apply Finsupp.lhom_ext
@@ -160,16 +159,15 @@ theorem hamiltonian_ket (hbar : ℝ) (w : Mode → ℝ) (n : Occupation) :
   unfold Hamiltonian energy
   push_cast
   simp only [LinearMap.sum_apply,LinearMap.smul_apply,LinearMap.add_apply,
-    LinearMap.id_apply,number_ket,← add_smul,smul_smul,Finset.sum_smul]
+    LinearMap.id_apply,number_ket,← add_smul,smul_smul,Finset.sum_smul,Finset.sum_apply]
 
 theorem energy_raise (hbar : ℝ) (w : Mode → ℝ) (n : Occupation) (k : Mode) :
     energy hbar w (raise k n)=energy hbar w n+hbar*w k := by
   unfold energy
-  have he : (∑ j : Mode,hbar*w j*((raise k n j:ℝ)+1/2) -
-    hbar*w j*((n j:ℝ)+1/2))=hbar*w k := by
+  have he : (∑ j : Mode, (hbar*w j*((raise k n j:ℝ)+1/2) -
+    hbar*w j*((n j:ℝ)+1/2)))=hbar*w k := by
     rw [Finset.sum_eq_single k]
-    · simp [raise]
-      ring
+    · simp [raise] <;> ring
     · intro j _ hj
       simp [raise,Function.update_of_ne hj]
     · simp
@@ -200,7 +198,7 @@ theorem oneSector_coefficient (c : Mode → ℂ) (k : Mode) :
   rw [Finset.sum_eq_single k]
   · simp
   · intro j _ hj
-    simp [show excitation j ≠ excitation k from fun h=>hj (excitation_injective h)]
+    simp [show excitation j ≠ excitation k from fun h=>hj (excitation_injective h), show excitation k ≠ excitation j from fun h=>hj (excitation_injective h.symm)]
   · simp
 
 theorem oneSector_injective : Function.Injective oneSector := by
