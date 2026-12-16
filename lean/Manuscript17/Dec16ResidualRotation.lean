@@ -68,15 +68,21 @@ theorem rotated_weight_square (p e : ℝ) (hp : 0 < p) (hp' : p ≤ 1) :
   rw [sub_div]
 theorem amplitude_derivative (p e : ℝ) : HasDerivAt (fun q => R q e) (dR e) p := by
   unfold R dR
-  convert (hasDerivAt_id p).add ((hasDerivAt_const p (1:ℝ)).sub (hasDerivAt_id p) |>.const_mul (e^2)) using 1 <;> ring
+  convert (hasDerivAt_id p).add ((hasDerivAt_const p (1:ℝ)).sub (hasDerivAt_id p) |>.const_mul (e^2)) using 1
+  · funext q
+    simp [Pi.add_apply,Pi.sub_apply,id_eq] <;> ring
+  · ring
 theorem numerator_derivative (p e : ℝ) : HasDerivAt (fun q => N q e) (1+e^2) p := by
   unfold N
-  convert (hasDerivAt_id p).sub ((hasDerivAt_const p (1:ℝ)).sub (hasDerivAt_id p) |>.const_mul (e^2)) using 1 <;> ring
+  convert (hasDerivAt_id p).sub ((hasDerivAt_const p (1:ℝ)).sub (hasDerivAt_id p) |>.const_mul (e^2)) using 1
+  · funext q
+    simp [Pi.add_apply,Pi.sub_apply,id_eq] <;> ring
+  · ring
 theorem radius_derivative (p e : ℝ) (hp : 0 < p) (hp' : p ≤ 1) :
     HasDerivAt (fun q => radius q e) (dr p e) p := by
   unfold radius dr
   convert (amplitude_derivative p e).sqrt (R_positive p e hp hp').ne' using 1
-  unfold dR; ring
+  unfold dR radius; ring
 theorem gamma_derivative (p e : ℝ) (hp : 0 < p) (hp' : p ≤ 1) :
     HasDerivAt (fun q => gamma q e) (dg p e) p := by
   unfold gamma dg
