@@ -8,10 +8,12 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 set_option maxHeartbeats 16000000
 set_option synthInstance.maxHeartbeats 1000000
+set_option backward.isDefEq.respectTransparency false
 noncomputable section
 open Set Filter MeasureTheory Complex Finset
 open scoped Topology
-open M12BilateralJacobi M12AnalyticResolvent M12JacobiPropagation
+open M12BilateralJacobi M12AnalyticResolvent M12JacobiPropagation M12GeneralContourComposition
+open UniformLanczos.ResolventChainLocalization20261129 UniformLanczos.ActualInfiniteJetHolomorphy20261208
 open UniformLanczos.ActualFormalJacobiJets20261204
 open UniformLanczos.ActualFourierCauchy20261205
 open UniformLanczos.Theorem516Contract20261205
@@ -67,7 +69,7 @@ def pathIntegral (k : C(PathDomain,ℂ)) : PathOp →L[ℂ] Op := by
           c • (∫ v in (0:ℝ)..1, integrand k F v)
         simp only [integrand,ContinuousMap.smul_apply,smul_comm (k (clamp _)) c]
         exact intervalIntegral.integral_smul c _ }
-  refine L.mkContinuous ‖k‖ ?_
+  refine LinearMap.mkContinuous (𝕜 := ℂ) (𝕜₂ := ℂ) (E := PathOp) (F := Op) L ‖k‖ ?_
   intro F
   change ‖∫ v in (0:ℝ)..1, integrand k F v‖ ≤ ‖k‖*‖F‖
   have hb := intervalIntegral.norm_integral_le_of_norm_le_const
@@ -130,7 +132,7 @@ theorem analytic_cutoff_path (b : Profiles) (a : ℝ) (q R : ℕ)
         G w v = M12CutoffActualTaylor.inverse b a q R (γ v.val) w := by
   let B : PathOp := ⟨fun v => γ v.val • (1:Op),
     (hγ.comp continuous_subtype_val).smul continuous_const⟩
-  let L : Op →L[ℂ] PathOp := ContinuousLinearMap.const PathDomain
+  let L : Op →L[ℂ] PathOp := ContinuousLinearMap.const ℂ PathDomain
   let F : ℂ → PathOp := fun w => B-L (cutoffComplexOperator b a q R w)
   let A := J (frozenBonds (b 0 a) h0 h1)
   have hT : ContinuousOn (fun z : ℂ => resolvent A z) (frozenDomain (b 0 a)) := by
@@ -138,20 +140,23 @@ theorem analytic_cutoff_path (b : Profiles) (a : ℝ) (q R : ℕ)
     exact (actual_resolvent_holomorphic A z
       (frozen_domain_resolvent (b 0 a) h0 h1 z hz')).continuousAt.continuousWithinAt
   let T : PathOp := ⟨fun v => resolvent A (γ v.val), by
-    apply continuous_iff_continuousOn_univ.mpr
+    apply continuousOn_univ.mp
     exact hT.comp (hγ.comp continuous_subtype_val).continuousOn (fun v _ => hz v.val v.property)⟩
   have hu : IsUnit (F 0) := by
     refine ⟨⟨F 0,T,?_,?_⟩,rfl⟩
-    · ext v
+    · apply ContinuousMap.ext
+      intro v
       change (γ v.val • (1:Op)-cutoffComplexOperator b a q R 0)*resolvent A (γ v.val)=1
       rw [cutoff_complex_zero b a q R h0 h1]
       exact (resolvent_inverse_equations A _ (frozen_domain_resolvent _ h0 h1 _ (hz v.val v.property))).1
-    · ext v
+    · apply ContinuousMap.ext
+      intro v
       change resolvent A (γ v.val)*(γ v.val • (1:Op)-cutoffComplexOperator b a q R 0)=1
       rw [cutoff_complex_zero b a q R h0 h1]
       exact (resolvent_inverse_equations A _ (frozen_domain_resolvent _ h0 h1 _ (hz v.val v.property))).2
-  have hF : AnalyticAt ℂ F 0 := analyticAt_const.sub
-    ((L.analyticAt _).comp (cutoff_operator_analytic b a q R 0))
+  have hLF : AnalyticAt ℂ (fun w => L (cutoffComplexOperator b a q R w)) 0 := by
+    exact (L.analyticAt _).comp (cutoff_operator_analytic b a q R 0)
+  have hF : AnalyticAt ℂ F 0 := analyticAt_const.sub hLF
   let G : ℂ → PathOp := fun w => Ring.inverse (F w)
   have hG : AnalyticAt ℂ G 0 := (analyticOnNhd_inverse (𝕜 := ℂ) (F 0) hu).comp hF
   refine ⟨G,hG,?_⟩
@@ -187,9 +192,9 @@ theorem real_cutoff_contour (b : Profiles) (a t : ℝ) (q R : ℕ)
   obtain ⟨ε,hε,he⟩ := enlarged_band_winding γ (b 0 a) h0 hγ hclose ha hw
   have hsmall : ∀ᶠ h : ℝ in 𝓝 0, |h|<1 :=
     continuous_abs.continuousAt (Iio_mem_nhds (by norm_num : |(0:ℝ)|<1))
-  have hp : ∀ᶠ h : ℝ in 𝓝 0, |h|*perturbationBound b a q R<ε :=
+  have hp : ∀ᶠ h : ℝ in 𝓝 0, |h| * perturbationBound b a q R<ε :=
     (continuous_abs.mul continuous_const).continuousAt
-      (Iio_mem_nhds (by simpa using hε : |(0:ℝ)|*perturbationBound b a q R<ε))
+      (Iio_mem_nhds (by simpa using hε : |(0:ℝ)| * perturbationBound b a q R<ε))
   filter_upwards [hsmall,hp] with h hh hhP
   let A := cutoffComplexOperator b a q R (h:ℂ)
   have hs := real_cutoff_spectrum_enlarged b a h ε q R h0 h1 hh.le hhP.le
@@ -237,7 +242,7 @@ theorem cutoff_contour_coefficient (b : Profiles) (a t : ℝ) (q R : ℕ)
   have hH : AnalyticAt ℂ H 0 := (L.analyticAt _).comp hG
   have hE : AnalyticAt ℂ E 0 := by
     have hA : AnalyticAt ℂ (fun w => (((2*t:ℝ):ℂ)) • cutoffComplexOperator b a q R w) 0 :=
-      analyticAt_const.smul (cutoff_operator_analytic b a q R 0)
+      (cutoff_operator_analytic b a q R 0).const_smul (((2*t:ℝ):ℂ))
     exact ((entryMap 0 0).analyticAt _).comp ((NormedSpace.exp_analytic (𝕂 := ℂ) _).comp hA)
   have hrealG : ∀ᶠ h : ℝ in 𝓝 0, ∀ v : PathDomain,
       G (h:ℂ) v = M12CutoffActualTaylor.inverse b a q R (γ v.val) (h:ℂ) :=
@@ -274,10 +279,11 @@ theorem cutoff_contour_coefficient (b : Profiles) (a t : ℝ) (q R : ℕ)
   have hleft : L (normalized G q) = contourNorm*(∫ v in (0:ℝ)..1,
       Complex.exp (((2*t:ℝ):ℂ)*γ v)*cutoffJet b a (γ v) q R q 0 0*deriv γ v) := by
     change entryMap 0 0 (pathIntegral k (normalized G q)) = _
-    rw [pathIntegral_apply,← intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_of_le (by norm_num : (0:ℝ)≤1),
-      ← (entryMap 0 0).integral_comp_comm (integrand_integrable k (normalized G q)).1,
-      ← intervalIntegral.integral_of_le (by norm_num : (0:ℝ)≤1)]
+    have hcomm : entryMap 0 0 (∫ v in (0:ℝ)..1, integrand k (normalized G q) v) =
+        ∫ v in (0:ℝ)..1, entryMap 0 0 (integrand k (normalized G q) v) := by
+      simp only [intervalIntegral.integral_of_le (by norm_num : (0:ℝ)≤1)]
+      exact ((entryMap 0 0).integral_comp_comm (integrand_integrable k (normalized G q)).1).symm
+    rw [pathIntegral_apply,hcomm,← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
     intro v hv
     have hv' : v∈Icc (0:ℝ) 1 := by
