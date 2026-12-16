@@ -1,0 +1,18 @@
+name: M12-FINAL-TRANSFER-400
+on:
+  pull_request:
+    branches: [m12-dec14-complex-cutoff-coefficient-transfer]
+    paths:
+      - '.github/workflows/m12-final-transfer-400.yml'
+      - '.github/workflows/m12-final-transfer-reusable.yml'
+      - 'scripts/m12_seven_ci/final_transfer_100.json'
+      - 'scripts/m12_seven_ci/audit_final_transfer_one.py'
+      - 'lean/EulerianGrothendieck/UniformLanczos/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certify:
+    uses: ./.github/workflows/m12-final-transfer-reusable.yml
+    with:
+      index: 400

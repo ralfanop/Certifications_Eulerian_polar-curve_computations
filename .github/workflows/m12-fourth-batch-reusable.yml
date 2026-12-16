@@ -1,0 +1,37 @@
+name: M12 fourth batch independent audit implementation
+on:
+  workflow_call:
+    inputs:
+      index:
+        type: number
+        required: true
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: Independent exact-head Lean audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      AUDIT_INDEX: ${{ inputs.index }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and audit single transfer declaration
+        run: python3 scripts/m12_seven_ci/audit_fourth_batch_one.py "$AUDIT_INDEX"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-fourth-batch-${{ inputs.index }}-evidence
+          path: m12-seven-logs/
+          if-no-files-found: error
