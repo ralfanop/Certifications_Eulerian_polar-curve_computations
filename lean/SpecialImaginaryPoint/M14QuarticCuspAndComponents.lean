@@ -59,8 +59,11 @@ theorem normalU_fourth (u w : ℝ) (ha : 0 ≤ unitA u w) :
 theorem normalW_cube (u w : ℝ) (hb : 0 ≤ unitB u w) :
     normalW u w ^ 3=w^3*unitB u w := by
   unfold normalW
-  rw [mul_pow,← Real.rpow_natCast,← Real.rpow_mul hb]
-  norm_num
+  rw [mul_pow]
+  have he : ((unitB u w)^(1/3:ℝ))^3 = unitB u w := by
+    rw [← Real.rpow_natCast,← Real.rpow_mul hb]
+    norm_num
+  rw [he]
 
 theorem actual_normal_form (u w : ℝ) (ha : 0 ≤ unitA u w) (hb : 0 ≤ unitB u w) :
     localPoly u (u^2/6-w)=normalU u w ^ 4-normalW u w ^ 3 := by
@@ -138,7 +141,7 @@ theorem rayMap_bijective : Function.Bijective rayMap := by
     cases a with
     | inl x =>
       cases b with
-      | inl y => exact congrArg Sum.inl (Subtype.ext (congrArg Subtype.val h))
+      | inl y => exact congrArg Sum.inl (Subtype.ext (congrArg (fun p : PuncturedLine => p.val) h))
       | inr y =>
         have he : x.val=y.val := congrArg Subtype.val h
         exfalso
@@ -149,7 +152,7 @@ theorem rayMap_bijective : Function.Bijective rayMap := by
         have he : x.val=y.val := congrArg Subtype.val h
         exfalso
         linarith [x.property,y.property]
-      | inr y => exact congrArg Sum.inr (Subtype.ext (congrArg Subtype.val h))
+      | inr y => exact congrArg Sum.inr (Subtype.ext (congrArg (fun p : PuncturedLine => p.val) h))
   · intro x
     rcases lt_or_gt_of_ne x.property with h|h
     · exact ⟨Sum.inl ⟨x.val,h⟩,Subtype.ext rfl⟩
