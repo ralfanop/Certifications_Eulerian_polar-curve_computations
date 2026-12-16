@@ -62,12 +62,16 @@ theorem no_proper_divisor_induction (d : ℕ) (hd : d ∣ 56)
     (hd' : d < 56) :
     ∃ a b : ℕ, a < 56 ∧ b < 56 ∧ Nat.Coprime a 56 ∧
       Nat.Coprime b 56 ∧ a % d = b % d ∧ chi56 a ≠ chi56 b := by
-  have hdpos : 0 < d := Nat.pos_of_dvd_of_pos hd (by decide)
+  have hdpos : 0 < d := by
+    by_contra hn
+    have hz : d = 0 := by omega
+    subst d
+    norm_num at hd
   interval_cases d <;> first
     | exact ⟨1, 11, by decide, by decide, by decide, by decide, by decide, by decide⟩
     | exact ⟨1, 17, by decide, by decide, by decide, by decide, by decide, by decide⟩
     | exact ⟨1, 29, by decide, by decide, by decide, by decide, by decide, by decide⟩
-    | exfalso; exact (by decide : ¬ _ ∣ 56) hd
+    | norm_num at hd
 
 /-- Reduced positive definite forms, with the usual boundary convention. -/
 def Reduced56 (a b c : ℤ) : Prop :=
