@@ -156,7 +156,7 @@ theorem reciprocal_moduli (P : ℝ) (hP : P ≠ 0) :
     (2*Complex.I/(P:ℂ))*(Complex.I*(P:ℂ)/2) = -1 := by
   have hp : (P:ℂ) ≠ 0 := by exact_mod_cast hP
   field_simp [hp]
-  linear_combination 2*(P:ℂ)*Complex.I_sq
+  linear_combination Complex.I_sq
 
 theorem fourier_homothety (area gap root k : ℝ) (ha : 0 ≤ area) (hk : 0 < k) :
     fourCal (k^2*area) (gap/k) root=fourCal area gap root := by
