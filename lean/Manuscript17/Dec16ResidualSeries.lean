@@ -27,7 +27,7 @@ theorem reciprocal_exact_error (a : ℚ) (h : D a ≠ 0) :
   field_simp [h]
   nlinarith only [he]
 theorem profile_square_jet (a : ℚ) :
-    (4*F3 a)^2 = a^2/9+a^3*(-2/15+ (1/25+32/1575)*a-32/2625*a^2+256/275625*a^3) := by
+    (4*F3 a)^2 = a^2/9+a^3*(-2/15+ (19/315)*a-32/2625*a^2+256/275625*a^3) := by
   unfold F3; ring
 theorem cubic_divided_difference (v w : ℚ) :
     v^3-w^3=(v-w)*(v^2+v*w+w^2) := by ring
