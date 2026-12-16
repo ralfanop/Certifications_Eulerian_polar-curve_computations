@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'lean/Manuscript15/DedekindSpinDistance.lean'
+      - 'lean/Manuscript15/CircuitActionReduction.lean'
+      - 'lean/Manuscript15/FermionicCostReduction.lean'
+      - 'lean/Manuscript15/JunctionDefectReduction.lean'
       - 'numerics/arb/m15_dedekind_fixed_million.py'
       - '.github/workflows/m15-dedekind-spin-distance.yml'
   workflow_dispatch:
@@ -28,24 +31,34 @@ jobs:
           lake update
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
           lake exe cache get
-          lake env lean -M16768 Manuscript15/DedekindSpinDistance.lean 2>&1 | tee /tmp/m15-dedekind-lean.log
+          result=0
+          for module in DedekindSpinDistance CircuitActionReduction FermionicCostReduction JunctionDefectReduction; do
+            lake env lean -M16768 "Manuscript15/$module.lean" 2>&1 | tee "/tmp/m15-$module.log" || result=1
+          done
+          cat /tmp/m15-{DedekindSpinDistance,CircuitActionReduction,FermionicCostReduction,JunctionDefectReduction}.log > /tmp/m15-dedekind-lean.log
+          test "$result" = 0
           python3 - <<'PY'
           import re
           from pathlib import Path
-          src=Path('Manuscript15/DedekindSpinDistance.lean').read_text()
-          log=Path('/tmp/m15-dedekind-lean.log').read_text()
-          assert not re.search(r'\b(sorry|sorryAx|admit|native_decide|unsafe)\b|^\s*axiom\s',src,re.M)
-          declared=re.findall(r'^theorem\s+(\w+)',src,re.M)
-          names=re.findall(r'^#print axioms\s+(\S+)\s*$',src,re.M)
-          assert len(names)==29 and len(set(names))==29
-          assert set(names)=={'Manuscript15.DedekindSpinDistance.'+n for n in declared}
-          for name in names:
-              m=re.search(re.escape("'"+name+"'")+r' depends on axioms: \[([^\]]*)\]',log,re.S)
-              if m:
-                  assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},(name,m.group(1))
-              else:
-                  assert "'"+name+"' does not depend on any axioms" in log,name
-          print('M15 LEAN AXIOM AUDIT SUCCESS', len(names))
+          expected={'DedekindSpinDistance':29,'CircuitActionReduction':25,'FermionicCostReduction':24,'JunctionDefectReduction':22}
+          total=0
+          for module,count in expected.items():
+              src=Path('Manuscript15/'+module+'.lean').read_text()
+              log=Path('/tmp/m15-'+module+'.log').read_text()
+              assert not re.search(r'\b(sorry|sorryAx|admit|native_decide|unsafe)\b|^\s*axiom\s',src,re.M)
+              declared=re.findall(r'^theorem\s+(\w+)',src,re.M)
+              names=re.findall(r'^#print axioms\s+(\S+)\s*$',src,re.M)
+              assert len(names)==count and len(set(names))==count
+              assert set(names)=={'Manuscript15.'+module+'.'+n for n in declared}
+              for name in names:
+                  m=re.search(re.escape("'"+name+"'")+r' depends on axioms: \[([^\]]*)\]',log,re.S)
+                  if m:
+                      assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},(name,m.group(1))
+                  else:
+                      assert "'"+name+"' does not depend on any axioms" in log,name
+              total+=count
+          assert total==100
+          print('M15 LEAN AXIOM AUDIT SUCCESS', total)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
