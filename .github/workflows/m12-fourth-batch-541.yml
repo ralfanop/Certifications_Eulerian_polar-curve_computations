@@ -1,0 +1,17 @@
+name: M12-FOURTH-BATCH-541
+on:
+  pull_request:
+    branches: [m12-dec15-final-transfer-100-independent]
+    paths:
+      - '.github/workflows/m12-fourth-batch-541.yml'
+      - '.github/workflows/m12-fourth-batch-reusable.yml'
+      - 'scripts/m12_seven_ci/audit_fourth_batch_one.py'
+      - 'lean/EulerianGrothendieck/UniformLanczos/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certify:
+    uses: ./.github/workflows/m12-fourth-batch-reusable.yml
+    with:
+      index: 541
