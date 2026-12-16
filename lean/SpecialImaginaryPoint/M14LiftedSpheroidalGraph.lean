@@ -169,10 +169,10 @@ theorem perp_iff_adjoint_zero (F : SphereH) : perpendicular F ↔ JL.adjoint F=0
   · intro h
     apply ext_inner_left ℂ
     intro f
-    rw [inner_zero_right,← JL.adjoint_inner_right]
+    rw [inner_zero_right,JL.adjoint_inner_right]
     exact h f
   · intro h f
-    rw [JL.adjoint_inner_right,h,inner_zero_right]
+    rw [← JL.adjoint_inner_right,h,inner_zero_right]
 
 theorem perp_projection_zero (F : SphereH) (hF : perpendicular F) : projection F=0 := by
   change JL (JL.adjoint F)=0
