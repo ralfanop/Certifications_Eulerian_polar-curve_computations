@@ -74,11 +74,11 @@ theorem symbol_increasing (a x y : ℚ) (ha : 0 < a) (hx : -1 ≤ x) (hy : x < y
   linarith
 theorem normalised_numerator (a x : ℚ) :
     2*G a x-U a-L a=96*a*(22*a*x^2+45*a*x-22*a+35*x)/175 := by
-  unfold G U L; ring
+  unfold U L G; ring
 theorem normalised_jet_error (a x : ℚ) :
     2*G a x-U a-L a-(U a-L a)*B1 a x =
       19008*a^3*(1-x^2)/1225 := by
-  unfold G U L B1; ring
+  unfold U L G B1; ring
 theorem normalised_endpoint (a : ℚ) (ha : 0 < a) :
     (2*G a (-1)-U a-L a)/(U a-L a) = -1 ∧
     (2*G a 1-U a-L a)/(U a-L a) = 1 := by
