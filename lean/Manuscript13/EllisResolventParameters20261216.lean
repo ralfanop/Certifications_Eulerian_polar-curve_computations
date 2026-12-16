@@ -72,7 +72,7 @@ theorem multiplier_difference_bound (k l x : ℝ) (hk : 0 < k) (hl : 0 < l) :
     ‖multiplier k x-multiplier l x‖ ≤ |l^2-k^2|/(k^2*l^2) := by
   rw [multiplier_resolvent_identity k l x hk hl,norm_mul,norm_mul,Complex.norm_real,Real.norm_eq_abs]
   calc
-    _ ≤ |l^2-k^2|*(1/k^2)*(1/l^2) :=
+    _ ≤ |l^2-k^2| *(1/k^2)*(1/l^2) :=
       mul_le_mul (mul_le_mul_of_nonneg_left (multiplier_bound k hk x) (abs_nonneg _))
         (multiplier_bound l hl x) (norm_nonneg _) (by positivity)
     _ = _ := by ring
@@ -98,7 +98,9 @@ theorem resolvent_identity_apply (k l : ℝ) (hk : 0 < k) (hl : 0 < l) (f : H) :
     Lp.coeFn_smul ((l^2-k^2 : ℝ) : ℂ) (fourier (freeResolvent k hk (freeResolvent l hl f))),
     freeResolvent_fourier_ae k hk f,freeResolvent_fourier_ae l hl f,
     freeResolvent_fourier_ae k hk (freeResolvent l hl f)] with x hsub hsm h1 h2 h3
-  rw [hsub,hsm,h1,h2,h3,h2]
+  rw [hsub,hsm]
+  change fourier (freeResolvent k hk f) x-fourier (freeResolvent l hl f) x = ((l^2-k^2 : ℝ) : ℂ)*fourier (freeResolvent k hk (freeResolvent l hl f)) x
+  rw [h1,h2,h3,h2]
   change multiplier k x*fourier f x-multiplier l x*fourier f x =
     ((l^2-k^2 : ℝ) : ℂ)*(multiplier k x*(multiplier l x*fourier f x))
   rw [← sub_mul,multiplier_resolvent_identity k l x hk hl]
@@ -115,9 +117,9 @@ theorem resolvent_difference_norm (k l : ℝ) (hk : 0 < k) (hl : 0 < l) :
     ‖freeResolvent k hk-freeResolvent l hl‖ ≤ |l^2-k^2|/(k^2*l^2) := by
   rw [resolvent_identity_operator k l hk hl,norm_smul,Complex.norm_real,Real.norm_eq_abs]
   calc
-    _ ≤ |l^2-k^2|*(‖freeResolvent k hk‖*‖freeResolvent l hl‖) :=
+    _ ≤ |l^2-k^2| *(‖freeResolvent k hk‖*‖freeResolvent l hl‖) :=
       mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (abs_nonneg _)
-    _ ≤ |l^2-k^2|*((1/k^2)*(1/l^2)) :=
+    _ ≤ |l^2-k^2| *((1/k^2)*(1/l^2)) :=
       mul_le_mul_of_nonneg_left (mul_le_mul (freeResolvent_norm_le k hk)
         (freeResolvent_norm_le l hl) (norm_nonneg _) (by positivity)) (abs_nonneg _)
     _ = _ := by ring
@@ -128,7 +130,11 @@ theorem shiftedGraph_change (k l : ℝ) (u f : H) (h : shiftedGraph k u f) :
   rw [map_add,map_smul]
   filter_upwards [h,Lp.coeFn_add (fourier f) (((l^2-k^2 : ℝ) : ℂ) • fourier u),
     Lp.coeFn_smul ((l^2-k^2 : ℝ) : ℂ) (fourier u)] with x hx ha hs
-  rw [ha,hs,← hx,symbol_shift k l x]
+  rw [ha]
+  change (symbol l x : ℂ)*fourier u x = fourier f x + (((l^2-k^2 : ℝ) : ℂ) • fourier u) x
+  rw [hs]
+  change (symbol l x : ℂ)*fourier u x = fourier f x + ((l^2-k^2 : ℝ) : ℂ)*fourier u x
+  rw [← hx,symbol_shift k l x]
   push_cast
   change (↑(symbol k x) + ↑(l^2-k^2) : ℂ)*fourier u x =
     ↑(symbol k x)*fourier u x+↑(l^2-k^2)*fourier u x
@@ -187,6 +193,8 @@ theorem shiftedGraph_closed_set (k : ℝ) (hk : 0 < k) :
     constructor
     · exact freeResolvent_graph_unique k hk p.1 p.2
     · intro h
+      change p.1 = freeResolvent k hk p.2 at h
+      change shiftedGraph k p.1 p.2
       rw [h]
       exact freeResolvent_graph k hk p.2
   rw [he]
