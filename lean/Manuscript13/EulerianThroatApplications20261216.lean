@@ -93,9 +93,9 @@ theorem normalized_throat_agm (a b : ℝ) (ha : 0 < a) (hb : 0 ≤ b) (hb1 : b <
 
 theorem complementary_le_one (b : ℝ) : complementary b ≤ 1 := by
   unfold complementary
-  rw [← Real.sqrt_one]
-  apply Real.sqrt_le_sqrt
-  nlinarith [sq_nonneg b]
+  calc
+    Real.sqrt (1-b^2) ≤ Real.sqrt 1 := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg b])
+    _ = 1 := Real.sqrt_one
 
 theorem throat_upper (a b : ℝ) (ha : 0 < a) (hb : 0 ≤ b) (hb1 : b < 1) :
     overlap a (complementary b) ≤ Real.pi/2 :=
@@ -132,7 +132,7 @@ theorem elliptic_upper (b : ℝ) (hb : 0 ≤ b) (hb1 : b < 1) :
   have he : overlap 1 (complementary b) = complementary b*ellipticK b :=
     actual_throat_period 1 b (by norm_num) hb hb1
   rw [he] at h
-  apply (le_div_iff₀ (by positivity : 0 < 2*complementary b)).2
+  apply (le_div_iff₀ (mul_pos (by norm_num : (0:ℝ)<2) (complementary_pos b hb hb1))).2
   nlinarith
 
 theorem throat_integral_mass (a c : ℝ) (ha : 0 < a) (hc : 0 < c) :
