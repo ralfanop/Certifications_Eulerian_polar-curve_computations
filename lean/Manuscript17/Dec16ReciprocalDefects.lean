@@ -141,7 +141,8 @@ theorem Q_local_node_expansion (u v : ℂ) :
 theorem Q_infinity_chart (w : ℂ) (hw : w ≠ 0) :
     w^3*Q (1/w)=Qh 1 w := by
   unfold Q Qh
-  field_simp [hw]; <;> ring
+  field_simp [hw]
+  <;> ring
 
 theorem Q_infinity_unit : Qh 1 0= -(27/4) ∧ Qh 1 0 ≠ 0 := by norm_num [Qh]
 
