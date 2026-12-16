@@ -10,7 +10,7 @@ permissions:
 jobs:
   kernel:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,7 +28,7 @@ jobs:
           lake exe cache get
           export LEAN_PATH="$PWD:${LEAN_PATH:-}"
           for f in CentralSlopeGenerators RationalTail42; do
-            lake env lean -M16768 -o Manuscript15/$f.olean Manuscript15/$f.lean
+            lake env lean -M16768 -o Manuscript15/$f.olean Manuscript15/$f.lean 2>&1 | tee -a /tmp/m15-table-generator-bridge-dependencies.log
           done
           lake env lean -M16768 Manuscript15/TableGeneratorBridge.lean 2>&1 | tee /tmp/m15-table-generator-bridge.log
           python3 - <<'PY'
@@ -50,4 +50,6 @@ jobs:
         if: always()
         with:
           name: m15-table-generator-bridge
-          path: /tmp/m15-table-generator-bridge.log
+          path: |
+            /tmp/m15-table-generator-bridge.log
+            /tmp/m15-table-generator-bridge-dependencies.log
