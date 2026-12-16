@@ -58,8 +58,12 @@ theorem ims_identity (χ : κ → ι → ℝ) (h : ∀ i, ∑ l, (χ l i)^2 = 1)
     (∑ l, form A (cut χ l v))-form A v =
       ∑ i, ∑ j, -((defect χ i j:ℝ):ℂ)/2*(star (v i)*A i j*v j) := by
   unfold form
-  rw [Finset.sum_comm]
-  simp_rw [Finset.sum_comm (s := Finset.univ) (t := (Finset.univ : Finset κ))]
+  rw [show (∑ l : κ, ∑ i : ι, ∑ j : ι, star (cut χ l v i)*A i j*cut χ l v j) =
+      ∑ i : ι, ∑ j : ι, ∑ l : κ, star (cut χ l v i)*A i j*cut χ l v j from by
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i hi
+    exact Finset.sum_comm]
   rw [← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro i hi
@@ -92,7 +96,7 @@ theorem defect_bound (χ : κ → ι → ℝ) (i j : ι) (B : ℝ)
 
 theorem cut_mass_entry (χ : κ → ι → ℝ) (l : κ) (v : ι → ℂ) (i : ι) :
     Complex.normSq (cut χ l v i) = (χ l i)^2*Complex.normSq (v i) := by
-  simp [cut,Complex.normSq_mul,Complex.normSq_ofReal]
+  simp [cut,Complex.normSq_mul,Complex.normSq_ofReal,pow_two]
 theorem partition_mass (χ : κ → ι → ℝ) (h : ∀ i, ∑ l, (χ l i)^2=1)
     (v : ι → ℂ) : ∑ l, sqMass (cut χ l v)=sqMass v := by
   unfold sqMass
@@ -116,11 +120,11 @@ theorem lower_transfer (L loc err δ : ℝ) (h : L-err ≤ loc) (hd : |loc-δ| �
     L-2*err ≤ δ := by linarith [(abs_le.mp hd).2]
 theorem upper_transfer (U loc err δ : ℝ) (h : loc ≤ U+err) (hd : |loc-δ| ≤ err) :
     δ ≤ U+2*err := by linarith [(abs_le.mp hd).1]
-theorem lower_quasimode (actual frozen local ε η : ℝ)
-    (ha : actual ≤ local) (hl : |local-frozen| ≤ ε+η) :
+theorem lower_quasimode (actual frozen locVal ε η : ℝ)
+    (ha : actual ≤ locVal) (hl : |locVal-frozen| ≤ ε+η) :
     actual ≤ frozen+ε+η := by linarith [(abs_le.mp hl).2]
-theorem upper_quasimode (actual frozen local ε η : ℝ)
-    (ha : local ≤ actual) (hl : |local-frozen| ≤ ε+η) :
+theorem upper_quasimode (actual frozen locVal ε η : ℝ)
+    (ha : locVal ≤ actual) (hl : |locVal-frozen| ≤ ε+η) :
     frozen-ε-η ≤ actual := by linarith [(abs_le.mp hl).1]
 theorem lower_window_sandwich (actual frozen ε η : ℝ)
     (hlo : frozen-ε-η ≤ actual) (hhi : actual ≤ frozen+ε+η) :
@@ -147,8 +151,8 @@ theorem window_ratio_error (L U l u ε M c : ℝ)
     <;> ring
   rw [hsplit]
   calc
-    _ ≤ |(u-U)/l|+|U*(L-l)/(l*L)| := abs_add_le _ _
-    _ = |u-U|/l+|U|*|l-L|/(l*L) := by rw [abs_div,abs_div,abs_mul,abs_of_pos hlp,abs_of_pos (mul_pos hlp hLp),abs_sub_comm L l]
+    _ ≤ |(u-U)/l| + |U*(L-l)/(l*L)| := abs_add_le _ _
+    _ = |u-U|/l+ |U| * |l-L|/(l*L) := by rw [abs_div,abs_div,abs_mul,abs_of_pos hlp,abs_of_pos (mul_pos hlp hLp),abs_sub_comm L l]
     _ ≤ ε/c+M*ε/c^2 := by
       apply add_le_add
       · exact (div_le_div_of_nonneg_right hu hlp.le).trans (div_le_div_of_nonneg_left hε hc hl)
