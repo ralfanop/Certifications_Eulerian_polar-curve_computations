@@ -8,7 +8,7 @@ namespace Manuscript17.Dec16Fricke
 
 def dR (X : ℝ) := X^2-4
 def dQ (X τ : ℝ) := (τ^2-4)*X^2-4*τ^2
-def Rpoly (X λ : ℝ) := λ^2-X*λ+1
+def Rpoly (X lam : ℝ) := lam^2-X*lam+1
 def Qpoly (X τ Z : ℝ) := Z^2-τ*X*Z+X^2+τ^2
 def crit (τ : ℝ) := 2*τ/Real.sqrt (τ^2-4)
 def ell (τ : ℝ) := 4/τ^2
@@ -39,8 +39,8 @@ theorem lagrange_spin_coincidence (μ : ℝ) (h : 0 < μ) :
     · exact False.elim (hp hz)
   · rintro (rfl | rfl) <;> norm_num
 
-theorem R_square_coordinate (X λ : ℝ) :
-    (2*λ-X)^2-dR X = 4*Rpoly X λ := by
+theorem R_square_coordinate (X lam : ℝ) :
+    (2*lam-X)^2-dR X = 4*Rpoly X lam := by
   unfold dR Rpoly
   ring
 
@@ -142,9 +142,14 @@ theorem cross_ratio (τ : ℝ) (h : 2 < τ) :
   have ha : τ-2 ≠ 0 := by linarith
   have hb : τ ≠ 0 := by positivity
   have hc : (τ+2)/(τ-2)+1 ≠ 0 := by positivity
+  have hr : ((τ+2)/(τ-2)-1)/((τ+2)/(τ-2)+1) = 2/τ := by
+    apply (div_eq_iff hc).2
+    field_simp [ha, hb]
+    <;> ring
+  rw [hr]
   unfold ell
-  field_simp
-  <;> ring
+  rw [div_pow]
+  norm_num
 
 theorem ell_in_interval (τ : ℝ) (h : 2 < τ) : 0 < ell τ ∧ ell τ < 1 := by
   unfold ell
