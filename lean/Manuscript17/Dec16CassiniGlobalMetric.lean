@@ -119,7 +119,9 @@ theorem latitude_inverse (x : Point) (hx : Regular x) : latitude (lat x) (lon x)
   by_cases h : Real.cos (lat x)=0
   · have he := cos_zero_pole x hx h
     funext i
-    fin_cases i <;> simp [latitude,h,lat_sin x hx,he,pole]
+    have h0 : x 0 = 0 := by rw [he]; rfl
+    have h1 : x 1 = 0 := by rw [he]; rfl
+    fin_cases i <;> simp [latitude,h,lat_sin x hx,h0,h1]
   · have hp := lt_of_le_of_ne (lat_cos_nonneg x hx) (Ne.symm h)
     funext i
     fin_cases i
@@ -180,8 +182,8 @@ theorem diameter_bound (x y : Point) (hx : Regular x) (hy : Regular y) :
   have hy' := distance_to_pole_bound y hy
   have hcx := Real.cos_le_one (lat x)
   have hcy := Real.cos_le_one (lat y)
-  have ha := Real.strictMono_arctan.monotone hcx
-  have hb := Real.strictMono_arctan.monotone hcy
+  have ha := Real.arctan_le_arctan hcx
+  have hb := Real.arctan_le_arctan hcy
   rw [Real.arctan_one] at ha hb
   linarith
 
@@ -195,9 +197,9 @@ theorem equator_sequence_same_end (X Y : ℕ → Point)
     (hY0 : Tendsto (fun n => Y n 2) atTop (nhds 0)) :
     Tendsto (fun n => intrinsicDistance (X n) (Y n)) atTop (nhds 0) := by
   have hx : Tendsto (fun n => lat (X n)) atTop (nhds 0) := by
-    simpa [lat] using (Real.continuous_arcsin.continuousAt (x:=0)).tendsto.comp hX0
+    simpa [lat,Function.comp_def] using (Real.continuous_arcsin.continuousAt (x:=0)).tendsto.comp hX0
   have hy : Tendsto (fun n => lat (Y n)) atTop (nhds 0) := by
-    simpa [lat] using (Real.continuous_arcsin.continuousAt (x:=0)).tendsto.comp hY0
+    simpa [lat,Function.comp_def] using (Real.continuous_arcsin.continuousAt (x:=0)).tendsto.comp hY0
   have hb := boundary_bound_tendsto.comp (hx.prodMk_nhds hy)
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hb
     (fun n => global_distance_nonneg _ _ (hX n) (hY n))
