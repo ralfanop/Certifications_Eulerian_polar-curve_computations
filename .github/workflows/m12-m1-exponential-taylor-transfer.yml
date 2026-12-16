@@ -1,0 +1,37 @@
+name: M12-M1-EXPONENTIAL-TAYLOR-TRANSFER
+on:
+  pull_request:
+    branches: [m12-dec16-additional-100-451-550]
+    paths:
+      - '.github/workflows/m12-m1-exponential-taylor-transfer.yml'
+      - 'scripts/m12_seven_ci/audit_exponential_taylor_transfer.py'
+      - 'lean/EulerianGrothendieck/UniformLanczos/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      M12_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.M12_HEAD }}
+          fetch-depth: 0
+      - name: Install pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q ripgrep
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and audit exponential Taylor transfer
+        run: python3 scripts/m12_seven_ci/audit_exponential_taylor_transfer.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-exponential-taylor-transfer-evidence
+          path: m12-seven-logs/
+          if-no-files-found: error
