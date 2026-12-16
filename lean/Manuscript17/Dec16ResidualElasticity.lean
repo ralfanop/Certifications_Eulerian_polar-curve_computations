@@ -74,7 +74,11 @@ theorem elast_derivative (m : ℝ) (hm : 2 < m) :
     HasDerivAt elast (-1/(m-1)^2) m := by
   have hn : m-1 ≠ 0 := by linarith
   unfold elast
-  convert (hasDerivAt_const m (1:ℝ)).div ((hasDerivAt_id m).sub (hasDerivAt_const m (1:ℝ))) hn using 1 <;> ring
+  convert (hasDerivAt_const m (1:ℝ)).div ((hasDerivAt_id m).sub (hasDerivAt_const m (1:ℝ))) hn using 1
+  · funext q
+    simp [Pi.div_apply,Pi.sub_apply,id_eq]
+  · simp only [Pi.sub_apply,id_eq]
+    field_simp [hn] <;> ring
 theorem discrete_tilt_derivative (u m v : ℝ) (hu : 0 < u) (hm : 2 < m) (hv : 0 < v) :
     u*(-1/(m-1)^2*(2*v/u))= -2*v/(m-1)^2 := by
   have hn : m-1 ≠ 0 := by linarith
