@@ -59,10 +59,10 @@ theorem cost_rationalised (Δ w : ℝ) (hΔ : 0 < Δ) (hw : |w| < 2*Δ) :
     cost Δ w=w^2/(4*(Δ+Real.sqrt (radicand Δ w))) := by
   have hp := Real.sqrt_nonneg (radicand Δ w)
   have hr := Real.sq_sqrt (radicand_positive Δ w hΔ hw).le
-  unfold radicand at hr
-  unfold cost radicand
+  change (Real.sqrt (radicand Δ w))^2 = Δ^2-w^2/4 at hr
+  unfold cost
   apply (eq_div_iff (show 4*(Δ+Real.sqrt (radicand Δ w)) ≠ 0 by linarith)).2
-  nlinarith
+  linear_combination -4 * hr
 
 theorem cost_quadratic_lower (Δ w : ℝ) (hΔ : 0 < Δ) (hw : |w| < 2*Δ) :
     w^2/(8*Δ) ≤ cost Δ w := by
