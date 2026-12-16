@@ -182,8 +182,8 @@ theorem diameter_bound (x y : Point) (hx : Regular x) (hy : Regular y) :
   have hy' := distance_to_pole_bound y hy
   have hcx := Real.cos_le_one (lat x)
   have hcy := Real.cos_le_one (lat y)
-  have ha := Real.arctan_le_arctan hcx
-  have hb := Real.arctan_le_arctan hcy
+  have ha := (by first | exact Real.arctan_monotone | exact Real.arctan_strictMono.monotone | exact Real.strictMono_arctan.monotone : Monotone Real.arctan) hcx
+  have hb := (by first | exact Real.arctan_monotone | exact Real.arctan_strictMono.monotone | exact Real.strictMono_arctan.monotone : Monotone Real.arctan) hcy
   rw [Real.arctan_one] at ha hb
   linarith
 
