@@ -46,7 +46,8 @@ theorem symmetricQuartic_positive (c x : ℝ) (hc : 0 < c) :
 
 theorem symmetricQuartic_even (c x : ℝ) :
     symmetricQuartic c (-x) = symmetricQuartic c x := by
-  simp [symmetricQuartic]
+  unfold symmetricQuartic
+  ring
 
 theorem symmetricQuartic_reciprocal (c x : ℝ) (hc : 0 < c) :
     symmetricQuartic (1/c) x = symmetricQuartic c x := by
@@ -141,7 +142,8 @@ theorem quarticIntegrand_upper (c x : ℝ) (hc : 0 < c) :
 
 theorem quarticPeriod_upper (c : ℝ) (hc : 0 < c) :
     quarticPeriod c ≤ Real.pi/2 := by
-  rw [← period_diagonal 1 (by norm_num)]
+  have he : period 1 1 = Real.pi/2 := by simpa using period_diagonal 1 (by norm_num)
+  rw [← he]
   unfold quarticPeriod period
   apply integral_mono (quarticIntegrand_integrable c hc).integrableOn
     (period_integrable 1 1 (by norm_num) (by norm_num)).integrableOn
