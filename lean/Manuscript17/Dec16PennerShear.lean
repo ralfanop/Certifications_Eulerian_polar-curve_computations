@@ -195,7 +195,10 @@ theorem F_involution (τ : ℝ) (h : 2 < τ) : F (F τ) = τ := by
     rw [F_square (F τ) hgt,he,F_square τ h]
     field_simp [hp.ne']
     <;> ring
-  have hff : 0 < F (F τ) := by unfold F; positivity
+  have hff : 0 < F (F τ) := by
+    have hpos : 0 < F τ ^ 2 - 4 := by nlinarith
+    unfold F at ⊢
+    exact div_pos (mul_pos (by norm_num) hf) (Real.sqrt_pos.2 hpos)
   nlinarith [mul_pos hff (show 0 < τ by linarith)]
 
 theorem unique_fixed_trace (τ : ℝ) (h : 2 < τ) : F τ = τ ↔ τ = Real.sqrt 8 := by
