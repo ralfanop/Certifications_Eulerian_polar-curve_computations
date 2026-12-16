@@ -137,7 +137,7 @@ def JL : H →L[ℂ] SphereH := lift.toContinuousLinearMap
 theorem lift_adjoint_left (f : H) : JL.adjoint (JL f)=f := by
   apply ext_inner_left ℂ
   intro g
-  rw [← JL.adjoint_inner_right]
+  rw [JL.adjoint_inner_right]
   exact lift_inner g f
 
 def projection : SphereH →L[ℂ] SphereH := JL.comp JL.adjoint
@@ -184,7 +184,7 @@ theorem gram_vanishes_perp (c : ℝ) (hc : 0 < c) (F : SphereH)
   have hzero : JL.adjoint F=0 := by
     apply ext_inner_left ℂ
     intro f
-    rw [inner_zero_right,← JL.adjoint_inner_right]
+    rw [inner_zero_right,JL.adjoint_inner_right]
     exact hF f
   change JL (S c hc (JL.adjoint F))=0
   rw [hzero,map_zero,map_zero]
@@ -212,7 +212,7 @@ theorem lifted_row_rep (c u : ℝ) :
 theorem actual_integral_row (c u : ℝ) (F : SphereH) :
     SFun c (JL.adjoint F : ℝ → ℂ) u =
       ∫ q,(Real.exp (c*u*axial q):ℂ)*F q ∂quaternionHaar := by
-  rw [← row_pairing,← JL.adjoint_inner_right,L2.inner_def]
+  rw [← row_pairing,JL.adjoint_inner_right,L2.inner_def]
   apply integral_congr_ae
   filter_upwards [lifted_row_rep c u] with q hq
   simp [hq,RCLike.inner_apply,Complex.star_def]
