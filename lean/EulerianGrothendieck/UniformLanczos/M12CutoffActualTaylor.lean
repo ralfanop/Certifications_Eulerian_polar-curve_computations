@@ -32,6 +32,7 @@ theorem cutoff_derivative_succ (b : Profiles) (a : ℝ) (Q R n : ℕ) :
   have hfac : ((n+1).factorial:ℂ)≠0 := by exact_mod_cast Nat.factorial_ne_zero (n+1)
   have h' := congrArg (fun A : Op => ((n+1).factorial:ℂ) • A) h
   unfold taylor at h'
+  dsimp only at h'
   rw [smul_smul,mul_inv_cancel₀ hfac,one_smul] at h'
   rw [h']
   by_cases hn : n<Q
@@ -98,10 +99,11 @@ theorem inverse_taylor_recursion (b : Profiles) (a : ℝ) (Q R n : ℕ) (z : ℂ
   rw [hsum,show taylor F 0 = z • (1:Op)-A from factor_taylor_zero b a Q R z h0 h1] at h
   have he : (z • (1:Op)-A)*taylor G (n+1) =
       ∑ i∈range (n+1), cutoffCoeffOp b a Q R (i+1)*taylor G (n-i) :=
-    eq_of_sub_eq_zero (by rw [sub_eq_add_neg]; exact h)
+    eq_of_sub_eq_zero (by rw [sub_eq_add_neg,add_comm]; exact h)
   have hinv : T*(z • (1:Op)-A)=1 :=
     (resolvent_inverse_equations A z (frozen_domain_resolvent (b 0 a) h0 h1 z hz)).2
   have hh := congrArg (fun U : Op => T*U) he
+  dsimp only at hh
   rw [← mul_assoc,hinv,one_mul,Finset.mul_sum] at hh
   change taylor G (n+1) = ∑ k : Fin (n+1),
     T*(cutoffCoeffOp b a Q R (k.val+1)*taylor G (n-k.val))
