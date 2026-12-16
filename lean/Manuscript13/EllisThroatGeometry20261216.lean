@@ -60,7 +60,11 @@ theorem slope_norm_lt_one (a u : ℝ) (ha : 0 < a) : |radialSlope a u| < 1 := by
 
 theorem slope_sign (a u : ℝ) (ha : 0 < a) : 0 ≤ radialSlope a u ↔ 0 ≤ u := by
   unfold radialSlope
-  exact div_nonneg_iff_of_pos_right (radius_pos a u ha)
+  constructor
+  · intro h
+    exact nonneg_of_div_nonneg_of_pos h (radius_pos a u ha)
+  · intro h
+    exact div_nonneg h (radius_pos a u ha).le
 
 theorem slope_zero_iff (a u : ℝ) (ha : 0 < a) : radialSlope a u = 0 ↔ u = 0 := by
   simp [radialSlope,(radius_pos a u ha).ne']
@@ -115,13 +119,11 @@ theorem potential_slope_identity (a u : ℝ) (ha : 0 < a) :
   rw [slope_complement a u ha]
   unfold potential
   rw [radius_sq]
-  ring
+  field_simp [show u^2+a^2 ≠ 0 by positivity] <;> ring
 
 theorem radius_convex_slope (a : ℝ) (ha : 0 < a) :
     StrictMono (radialSlope a) := by
   apply strictMono_of_deriv_pos
-  · intro x
-    exact (radius_slope_derivative a x ha).continuousAt
   · intro x
     change 0 < deriv (fun u => u / radius a u) x
     rw [(radius_slope_derivative a x ha).deriv]
