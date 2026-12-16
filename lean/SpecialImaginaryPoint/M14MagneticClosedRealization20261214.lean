@@ -5,6 +5,7 @@ shifted resolvent bounds of the actual weak graph from #1125.
 No abstract self-adjointness premise. Surjectivity of the resolvent
 and Friedrichs identification require a further form Riesz argument. -/
 noncomputable section
+set_option maxHeartbeats 4000000
 namespace Manuscript14.MagneticClosedRealization
 open Manuscript14.MagneticCovariantPDE Manuscript14.MagneticFormClosure
 open Manuscript14.MagneticWeakOperator MeasureTheory Set Filter
@@ -284,7 +285,7 @@ theorem shift_range_closed (h : ℝ) (a1 a2 : Plane → ℝ) (c : ℝ) (hc : 0<c
     have hh := hN m hm n hn
     have hb := shift_inverse_lipschitz h a1 a2 c hc (u m) (w m) (u n) (w n) (hu m) (hu n)
     rw [dist_eq_norm] at hh ⊢
-    exact (mul_lt_mul_left₀ hc).mp (hb.trans_lt hh)
+    exact lt_of_not_ge (fun hle => (not_lt_of_ge (mul_le_mul_of_nonneg_left hle hc.le)) (hb.trans_lt hh))
   obtain ⟨v,hv⟩ := cauchySeq_tendsto_of_complete hU
   exact ⟨v,(shift_graph_closed h a1 a2 c).mem_of_tendsto (hv.prodMk_nhds ht)
     (Eventually.of_forall hu)⟩
