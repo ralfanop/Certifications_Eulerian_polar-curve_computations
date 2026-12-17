@@ -96,7 +96,7 @@ theorem catMoment_strict_pos (n : ℕ) : 0 < catMoment n := by
     have h := catMoment_recurrence n
     have hp : 0 < ((n:ℝ)+1/2)*catMoment n := mul_pos (by positivity) ih
     rw [← h] at hp
-    exact pos_of_mul_pos_left hp (by positivity)
+    exact pos_of_mul_pos_left hp (show 0 ≤ (n:ℝ)+2 by positivity)
 
 theorem catMoment_strict_decrease (n : ℕ) : catMoment (n+1)<catMoment n := by
   rw [momentMean_ratio]
@@ -143,13 +143,13 @@ theorem normalizedBeta_recurrence (u : ℝ) (hu : 0 ≤ u) (n : ℕ) :
   have hp := (catMoment_strict_pos n).ne'
   have hp' := (catMoment_strict_pos (n+1)).ne'
   field_simp [hp,hp']
-  linear_combination catMoment (n+1)*h + u*betaResolvent u (n+1)*hm
+  linear_combination catMoment (n+1)*h - u*betaResolvent u (n+1)*hm
 
 theorem normalizedBeta_lower (u : ℝ) (hu : 0 ≤ u) (n : ℕ) :
     1/(1+u*momentMean n) ≤ normalizedBeta u n := by
   unfold normalizedBeta
   apply (le_div_iff₀ (catMoment_strict_pos n)).2
-  simpa [div_mul_eq_mul_div,mul_comm] using beta_resolvent_lower u hu n
+  simpa [div_eq_mul_inv,mul_comm] using beta_resolvent_lower u hu n
 
 theorem normalizedBeta_upper (u : ℝ) (hu : 0 ≤ u) (n : ℕ) :
     normalizedBeta u n ≤ 1-u*momentMean n/(1+u) := by
@@ -221,7 +221,7 @@ theorem beta_odd_trunc_lower (u : ℝ) (hu : 0 < u) (n k : ℕ) :
     shiftedTaylor u n (2*k+1)<betaResolvent u n := by
   have he := beta_shifted_signed_error u hu.le n (2*k+1)
   rw [show 2*k+1+1=2*(k+1) by omega,pow_mul,neg_sq,← pow_mul] at he
-  linarith [mul_pos (pow_pos hu (2*(k+1))) (beta_resolvent_pos u hu.le (n+(2*k+1+1)))]
+  linarith [mul_pos (pow_pos hu (2*(k+1))) (beta_resolvent_pos u hu.le (n+2*(k+1)))]
 
 theorem beta_shifted_converges (u : ℝ) (hu : 0 ≤ u) (hu1 : u<1) (n : ℕ) :
     Tendsto (shiftedTaylor u n) atTop (𝓝 (betaResolvent u n)) := by
