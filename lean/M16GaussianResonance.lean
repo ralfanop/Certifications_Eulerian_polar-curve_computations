@@ -66,8 +66,8 @@ theorem resonant_multiplier_positive (t lam : ℝ) (hlam : 0 < lam) (j : Resonan
   exact mul_pos hlam (gaussian_pos t j.1)
 
 theorem resonant_multiplier_bound (t lam : ℝ) (ht : 0 ≤ t) (hlam : 0 ≤ lam) (j : ResonantIndex) : ‖(resonantMultiplier t lam j : ℂ)‖ ≤ lam := by
-  rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (mul_nonneg hlam (gaussian_pos t j.1).le)]
   unfold resonantMultiplier
+  rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (mul_nonneg hlam (gaussian_pos t j.1).le)]
   simpa only [mul_one] using mul_le_mul_of_nonneg_left (gaussian_le_one t ht j.1) hlam
 
 def resonantOperator (t lam : ℝ) (ht : 0 ≤ t) (hlam : 0 ≤ lam) :
@@ -152,7 +152,8 @@ theorem source_weight_independent_lambda (t lam : ℝ) (hlam : 0 < lam) (f : L2 
     have he : (fun j => (gain t lam j.1 : ℂ)*f j) =
         (lam:ℂ)⁻¹ • (fun j => (Real.exp (t*((j.1:ℝ)+2)^2) : ℂ)*f j) := by
       funext j
-      simp only [Pi.smul_apply,smul_eq_mul,gain,Complex.ofReal_div,div_eq_mul_inv]
+      simp only [Pi.smul_apply,smul_eq_mul,gain]
+      push_cast
       ring
     rw [he]
     exact h.const_smul _
