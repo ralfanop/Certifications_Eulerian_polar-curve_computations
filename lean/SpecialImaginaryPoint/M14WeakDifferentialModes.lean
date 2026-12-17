@@ -20,7 +20,7 @@ def cacceleration (k : ℝ) (x : ℝ) : ℂ := -(k^2:ℝ)*cmode k x
 
 theorem cmode_smooth (k : ℝ) (n : WithTop ℕ∞) : ContDiff ℝ n (cmode k) := by
   unfold cmode mode
-  exact Complex.ofRealCLM.contDiff.comp (by fun_prop)
+  exact Complex.ofRealCLM.contDiff.comp (Real.contDiff_sin.comp (contDiff_const.mul contDiff_id))
 
 theorem cmode_hasDerivAt (k x : ℝ) :
     HasDerivAt (cmode k) (cvelocity k x) x :=
@@ -70,7 +70,14 @@ def modeJet (L k : ℝ) : H L × H L × H L :=
 
 theorem modeJet_smoothJet (L k : ℝ) : modeJet L k=smoothJet L (cmode k) (cmode_smooth k 2) := by
   unfold modeJet smoothJet modeValue modeVelocity modeAcceleration
-  rw [cmode_deriv,show deriv (cvelocity k)=cacceleration k from funext fun x=>(cvelocity_hasDerivAt k x).deriv]
+  congr 1
+  apply Prod.ext
+  · apply Lp.ext
+    filter_upwards [repr_ae L (cvelocity k) _,repr_ae L (deriv (cmode k)) _] with x h1 h2
+    rw [h1,h2,cmode_deriv]
+  · apply Lp.ext
+    filter_upwards [repr_ae L (cacceleration k) _,repr_ae L (deriv (deriv (cmode k))) _] with x h1 h2
+    rw [h1,h2,cmode_second]
 
 def scaledDD (L : ℝ) (n : ℕ) : ℝ := dFreq n/L
 def scaledDN (L : ℝ) (n : ℕ) : ℝ := dnFreq n/L
