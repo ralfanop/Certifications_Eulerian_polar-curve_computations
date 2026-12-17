@@ -120,13 +120,15 @@ theorem bsKernel_dilate (a k u v c : ℝ) (hc : 0 < c) (hk : 0 < k) :
 theorem causal_dilate (a k u t c : ℝ) (hc : 0 < c) :
     causal (c*a) (k/c) (c*u) (c*t) = causal a k u t/c := by
   unfold causal
-  rw [show c*u<c*t ↔ u<t from mul_lt_mul_iff_left₀ hc,sqrtPotential_dilate a u c hc]
+  rw [sqrtPotential_dilate a u c hc]
   by_cases h : u<t
-  · simp only [h,if_true]
+  · have hh : c*u<c*t := (mul_lt_mul_iff_left₀ hc).2 h
+    rw [if_pos h,if_pos hh]
     have he : -(k/c)*(c*t-c*u) = -k*(t-u) := by field_simp [hc.ne'] <;> ring
     rw [he]
     ring
-  · simp [h]
+  · have hh : ¬c*u<c*t := fun hh => h ((mul_lt_mul_iff_left₀ hc).1 hh)
+    rw [if_neg hh,if_neg h,zero_div]
 
 theorem bsKernel_diagonal_product (a k u v : ℝ) (hk : 0 < k) :
     bsKernel a k u v^2 = bsKernel a k u u*bsKernel a k v v *
