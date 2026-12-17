@@ -121,7 +121,7 @@ theorem golden_perimeter_from_radius (r : ℝ) (hr : 0<r)
 
 def angularSq (m : ℝ) := (m-2)/(m+2)
 
-theorem shell_angular_sq_nonnegative (m : ℝ) (hm : 2≤m) :
+theorem shell_angular_sq_nonnegative (m : ℝ) (hm : 2 ≤ m) :
     0 ≤ angularSq m := by
   unfold angularSq
   exact div_nonneg (by linarith) (by linarith)
