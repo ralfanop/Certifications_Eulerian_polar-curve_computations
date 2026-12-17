@@ -41,7 +41,7 @@ theorem gy_derivative (θ : ℝ) (h : θ ≠ 0) : HasDerivAt gy (dy θ) θ := by
 theorem radius_endpoint : rad Real.pi=2/Real.pi := by simp [rad]
 theorem slope_endpoint : slope Real.pi= -2/Real.pi^2 := by simp [slope]
 theorem gx_endpoint : gx Real.pi= -2/Real.pi := by
-  simp [gx,radius_endpoint]
+  simp [gx,radius_endpoint] <;> ring
 theorem gy_endpoint : gy Real.pi=0 := by simp [gy]
 theorem gx_even (θ : ℝ) : gx (-θ)=gx θ := by simp [gx,radius_even,Real.cos_neg]
 theorem gy_odd (θ : ℝ) : gy (-θ)= -gy θ := by simp [gy,radius_even,Real.sin_neg]
@@ -51,8 +51,8 @@ theorem dx_odd (θ : ℝ) : dx (-θ)= -dx θ := by
 theorem dy_even (θ : ℝ) : dy (-θ)=dy θ := by
   simp [dy,slope_odd,radius_even,Real.cos_neg,Real.sin_neg]
 theorem dx_endpoint : dx Real.pi=2/Real.pi^2 := by
-  simp [dx,slope_endpoint]
-theorem dy_endpoint : dy Real.pi= -2/Real.pi := by simp [dy,radius_endpoint]
+  simp [dx,slope_endpoint] <;> ring
+theorem dy_endpoint : dy Real.pi= -2/Real.pi := by simp [dy,radius_endpoint] <;> ring
 theorem endpoint_determinant : endpointDet=8/Real.pi^3 := by
   unfold endpointDet
   rw [dx_odd,dy_even,dx_endpoint,dy_endpoint]
@@ -80,18 +80,18 @@ theorem cycloid_vertex_speed_sq (a : ℝ) :
     (deriv (cycX a) Real.pi)^2+(deriv (cycY a) Real.pi)^2=4*a^2 := by
   rw [(cycloid_x_derivative a Real.pi).deriv,(cycloid_y_derivative a Real.pi).deriv]
   simp <;> ring
-theorem dyadic_finite_transfer (θ : ℝ) (N : ℕ) (λ : ℕ→ℝ)
-    (hλ : ∀ k ∈ range N, λ k=Real.cos (θ/2^(k+2))) :
-    ∏ k ∈ range N, λ k = ∏ k ∈ range N, Real.cos (θ/2^(k+2)) := by
-  exact Finset.prod_congr rfl hλ
-theorem dyadic_cycloidal_transfer (λ : ℕ→ℝ)
-    (hλ : ∀ k, λ k=Real.cos (Real.pi/2^(k+2)))
+theorem dyadic_finite_transfer (θ : ℝ) (N : ℕ) (lam : ℕ→ℝ)
+    (hlam : ∀ k ∈ range N, lam k=Real.cos (θ/2^(k+2))) :
+    ∏ k ∈ range N, lam k = ∏ k ∈ range N, Real.cos (θ/2^(k+2)) := by
+  exact Finset.prod_congr rfl hlam
+theorem dyadic_cycloidal_transfer (lam : ℕ→ℝ)
+    (hlam : ∀ k, lam k=Real.cos (Real.pi/2^(k+2)))
     (hprod : Tendsto (fun N : ℕ => ∏ k ∈ range N, Real.cos (Real.pi/2^(k+2))) atTop (nhds (rad Real.pi))) :
-    Tendsto (fun N : ℕ => (∏ k ∈ range N, λ k)^3) atTop (nhds endpointDet) := by
+    Tendsto (fun N : ℕ => (∏ k ∈ range N, lam k)^3) atTop (nhds endpointDet) := by
   rw [endpoint_determinant_cube]
-  have he : (fun N : ℕ => ∏ k ∈ range N, λ k) = (fun N : ℕ => ∏ k ∈ range N, Real.cos (Real.pi/2^(k+2))) := by
+  have he : (fun N : ℕ => ∏ k ∈ range N, lam k) = (fun N : ℕ => ∏ k ∈ range N, Real.cos (Real.pi/2^(k+2))) := by
     funext N
-    exact dyadic_finite_transfer _ _ _ (fun k _ => hλ k)
+    exact dyadic_finite_transfer _ _ _ (fun k _ => hlam k)
   rw [← he] at hprod
   exact hprod.pow 3
 #print axioms radius_even
