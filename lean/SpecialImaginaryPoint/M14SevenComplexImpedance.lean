@@ -25,14 +25,14 @@ theorem coeff_basis (k l : Mode) : coeff (u l) k=if k=l then 1 else 0 := by
   unfold coeff u
   have hc := congrArg (fun x : ℝ => (x:ℂ)) h
   push_cast at hc
-  split at hc ⊢ <;> simp_all
+  by_cases hkl : k=l <;> simpa [hkl] using hc
 
 theorem resolution (i j : Mode) : (∑ k : Mode,u k i*u k j)=if i=j then 1 else 0 := by
   have h := normalizedJacobi_resolution 7 i j
   unfold u
   have hc := congrArg (fun x : ℝ => (x:ℂ)) h
   push_cast at hc
-  split at hc ⊢ <;> simp_all
+  by_cases hij : i=j <;> simpa [hij] using hc
 
 theorem expand_coeff (v : Current) : expand (coeff v)=v := by
   classical
@@ -73,8 +73,9 @@ theorem adj_mode (k : Mode) : adj *ᵥ u k=(eig k:ℂ) • u k := by
   have h := congrFun (normalizedJacobi_eigenvector 7 k) i
   change (∑ j : Mode,finiteJacobi 7 i j*normalizedJacobiSine 7 k j)=_ at h
   simp only [Pi.smul_apply,smul_eq_mul] at h
-  change (∑ j : Mode, ((2*finiteJacobi 7 i j:ℝ):ℂ)*(normalizedJacobiSine 7 k j:ℂ)) =
-    ((2*Real.cos (jacobiAngle 7 k):ℝ):ℂ)*(normalizedJacobiSine 7 k i:ℂ)
+  unfold adj eig u
+  simp only [Matrix.mulVec,dotProduct,Matrix.map_apply,Matrix.smul_apply,Pi.smul_apply,smul_eq_mul]
+  norm_num
   have he := congrArg (fun x : ℝ => (x:ℂ)) h
   push_cast at he ⊢
   calc
