@@ -28,13 +28,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           git rev-parse HEAD | tee /tmp/m17-thm84-angular-analysis-head.log
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
-          grep -F '0272bbe1c093d038d777ab15306abd58245f9ff' lakefile.toml
+          grep -F '0272bbe1c093d038d7257ab15306abd58245f9ff' lakefile.toml
           curl --proto '=https' --tlsv1.2 -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan.sh
           sh /tmp/elan.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.elan/bin:$PATH"
           lake update
-          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d777ab15306abd58245f9ff'
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
           lake exe cache get
       - name: Compile Thm84AngularAnalysis and audit exactly 7 distinct theorems
         working-directory: lean
