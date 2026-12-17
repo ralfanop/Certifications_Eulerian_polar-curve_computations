@@ -42,7 +42,7 @@ theorem diag_sub_one (p : Disk) : diag p.val-1=2*Complex.normSq p.val/den p.val 
 theorem off_normSq (p : Disk) : Complex.normSq (off p.val)=4*Complex.normSq p.val/den p.val^2 := by
   unfold off
   rw [Complex.normSq_div,Complex.normSq_mul,Complex.normSq_ofReal]
-  norm_num
+  norm_num [pow_two]
 
 theorem lorentz_identity (p : Disk) : diag p.val^2-Complex.normSq (off p.val)=1 := by
   rw [off_normSq]
@@ -54,11 +54,11 @@ theorem lorentz_identity (p : Disk) : diag p.val^2-Complex.normSq (off p.val)=1 
 theorem sym_involutive (p : Disk) : sym p.val*sym p.val=1 := by
   have h := lorentz_identity p
   have he : (diag p.val:ℂ)^2-star (off p.val)*off p.val=1 := by
-    apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
+    apply Complex.ext <;> simp [pow_two,Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [sym,Matrix.mul_apply,Fin.sum_univ_succ,Matrix.one_apply] <;>
-    first | linear_combination he | ring
+    first | simpa only [starRingEnd_apply, pow_two] using he | linear_combination he | ring
 
 theorem sym_J_adjoint (p : ℂ) : (sym p).conjTranspose*J=J*sym p := by
   ext i j
@@ -90,15 +90,15 @@ theorem gram_hermitian (p : ℂ) : (gram p).conjTranspose=gram p := by
 theorem transvection_det (p : Disk) : (transvection p.val).det=1 := by
   rw [transvection_entries,Matrix.det_fin_two]
   have h := lorentz_identity p
-  apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
+  apply Complex.ext <;> simp [pow_two,Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
 
 theorem sym_det (p : Disk) : (sym p.val).det= -1 := by
   rw [sym,Matrix.det_fin_two]
   have h := lorentz_identity p
-  apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
+  apply Complex.ext <;> simp [pow_two,Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
 
 theorem off_neg (p : ℂ) : off (-p)= -off p := by
-  simp [off,den,Complex.normSq_neg]
+  simp [off,den,Complex.normSq_neg,neg_div]
 
 theorem diag_neg (p : ℂ) : diag (-p)=diag p := by
   simp [diag,den,Complex.normSq_neg]
@@ -121,7 +121,7 @@ theorem recover_normSq (c : ℝ) (w : ℂ) :
   unfold recover
   rw [Complex.normSq_div]
   have he : (c+1:ℂ)=((c+1:ℝ):ℂ) := by push_cast; rfl
-  rw [he,Complex.normSq_ofReal]
+  rw [he,Complex.normSq_ofReal,pow_two]
 
 theorem recover_mem (c : ℝ) (w : ℂ) (hc : 0<c) (h : c^2-Complex.normSq w=1) :
     Complex.normSq (recover c w)<1 := by
@@ -149,8 +149,9 @@ theorem recover_off (c : ℝ) (w : ℂ) (hc : 0<c) (h : c^2-Complex.normSq w=1) 
     field_simp [hn]
     nlinarith
   have hc' : (c:ℂ)+1≠0 := by exact_mod_cast hn
-  unfold off recover
+  unfold off
   rw [hd]
+  unfold recover
   push_cast
   field_simp [hc']
 
@@ -215,12 +216,13 @@ theorem characteristic (p : Disk) (y : ℂ) :
       (y-(upper p.val:ℂ))*(y-(lower p.val:ℂ)) := by
   have h := lorentz_identity p
   have he : (diag p.val:ℂ)^2-star (off p.val)*off p.val=1 := by
-    apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
+    apply Complex.ext <;> simp [pow_two,Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
   have hs := congrArg (fun x : ℝ=>(x:ℂ)) (radial_sum p)
   have hm := congrArg (fun x : ℝ=>(x:ℂ)) (radial_product p)
   push_cast at hs hm
   rw [transvection_entries,Matrix.det_fin_two]
   simp [Matrix.one_apply]
+  change (y-(diag p.val:ℂ))*(y-(diag p.val:ℂ)) - (-star (off p.val))*(-off p.val) = _
   linear_combination he + y*hs-hm
 
 theorem spectrum_exact (p : Disk) (y : ℂ) :
