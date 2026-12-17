@@ -26,11 +26,11 @@ theorem B_det (a b : ℂ) (h : admissible a b) : (B a b).det=1 := by
     simp [Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
 
 theorem B_preserves (a b : ℂ) (h : admissible a b) :
-    (B a b).conjTranspose*J*B a b=J := by
+    (B a b).conjTranspose*KreinDiskModel.J*B a b=KreinDiskModel.J := by
   unfold admissible at h
   ext i j
   fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-    simp [B,J,Matrix.mul_apply,Matrix.conjTranspose_apply,Fin.sum_univ_succ,
+    simp [B,KreinDiskModel.J,Matrix.mul_apply,Matrix.conjTranspose_apply,Fin.sum_univ_succ,
       Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,
       Complex.sub_re,Complex.sub_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
 
@@ -119,14 +119,14 @@ theorem product_admissible (a b c d : ℂ) (h : admissible a b) (h' : admissible
 theorem denominator_composition (a b c d p : ℂ) (hn : denominator c d p≠0) :
     denominator a b (mobius c d p)*denominator c d p=
       denominator (productA a b c d) (productB a b c d) p := by
-  unfold denominator mobius numerator productA productB at *
+  simp only [mobius,denominator,numerator,productA,productB] at *
   simp only [star_add,star_mul,star_star]
   field_simp [hn] <;> ring
 
 theorem numerator_composition (a b c d p : ℂ) (hn : denominator c d p≠0) :
     numerator a b (mobius c d p)*denominator c d p=
       numerator (productA a b c d) (productB a b c d) p := by
-  unfold denominator mobius numerator productA productB at *
+  simp only [mobius,denominator,numerator,productA,productB] at *
   simp only [star_add,star_mul,star_star]
   field_simp [hn] <;> ring
 
@@ -138,8 +138,8 @@ theorem act_composition (a b c d : ℂ) (h : admissible a b) (h' : admissible c 
   have hn := denominator_nonzero c d h' p
   have hm := denominator_nonzero a b h (act c d h' p)
   change denominator a b (mobius c d p.val)≠0 at hm
-  unfold mobius
-  rw [← numerator_composition a b c d p.val hn,← denominator_composition a b c d p.val hn]
+  change numerator a b (mobius c d p.val)/denominator a b (mobius c d p.val)=_
+  conv_rhs => rw [mobius,← numerator_composition a b c d p.val hn,← denominator_composition a b c d p.val hn]
   field_simp [hn,hm]
 
 private theorem inverse_productA (a b : ℂ) (h : admissible a b) : productA (star a) (-b) a b=1 := by
@@ -162,18 +162,21 @@ def positiveLine (p : ℂ) : Fin 2 → ℂ := ![1,p]
 theorem line_transform (a b p : ℂ) (hn : denominator a b p≠0) :
     B a b *ᵥ positiveLine p=denominator a b p • positiveLine (mobius a b p) := by
   funext i
-  fin_cases i <;> simp [B,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,
-    denominator,numerator,mobius,Pi.smul_apply,smul_eq_mul] <;> field_simp [hn] <;> ring
+  fin_cases i
+  · simp [B,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,denominator]
+  · simp only [B,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,Pi.smul_apply,smul_eq_mul]
+    change numerator a b p=denominator a b p*(numerator a b p/denominator a b p)
+    field_simp [hn]
 
 theorem positive_line_fixed (p : Disk) : sym p.val *ᵥ positiveLine p.val=positiveLine p.val := by
   have hn : (den p.val:ℂ)≠0 := Complex.ofReal_ne_zero.mpr (den_pos p).ne'
-  have he : star p.val*p.val=(Complex.normSq p.val:ℂ) := by
+  have he : (starRingEnd ℂ) p.val*p.val=(Complex.normSq p.val:ℂ) := by
     apply Complex.ext <;> simp [Complex.star_def,Complex.mul_re,Complex.mul_im,Complex.normSq_apply] <;> ring
   funext i
   fin_cases i <;>
-    simp [sym,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,diag,off] <;>
+    simp [sym,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,KreinDiskModel.diag,off] <;>
     push_cast <;> field_simp [hn] <;>
-    simp [den,he] <;> push_cast <;> ring
+    simp [den,he,KreinDiskModel.diag] <;> push_cast <;> field_simp [hn] <;> ring
 
 theorem positive_line_transport (a b : ℂ) (h : admissible a b) (p : Disk) :
     sym (act a b h p).val *ᵥ (B a b *ᵥ positiveLine p.val)=
@@ -181,6 +184,7 @@ theorem positive_line_transport (a b : ℂ) (h : admissible a b) (p : Disk) :
   rw [line_transform a b p.val (denominator_nonzero a b h p),Matrix.mulVec_smul]
   change denominator a b p.val • (sym (act a b h p).val *ᵥ positiveLine (act a b h p).val)=_
   rw [positive_line_fixed]
+  rfl
 
 end Manuscript14.KreinMobiusAction
 
