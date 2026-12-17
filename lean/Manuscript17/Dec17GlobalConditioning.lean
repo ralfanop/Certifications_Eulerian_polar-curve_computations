@@ -11,7 +11,10 @@ def D (a P g gg : ℝ) := g/P+a*gg/P-a*(g/P)^2
 def logBarrier (P : ℝ → ℝ) (K a : ℝ) := Real.log (P a)-(K-1)*Real.log a
 
 theorem condition_positive (P g : ℝ → ℝ) (a : ℝ) (ha : 0 < a) (hp : 0 < P a) (hg : 0 ≤ g a) :
-    1 ≤ C P g a := by unfold C; positivity
+    1 ≤ C P g a := by
+  unfold C
+  have h : 0 ≤ a*g a/P a := by positivity
+  linarith
 theorem condition_strict (P g : ℝ → ℝ) (a : ℝ) (ha : 0 < a) (hp : 0 < P a) (hg : 0 < g a) :
     1 < C P g a := by unfold C; have h : 0 < a*g a/P a := by positivity; linarith
 theorem condition_log_bound (P g : ℝ → ℝ) (a K : ℝ) (ha : 0 < a) (hp : 0 < P a)
@@ -29,7 +32,9 @@ theorem log_barrier_derivative (P g : ℝ → ℝ) (K a : ℝ)
     HasDerivAt (logBarrier P K) (g a/P a-(K-1)/a) a := by
   unfold logBarrier
   convert (hd.log hp.ne').sub ((Real.hasDerivAt_log ha.ne').const_mul (K-1)) using 1
-  <;> ring
+  · funext x
+    simp [Pi.sub_apply,Pi.mul_apply,Function.comp_apply]
+  · ring
 theorem log_barrier_derivative_nonpos (P g : ℝ → ℝ) (K a : ℝ)
     (ha : 0 < a) (hp : 0 < P a) (hd : HasDerivAt P (g a) a) (h : C P g a ≤ K) :
     deriv (logBarrier P K) a ≤ 0 := by
