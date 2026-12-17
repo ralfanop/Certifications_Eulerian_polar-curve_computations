@@ -25,7 +25,7 @@ theorem frequency_restoring (k μ : ℝ) (hk : 0≤k) (hμ : 0<μ) :
   field_simp [ne_of_gt hμ]
 
 theorem impulse_positive (a w D : ℝ) (ha : 0<a) (hw : 0<w) (hD : 0<D) :
-    0<impulse a w D := by unfold impulse; positivity
+    0 < impulse a w D := by unfold impulse; positivity
 
 theorem amplitude_positive (a w D Ω : ℝ) (ha : 0<a) (hw : 0<w)
     (hD : 0<D) (hΩ : 0<Ω) : 0<amplitude a w D Ω :=
@@ -56,18 +56,20 @@ theorem displacement_derivative (a w D Ω τ : ℝ) (hΩ : Ω ≠ 0) :
   have h := (Real.hasDerivAt_sin (Ω*τ)).comp τ ((hasDerivAt_id τ).const_mul Ω)
   have hh := h.const_mul (amplitude a w D Ω)
   convert hh using 1
-  unfold velocity
-  rw [← amplitude_times_frequency a w D Ω hΩ]
-  ring
+  · rfl
+  · unfold velocity
+    rw [← amplitude_times_frequency a w D Ω hΩ]
+    ring
 
 theorem velocity_derivative (a w D Ω τ : ℝ) (hΩ : Ω ≠ 0) :
     HasDerivAt (velocity a w D Ω) (-(Ω^2*displacement a w D Ω τ)) τ := by
   have h := (Real.hasDerivAt_cos (Ω*τ)).comp τ ((hasDerivAt_id τ).const_mul Ω)
   have hh := h.const_mul (impulse a w D)
   convert hh using 1
-  unfold displacement
-  rw [← amplitude_times_frequency a w D Ω hΩ]
-  ring
+  · rfl
+  · unfold displacement
+    rw [← amplitude_times_frequency a w D Ω hΩ]
+    ring
 
 theorem free_mode_equation (a w D Ω τ : ℝ) (hΩ : Ω ≠ 0) :
     deriv (deriv (displacement a w D Ω)) τ + Ω^2*displacement a w D Ω τ=0 := by
@@ -92,7 +94,7 @@ theorem displacement_attains_bound (a w D Ω : ℝ) (hΩ : Ω ≠ 0) :
   rw [show Ω*(Real.pi/(2*Ω))=Real.pi/2 by field_simp [hΩ] <;> ring,Real.sin_pi_div_two,mul_one]
 
 theorem velocity_bound (a w D Ω τ : ℝ) (ha : 0<a) (hw : 0<w) (hD : 0<D) :
-    |velocity a w D Ω τ|≤impulse a w D := by
+    |velocity a w D Ω τ| ≤ impulse a w D := by
   unfold velocity
   have hp := impulse_positive a w D ha hw hD
   rw [abs_mul,abs_of_pos hp]
