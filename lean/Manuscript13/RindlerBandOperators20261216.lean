@@ -99,8 +99,8 @@ theorem rindler_lower_multiplier (n : ℤ) (x : ℝ) (hx : x ∈ band) :
   have hpos := multiplier_pos n x
   have hmul := multiplier_inverse n x
   have he : multiplier (-n) x = (multiplier n x)⁻¹ := by
-    apply (eq_div_iff hpos.ne').2
-    simpa [one_div, mul_comm] using hmul
+    rw [← one_div]
+    exact (eq_div_iff hpos.ne').2 (by simpa only [mul_comm] using hmul)
   rw [he] at h
   rw [Real.exp_neg]
   exact inv_le_of_inv_le₀ hpos h
