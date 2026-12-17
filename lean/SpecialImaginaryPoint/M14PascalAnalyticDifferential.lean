@@ -132,7 +132,8 @@ theorem period_hasDerivAt (z : ℂ) (hz : ‖z‖<1) :
     unfold firstSeries firstCoeff
     push_cast
     rfl
-  exact he ▸ hd
+  rw [← he]
+  exact hd
 
 theorem first_hasDerivAt (z : ℂ) (hz : ‖z‖<1) :
     HasDerivAt firstSeries (secondSeries z) z := by
@@ -186,7 +187,7 @@ theorem period_second (z : ℂ) (hz : ‖z‖<1) :
   have he : deriv period =ᶠ[𝓝 z] firstSeries := by
     filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hz] with w hw
     exact period_derivative w hw
-  exact ((first_hasDerivAt z hz).congr_of_eventuallyEq he).deriv
+  exact ((first_hasDerivAt z hz).congr_of_eventuallyEq he.symm).deriv
 
 theorem period_holomorphic : DifferentiableOn ℂ period {z | ‖z‖<1} := by
   intro z hz
