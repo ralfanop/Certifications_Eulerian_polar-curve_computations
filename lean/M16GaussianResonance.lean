@@ -82,7 +82,10 @@ theorem resonant_inverse_product (t λ : ℝ) (hλ : 0 < λ) (j : ResonantIndex)
     unfold gaussian
     rw [← Real.exp_add,show -t*((j.1:ℝ)+2)^2+t*((j.1:ℝ)+2)^2=0 by ring,Real.exp_zero]
   unfold resonantMultiplier gain
-  rw [mul_div_assoc, mul_assoc,he,mul_one,div_self hλ.ne']
+  calc
+    λ * gaussian t j.1 * (Real.exp (t*((j.1:ℝ)+2)^2) / λ) =
+        (λ * (gaussian t j.1 * Real.exp (t*((j.1:ℝ)+2)^2))) / λ := by ring
+    _ = 1 := by rw [he,mul_one,div_self hλ.ne']
 
 theorem gain_eq_inv (t λ : ℝ) (hλ : 0 < λ) (j : ResonantIndex) : gain t λ j.1 = (resonantMultiplier t λ j)⁻¹ := by
   have h := resonant_inverse_product t λ hλ j
@@ -181,7 +184,7 @@ theorem cutoff_gain_norm_exact (t λ : ℝ) (ht : 0 ≤ t) (hλ : 0 < λ) (N : �
   · exact diagonal_norm_le _ _ _ _
   · let j : ResonantIndex := ⟨N,true,⟨0,by
         have h : 2 ≤ N+2 := by omega
-        have hh : 4 ≤ (N+2)^2 := by nlinarith [Nat.zero_le N]
+        have hh : 4 ≤ (N+2)^2 := by nlinarith [Nat.zero_le N, Nat.zero_le (N*N)]
         omega⟩⟩
     have h := diagonal_norm_ge_entry (cutoffGain t λ N) (gain t λ N) (gain_pos t λ hλ N).le (cutoff_gain_bound t λ ht hλ N) j
     change ‖cutoffGain t λ N j‖ ≤ ‖cutoffInverse t λ ht hλ N‖ at h
@@ -219,13 +222,13 @@ theorem nonresonant_shifted_gap (t λ : ℝ) (ht : 0 ≤ t) (hλ : 0 ≤ λ) (i 
   unfold shiftedEigen
   linarith [maxwell_gap_from_inverse i,nonresonant_shift_bound t λ ht hλ i]
 
-theorem nonresonant_inverse_bound (t λ : ℝ) (ht : 0 ≤ t) (hλ : 0 ≤ λ) (h4 : λ < 4) (i : MaxwellIndex) : ‖((shiftedEigen t λ i)⁻¹ : ℂ)‖ ≤ (4-λ)⁻¹ := by
+theorem nonresonant_inverse_bound (t λ : ℝ) (ht : 0 ≤ t) (hλ : 0 ≤ λ) (h4 : λ < 4) (i : MaxwellIndex) : ‖(((shiftedEigen t λ i)⁻¹ : ℝ) : ℂ)‖ ≤ (4-λ)⁻¹ := by
   rw [Complex.norm_real,Real.norm_eq_abs,abs_inv,← one_div,← one_div]
   exact one_div_le_one_div_of_le (by linarith) (nonresonant_shifted_gap t λ ht hλ i)
 
 def nonresonantInverse (t λ : ℝ) (ht : 0 ≤ t) (hλ : 0 ≤ λ) (h4 : λ < 4) :
     L2 MaxwellIndex →L[ℂ] L2 MaxwellIndex :=
-  diagonal (fun i => ((shiftedEigen t λ i)⁻¹ : ℂ)) (4-λ)⁻¹ (inv_nonneg.mpr (sub_nonneg.mpr h4.le))
+  diagonal (fun i => (((shiftedEigen t λ i)⁻¹ : ℝ) : ℂ)) (4-λ)⁻¹ (inv_nonneg.mpr (sub_nonneg.mpr h4.le))
     (nonresonant_inverse_bound t λ ht hλ h4)
 
 theorem nonresonant_inverse_norm_bound (t λ : ℝ) (ht : 0 ≤ t) (hλ : 0 ≤ λ) (h4 : λ < 4) : ‖nonresonantInverse t λ ht hλ h4‖ ≤ (4-λ)⁻¹ := by
@@ -236,7 +239,7 @@ theorem nonresonant_inverse_graph (t λ : ℝ) (ht : 0 ≤ t) (hλ : 0 ≤ λ) (
   intro i
   have hp : 0 < |shiftedEigen t λ i| := lt_of_lt_of_le (by linarith) (nonresonant_shifted_gap t λ ht hλ i)
   have hn : shiftedEigen t λ i ≠ 0 := abs_pos.mp hp
-  change f i = (shiftedEigen t λ i : ℂ)*(((shiftedEigen t λ i)⁻¹ : ℂ)*f i)
+  change f i = (shiftedEigen t λ i : ℂ)*((((shiftedEigen t λ i)⁻¹ : ℝ) : ℂ)*f i)
   rw [← mul_assoc,← Complex.ofReal_mul,mul_inv_cancel₀ hn,Complex.ofReal_one,one_mul]
 
 #print axioms gaussian_pos
