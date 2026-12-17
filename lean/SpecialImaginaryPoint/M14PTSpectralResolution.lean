@@ -9,6 +9,7 @@ noncomputable section
 set_option maxHeartbeats 6000000
 namespace Manuscript14.PTSpectralResolution
 open Matrix Manuscript14V14122Krein
+open scoped ComplexOrder
 abbrev Mat := Matrix (Fin 4) (Fin 4) ℂ
 def Gap (g a : ℝ) : ℝ := Real.sqrt (dd g a)
 def Center (a : ℝ) : ℝ := 2-a^2
@@ -23,7 +24,8 @@ theorem gap_exact (g a : ℝ) (h : PositiveBranch g a) :
     Gap g a=Center a/Real.sqrt 2 := by
   have hc : 0<Center a := sub_pos.mpr h.2.1
   unfold Gap dd
-  rw [discriminant_scale g a h.2.2,Real.sqrt_div (sq_nonneg (2-a^2)),Real.sqrt_sq hc.le] <;> rfl
+  have hc' : 0 ≤ 2-a^2 := hc.le
+  rw [discriminant_scale g a h.2.2,Real.sqrt_div (sq_nonneg (2-a^2)),Real.sqrt_sq hc'] <;> rfl
 
 theorem gap_pos (g a : ℝ) (h : PositiveBranch g a) : 0<Gap g a := by
   rw [gap_exact g a h]
@@ -72,7 +74,7 @@ theorem Spt_square (g a : ℝ) (h : PositiveBranch g a) : Spt g a*Spt g a=1 := b
     exact_mod_cast hs
   unfold Spt
   rw [Matrix.smul_mul,Matrix.mul_smul,numerator_square,← he,smul_smul,smul_smul]
-  have hh : (Gap g a:ℂ)⁻¹*((Gap g a:ℂ)⁻¹*(Gap g a:ℂ)^2)=1 := by field_simp [hn]
+  have hh : (Gap g a:ℂ)⁻¹*(Gap g a:ℂ)⁻¹*(Gap g a:ℂ)^2=1 := by field_simp [hn]
   rw [hh,one_smul]
 
 theorem Spt_commutes (g a : ℝ) : H g a*Spt g a=Spt g a*H g a := by
@@ -110,15 +112,15 @@ theorem plus_minus_zero (g a : ℝ) (h : PositiveBranch g a) :
   unfold Pplus Pminus
   rw [Matrix.smul_mul,Matrix.mul_smul]
   simp only [Matrix.add_mul,Matrix.mul_sub,one_mul,mul_one,Spt_square g a h]
-  have he : (1:Mat)-Spt g a+(Spt g a-1)=0 := by abel
-  rw [he,smul_zero,smul_zero]
+  rw [add_comm (1:Mat) (Spt g a),sub_self,smul_zero,smul_zero]
 
 theorem minus_plus_zero (g a : ℝ) (h : PositiveBranch g a) :
     Pminus g a*Pplus g a=0 := by
   unfold Pplus Pminus
   rw [Matrix.smul_mul,Matrix.mul_smul]
   simp only [Matrix.sub_mul,Matrix.mul_add,one_mul,mul_one,Spt_square g a h]
-  rw [add_comm (Spt g a) (1:Mat),sub_self,smul_zero,smul_zero]
+  have he : (1:Mat)-Spt g a+(Spt g a-1)=0 := by abel
+  rw [he,smul_zero,smul_zero]
 
 theorem plus_commutes (g a : ℝ) : H g a*Pplus g a=Pplus g a*H g a := by
   unfold Pplus
