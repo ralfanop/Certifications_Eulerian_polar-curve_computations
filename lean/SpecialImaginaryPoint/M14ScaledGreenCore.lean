@@ -190,11 +190,13 @@ theorem DN_actual_graph (L : ℝ) (hL : 0<L) (f : ℝ → ℝ) (hf : Continuous 
 
 theorem DD_unit (f : ℝ → ℝ) : DD 1 f=dirichletGreen f := by
   funext x
-  simp [DD,scaledGreen,scaledSource,dirichletGreen]
+  have h : scaledSource 1 f=f := by funext t; simp [scaledSource]
+  simp [DD,scaledGreen,h,dirichletGreen]
 
 theorem DN_unit (f : ℝ → ℝ) : DN 1 f=mixedGreen f := by
   funext x
-  simp [DN,scaledGreen,scaledSource,mixedGreen]
+  have h : scaledSource 1 f=f := by funext t; simp [scaledSource]
+  simp [DN,scaledGreen,h,mixedGreen]
 
 end Manuscript14.ScaledGreenCore
 
