@@ -15,7 +15,7 @@ proved, given convergence of its latitude and longitude representatives.
 The global regular chart convergence and the final completion isometry
 are separate obligations. -/
 def IntrinsicCauchy (X : ℕ → Point) : Prop :=
-  ∀ ε : ℝ, 0<ε → ∃ N : ℕ, ∀ i j ≥ N, intrinsicDistance (X i) (X j)<ε
+  ∀ ε : ℝ, 0<ε → ∃ N : ℕ, ∀ i ≥ N, ∀ j ≥ N, intrinsicDistance (X i) (X j)<ε
 def IntrinsicLimit (X : ℕ → Point) (x : Point) : Prop :=
   Tendsto (fun n => intrinsicDistance (X n) x) atTop (nhds 0)
 
@@ -26,12 +26,12 @@ theorem embed_sphere_norm (x : Point) (hx : Regular x) :
   unfold sphereDot embedCoord at *
   linear_combination (x 2)^4*he
 theorem embed_bound (x : Point) (hx : Regular x) (i : Fin 3) :
-    |embedCoord x i|≤(x 2)^2 := by
+    |embedCoord x i| ≤ (x 2)^2 := by
   unfold embedCoord
   rw [abs_mul,abs_of_nonneg (sq_nonneg (x 2))]
   simpa using mul_le_mul_of_nonneg_left (regular_coordinate_bound x hx i) (sq_nonneg (x 2))
 theorem altitude_cube_bound (x y : Point) (hx : Regular x) (hy : Regular y) :
-    |(x 2)^3-(y 2)^3|≤6*intrinsicDistance x y := by
+    |(x 2)^3-(y 2)^3| ≤ 6*intrinsicDistance x y := by
   have h := global_coordinate_bound x y hx hy 2
   rw [embed_altitude,embed_altitude,abs_sub_comm] at h
   exact h
@@ -50,12 +50,12 @@ theorem altitude_holder_cube (x y : Point) (hx : Regular x) (hy : Regular y) :
   (cube_difference_bound _ _ hx.2.le hy.2.le).trans (altitude_cube_bound x y hx hy)
 theorem altitude_regular_lipschitz (x y : Point) (hx : Regular x) (hy : Regular y)
     (c : ℝ) (hc : 0<c) (hcx : c≤x 2) (hcy : c≤y 2) :
-    |x 2-y 2|≤2*intrinsicDistance x y/c^2 := by
+    |x 2-y 2| ≤ 2*intrinsicDistance x y/c^2 := by
   have hxy : c^2≤x 2*y 2 := by nlinarith [mul_le_mul hcx hcy hc.le hx.2.le]
   have hsx : c^2≤(x 2)^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hcx) (add_nonneg hc.le hx.2.le)]
   have hsy : c^2≤(y 2)^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hcy) (add_nonneg hc.le hy.2.le)]
   have hsum : 3*c^2≤(x 2)^2+x 2*y 2+(y 2)^2 := by linarith
-  have he : |(x 2)^3-(y 2)^3|=|x 2-y 2|*((x 2)^2+x 2*y 2+(y 2)^2) := by
+  have he : |(x 2)^3-(y 2)^3|=|x 2-y 2| * ((x 2)^2+x 2*y 2+(y 2)^2) := by
     rw [show (x 2)^3-(y 2)^3=(x 2-y 2)*((x 2)^2+x 2*y 2+(y 2)^2) by ring,abs_mul,abs_of_nonneg (by positivity)]
   have hh := mul_le_mul_of_nonneg_left hsum (abs_nonneg (x 2-y 2))
   have hd := altitude_cube_bound x y hx hy
@@ -148,6 +148,7 @@ theorem coordinate_limit_regular (X : ℕ → Point) (hX : ∀ n, Regular (X n))
     funext n
     unfold embedCoord
     field_simp [(hX n).2.ne']
+  change Tendsto (fun n => embedCoord (X n) i / (X n 2)^2) atTop (nhds (q i / a^2)) at he
   rw [hf] at he
   exact he
 theorem limit_dichotomy (X : ℕ → Point) (hX : ∀ n, Regular (X n)) (h : IntrinsicCauchy X) :
@@ -194,7 +195,10 @@ theorem regular_chart_limit (s p : ℕ → ℝ) (a b : ℝ)
     IntrinsicLimit (fun n => latitude (s n) (p n)) (latitude a b) := by
   unfold IntrinsicLimit
   have hcos := (Real.continuous_arctan.comp Real.continuous_cos).continuousAt.tendsto.comp h1
-  have hh := (hcos.sub tendsto_const_nhds).abs.add ((tendsto_const_nhds.sub h2).abs.mul tendsto_const_nhds)
+  have hca : Tendsto (fun _ : ℕ => Real.arctan (Real.cos a)) atTop (nhds (Real.arctan (Real.cos a))) := tendsto_const_nhds
+  have hcb : Tendsto (fun _ : ℕ => b) atTop (nhds b) := tendsto_const_nhds
+  have hcp : Tendsto (fun _ : ℕ => |parallelSpeed a|) atTop (nhds |parallelSpeed a|) := tendsto_const_nhds
+  have hh := (hcos.sub hca).abs.add ((hcb.sub h2).abs.mul hcp)
   have hb : Tendsto (fun n => |Real.arctan (Real.cos (s n))-Real.arctan (Real.cos a)|+
       |b-p n| * |parallelSpeed a|) atTop (nhds 0) := by
     simpa [Function.comp_def] using hh
