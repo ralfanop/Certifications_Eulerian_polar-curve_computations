@@ -15,7 +15,7 @@ theorem overlap_positive (a b : ℝ) (ha : 0 < a) (hb : 0 < b) : 0 < overlap a b
 
 theorem overlap_symm (a b : ℝ) : overlap a b = overlap b a := by
   unfold overlap
-  rw [mul_comm a b,add_comm a b]
+  ring
 
 theorem overlap_self (a : ℝ) (ha : 0 < a) : overlap a a = 1 := by
   unfold overlap
