@@ -23,12 +23,16 @@ theorem coeff_basis (k l : Mode) : coeff (u l) k=if k=l then 1 else 0 := by
   have h := normalizedJacobi_dot 7 k l
   unfold dotProduct at h
   unfold coeff u
-  exact_mod_cast h
+  have hc := congrArg (fun x : ℝ => (x:ℂ)) h
+  push_cast at hc
+  split at hc ⊢ <;> simp_all
 
 theorem resolution (i j : Mode) : (∑ k : Mode,u k i*u k j)=if i=j then 1 else 0 := by
   have h := normalizedJacobi_resolution 7 i j
   unfold u
-  exact_mod_cast h
+  have hc := congrArg (fun x : ℝ => (x:ℂ)) h
+  push_cast at hc
+  split at hc ⊢ <;> simp_all
 
 theorem expand_coeff (v : Current) : expand (coeff v)=v := by
   classical
@@ -69,11 +73,17 @@ theorem adj_mode (k : Mode) : adj *ᵥ u k=(eig k:ℂ) • u k := by
   have h := congrFun (normalizedJacobi_eigenvector 7 k) i
   change (∑ j : Mode,finiteJacobi 7 i j*normalizedJacobiSine 7 k j)=_ at h
   simp only [Pi.smul_apply,smul_eq_mul] at h
-  unfold adj eig u
-  simp only [Matrix.mulVec,dotProduct,Matrix.map_apply,Matrix.smul_apply,
-    Pi.smul_apply,smul_eq_mul,Complex.ofReal_mul]
-  rw [← Finset.mul_sum]
-  exact_mod_cast congrArg (fun x : ℝ=>2*x) h
+  change (∑ j : Mode, ((2*finiteJacobi 7 i j:ℝ):ℂ)*(normalizedJacobiSine 7 k j:ℂ)) =
+    ((2*Real.cos (jacobiAngle 7 k):ℝ):ℂ)*(normalizedJacobiSine 7 k i:ℂ)
+  have he := congrArg (fun x : ℝ => (x:ℂ)) h
+  push_cast at he ⊢
+  calc
+    _ = (2:ℂ)*(∑ j : Mode,(finiteJacobi 7 i j:ℂ)*(normalizedJacobiSine 7 k j:ℂ)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      ring
+    _ = _ := by rw [he]; ring
 
 def Z (L C M ω : ℝ) : Mat :=
   (Complex.I*((ω*L-1/(ω*C):ℝ):ℂ)) • 1 +
@@ -237,8 +247,7 @@ theorem transfer_apply (L C M ω : ℝ) (b : Current) :
 
 theorem transfer_symmetric (L C M ω : ℝ) : (transfer L C M ω)ᵀ=transfer L C M ω := by
   ext i j
-  unfold transfer
-  simp only [Matrix.transpose_apply]
+  change (∑ k : Mode,u k j*u k i/modalZ L C M ω k) = ∑ k : Mode,u k i*u k j/modalZ L C M ω k
   apply Finset.sum_congr rfl
   intro k _
   ring
@@ -247,7 +256,7 @@ theorem transfer_right_inverse (L C M ω : ℝ) (hn : ∀ k,modalZ L C M ω k≠
     Z L C M ω*transfer L C M ω=1 := by
   ext i j
   have he := congrFun (response_solves L C M ω hn (Pi.single j 1)) i
-  rw [← transfer_apply,← Matrix.mulVec_mulVec] at he
+  rw [← transfer_apply,Matrix.mulVec_mulVec] at he
   simpa [Matrix.mulVec, dotProduct,Pi.single_apply,Matrix.one_apply] using he
 
 theorem impedance_symmetric (L C M ω : ℝ) : (Z L C M ω)ᵀ=Z L C M ω := by
