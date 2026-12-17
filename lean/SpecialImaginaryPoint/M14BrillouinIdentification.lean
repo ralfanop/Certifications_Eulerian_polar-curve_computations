@@ -105,6 +105,7 @@ theorem quotient_hasDerivAt (n : ℕ) (t : ℝ) (ht : t≠0) :
   convert hd using 1
   · rfl
   · unfold quotient coth
+    simp only [Function.comp_apply]
     field_simp [half_nonzero t ht,full_nonzero n t ht] <;> ring
 
 theorem raw_mean_hyperbolic (n : ℕ) (t : ℝ) (ht : t≠0) :
