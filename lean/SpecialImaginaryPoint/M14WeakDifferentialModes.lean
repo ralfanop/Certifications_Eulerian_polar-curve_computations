@@ -20,7 +20,7 @@ def cacceleration (k : ℝ) (x : ℝ) : ℂ := -(k^2:ℝ)*cmode k x
 
 theorem cmode_smooth (k : ℝ) (n : WithTop ℕ∞) : ContDiff ℝ n (cmode k) := by
   unfold cmode mode
-  fun_prop
+  exact Complex.ofRealCLM.contDiff.comp (by fun_prop)
 
 theorem cmode_hasDerivAt (k x : ℝ) :
     HasDerivAt (cmode k) (cvelocity k x) x :=
@@ -32,8 +32,11 @@ theorem cvelocity_hasDerivAt (k x : ℝ) :
     simpa using (hasDerivAt_id x).const_mul k
   have he := (((Real.hasDerivAt_cos (k*x)).comp x hk).const_mul k).ofReal_comp
   convert he using 1
-  simp [cacceleration,cmode,mode]
-  ring
+  · funext y
+    rfl
+  · unfold cacceleration cmode mode
+    push_cast
+    ring
 
 theorem cmode_deriv (k : ℝ) : deriv (cmode k)=cvelocity k :=
   funext fun x=>(cmode_hasDerivAt k x).deriv
@@ -44,7 +47,7 @@ theorem cmode_second (k : ℝ) : deriv (deriv (cmode k))=cacceleration k := by
 
 def modeValue (L k : ℝ) : H L := repr L (cmode k) (cmode_smooth k 1).continuous
 def modeVelocity (L k : ℝ) : H L := repr L (cvelocity k) (by unfold cvelocity; fun_prop)
-def modeAcceleration (L k : ℝ) : H L := repr L (cacceleration k) (by unfold cacceleration; fun_prop)
+def modeAcceleration (L k : ℝ) : H L := repr L (cacceleration k) (by unfold cacceleration; exact continuous_const.mul (cmode_smooth k 1).continuous)
 
 theorem modeValue_ae (L k : ℝ) : (modeValue L k : ℝ → ℂ)=ᵐ[intervalMeasure L] cmode k :=
   repr_ae _ _ _
@@ -122,6 +125,7 @@ theorem dd_graph_eigen (L : ℝ) (hL : 0<L) (n : ℕ) :
   have he := dd_mode_graph L hL n
   unfold modeJet at he
   rw [modeAcceleration_eq,dd_scaled_eigenvalue] at he
+  push_cast at he
   exact he
 
 theorem dn_graph_eigen (n : ℕ) :
@@ -139,13 +143,13 @@ theorem dd_actual_eigen (L : ℝ) (hL : 0<L) (n : ℕ) :
     (modeValue L (scaledDD L n),
       ((dirichletLambda n/L^2:ℝ):ℂ) • modeValue L (scaledDD L n)) ∈ differentialGraph L .all .bothZero := by
   refine ⟨modeVelocity L (scaledDD L n),?_⟩
-  simpa only [neg_smul,Complex.ofReal_neg] using dd_graph_eigen L hL n
+  simpa only [dirichletGraph,neg_smul,Complex.ofReal_neg,Complex.ofReal_div,Complex.ofReal_pow] using dd_graph_eigen L hL n
 
 theorem dn_actual_eigen (n : ℕ) :
     (modeValue 1 (dnFreq n),((mixedLambda n:ℝ):ℂ) • modeValue 1 (dnFreq n)) ∈
       differentialGraph 1 .rightZero .leftZero := by
   refine ⟨modeVelocity 1 (dnFreq n),?_⟩
-  simpa only [neg_smul,Complex.ofReal_neg] using dn_graph_eigen n
+  simpa only [mixedGraph,neg_smul,Complex.ofReal_neg] using dn_graph_eigen n
 
 theorem differentialGraph_add (L : ℝ) (e₁ e₂ : EndpointTest) (p q : H L × H L)
     (hp : p ∈ differentialGraph L e₁ e₂) (hq : q ∈ differentialGraph L e₁ e₂) :
@@ -155,6 +159,7 @@ theorem differentialGraph_add (L : ℝ) (e₁ e₂ : EndpointTest) (p q : H L ×
   refine ⟨v+w,?_⟩
   rw [← second_submodule_exact] at hv hw ⊢
   have h := (secondSubmodule L e₁ e₂).add_mem hv hw
+  change _ ∈ secondSubmodule L e₁ e₂
   simpa only [Prod.add_def,neg_add_rev,add_comm] using h
 
 theorem differentialGraph_smul (L : ℝ) (e₁ e₂ : EndpointTest) (c : ℂ) (p : H L × H L)
@@ -164,6 +169,7 @@ theorem differentialGraph_smul (L : ℝ) (e₁ e₂ : EndpointTest) (c : ℂ) (p
   refine ⟨c • v,?_⟩
   rw [← second_submodule_exact] at hv ⊢
   have h := (secondSubmodule L e₁ e₂).smul_mem c hv
+  change _ ∈ secondSubmodule L e₁ e₂
   simpa only [Prod.smul_def,smul_neg] using h
 
 end Manuscript14.WeakDifferentialModes
