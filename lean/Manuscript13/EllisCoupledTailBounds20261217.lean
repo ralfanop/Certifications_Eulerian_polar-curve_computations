@@ -69,8 +69,8 @@ theorem finiteDet_mono (a k c : ℝ) (ha : 0<a) (hk : 0<k) (hc : 0≤c) :
   nlinarith only [h]
 theorem scaled_massTail (a k c : ℝ) (ha : 0<a) (hk : 0<k) (n : ℕ) :
     massTail (fun i=>c*(ellisData a k ha hk).eig i) n=c*residualMass a k ha hk n := by
-  unfold massTail sectionMass residualMass eigenMass ellisMass
-  rw [tsum_mul_left,ellisData_mass a k ha hk,Finset.mul_sum]
+  unfold massTail residualMass eigenMass ellisMass sectionMass
+  rw [tsum_mul_left,ellisData_mass a k ha hk,← Finset.mul_sum]
   ring
 theorem logResidual_bounds (a k c : ℝ) (ha : 0<a) (hk : 0<k) (hc : 0≤c) (n : ℕ) :
     0≤logResidual a k c ha hk n ∧ logResidual a k c ha hk n≤c*residualMass a k ha hk n := by

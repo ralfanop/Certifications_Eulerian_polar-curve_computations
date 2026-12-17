@@ -60,7 +60,7 @@ theorem chargedEllis_charge_difference (a p q k : ℝ) (ha : 0<a) (hk : 0<k) :
   let C := Real.pi*|p-q|
   have h1 : ‖(angularGauge a ha p-angularGauge a ha q) (T (angularGauge a ha (-p) f))‖≤C*(‖T‖*‖f‖) := by
     apply (angularGauge_difference_apply a ha p q _).trans
-    apply mul_le_mul_of_nonneg_left _ (by dsimp [C]; positivity)
+    apply mul_le_mul_of_nonneg_left _ (by change 0 ≤ Real.pi * |p-q|; positivity)
     rw [← angularGauge_isometry a ha (-p) f]
     exact ContinuousLinearMap.le_opNorm _ _
   have h2 : ‖angularGauge a ha q (T ((angularGauge a ha (-p)-angularGauge a ha (-q)) f))‖≤‖T‖*(C*‖f‖) := by

@@ -12,20 +12,22 @@ theorem potential_normalized (a x : ℝ) (ha : 0<a) :
   unfold potential profile
   field_simp [ha.ne',show 1+x^2≠0 by positivity,show (a*x)^2+a^2≠0 by positivity] <;> ring
 theorem profile_deriv (x : ℝ) : HasDerivAt profile (profileSlope x) x := by
-  have h := ((hasDerivAt_id x).pow 2).const_add 1
-  have h' := (hasDerivAt_const x (1:ℝ)).div (h.pow 2) (by positivity)
+  have h : HasDerivAt (fun y : ℝ => 1+y^2) (2*x) x := by
+    convert ((hasDerivAt_id x).pow 2).const_add 1 using 1 <;> simp [id_eq]
+  have h' := (hasDerivAt_const x (1:ℝ)).div (h.pow 2) (show (1+x^2)^2 ≠ 0 by positivity)
   convert h' using 1
   · rfl
   · unfold profileSlope
-    simp only [id_eq]
+    simp [id_eq]
     field_simp [show 1+x^2≠0 by positivity] <;> ring
 theorem slope_deriv (x : ℝ) : HasDerivAt profileSlope (profileCurvature x) x := by
-  have h := ((hasDerivAt_id x).pow 2).const_add 1
-  have h' := ((hasDerivAt_id x).const_mul (-4:ℝ)).div (h.pow 3) (by positivity)
+  have h : HasDerivAt (fun y : ℝ => 1+y^2) (2*x) x := by
+    convert ((hasDerivAt_id x).pow 2).const_add 1 using 1 <;> simp [id_eq]
+  have h' := ((hasDerivAt_id x).const_mul (-4:ℝ)).div (h.pow 3) (show (1+x^2)^3 ≠ 0 by positivity)
   convert h' using 1
   · rfl
   · unfold profileCurvature
-    simp only [id_eq]
+    simp [id_eq]
     field_simp [show 1+x^2≠0 by positivity] <;> ring
 theorem profile_second_derivative (x : ℝ) : deriv (deriv profile) x=profileCurvature x := by
   have h : deriv profile=profileSlope := funext (fun t => (profile_deriv t).deriv)
@@ -93,7 +95,7 @@ theorem curvature_minimum_unique (x : ℝ) : profileCurvature x= -4 ↔ x=0 := b
     unfold profileCurvature at h
     have he := (div_eq_iff (show (1+x^2)^4≠0 by positivity)).1 h
     have hz : x^2=0 := by nlinarith [sq_nonneg x,sq_nonneg (x^2),sq_nonneg (x^3),sq_nonneg (x^4)]
-    exact pow_eq_zero hz
+    nlinarith
   · rintro rfl
     exact curvature_origin
 theorem slope_curvature_identity (x : ℝ) :

@@ -22,11 +22,11 @@ theorem fraction_sum (t : ℝ) : massFraction t+momentFraction t=4/Real.pi*Real.
 theorem fraction_difference (t : ℝ) : massFraction t-momentFraction t=4/Real.pi*(t/(1+t^2)) := by
   unfold massFraction momentFraction
   ring
-theorem fraction_order (t : ℝ) (ht : 0≤t) : momentFraction t≤massFraction t := by
+theorem fraction_order (t : ℝ) (ht : 0≤t) : momentFraction t≤ massFraction t := by
   have h := fraction_difference t
   have hp : 0≤4/Real.pi*(t/(1+t^2)) := by positivity
   linarith
-theorem fraction_strict_order (t : ℝ) (ht : 0<t) : momentFraction t<massFraction t := by
+theorem fraction_strict_order (t : ℝ) (ht : 0<t) : momentFraction t< massFraction t := by
   have h := fraction_difference t
   have hp : 0<4/Real.pi*(t/(1+t^2)) := by positivity
   linarith

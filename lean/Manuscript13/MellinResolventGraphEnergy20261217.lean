@@ -75,7 +75,7 @@ theorem graphEnergy_zero_iff (f : domainSubmodule) : graphEnergy f=0 ↔ f=0 := 
   constructor
   · intro h
     apply graphCoordinate_injective
-    have he : graphCoordinate f=0 := norm_eq_zero.mp (pow_eq_zero h)
+    have he : graphCoordinate f=0 := norm_eq_zero.mp (by nlinarith [sq_nonneg ‖graphCoordinate f‖])
     change graphCoordinate f=graphCoordinateEquiv 0
     rw [map_zero,he]
   · rintro rfl

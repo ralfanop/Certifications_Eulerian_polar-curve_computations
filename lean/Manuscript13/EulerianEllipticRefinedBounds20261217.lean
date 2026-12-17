@@ -20,7 +20,7 @@ theorem angularMoment_integral : (∫ t in (0:ℝ)..(Real.pi/2), angularMoment t
   simp [Real.sin_pi_div_two,Real.cos_pi_div_two]
   ring
 theorem modulusDensity_nonneg (b c t : ℝ) (hb : 0≤b) (hbc : b≤c) :
-    0≤modulusDensity b c t := by
+    0≤ modulusDensity b c t := by
   unfold modulusDensity
   apply mul_nonneg _ (angularMoment_nonneg t)
   nlinarith [mul_nonneg (sub_nonneg.mpr hbc) (show 0≤b+c by linarith)]
@@ -44,13 +44,13 @@ theorem root_product_upper (b c t : ℝ) :
 theorem integrand_lower_increment (b c t : ℝ) (hb : 0≤b) (hbc : b≤c) (hc : c<1) :
     modulusDensity b c t/2≤ellipticIntegrand c t-ellipticIntegrand b t := by
   rw [integrand_difference b c t hb hbc hc]
-  change modulusDensity b c t/2≤modulusDensity b c t/_
+  change modulusDensity b c t/2≤ modulusDensity b c t/_
   have h1 := Real.sqrt_pos.2 (radicand_pos b t hb (hbc.trans_lt hc))
   have h2 := Real.sqrt_pos.2 (radicand_pos c t (hb.trans hbc) hc)
   exact div_le_div_of_nonneg_left (modulusDensity_nonneg b c t hb hbc)
     (mul_pos (mul_pos h1 h2) (add_pos h1 h2)) (root_product_upper b c t)
 theorem integrand_upper_increment (b c R t : ℝ) (hb : 0≤b) (hbc : b≤c) (hcr : c≤R) (hR : R<1) :
-    ellipticIntegrand c t-ellipticIntegrand b t≤modulusDensity b c t/(2*complementary R^3) := by
+    ellipticIntegrand c t-ellipticIntegrand b t≤ modulusDensity b c t/(2*complementary R^3) := by
   rw [integrand_difference b c t hb hbc (hcr.trans_lt hR)]
   let d := complementary R
   let x := Real.sqrt (radicand b t)
@@ -62,7 +62,7 @@ theorem integrand_upper_increment (b c R t : ℝ) (hb : 0≤b) (hbc : b≤c) (hc
   have hs : 2*d≤x+y := by linarith
   have hden : 2*d^3≤x*y*(x+y) := by
     nlinarith only [mul_le_mul hxy hs (by positivity : 0≤2*d) (mul_nonneg (hd.le.trans hx) (hd.le.trans hy))]
-  change modulusDensity b c t/(x*y*(x+y))≤modulusDensity b c t/(2*d^3)
+  change modulusDensity b c t/(x*y*(x+y))≤ modulusDensity b c t/(2*d^3)
   exact div_le_div_of_nonneg_left (modulusDensity_nonneg b c t hb hbc) (by positivity) hden
 theorem elliptic_lower_increment (b c : ℝ) (hb : 0≤b) (hbc : b≤c) (hc : c<1) :
     Real.pi*(c^2-b^2)/8≤ellipticK c-ellipticK b := by
@@ -143,12 +143,12 @@ theorem elliptic_refined_lipschitz (b c R : ℝ) (hb : 0≤b) (hbc : b≤c) (hcr
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left he Real.pi_pos.le) (by positivity)
     _ = _ := by ring
 theorem throat_refined_lower (a b : ℝ) (ha : 0<a) (hb : 0≤b) (hb1 : b<1) :
-    complementary b*(Real.pi/2+Real.pi*b^2/8)≤overlap a (complementary b) := by
-  rw [actual_throat_period a b ha hb hb1]
+    complementary b*(Real.pi/2+Real.pi*b^2/8)≤ overlap a (complementary b) := by
+  rw [overlap,actual_throat_period a b ha hb hb1]
   exact mul_le_mul_of_nonneg_left (elliptic_quadratic_bracket b hb hb1).1 (complementary_pos b hb hb1).le
 theorem throat_refined_upper (a b : ℝ) (ha : 0<a) (hb : 0≤b) (hb1 : b<1) :
     overlap a (complementary b)≤complementary b*(Real.pi/2+Real.pi*b^2/(8*complementary b^3)) := by
-  rw [actual_throat_period a b ha hb hb1]
+  rw [overlap,actual_throat_period a b ha hb hb1]
   exact mul_le_mul_of_nonneg_left (elliptic_quadratic_bracket b hb hb1).2 (complementary_pos b hb hb1).le
 theorem elliptic_origin_unique (b : ℝ) (hb : 0≤b) (hb1 : b<1) :
     ellipticK b=Real.pi/2 ↔ b=0 := by
