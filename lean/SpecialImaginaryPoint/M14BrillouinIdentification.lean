@@ -57,12 +57,12 @@ theorem exponential_half (t : ℝ) :
   rw [Real.sinh_eq]
   have h1 : Real.exp (-(t/2))*Real.exp (t/2)=1 := by rw [← Real.exp_add]; ring_nf; simp
   have h2 : Real.exp (-(t/2))*Real.exp (-(t/2))=Real.exp (-t) := by rw [← Real.exp_add]; congr 1; ring
-  linear_combination h1-h2
+  rw [show 2*Real.exp (-(t/2))*((Real.exp (t/2)-Real.exp (-(t/2)))/2)=Real.exp (-(t/2))*Real.exp (t/2)-Real.exp (-(t/2))*Real.exp (-(t/2)) by ring,h1,h2]
 
 theorem raw_hyperbolic (n : ℕ) (t : ℝ) (ht : t≠0) :
     rawMoment n 0 t=Real.sinh (fullArg n t)/Real.sinh (halfArg t) := by
   have h := raw_geometric n t
-  rw [exponential_half t,exponential_half (order n*t)] at h
+  rw [show -order n*t= -(order n*t) by ring,exponential_half t,exponential_half (order n*t)] at h
   have he : Real.exp (spin n*t)*Real.exp (-halfArg (order n*t))=
       Real.exp (-halfArg t) := by
     rw [← Real.exp_add]
@@ -70,8 +70,6 @@ theorem raw_hyperbolic (n : ℕ) (t : ℝ) (ht : t≠0) :
     unfold spin order halfArg
     ring
   have harg : halfArg (order n*t)=fullArg n t := rfl
-  rw [harg] at h
-  rw [← harg] at h
   have h' : 2*Real.exp (-halfArg t)*Real.sinh (halfArg t)*rawMoment n 0 t=
       2*Real.exp (-halfArg t)*Real.sinh (fullArg n t) := by
     calc
@@ -86,7 +84,7 @@ theorem partition_hyperbolic (n : ℕ) (t : ℝ) (ht : t≠0) :
   rw [actual_partition,raw_hyperbolic n t ht]
   unfold order
   congr 1
-  ring
+  rw [div_div, mul_comm]
 
 theorem raw_hyperbolic_positive (n : ℕ) (t : ℝ) (ht : t≠0) :
     0<Real.sinh (fullArg n t)/Real.sinh (halfArg t) := by
@@ -105,8 +103,9 @@ theorem quotient_hasDerivAt (n : ℕ) (t : ℝ) (ht : t≠0) :
   have hd := ((Real.hasDerivAt_sinh (fullArg n t)).comp t hf).div
     ((Real.hasDerivAt_sinh (halfArg t)).comp t hh) (half_nonzero t ht)
   convert hd using 1
-  unfold quotient coth
-  field_simp [half_nonzero t ht,full_nonzero n t ht] <;> ring
+  · rfl
+  · unfold quotient coth
+    field_simp [half_nonzero t ht,full_nonzero n t ht] <;> ring
 
 theorem raw_mean_hyperbolic (n : ℕ) (t : ℝ) (ht : t≠0) :
     mean n t=order n/2*coth (fullArg n t)-1/2*coth (halfArg t) := by
@@ -164,8 +163,9 @@ theorem coth_hasDerivAt (t : ℝ) (ht : t≠0) :
     HasDerivAt coth (-1/Real.sinh t^2) t := by
   have hh := (Real.hasDerivAt_cosh t).div (Real.hasDerivAt_sinh t) (Real.sinh_ne_zero.mpr ht)
   convert hh using 1
-  field_simp [Real.sinh_ne_zero.mpr ht]
-  nlinarith [Real.cosh_sq_sub_sinh_sq t]
+  · rfl
+  · field_simp [Real.sinh_ne_zero.mpr ht]
+    nlinarith [Real.cosh_sq_sub_sinh_sq t]
 
 def susceptibility (n : ℕ) (t : ℝ) : ℝ :=
   (1/Real.sinh (halfArg t)^2-order n^2/Real.sinh (fullArg n t)^2)/(2*(n:ℝ))
@@ -179,8 +179,9 @@ theorem raw_hasDerivAt (n : ℕ) (hn : 0<n) (t : ℝ) (ht : t≠0) :
   have h1 := (coth_hasDerivAt (fullArg n t) (fun h=>full_nonzero n t ht (by simp [h]))).comp t hf
   have h2 := (coth_hasDerivAt (halfArg t) (fun h=>half_nonzero t ht (by simp [h]))).comp t hh
   convert ((h1.const_mul (order n)).sub h2).div_const (n:ℝ) using 1
-  unfold susceptibility
-  ring
+  · rfl
+  · unfold susceptibility
+    ring
 
 theorem susceptibility_exact (n : ℕ) (hn : 0<n) (t : ℝ) (ht : t≠0) :
     susceptibility n t=variance n t/spin n := by
