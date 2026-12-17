@@ -56,14 +56,17 @@ theorem eulerTwo_identity (z : ℂ) (hz : ‖z‖<1) :
 theorem recurrence_weighted (z : ℂ) (hz : ‖z‖<1) :
     eulerTwo z=z*(eulerTwo z+eulerOne z+period z/4) := by
   have hsum := euler_second_moment_summable z hz
+  have hshift : eulerTwo z = ∑' n : ℕ, ((n+1:ℕ):ℂ)^2*coeff (n+1)*z^(n+1) := by
+    unfold eulerTwo
+    calc
+      _ = _ := by simpa using (hsum.sum_add_tsum_nat_add 1).symm
+  conv_lhs => rw [hshift]
   unfold eulerTwo eulerOne period
-  rw [← hsum.sum_add_tsum_nat_add 1]
-  simp only [Finset.sum_range_one,Nat.cast_zero,zero_pow (by norm_num : (2:ℕ)≠0),
-    zero_mul,zero_add]
-  rw [← tsum_mul_div_const]
+  simp only [div_eq_mul_inv]
+  rw [← tsum_mul_right]
   rw [← (euler_second_moment_summable z hz).tsum_add (eulerOne_summable z hz)]
   rw [← ((euler_second_moment_summable z hz).add (eulerOne_summable z hz)).tsum_add
-    ((period_summable z hz).div_const 4)]
+    ((period_summable z hz).mul_right (4:ℂ)⁻¹)]
   rw [← tsum_mul_left]
   apply tsum_congr
   intro n
@@ -123,7 +126,7 @@ theorem green_second_derivative (q : ℂ) (hq : ‖q‖<1/4) :
     exact green_derivative w hw
   have hh := ((hasDerivAt_id q).const_mul (32:ℂ)).mul
     ((first_hasDerivAt _ (substitution_inside q hq)).comp q (((hasDerivAt_id q).pow 2).const_mul (16:ℂ)))
-  have hd := (hh.congr_of_eventuallyEq he.symm).deriv
+  have hd := (hh.congr_of_eventuallyEq he).deriv
   rw [hd]
   simp [id]
   ring
