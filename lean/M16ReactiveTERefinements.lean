@@ -10,7 +10,7 @@ namespace M16ReactiveTERefinements
 
 def beta (o m X : ℝ) : ℝ := o*m/X
 def decay (b z : ℝ) : ℝ := Real.exp (-(2*b*z))
-def normalFlux (o m b A : ℝ) : ℂ := ((-b*A/(2*o*m):ℝ):ℂ)*Complex.I
+def normalFlux (o m b A : ℝ) : ℂ := ⟨0, -b*A/(2*o*m)⟩
 def tangentFlux (o m k A : ℝ) : ℝ := k*A/(2*o*m)
 def excess (o m b A : ℝ) : ℝ := b^2*A/(2*o^2*m)
 
@@ -38,7 +38,8 @@ theorem beta_scale_frequency (o m X c : ℝ) : beta (c*o) m X = c*beta o m X := 
 
 theorem beta_scale_impedance (o m X c : ℝ) (hc : c ≠ 0) : beta o m (c*X) = beta o m X/c := by
   unfold beta
-  rw [mul_comm c X, ← div_div_eq_div_mul]
+  simp only [div_eq_mul_inv, mul_inv_rev₀]
+  ring
 
 theorem decay_positive (b z : ℝ) : 0 < decay b z := by
   exact Real.exp_pos _
@@ -70,16 +71,17 @@ theorem decay_square_profile (b z : ℝ) : (Real.exp (-b*z))^2 = decay b z := by
 
 theorem decay_derivative (b z : ℝ) : HasDerivAt (decay b) (-(2*b)*decay b z) z := by
   have h := ((hasDerivAt_id z).const_mul (-(2*b))).exp
-  simpa [decay,id_eq,neg_mul,mul_comm] using h
+  change HasDerivAt (fun x : ℝ => Real.exp (-(2*b*x))) (-(2*b)*Real.exp (-(2*b*z))) z
+  simpa only [id_eq, neg_mul] using h
 
 theorem decay_integral (b : ℝ) (hb : 0 < b) : (∫ z : ℝ in Set.Ioi 0, decay b z) = 1/(2*b) := by
   exact te_decay_integral b hb
 
 theorem normalFlux_real_zero (o m b A : ℝ) : (normalFlux o m b A).re = 0 := by
-  simp [normalFlux,Complex.mul_re]
+  rfl
 
 theorem normalFlux_imaginary (o m b A : ℝ) : (normalFlux o m b A).im = -b*A/(2*o*m) := by
-  simp [normalFlux,Complex.mul_im]
+  rfl
 
 theorem normalFlux_imaginary_negative (o m b A : ℝ) (ho : 0 < o) (hm : 0 < m) (hb : 0 < b) (hA : 0 < A) : (normalFlux o m b A).im < 0 := by
   rw [normalFlux_imaginary]
@@ -117,11 +119,12 @@ theorem excess_integrated_positive (o m b A : ℝ) (ho : 0 < o) (hm : 0 < m) (hb
   rw [excess_integrated_closed o m b A ho.ne' hm.ne' hb]
   positivity
 
-theorem normal_flux_integral_complex (o m b A : ℝ) (ho : o ≠ 0) (hm : m ≠ 0) (hb : 0 < b) : normalFlux o m b A = -2*(o:ℂ)*Complex.I*((∫ z : ℝ in Set.Ioi 0, excess o m b A * decay b z):ℂ) := by
+theorem normal_flux_integral_complex (o m b A : ℝ) (ho : o ≠ 0) (hm : m ≠ 0) (hb : 0 < b) : normalFlux o m b A = -2*(o:ℂ)*Complex.I*((∫ z : ℝ in Set.Ioi 0, excess o m b A * decay b z : ℝ):ℂ) := by
   rw [excess_integrated_closed o m b A ho hm hb]
   apply Complex.ext
-  · simp [normalFlux,Complex.mul_re,Complex.mul_im]
-  · simp [normalFlux,Complex.mul_re,Complex.mul_im]
+  · simp only [normalFlux,Complex.mul_re,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,Complex.neg_re,Complex.neg_im,Complex.re_ofNat,Complex.im_ofNat]
+    ring
+  · simp only [normalFlux,Complex.mul_re,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,Complex.neg_re,Complex.neg_im,Complex.re_ofNat,Complex.im_ofNat]
     field_simp [ho,hm]
     <;> ring
 
