@@ -36,7 +36,7 @@ theorem exponential_average (x : ℝ) :
     norm_num [profile]
   · have he := Manuscript14BlochMeasure.integral_exp_mul x hx
     rw [← integral_Ioc_eq_integral_Ioo,← intervalIntegral.integral_of_le (by norm_num)] at he
-    rw [← intervalIntegral.integral_ofReal,he,profile,if_neg hx]
+    rw [intervalIntegral.integral_ofReal,he,profile,if_neg hx]
     push_cast
     ring
 
@@ -108,6 +108,7 @@ theorem output_nonconstant (c : ℝ) (hc : 0<c) : ¬ ∃ w : ℂ, ∀ u∈Icc (-
   rw [output_origin] at h0
   rw [← h0] at h1
   have he := congrArg Complex.re h1
+  norm_num at he
   linarith [endpoint_strict c hc]
 
 def alpha (c : ℝ) : ℝ := 1/(4*c)
@@ -132,7 +133,7 @@ theorem trace_integral_series (c : ℝ) (hc : 0<c) : traceIntegral c=traceSeries
 theorem trace_interval (c : ℝ) :
     traceIntegral c=(1/2:ℝ)*(∫ u in (-1:ℝ)..1,Real.exp (c*u^2)) := by
   have he := integral_nu (fun u=>(Real.exp (c*u^2):ℂ))
-  rw [integral_complex_ofReal,← intervalIntegral.integral_ofReal] at he
+  rw [integral_complex_ofReal,intervalIntegral.integral_ofReal] at he
   exact_mod_cast he
 
 def basisTrace {ι : Type*} (c : ℝ) (hc : 0<c) (B : HilbertBasis ι ℂ H) : ℝ :=
