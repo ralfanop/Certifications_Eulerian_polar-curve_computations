@@ -122,28 +122,27 @@ theorem golden_perimeter_from_radius (r : ℝ) (hr : 0<r)
 def angularSq (m : ℝ) := (m-2)/(m+2)
 
 theorem shell_angular_sq_nonnegative (m : ℝ) (hm : 2≤m) :
-    0≤angularSq m := by
+    0 ≤ angularSq m := by
   unfold angularSq
   exact div_nonneg (by linarith) (by linarith)
 
-theorem shell_angular_sq_lt_one (m : ℝ) (hm : 2<m) :
-    angularSq m<1 := by
+theorem shell_angular_sq_lt_one (m : ℝ) (hm : 2 < m) :
+    angularSq m < 1 := by
   unfold angularSq
-  exact (div_lt_iff₀ (by linarith : 0<m+2)).2 (by linarith)
+  exact (div_lt_iff₀ (by linarith : 0 < m+2)).2 (by linarith)
 
 theorem shell_angular_first :
     Real.sqrt (angularSq 3)=1/Real.sqrt 5 := by
   unfold angularSq
-  norm_num
-  rw [Real.sqrt_div (by norm_num : 0≤(1:ℝ)),Real.sqrt_one]
+  norm_num <;> rw [Real.sqrt_div (by norm_num : 0≤(1:ℝ)),Real.sqrt_one]
 
-theorem shell_angular_phase (m : ℝ) (hm : 2<m) :
+theorem shell_angular_phase (m : ℝ) (hm : 2 < m) :
     2*Real.pi*angularSq m/(1-angularSq m)=Real.pi*(m-2)/2 := by
   have h := shell_angular_sq_lt_one m hm
-  have hn : 1-angularSq m≠0 := by linarith
+  have hn : 1 - angularSq m ≠ 0 := by linarith
   apply (div_eq_iff hn).2
   unfold angularSq
-  field_simp [show m+2≠0 by linarith] <;> ring
+  field_simp [show m+2 ≠ 0 by linarith] <;> ring
 
 theorem square_trace_bound (A B C : ℝ) (ha : 0<A) (hc : 0<C)
     (h : A*C-B^2=1) : 2≤A+C := by
