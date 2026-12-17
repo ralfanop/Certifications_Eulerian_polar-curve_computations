@@ -97,7 +97,7 @@ theorem curvature_minimum_unique (x : ℝ) : profileCurvature x= -4 ↔ x=0 := b
   · rintro rfl
     exact curvature_origin
 theorem slope_curvature_identity (x : ℝ) :
-    (1+x^2)*profileCurvature x+6*x*profileSlope x= -4*profile x/(1+x^2) := by
+    (1+x^2)*profileCurvature x+6*x*profileSlope x= -4*profile x := by
   unfold profileCurvature profileSlope profile
   field_simp [show 1+x^2≠0 by positivity] <;> ring
 theorem curvature_at_unit : profileCurvature 1=1 := by norm_num [profileCurvature]
