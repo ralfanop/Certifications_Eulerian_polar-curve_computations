@@ -90,7 +90,7 @@ def pole (x : ℝ) : ℂ := -1/(x:ℂ)
 theorem pole_denom_zero (x : ℝ) (hx : x≠0) :
     1+pole x*(x:ℂ)=0 := by
   unfold pole
-  field_simp [Complex.ofReal_ne_zero.mpr hx]
+  field_simp [Complex.ofReal_ne_zero.mpr hx] <;> ring
 
 theorem pole_denom_ne (x y : ℝ) (hx : x≠0) (hy : y≠x) :
     1+pole x*(y:ℂ)≠0 := by
@@ -135,7 +135,7 @@ theorem regular_continuousAt_pole (N : ℕ) (x : ℝ) (hx : x≠0) :
     ContinuousAt (regularPart N x) (pole x) := by
   classical
   unfold regularPart
-  apply continuousAt_finset_sum
+  apply ContinuousAt.finset_sum
   intro k hk
   exact continuousAt_const.div
     (continuousAt_const.add (continuousAt_id.mul continuousAt_const))
@@ -155,11 +155,12 @@ theorem residue_identity (N : ℕ) (x : ℝ) (hx : x≠0) (z : ℂ) (hz : z≠po
 theorem residue_limit (N : ℕ) (x : ℝ) (hx : x≠0) :
     Tendsto (fun z : ℂ=>(z-pole x)*spectral N z)
       (𝓝[≠] (pole x)) (𝓝 (residue N x:ℂ)) := by
-  have hreg := (regular_continuousAt_pole N x hx).tendsto.mono_left nhdsWithin_le_nhds
+  have hreg : Tendsto (regularPart N x) (𝓝[≠] (pole x)) (𝓝 (regularPart N x (pole x))) :=
+    (regular_continuousAt_pole N x hx).tendsto.mono_left nhdsWithin_le_nhds
   have hz : Tendsto (fun z : ℂ=>z-pole x) (𝓝[≠] (pole x)) (𝓝 0) := by
     simpa using ((continuousAt_id.sub continuousAt_const).tendsto.mono_left nhdsWithin_le_nhds :
       Tendsto (fun z : ℂ=>z-pole x) (𝓝[≠] (pole x)) (𝓝 (pole x-pole x)))
-  have h := tendsto_const_nhds.add (hz.mul hreg)
+  have h := (tendsto_const_nhds (x := (residue N x:ℂ))).add (hz.mul hreg)
   simp only [zero_mul,add_zero] at h
   apply h.congr'
   filter_upwards [self_mem_nhdsWithin] with z hz
