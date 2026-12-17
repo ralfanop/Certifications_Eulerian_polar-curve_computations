@@ -1,0 +1,109 @@
+name: M14 Dec 14 — 100 original bridge declarations
+on:
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/M14SevenModeQuantization20261214.lean'
+      - 'lean/SpecialImaginaryPoint/M14MagneticClosedRealization20261214.lean'
+      - 'lean/SpecialImaginaryPoint/M14FeffermanKernelTransport20261214.lean'
+      - 'lean/SpecialImaginaryPoint/M14QuarticMorseCompactification20261214.lean'
+      - '.github/workflows/m14-20261214-batch100.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m14-dec14-batch100-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    name: ${{ matrix.module }} — ${{ matrix.expected }} declarations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: M14SevenModeQuantization20261214
+            expected: 28
+          - module: M14MagneticClosedRealization20261214
+            expected: 21
+          - module: M14FeffermanKernelTransport20261214
+            expected: 26
+          - module: M14QuarticMorseCompactification20261214
+            expected: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Retrieve Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Compile exact local import closure and audit named declarations
+        working-directory: lean
+        env:
+          TARGET_MODULE: ${{ matrix.module }}
+          EXPECTED_COUNT: ${{ matrix.expected }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os, pathlib, re, subprocess
+          root=pathlib.Path('.')
+          target='SpecialImaginaryPoint.'+os.environ['TARGET_MODULE']
+          expected_count=int(os.environ['EXPECTED_COUNT'])
+          done=set()
+          visiting=set()
+          def src(module):
+              return root.joinpath(*module.split('.')).with_suffix('.lean')
+          def compile_module(module):
+              if module in done:
+                  return
+              if module in visiting:
+                  raise RuntimeError('cyclic local import: '+module)
+              path=src(module)
+              if not path.is_file():
+                  return
+              visiting.add(module)
+              content=path.read_text()
+              for line in content.splitlines():
+                  m=re.match(r'^\s*(?:(?:public|meta)\s+)?import\s+([A-Za-z0-9_\. ]+)',line)
+                  if m:
+                      for dep in m.group(1).split():
+                          if src(dep).is_file():
+                              compile_module(dep)
+              out=pathlib.Path('.lake/build/lib/lean').joinpath(*module.split('.')).with_suffix('.olean')
+              out.parent.mkdir(parents=True,exist_ok=True)
+              cmd=['lake','env','lean','-o',str(out),str(path)]
+              print('Compile',module,flush=True)
+              if module==target:
+                  result=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+                  pathlib.Path('/tmp/m14-dec14-audit.log').write_text(result.stdout)
+                  print(result.stdout,flush=True)
+                  result.check_returncode()
+              else:
+                  subprocess.run(cmd,check=True)
+              visiting.remove(module)
+              done.add(module)
+          compile_module(target)
+          content=src(target).read_text()
+          assert not re.search(r'(?m)^\s*(?:axiom|sorry|admit)\b',content)
+          names=re.findall(r'^#print axioms\s+(\S+)\s*$',content,re.M)
+          assert len(names)==len(set(names))==expected_count, names
+          log=pathlib.Path('/tmp/m14-dec14-audit.log').read_text()
+          assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',log),log
+          records=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",log,re.M)
+          assert len(records)==expected_count,records
+          assert {n for n,_ in records}==set(names),(names,records)
+          for n,ax in records:
+              assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+          print(f'{expected_count}/{expected_count} original bridge declarations audited on exact HEAD')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-${{ matrix.module }}
+          path: /tmp/m14-dec14-audit.log
