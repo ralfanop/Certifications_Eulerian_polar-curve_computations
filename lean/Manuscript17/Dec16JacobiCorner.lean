@@ -24,7 +24,8 @@ theorem J_lower {n : ℕ} (a b : Fin (n+2) → ℂ) (i j : Fin (n+2))
     (h : i.val=j.val+1) : J a b i j=b j := by
   have hn : i ≠ j := by intro he; subst j; omega
   have hh : j.val ≠ i.val+1 := by omega
-  simp [J,hn,h,hh]
+  unfold J
+  rw [if_neg hn,if_neg hh,if_pos h]
 theorem J_off_band {n : ℕ} (a b : Fin (n+2) → ℂ) (i j : Fin (n+2))
     (h : i.val+1 < j.val ∨ j.val+1 < i.val) : J a b i j=0 := by
   have hn : i ≠ j := by intro he; subst j; omega
@@ -44,13 +45,15 @@ theorem J_symmetric {n : ℕ} (a b : Fin (n+2) → ℂ) : (J a b)ᵀ=J a b := by
 theorem corner_diag {n : ℕ} (c : ℂ) (i : Fin (n+2)) :
     corner c i i=0 := by
   have h : ¬(i.val=n+1 ∧ i.val=0) := by omega
-  simp [corner,h]
+  unfold corner
+  rw [if_neg h]
 theorem corner_at_last_first (n : ℕ) (c : ℂ) :
     corner c (Fin.last (n+1)) 0=c := by simp [corner]
 theorem corner_upper_zero {n : ℕ} (c : ℂ) (i j : Fin (n+2))
     (h : i.val < j.val) : corner c i j=0 := by
   have hn : ¬(i.val=n+1 ∧ j.val=0) := by omega
-  simp [corner,hn]
+  unfold corner
+  rw [if_neg hn]
 theorem closed_diag {n : ℕ} (a b : Fin (n+2) → ℂ) (c : ℂ) (i : Fin (n+2)) :
     closed a b c i i=a i := by simp [closed,J_diag,corner_diag]
 theorem closed_upper {n : ℕ} (a b : Fin (n+2) → ℂ) (c : ℂ) (i j : Fin (n+2))
@@ -130,7 +133,7 @@ theorem reaches_eq_pow_mulVec {n : ℕ} (A : Matrix (Fin (n+2)) (Fin (n+2)) ℂ)
     rw [reaches,ih,pow_succ',Matrix.mulVec_mulVec]
 theorem trace_closed {n : ℕ} (a b : Fin (n+2) → ℂ) (c : ℂ) :
     Matrix.trace (closed a b c)=∑ i,a i := by
-  unfold Matrix.trace
+  change (∑ i, closed a b c i i) = ∑ i, a i
   simp_rw [closed_diag]
 
 theorem trace_square_formula {n : ℕ} (A : Matrix (Fin (n+2)) (Fin (n+2)) ℂ) :
