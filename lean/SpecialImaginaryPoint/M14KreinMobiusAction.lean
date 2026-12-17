@@ -121,14 +121,16 @@ theorem denominator_composition (a b c d p : ℂ) (hn : denominator c d p≠0) :
       denominator (productA a b c d) (productB a b c d) p := by
   simp only [mobius,denominator,numerator,productA,productB] at *
   simp only [star_add,star_mul,star_star]
-  field_simp [hn] <;> ring
+  rw [add_mul, mul_assoc,div_mul_cancel₀ _ hn]
+  ring
 
 theorem numerator_composition (a b c d p : ℂ) (hn : denominator c d p≠0) :
     numerator a b (mobius c d p)*denominator c d p=
       numerator (productA a b c d) (productB a b c d) p := by
   simp only [mobius,denominator,numerator,productA,productB] at *
   simp only [star_add,star_mul,star_star]
-  field_simp [hn] <;> ring
+  rw [add_mul, mul_assoc,div_mul_cancel₀ _ hn]
+  ring
 
 theorem act_composition (a b c d : ℂ) (h : admissible a b) (h' : admissible c d) (p : Disk) :
     act a b h (act c d h' p)=act (productA a b c d) (productB a b c d)
@@ -164,9 +166,8 @@ theorem line_transform (a b p : ℂ) (hn : denominator a b p≠0) :
   funext i
   fin_cases i
   · simp [B,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,denominator]
-  · simp only [B,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,Pi.smul_apply,smul_eq_mul]
-    change numerator a b p=denominator a b p*(numerator a b p/denominator a b p)
-    field_simp [hn]
+  · have he : denominator a b p*mobius a b p=numerator a b p := by unfold mobius; field_simp [hn]
+    simpa [B,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,numerator] using he.symm
 
 theorem positive_line_fixed (p : Disk) : sym p.val *ᵥ positiveLine p.val=positiveLine p.val := by
   have hn : (den p.val:ℂ)≠0 := Complex.ofReal_ne_zero.mpr (den_pos p).ne'
@@ -176,7 +177,7 @@ theorem positive_line_fixed (p : Disk) : sym p.val *ᵥ positiveLine p.val=posit
   fin_cases i <;>
     simp [sym,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,KreinDiskModel.diag,off] <;>
     push_cast <;> field_simp [hn] <;>
-    simp [den,he,KreinDiskModel.diag] <;> push_cast <;> field_simp [hn] <;> ring
+    simp [den,he,KreinDiskModel.diag] <;> push_cast <;> field_simp [hn] <;> ring_nf <;> linear_combination 2*he
 
 theorem positive_line_transport (a b : ℂ) (h : admissible a b) (p : Disk) :
     sym (act a b h p).val *ᵥ (B a b *ᵥ positiveLine p.val)=
