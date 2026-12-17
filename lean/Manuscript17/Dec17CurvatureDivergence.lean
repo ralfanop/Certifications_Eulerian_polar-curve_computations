@@ -100,7 +100,10 @@ theorem reciprocal_integrable (a : ℝ) (ha : 0<a) (ha' : a≤1) :
   exact (by fun_prop (disch := positivity) : ContinuousAt (fun u : ℝ => 1/u^2) u).continuousWithinAt
 theorem reciprocal_primitive (u : ℝ) (hu : 0<u) :
     HasDerivAt (fun x : ℝ => -1/x) (1/u^2) u := by
-  convert (hasDerivAt_const u (-1:ℝ)).div (hasDerivAt_id u) hu.ne' using 1 <;> (try simp [id_eq]) <;> ring
+  convert (hasDerivAt_const u (-1:ℝ)).div (hasDerivAt_id u) hu.ne' using 1
+  · funext x
+    simp [Pi.div_apply,id_eq,div_eq_mul_inv]
+  · simp [id_eq] <;> ring
 theorem reciprocal_integral (a : ℝ) (ha : 0<a) (ha' : a≤1) :
     (∫ u in a..(1:ℝ),1/u^2)=1/a-1 := by
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
