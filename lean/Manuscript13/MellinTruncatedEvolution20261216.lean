@@ -147,7 +147,9 @@ theorem truncated_remainder_bound (R t x : ℝ) (hR : 0 ≤ R) (ht : |t| *R ≤ 
     simp only [angularCutoff,hx,if_true,mul_one]
     exact (evolution_symbol_remainder t x (h'.trans ht)).trans (pow_le_pow_left₀ (by positivity) h' 2)
   · simp only [angularCutoff,hx,if_false,mul_zero,norm_zero]
-    positivity (R t : ℝ) (hR : 0 ≤ R) (f : H expMeasure) :
+    positivity
+
+theorem truncated_strong_increment (R t : ℝ) (hR : 0 ≤ R) (f : H expMeasure) :
     ‖dilationGroup t (truncProject R f)-truncProject R f‖ ≤ 2*|t| *R*‖f‖ := by
   rw [← mellinFourier.norm_map, map_sub, ← mellinFourier.norm_map f]
   apply Lp.norm_le_mul_norm_of_ae_le_mul
