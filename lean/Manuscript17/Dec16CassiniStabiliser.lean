@@ -24,7 +24,7 @@ theorem section_r_ne_zero (y z r t u : ℝ) (hs : sec y z r t u) (ht : t≠0) : 
   intro hr
   have h := hs.2
   rw [hr] at h
-  nlinarith
+  nlinarith [sq_pos_of_ne_zero ht]
 theorem section_recover (y z r t : ℝ) (hn : null y z r t) (hr : r≠0) :
     sec y z r t ((2*t^2-r^2)/r) := by
   refine ⟨hn,?_⟩
