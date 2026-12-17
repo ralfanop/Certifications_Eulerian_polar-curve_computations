@@ -49,7 +49,7 @@ theorem gram_eigen_sum (a b c : ℝ) : ePlus a b c+eMinus a b c=gramTrace a b :=
 theorem gram_eigen_product (a b c : ℝ) : ePlus a b c*eMinus a b c=gramDet a b c := by
   have h := Real.sq_sqrt (gram_discriminant_nonneg a b c)
   unfold ePlus eMinus
-  unfold discriminant at h
+  unfold discriminant at h ⊢
   nlinarith only [h]
 theorem gram_eigen_order (a b c : ℝ) : eMinus a b c≤ePlus a b c := by
   unfold eMinus ePlus
@@ -140,7 +140,8 @@ theorem golden_collision_condition_sq :
     have hh : 6/Real.sqrt 5=2 := by linarith
     have := (div_eq_iff hp.ne').mp hh
     linarith
-  field_simp [hp.ne',hd]
+  apply (div_eq_iff hd).2
+  field_simp [hp.ne']
   nlinarith [congrArg (fun x : ℝ => x*Real.sqrt 5) hs,congrArg (fun x : ℝ => x*(Real.sqrt 5)^2) hs,congrArg (fun x : ℝ => x*(Real.sqrt 5)^3) hs]
 #print axioms hyperbolic_overlap_sq
 #print axioms hyperbolic_overlap
