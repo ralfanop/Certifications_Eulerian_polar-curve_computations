@@ -135,7 +135,7 @@ theorem regular_continuousAt_pole (N : ℕ) (x : ℝ) (hx : x≠0) :
     ContinuousAt (regularPart N x) (pole x) := by
   classical
   unfold regularPart
-  apply continuousAt_finsetSum
+  apply ContinuousAt.sum
   intro k hk
   exact continuousAt_const.div
     (continuousAt_const.add (continuousAt_id.mul continuousAt_const))
