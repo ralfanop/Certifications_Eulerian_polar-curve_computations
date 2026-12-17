@@ -63,7 +63,7 @@ theorem geometricHeat_symmetric (b : HilbertBasis HodgeIndex ℂ (Complexificati
   apply tsum_congr
   intro j
   rw [geometricHeat_coeff,geometricHeat_coeff,RCLike.inner_apply,RCLike.inner_apply]
-  simp [heatSymbol] <;> ring
+  simp only [heatSymbol,map_mul,Complex.conj_ofReal] <;> ring
 
 /-- The actual closed differential graph is determined by its
 classical complete orthonormal eigenfamily. The graph theorem is reused. -/
@@ -94,7 +94,7 @@ theorem geometricHeat_identification
   apply lp.ext
   funext j
   rw [geometricHeat_coeff,b.repr_apply_apply,← hs,he,inner_smul_left]
-  simp [heatSymbol,b.repr_apply_apply]
+  simp only [heatSymbol,Complex.conj_ofReal,b.repr_apply_apply]
 
 /-- Coordinates in a real eigenbasis are real on the real subspace. -/
 theorem repr_ofReal (b : HilbertBasis HodgeIndex ℂ (Complexification E))
@@ -118,7 +118,7 @@ theorem real_heat_preserved
   have hy : (b.repr y j).im = 0 := by
     change (b.repr (geometricHeat b t ht (ofReal x)) j).im = 0
     rw [geometricHeat_coeff,repr_ofReal b v hb]
-    simp [heatSymbol]
+    simp only [heatSymbol,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,mul_zero,zero_mul,add_zero]
   apply Complex.ext
   · rw [repr_ofReal b v hb,b.repr_apply_apply,hb j]
     simp [inner_re]
