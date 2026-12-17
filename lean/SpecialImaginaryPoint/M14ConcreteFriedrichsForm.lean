@@ -19,8 +19,8 @@ theorem mag_smul (h : ℝ) (v : Plane) (a : Plane → ℝ) (c : ℂ)
   funext x
   have he : (c • f : Field)=fun y=>c*f y := rfl
   have hd := partial_product v (fun _ : Plane=>c) f x
-    differentiableAt_const (hf.differentiable one_ne_zero x)
-  simp only [directional,fderiv_const,ContinuousLinearMap.zero_apply,zero_mul,zero_add] at hd
+    (differentiableAt_const c) (hf.differentiable one_ne_zero x)
+  simp only [directional,fderiv_const_apply,ContinuousLinearMap.zero_apply,zero_mul,zero_add] at hd
   rw [he]
   unfold mag momentum directional
   change -(h:ℂ)*Complex.I*fderiv ℝ (fun y=>c*f y) x v-(a x:ℂ)*(c*f x) =
@@ -108,9 +108,10 @@ instance form_complete (h : ℝ) (a1 a2 : Plane → ℝ) : CompleteSpace (V h a1
 
 def intoForm (h : ℝ) (a1 a2 : Plane → ℝ) (p : H × H × H)
     (hp : p ∈ closedJoint h a1 a2) : V h a1 a2 :=
-  ⟨pack p,by change unpack (pack p) ∈ closedSubmodule h a1 a2
-              rw [unpack_pack]
-              exact hp⟩
+  ⟨pack p,by
+    change unpack (pack p) ∈ closedSubmodule h a1 a2
+    rw [unpack_pack]
+    exact hp⟩
 
 theorem form_coordinates (h : ℝ) (a1 a2 : Plane → ℝ) (u : V h a1 a2) :
     unpack u.val ∈ closedJoint h a1 a2 := u.property
