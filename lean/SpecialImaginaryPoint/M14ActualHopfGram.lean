@@ -104,8 +104,7 @@ theorem sphere_axial_integral (g : ℝ → ℂ) (hg : Continuous g) :
   rw [← h1,integral_nu]
   have he := intervalIntegral.integral_comp_mul_sub g (a:=0) (b:=1)
     (c:=2) (by norm_num : (2:ℝ)≠0) 1
-  norm_num [Complex.real_smul] at he ⊢
-  first | exact he | rfl
+  norm_num [Complex.real_smul] at he ⊢ <;> first | exact he | rfl
 
 theorem axial_law_eq : quaternionHaar.map axial=ν := by
   have hfinite : IsFiniteMeasure (quaternionHaar.map axial) := by infer_instance
