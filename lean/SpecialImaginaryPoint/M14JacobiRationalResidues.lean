@@ -4,7 +4,7 @@ import SpecialImaginaryPoint.EulerianJacobiNormalization
 /-! Rational spectral function associated with the actual finite Jacobi
 boundary vector. Group degenerate squared eigenvalues before extracting
 residues. The local cancellation is explicit; no general spectral
-theorem or partial-fraction classification is reproved. -/
+classification of partial fractions is reproved. -/
 noncomputable section
 set_option maxHeartbeats 4000000
 namespace Manuscript14.JacobiRationalResidues
@@ -167,7 +167,6 @@ theorem residue_limit (N : ℕ) (x : ℝ) (hx : x≠0) :
 
 end Manuscript14.JacobiRationalResidues
 
-#print axioms Manuscript14.JacobiRationalResidues.or
 #print axioms Manuscript14.JacobiRationalResidues.node
 #print axioms Manuscript14.JacobiRationalResidues.weight
 #print axioms Manuscript14.JacobiRationalResidues.node_nonneg
