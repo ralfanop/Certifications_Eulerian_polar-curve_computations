@@ -173,12 +173,28 @@ theorem positive_line_fixed (p : Disk) : sym p.val *ᵥ positiveLine p.val=posit
   have hn : (den p.val:ℂ)≠0 := Complex.ofReal_ne_zero.mpr (den_pos p).ne'
   have he : (starRingEnd ℂ) p.val*p.val=(Complex.normSq p.val:ℂ) := by
     apply Complex.ext <;> simp [Complex.star_def,Complex.mul_re,Complex.mul_im,Complex.normSq_apply] <;> ring
+  have hd : (den p.val : ℂ) = 1 - (Complex.normSq p.val : ℂ) := by
+    simp [den]
+  have hdg : (KreinDiskModel.diag p.val : ℂ) =
+      (1 + (Complex.normSq p.val : ℂ)) / (den p.val : ℂ) := by
+    unfold KreinDiskModel.diag
+    push_cast <;> rfl
+  have hs : star (off p.val) =
+      2 * (starRingEnd ℂ) p.val / (den p.val : ℂ) := by
+    change (starRingEnd ℂ) (off p.val) = _
+    simp [off, map_div₀, map_mul, Complex.star_def]
+  have h₁ : (KreinDiskModel.diag p.val : ℂ) +
+      -star (off p.val) * p.val = 1 := by
+    rw [hdg, hs]
+    field_simp [hn] <;> rw [hd] <;>
+      first | linear_combination -2*he | linear_combination 2*he | ring
+  have h₂ : off p.val + -(KreinDiskModel.diag p.val : ℂ) * p.val = p.val := by
+    rw [off, hdg]
+    field_simp [hn] <;> rw [hd] <;> ring
   funext i
-  fin_cases i <;>
-    simp [sym,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,KreinDiskModel.diag,off] <;>
-    push_cast <;> field_simp [hn] <;>
-    simp [den,he,KreinDiskModel.diag] <;> push_cast <;> field_simp [hn] <;> (try ring_nf) <;>
-    first | linear_combination -2*he | linear_combination 2*he | ring
+  fin_cases i
+  · simpa [sym,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ] using h₁
+  · simpa [sym,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ] using h₂
 
 theorem positive_line_transport (a b : ℂ) (h : admissible a b) (p : Disk) :
     sym (act a b h p).val *ᵥ (B a b *ᵥ positiveLine p.val)=
