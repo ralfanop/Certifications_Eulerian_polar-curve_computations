@@ -24,14 +24,14 @@ theorem mass_ratio_squared (F : ℝ) : massRatio F ^ 2=A F := by
   unfold massRatio A
   rw [div_pow,one_pow,Real.sq_sqrt (denominator_pos F).le]
 
-theorem mass_ratio_positive (F : ℝ) : 0<massRatio F := by
+theorem mass_ratio_positive (F : ℝ) : 0 < massRatio F := by
   unfold massRatio
   exact div_pos (by norm_num) (Real.sqrt_pos.2 (denominator_pos F))
 
 theorem mass_ratio_upper (F : ℝ) : massRatio F≤1 := by
   unfold massRatio
   have h : 1≤Real.sqrt (1+F^2) := by
-    have h' := Real.sqrt_le_sqrt (show (1:ℝ)≤1+F^2 by positivity)
+    have h' := Real.sqrt_le_sqrt (show (1:ℝ)≤1+F^2 by nlinarith [sq_nonneg F])
     simpa using h'
   apply (div_le_iff₀ (Real.sqrt_pos.2 (denominator_pos F))).2
   simpa using h
@@ -46,9 +46,9 @@ theorem reservoir_even (F : ℝ) : reservoir (-F)=reservoir F := by
 
 theorem reservoir_zero : reservoir 0=0 := by norm_num [reservoir,massRatio]
 
-theorem reservoir_strict_abs (F G : ℝ) (h : |F|<|G|) :
+theorem reservoir_strict_abs (F G : ℝ) (h : |F| < |G|) :
     reservoir F<reservoir G := by
-  have hp : 0<|G|+|F| := by linarith [abs_nonneg F]
+  have hp : 0 < |G| + |F| := by linarith [abs_nonneg F]
   have hs : F^2<G^2 := by nlinarith [mul_pos (sub_pos.mpr h) hp,sq_abs F,sq_abs G]
   have hr : Real.sqrt (1+F^2)<Real.sqrt (1+G^2) :=
     Real.sqrt_lt_sqrt (denominator_pos F).le (by linarith)
@@ -68,7 +68,7 @@ theorem reservoir_extremal_bound (F : ℝ) (h : |F|≤1) :
   by_cases he : |F|=1
   · have hs : F^2=1 := by nlinarith [sq_abs F]
     simp [reservoir,massRatio,hs]
-  · have hh : |F|<|(1:ℝ)| := by simpa using lt_of_le_of_ne h he
+  · have hh : |F| < |(1:ℝ)| := by simpa using lt_of_le_of_ne h he
     exact (reservoir_strict_abs F 1 hh).le
 
 theorem argument_nonnegative (F : ℝ) : 0≤argument F := by
@@ -151,7 +151,7 @@ theorem half_angle_reservoir (F : ℝ) (h : Real.cos (Real.arctan F)=massRatio F
   rw [← h]
   have he := Real.cos_two_mul (Real.arctan F/2)
   rw [show 2*(Real.arctan F/2)=Real.arctan F by ring] at he
-  linarith
+  linarith [Real.sin_sq_add_cos_sq (Real.arctan F/2)]
 
 theorem reversible_energy_from_mass (F M E c : ℝ) (hM : 0<M) (hc : c≠0)
     (hE : E=(M-M*massRatio F)*c^2) :
