@@ -62,7 +62,7 @@ theorem slope_sign (a u : ℝ) (ha : 0 < a) : 0 ≤ radialSlope a u ↔ 0 ≤ u 
   unfold radialSlope
   constructor
   · intro h
-    exact nonneg_of_div_nonneg_of_pos h (radius_pos a u ha)
+    simpa only [zero_mul] using (le_div_iff₀ (radius_pos a u ha)).mp h
   · intro h
     exact div_nonneg h (radius_pos a u ha).le
 
