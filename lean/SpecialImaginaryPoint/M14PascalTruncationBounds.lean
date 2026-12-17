@@ -59,7 +59,7 @@ theorem period_tail_bound (N : ℕ) (z : ℂ) (r : ℝ)
     intro n
     simpa using coeff_norm_le_one (n+N))
   unfold periodTail
-  convert he using 1 <;> simp
+  convert he using 1 <;> simp [div_eq_mul_inv]
 
 theorem period_approx (N : ℕ) (z : ℂ) (r : ℝ)
     (hr : 0≤r) (hr1 : r<1) (hz : ‖z‖≤r) :
