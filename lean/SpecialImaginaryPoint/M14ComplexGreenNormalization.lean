@@ -36,9 +36,13 @@ theorem S_eq (N : ℕ) (t : ℝ) : S N t=1+(t:ℂ)^2 • (J N*J N) := by
   rw [← complexify_mul]
   ext i j
   simp only [complexify,Matrix.map_apply,Matrix.add_apply,Matrix.smul_apply,
-    map_add,map_mul,map_pow,Algebra.smul_def,Complex.ofReal_pow]
+    map_add,map_mul,map_pow]
+  change ((1 : Matrix (Fin N) (Fin N) ℝ) i j : ℂ) +
+    (t:ℂ)^2 * ((finiteJacobi N*finiteJacobi N) i j : ℂ) =
+    (1 : Mat N) i j + (t:ℂ)^2 * ((finiteJacobi N*finiteJacobi N) i j : ℂ)
   have he := congrFun (congrFun (complexify_one N) i) j
   exact congrArg (fun z : ℂ => z+(t:ℂ)^2*((finiteJacobi N*finiteJacobi N) i j:ℂ)) he
+
 
 theorem L_factor (N : ℕ) (t : ℝ) : L N t*Lminus N t=S N t := by
   rw [S_eq]
@@ -47,7 +51,7 @@ theorem L_factor (N : ℕ) (t : ℝ) : L N t*Lminus N t=S N t := by
     Matrix.mul_smul,smul_smul]
   have hc : ((t:ℂ)*Complex.I)*((t:ℂ)*Complex.I)=-(t:ℂ)^2 := by
     linear_combination (t:ℂ)^2*Complex.I_sq
-  rw [hc,neg_smul]
+  rw [smul_add,smul_smul,hc,neg_smul]
   abel
 
 theorem L_factor_reverse (N : ℕ) (t : ℝ) : Lminus N t*L N t=S N t := by
@@ -57,7 +61,7 @@ theorem L_factor_reverse (N : ℕ) (t : ℝ) : Lminus N t*L N t=S N t := by
     Matrix.mul_smul,smul_smul]
   have hc : ((t:ℂ)*Complex.I)*((t:ℂ)*Complex.I)=-(t:ℂ)^2 := by
     linear_combination (t:ℂ)^2*Complex.I_sq
-  rw [hc,neg_smul]
+  rw [smul_sub,smul_smul,hc,neg_smul]
   abel
 
 theorem S_R (N : ℕ) (t : ℝ) : S N t*R N t=1 := by
@@ -128,14 +132,16 @@ theorem column_action (N : ℕ) (t : ℝ) (i : Fin N) :
       (1/2:ℂ)*((if i.val=0 then 0 else greenColumn t N (i.val-1))+
         greenColumn t N (i.val+1)) := by
   apply Complex.ext
-  · change (∑ j : Fin N, (complexify N (finiteJacobi N) i j*greenColumn t N j.val).re)=_
+  · simp only [J, Matrix.mulVec, dotProduct, Complex.re_sum, Complex.im_sum]
+    change (∑ j : Fin N, (complexify N (finiteJacobi N) i j*greenColumn t N j.val).re)=_
     simp only [complexify,Matrix.map_apply,Complex.mul_re,Complex.ofReal_re,
       Complex.ofReal_im,zero_mul,sub_zero]
     have h := greenReal_action t N i
     change (∑ j : Fin N,finiteJacobi N i j*(greenColumn t N j.val).re)=_ at h
     rw [h]
     by_cases hi : i.val=0 <;> simp [hi,Complex.mul_re,Complex.add_re] <;> ring
-  · change (∑ j : Fin N, (complexify N (finiteJacobi N) i j*greenColumn t N j.val).im)=_
+  · simp only [J, Matrix.mulVec, dotProduct, Complex.re_sum, Complex.im_sum]
+    change (∑ j : Fin N, (complexify N (finiteJacobi N) i j*greenColumn t N j.val).im)=_
     simp only [complexify,Matrix.map_apply,Complex.mul_im,Complex.ofReal_re,
       Complex.ofReal_im,zero_mul,add_zero]
     have h := greenImag_action t N i
@@ -231,7 +237,7 @@ theorem C_sum (N : ℕ) (t : ℝ) : C N t+C N (-t)=2 • R N t := by
   rw [← Matrix.add_mul]
   have he : (1:Mat N)-((t:ℂ)*Complex.I) • J N+(1-(-(((t:ℂ)*Complex.I) • J N)))=2 • (1:Mat N) := by abel
   rw [he,← Nat.cast_smul_eq_nsmul ℂ,Matrix.smul_mul,one_mul]
-  norm_num
+  norm_num [two_smul, two_mul]
 
 theorem C_difference (N : ℕ) (t : ℝ) :
     C N t-C N (-t)=(-2*(t:ℂ)*Complex.I) • (J N*R N t) := by
