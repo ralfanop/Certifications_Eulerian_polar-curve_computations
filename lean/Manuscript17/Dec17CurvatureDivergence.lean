@@ -25,7 +25,7 @@ theorem area_density_sandwich (u : ℝ) (h : 0≤u) (h' : u≤1) :
   obtain ⟨h1,h2⟩ := denominator_square_range u h h'
   unfold A
   constructor
-  · exact div_le_div_of_nonneg_left (sq_nonneg u) (by norm_num) h2
+  · exact div_le_div_of_nonneg_left (sq_nonneg u) (by linarith) h2
   · apply (div_le_iff₀ (by linarith : 0<(2-u^2)^2)).2
     nlinarith [mul_nonneg (sq_nonneg u) (sub_nonneg.mpr h1)]
 theorem curvature_density_formula (u : ℝ) (hu : 0<u) (hu' : u≤1) :
@@ -100,7 +100,7 @@ theorem reciprocal_integrable (a : ℝ) (ha : 0<a) (ha' : a≤1) :
   exact (by fun_prop (disch := positivity) : ContinuousAt (fun u : ℝ => 1/u^2) u).continuousWithinAt
 theorem reciprocal_primitive (u : ℝ) (hu : 0<u) :
     HasDerivAt (fun x : ℝ => -1/x) (1/u^2) u := by
-  convert (hasDerivAt_const u (-1:ℝ)).div (hasDerivAt_id u) hu.ne' using 1 <;> simp [id_eq]
+  convert (hasDerivAt_const u (-1:ℝ)).div (hasDerivAt_id u) hu.ne' using 1 <;> (try simp [id_eq]) <;> ring
 theorem reciprocal_integral (a : ℝ) (ha : 0<a) (ha' : a≤1) :
     (∫ u in a..(1:ℝ),1/u^2)=1/a-1 := by
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
@@ -127,13 +127,13 @@ theorem truncated_curvature_upper (a : ℝ) (ha : 0<a) (ha' : a≤1) :
         reciprocal_integral a ha ha',intervalIntegral.integral_const,smul_eq_mul]
       ring
 theorem curvature_unbounded (B : ℝ) : ∃ a ∈ Ioc (0:ℝ) 1, B < ∫ u in a..(1:ℝ),density u := by
-  let a := 1/(|B|+2)
-  have hp : 0<|B|+2 := by positivity
+  let a := 1/(|B| + 2)
+  have hp : 0 < |B| + 2 := by positivity
   have ha : 0<a := by dsimp [a]; positivity
   have ha' : a≤1 := by dsimp [a]; apply (div_le_iff₀ hp).2; linarith [abs_nonneg B]
   refine ⟨a,⟨ha,ha'⟩,?_⟩
   have h := truncated_curvature_lower a ha ha'
-  have he : 1/a=|B|+2 := by dsimp [a]; field_simp [hp.ne']
+  have he : 1/a=|B| + 2 := by dsimp [a]; field_simp [hp.ne']
   rw [he] at h
   linarith [le_abs_self B]
 theorem total_curvature_unbounded (B : ℝ) :
