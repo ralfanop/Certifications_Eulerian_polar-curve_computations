@@ -96,7 +96,7 @@ theorem catMoment_strict_pos (n : ℕ) : 0 < catMoment n := by
     have h := catMoment_recurrence n
     have hp : 0 < ((n:ℝ)+1/2)*catMoment n := mul_pos (by positivity) ih
     rw [← h] at hp
-    exact pos_of_mul_pos_left hp (show 0 ≤ (n:ℝ)+2 by positivity)
+    exact pos_of_mul_pos_right hp (show 0 ≤ (n:ℝ)+2 by positivity)
 
 theorem catMoment_strict_decrease (n : ℕ) : catMoment (n+1)<catMoment n := by
   rw [momentMean_ratio]
