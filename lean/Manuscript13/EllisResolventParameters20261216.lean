@@ -136,8 +136,6 @@ theorem shiftedGraph_change (k l : ℝ) (u f : H) (h : shiftedGraph k u f) :
   change (symbol l x : ℂ)*fourier u x = fourier f x + ((l^2-k^2 : ℝ) : ℂ)*fourier u x
   rw [← hx,symbol_shift k l x]
   push_cast
-  change (↑(symbol k x) + ↑(l^2-k^2) : ℂ)*fourier u x =
-    ↑(symbol k x)*fourier u x+↑(l^2-k^2)*fourier u x
   ring
 
 theorem shiftedGraph_change_iff (k l : ℝ) (u f : H) :
