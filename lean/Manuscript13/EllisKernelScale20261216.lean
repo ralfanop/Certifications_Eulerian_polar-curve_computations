@@ -30,7 +30,7 @@ theorem sqrtPotential_exact (a u : ℝ) (ha : 0 < a) :
 theorem green_origin (k : ℝ) : green k 0 = ((1/(2*k) : ℝ) : ℂ) := by
   simp [green]
 
-theorem green_real (k t : ℝ) : (green k t).im = 0 := by simp [green]
+theorem green_real (k t : ℝ) : (green k t).im = 0 := by exact Complex.ofReal_im _
 
 theorem green_positive (k t : ℝ) (hk : 0 < k) : 0 < (green k t).re := by
   simp only [green,Complex.ofReal_re]
@@ -120,7 +120,7 @@ theorem bsKernel_dilate (a k u v c : ℝ) (hc : 0 < c) (hk : 0 < k) :
 theorem causal_dilate (a k u t c : ℝ) (hc : 0 < c) :
     causal (c*a) (k/c) (c*u) (c*t) = causal a k u t/c := by
   unfold causal
-  rw [mul_lt_mul_left hc,sqrtPotential_dilate a u c hc]
+  rw [show c*u<c*t ↔ u<t from mul_lt_mul_iff_left₀ hc,sqrtPotential_dilate a u c hc]
   by_cases h : u<t
   · simp only [h,if_true]
     have he : -(k/c)*(c*t-c*u) = -k*(t-u) := by field_simp [hc.ne'] <;> ring
@@ -131,10 +131,11 @@ theorem causal_dilate (a k u t c : ℝ) (hc : 0 < c) :
 theorem bsKernel_diagonal_product (a k u v : ℝ) (hk : 0 < k) :
     bsKernel a k u v^2 = bsKernel a k u u*bsKernel a k v v *
       Real.exp (-2*k*|u-v|) := by
-  rw [diagonal,diagonal]
+  rw [Manuscript13.EllisBirman20261124.diagonal a k u,Manuscript13.EllisBirman20261124.diagonal a k v]
   unfold bsKernel
   rw [mul_pow,mul_pow,Real.sq_sqrt (potential_nonneg a u),Real.sq_sqrt (potential_nonneg a v),div_pow,pow_two (Real.exp _),← Real.exp_add]
-  congr 1 <;> ring
+  rw [show -k*|u-v| + -k*|u-v| = -2*k*|u-v| by ring]
+  field_simp [hk.ne'] <;> ring
 
 theorem bsKernel_diagonal_bound (a k u v : ℝ) (hk : 0 < k) :
     bsKernel a k u v^2 ≤ bsKernel a k u u*bsKernel a k v v := by
@@ -143,13 +144,13 @@ theorem bsKernel_diagonal_bound (a k u v : ℝ) (hk : 0 < k) :
     rw [← Real.exp_zero]
     exact Real.exp_le_exp.mpr (by nlinarith [mul_nonneg hk.le (abs_nonneg (u-v))])
   have hp : 0 ≤ bsKernel a k u u*bsKernel a k v v := by
-    rw [diagonal,diagonal]
+    rw [Manuscript13.EllisBirman20261124.diagonal a k u,Manuscript13.EllisBirman20261124.diagonal a k v]
     exact mul_nonneg (div_nonneg (potential_nonneg a u) (by positivity)) (div_nonneg (potential_nonneg a v) (by positivity))
   simpa using mul_le_mul_of_nonneg_left h hp
 
 theorem bsKernel_origin (a k : ℝ) (ha : 0 < a) :
     bsKernel a k 0 0 = 1/(2*k*a^2) := by
-  rw [diagonal]
+  rw [Manuscript13.EllisBirman20261124.diagonal]
   unfold potential
   simp only [zero_pow (by decide : (2:ℕ)≠0),zero_add]
   by_cases hk : k=0
