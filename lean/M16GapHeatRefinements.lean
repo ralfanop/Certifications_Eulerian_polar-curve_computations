@@ -105,12 +105,13 @@ theorem hodge_heat_level_tail (t : ℝ) (ht : 0≤t) (N : ℕ) (j : HodgeIndex) 
   have hh : ((N:ℝ)+2)^2 ≤ hodgeEigen j := by
     unfold hodgeEigen
     nlinarith [mul_nonneg (sub_nonneg.mpr hn) (show 0≤(j.1:ℝ)+(N:ℝ)+4 by positivity)]
-  exact neg_le_neg (mul_le_mul_of_nonneg_left hh ht)
+  simpa only [neg_mul] using (neg_le_neg (mul_le_mul_of_nonneg_left hh ht))
 
 theorem hodge_heat_time_antitone (t u : ℝ) (h : t≤u) (j : HodgeIndex) : ‖heatSymbol u j‖ ≤ ‖heatSymbol t j‖ := by
   simp only [heatSymbol,Complex.norm_real,Real.norm_of_nonneg (Real.exp_pos _).le]
   apply Real.exp_le_exp.mpr
-  exact neg_le_neg (mul_le_mul_of_nonneg_right h (le_trans (by norm_num) (hodgeEigen_lower j)))
+  have hp : 0 ≤ hodgeEigen j := le_trans (by norm_num) (hodgeEigen_lower j)
+  simpa only [neg_mul] using (neg_le_neg (mul_le_mul_of_nonneg_right h hp))
 
 theorem hodge_heat_no_zero (t : ℝ) (j : HodgeIndex) : heatSymbol t j ≠ 0 := by
   exact fun h => (ne_of_gt (hodge_heat_positive t j)) (by rw [h,norm_zero])
@@ -130,11 +131,8 @@ theorem hodge_heat_coefficient_ratio (t u : ℝ) (j : HodgeIndex) : heatSymbol (
   ring
 
 theorem hodge_heat_ground_mode (t : ℝ) (j : HodgeIndex) (hj : j.1=0) : heatSymbol t j = (Real.exp (-4*t):ℂ) := by
-  unfold heatSymbol hodgeEigen
-  rw [hj]
-  push_cast
-  congr 2
-  ring
+  have he : hodgeEigen j = 4 := by norm_num [hodgeEigen,hj]
+  rw [heatSymbol,he,show -t * (4:ℝ) = -4*t by ring]
 
 theorem dirac_sign_abs (j : DiracIndex) : |diracEigen j| = (j.1:ℝ)+3/2 := by
   unfold diracEigen
@@ -146,7 +144,8 @@ theorem dirac_weight_exact_abs (j : DiracIndex) : |diracWeight j| = ((j.1:ℝ)+3
 theorem dirac_weight_level_antitone (i j : DiracIndex) (h : i.1≤j.1) : |diracWeight j| ≤ |diracWeight i| := by
   rw [dirac_weight_exact_abs,dirac_weight_exact_abs]
   have h' : (i.1:ℝ) ≤ (j.1:ℝ) := by exact_mod_cast h
-  exact inv_le_inv_of_le (by positivity) (by linarith)
+  rw [← one_div, ← one_div]
+  exact one_div_le_one_div_of_le (by positivity) (by linarith)
 
 theorem dirac_weight_times_level (j : DiracIndex) : |diracWeight j| * ((j.1:ℝ)+3/2)=1 := by
   rw [dirac_weight_exact_abs,inv_mul_cancel₀ (by positivity)]
