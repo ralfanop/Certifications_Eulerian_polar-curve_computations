@@ -141,7 +141,8 @@ theorem enclosureWidth_antitone (c : ℝ≥0) (hc : 0 < c) :
 
 theorem enclosureWidth_limit (c : ℝ≥0) (hc : 0 < c) :
     Tendsto (enclosureWidth c) atTop (𝓝 0) := by
-  simpa [enclosureWidth] using (upperMass_limit c hc).sub (lowerMass_limit c hc)
+  change Tendsto (fun n => upperMass c n-lowerMass c n) atTop (𝓝 0)
+  simpa only [sub_self] using (upperMass_limit c hc).sub (lowerMass_limit c hc)
 
 theorem enclosureWidth_exact (c : ℝ≥0) (hc : 0 < c) (n : ℕ) :
     enclosureWidth c n = (c : ℝ)*Real.pi*
@@ -164,7 +165,10 @@ theorem massMidpoint_error (c : ℝ≥0) (hc : 0 < c) (n : ℕ) :
 theorem massMidpoint_limit (c : ℝ≥0) (hc : 0 < c) :
     Tendsto (massMidpoint c) atTop (𝓝 (throatMass c)) := by
   have h := ((upperMass_limit c hc).add (lowerMass_limit c hc)).div_const 2
-  convert h using 1 <;> unfold massMidpoint <;> ring
+  change Tendsto (fun n => (upperMass c n+lowerMass c n)/2) atTop (𝓝 (throatMass c))
+  have he : (throatMass c+throatMass c)/2=throatMass c := by ring
+  rw [he] at h
+  exact h
 
 theorem mass_first_bracket (c : ℝ≥0) (hc : 0 < c) :
     (c:ℝ)*Real.pi/(1+(c:ℝ)) ≤ throatMass c ∧
