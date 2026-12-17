@@ -40,11 +40,14 @@ theorem conditional_mass (u : ℝ) (hu : 0<u) (N : ℕ) (hN : 0<N) :
 theorem conditional_mean_excess (u : ℝ) (hu : 0<u) (N : ℕ) (hN : 0<N) :
     mean u N-2=∑ j ∈ range N, (j:ℝ)*p u N j := by
   unfold mean
-  rw [show (2:ℝ)=2*(∑ j ∈ range N,p u N j) by rw [conditional_mass u hu N hN,mul_one],
-    Finset.mul_sum,← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro j hj; ring
-theorem conditional_mean_strict (u : ℝ) (hu : 0<u) (N : ℕ) (hN : 1<N) : 2<mean u N := by
+  calc
+    _ = (∑ j ∈ range N, (j+2:ℝ)*p u N j)-2*(∑ j ∈ range N,p u N j) := by
+      rw [conditional_mass u hu N hN,mul_one]
+    _ = _ := by
+      rw [Finset.mul_sum,← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro j hj; ring
+theorem conditional_mean_strict (u : ℝ) (hu : 0<u) (N : ℕ) (hN : 1<N) : 2 < mean u N := by
   have hh := conditional_mean_excess u hu N (by omega)
   have hp : 0<∑ j ∈ range N,(j:ℝ)*p u N j := by
     apply Finset.sum_pos'
@@ -84,7 +87,7 @@ theorem joint_angular_marginal (v u : ι→ℝ) (hu : ∀ i, 0<u i) (N : ℕ)
   unfold joint
   rw [← Finset.mul_sum,conditional_mass _ (hu i) N hN,mul_one]
 theorem marginal_nonnegative (v u : ι→ℝ) (hv : ∀ i, 0<v i) (hu : ∀ i, 0<u i)
-    [Nonempty ι] (N : ℕ) (hN : 0<N) (j : ℕ) : 0≤marginal v u N j := by
+    [Nonempty ι] (N : ℕ) (hN : 0<N) (j : ℕ) : 0 ≤ marginal v u N j := by
   unfold marginal
   exact Finset.sum_nonneg fun i _ => joint_nonneg v u hv hu N hN i j
 theorem joint_mass_one (v u : ι→ℝ) (hu : ∀ i, 0<u i) (hv : H v≠0)
@@ -149,7 +152,7 @@ theorem conditional_two_mean (u : ℝ) (hu : 0<u) :
   have hm := mass_pos u hu 2 (by norm_num)
   unfold mean p
   norm_num [Finset.sum_range_succ,weight_zero_index,weight_first_index]
-  have he : Z u 2=u^4/3+2*u^6/45 := by norm_num [Z,Finset.sum_range_succ,weight_zero_index,weight_first_index]; ring
+  have he : Z u 2=u^4/3+2*u^6/45 := by norm_num [Z,Finset.sum_range_succ,weight_zero_index,weight_first_index] <;> ring
   rw [he]
   have hn : 0<15+2*u^2 := by positivity
   rw [he] at hm
