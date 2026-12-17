@@ -122,7 +122,10 @@ theorem Q_one (u : ℝ) (hu : 0≤u) : Q u 1=1/(1+u/4) := by
 theorem Q_two (u : ℝ) (hu : 0≤u) :
     Q u 2=(1+u/4)/(1+u/2) := by
   rw [Q_succ u hu 1,Q_one u hu]
-  field_simp <;> ring
+  have hn : 1+u/4≠0 := by positivity
+  have hm : 1+u/2≠0 := by positivity
+  have hp : 1+u/4*(1/(1+u/4))≠0 := by positivity
+  field_simp [hn,hm,hp] <;> ring
 
 theorem Q_three (u : ℝ) (hu : 0≤u) :
     Q u 3=(1+u/2)/(1+3*u/4+u^2/16) := by
