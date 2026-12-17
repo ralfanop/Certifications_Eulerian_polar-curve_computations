@@ -1,0 +1,212 @@
+import Mathlib
+import Manuscript17.Dec16ResidualRotation
+import Manuscript17.Dec17AngularEndpoints
+
+noncomputable section
+namespace Manuscript17.Thm84AngularAnalysis
+open Real Set Filter MeasureTheory intervalIntegral
+open Manuscript17.Dec16ResidualRotation
+open Manuscript17.Dec17AngularEndpoints
+/-! Cyclohedral.tex, thm:m17-res-endpoints. Actual parametric integrals,
+strict angular covariance, and integration of the rotated derivative.
+The local analytic extension of the inverse Langevin profile is a
+separate dependency of Lemma 8.3. No Fourier spectral theorem is reproved. -/
+
+def average (g : ℝ → ℝ) : ℝ := (∫ u in -Real.pi..Real.pi, g u)/(2*Real.pi)
+def V (f : ℝ → ℝ) (a r : ℝ) : ℝ :=
+  average (fun u => Real.cos (2*u)*f (a*r*Real.cos u))
+def U (f : ℝ → ℝ) (a r : ℝ) : ℝ :=
+  average (fun u => f (a*r*Real.cos u))
+
+theorem angular_P_hasDerivAt (h g : ℝ → ℝ) (a B M : ℝ)
+    (ha : |a| < B) (hc : Continuous h) (hg : Continuous g)
+    (hd : ∀ y, |y| < B → HasDerivAt h (g y) y)
+    (hb : ∀ y, |y| < B → |g y| ≤ M) :
+    HasDerivAt (P h) (P1 g a) a := by
+  let S : Set ℝ := {x | |x| < B}
+  have hS : S ∈ nhds a := (isOpen_lt continuous_abs continuous_const).mem_nhds ha
+  have harg : ∀ x ∈ S, ∀ t : ℝ, |x*Real.sin t| < B := by
+    intro x hx t
+    rw [abs_mul]
+    exact (mul_le_of_le_one_right (abs_nonneg x) (Real.abs_sin_le_one t)).trans_lt hx
+  have H := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := volume) (a := 0) (b := Real.pi/2) (x₀ := a)
+    (F := fun x t => h (x*Real.sin t)) (F' := fun x t => Real.sin t*g (x*Real.sin t))
+    (bound := fun _ => M) hS
+    (Eventually.of_forall (fun x => (hc.comp (continuous_const.mul Real.continuous_sin)).aestronglyMeasurable))
+    (angular_h_integrable h a hc)
+    ((Real.continuous_sin.mul (hg.comp (continuous_const.mul Real.continuous_sin))).aestronglyMeasurable)
+    (ae_of_all _ (fun t _ x hx => by
+      rw [Real.norm_eq_abs,abs_mul]
+      calc
+        _ ≤ 1*|g (x*Real.sin t)| := mul_le_mul_of_nonneg_right (Real.abs_sin_le_one t) (abs_nonneg _)
+        _ ≤ M := by simpa using hb _ (harg x hx t)))
+    (continuous_const.intervalIntegrable _ _)
+    (ae_of_all _ (fun t _ x hx => by
+      have hh := (hd _ (harg x hx t)).comp x ((hasDerivAt_id x).mul_const (Real.sin t))
+      convert hh using 1 <;> simp [Function.comp_def,id_eq,mul_comm]))
+  exact H.2
+
+theorem angular_Q_hasDerivAt (h g : ℝ → ℝ) (a B M : ℝ)
+    (ha : |a| < B) (hc : Continuous h) (hg : Continuous g)
+    (hd : ∀ y, |y| < B → HasDerivAt h (g y) y)
+    (hb : ∀ y, |y| < B → |g y| ≤ M) :
+    HasDerivAt (Q h) (Q1 g a) a := by
+  let S : Set ℝ := {x | |x| < B}
+  have hS : S ∈ nhds a := (isOpen_lt continuous_abs continuous_const).mem_nhds ha
+  have harg : ∀ x ∈ S, ∀ t : ℝ, |x*Real.sin t| < B := by
+    intro x hx t
+    rw [abs_mul]
+    exact (mul_le_of_le_one_right (abs_nonneg x) (Real.abs_sin_le_one t)).trans_lt hx
+  have H := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := volume) (a := 0) (b := Real.pi/2) (x₀ := a)
+    (F := fun x t => Real.sin t^2*h (x*Real.sin t))
+    (F' := fun x t => Real.sin t^3*g (x*Real.sin t))
+    (bound := fun _ => M) hS
+    (Eventually.of_forall (fun x => ((Real.continuous_sin.pow 2).mul
+      (hc.comp (continuous_const.mul Real.continuous_sin))).aestronglyMeasurable))
+    (angular_Q_integrable h a hc)
+    (((Real.continuous_sin.pow 3).mul
+      (hg.comp (continuous_const.mul Real.continuous_sin))).aestronglyMeasurable)
+    (ae_of_all _ (fun t _ x hx => by
+      rw [Real.norm_eq_abs,abs_mul,abs_pow]
+      have hs : |Real.sin t|^3 ≤ 1 := by
+        calc
+          _ ≤ (1:ℝ)^3 := pow_le_pow_left₀ (abs_nonneg _) (Real.abs_sin_le_one t) _
+          _ = 1 := by norm_num
+      calc
+        _ ≤ 1*|g (x*Real.sin t)| := mul_le_mul_of_nonneg_right hs (abs_nonneg _)
+        _ ≤ M := by simpa using hb _ (harg x hx t)))
+    (continuous_const.intervalIntegrable _ _)
+    (ae_of_all _ (fun t _ x hx => by
+      have hh := ((hd _ (harg x hx t)).comp x ((hasDerivAt_id x).mul_const (Real.sin t))).const_mul (Real.sin t^2)
+      convert hh using 1 <;> simp [Function.comp_def,id_eq] <;> ring))
+  exact H.2
+
+theorem cos_double_zero_integral : (∫ u in -Real.pi..Real.pi, Real.cos (2*u))=0 := by
+  have h : ∀ u : ℝ, HasDerivAt (fun x => Real.sin (2*x)/2) (Real.cos (2*u)) u := by
+    intro u
+    convert (((Real.hasDerivAt_sin (2*u)).comp u ((hasDerivAt_id u).const_mul 2)).div_const 2) using 1
+    <;> simp [Function.comp_def,id_eq] <;> ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun u _ => h u) ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).intervalIntegrable _ _)]
+  rw [show 2*(-Real.pi)= -(2*Real.pi) by ring,Real.sin_neg,Real.sin_two_mul,Real.sin_pi]
+  ring
+
+/-- Subtract the value at cos² u=1/2, rather than invoke a new covariance theorem. -/
+theorem angular_covariance_strict (H : ℝ → ℝ) (hc : Continuous H)
+    (hs : StrictMonoOn H (Icc 0 1)) :
+    0 < average (fun u => Real.cos (2*u)*H (Real.cos u^2)) := by
+  let g : ℝ → ℝ := fun u => Real.cos (2*u)*(H (Real.cos u^2)-H (1/2))
+  have hg : Continuous g := by dsimp [g]; fun_prop
+  have hnon : ∀ u : ℝ, 0 ≤ g u := by
+    intro u
+    have hmem : Real.cos u^2 ∈ Icc (0:ℝ) 1 :=
+      ⟨sq_nonneg _, by nlinarith [Real.sin_sq_add_cos_sq u,sq_nonneg (Real.sin u)]⟩
+    have hm : (1/2:ℝ) ∈ Icc (0:ℝ) 1 := by constructor <;> norm_num
+    have he : Real.cos (2*u)=2*Real.cos u^2-1 := by rw [Real.cos_two_mul]; ring
+    by_cases h : Real.cos u^2 ≤ 1/2
+    · dsimp [g]
+      rw [he]
+      exact mul_nonneg_of_nonpos_of_nonpos (by linarith)
+        (sub_nonpos.mpr (hs.monotoneOn hmem hm h))
+    · dsimp [g]
+      rw [he]
+      exact mul_nonneg (by linarith)
+        (sub_nonneg.mpr (hs.monotoneOn hm hmem (le_of_not_ge h)))
+  have h0 : 0 < g 0 := by
+    have hh := hs (show (1/2:ℝ) ∈ Icc 0 1 by constructor <;> norm_num)
+      (show (1:ℝ) ∈ Icc 0 1 by constructor <;> norm_num) (by norm_num)
+    simpa [g] using sub_pos.mpr hh
+  have hpos : 0 < ∫ u in -Real.pi..Real.pi, g u := by
+    have hh := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
+      (by linarith [Real.pi_pos]) continuous_const.continuousOn hg.continuousOn
+      (fun u _ => hnon u) ⟨0,⟨by linarith [Real.pi_pos],Real.pi_pos.le⟩,h0⟩
+    simpa using hh
+  have hsplit : g=(fun u => Real.cos (2*u)*H (Real.cos u^2)-H (1/2)*Real.cos (2*u)) := by
+    funext u; dsimp [g]; ring
+  rw [hsplit,intervalIntegral.integral_sub
+    ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).mul
+      (hc.comp (Real.continuous_cos.pow 2)) |>.intervalIntegrable _ _)
+    ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).const_mul _ |>.intervalIntegrable _ _),
+    intervalIntegral.integral_const_mul,cos_double_zero_integral,mul_zero,sub_zero] at hpos
+  exact div_pos hpos (by positivity)
+
+theorem rotated_integral_hasDerivAt (U0 V0 U1 V1 : ℝ → ℝ) (p M : ℝ)
+    (hp : 0 < p) (hp' : p < 1)
+    (hU : Continuous U0) (hV : Continuous V0) (hU1 : Continuous U1) (hV1 : Continuous V1)
+    (dU : ∀ r, HasDerivAt U0 (U1 r) r) (dV : ∀ r, HasDerivAt V0 (V1 r) r)
+    (hb : ∀ q ∈ Ioo (p/2) 1, ∀ e ∈ Icc (0:ℝ) 1,
+      |dr q e*(U1 (radius q e)+gamma q e*V1 (radius q e))+dg q e*V0 (radius q e)| ≤ M) :
+    HasDerivAt (fun q => ∫ e in (0:ℝ)..1, U0 (radius q e)+gamma q e*V0 (radius q e))
+      (∫ e in (0:ℝ)..1, dr p e*(U1 (radius p e)+gamma p e*V1 (radius p e))+dg p e*V0 (radius p e)) p := by
+  -- Apply the scalar dominated differentiation theorem on the compact angular interval.
+  let S := Ioo (p/2) 1
+  have hS : S ∈ nhds p := Ioo_mem_nhds (by linarith) hp'
+  let F := fun q e => U0 (radius q e)+gamma q e*V0 (radius q e)
+  let D := fun q e => dr q e*(U1 (radius q e)+gamma q e*V1 (radius q e))+dg q e*V0 (radius q e)
+  have hcont : ∀ q ∈ S, Continuous (F q) := by
+    intro q hq
+    have hpos : 0 < q := by have := hq.1; linarith
+    have hle : q ≤ 1 := hq.2.le
+    dsimp [F,radius,gamma,R,N]
+    fun_prop (disch := first | positivity | exact (R_positive q _ hpos hle).ne')
+  have hdcont : Continuous (D p) := by
+    dsimp [D,dr,dg,radius,gamma,R,N]
+    fun_prop (disch := first | positivity | exact (R_positive p _ hp hp'.le).ne')
+  have hpS : p ∈ S := ⟨by linarith,hp'⟩
+  have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := volume) (a := 0) (b := 1) (F := F) (F' := D)
+    (bound := fun _ => M) hS
+    (Filter.mem_of_superset hS (fun q hq => (hcont q hq).aestronglyMeasurable))
+    ((hcont p hpS).intervalIntegrable _ _)
+    hdcont.aestronglyMeasurable
+    (ae_of_all _ (fun e he q hq => by
+      rw [Real.norm_eq_abs]
+      exact hb q hq e ⟨by have hh := (uIoc_of_le (by norm_num : (0:ℝ) ≤ 1)) ▸ he; exact hh.1.le,
+        by have hh := (uIoc_of_le (by norm_num : (0:ℝ) ≤ 1)) ▸ he; exact hh.2⟩))
+    (continuous_const.intervalIntegrable _ _)
+    (ae_of_all _ (fun e _ q hq => by
+      have hq0 : 0 < q := by have := hq.1; linarith
+      have hq1 : q ≤ 1 := hq.2.le
+      have hr := radius_derivative q e hq0 hq1
+      have hg := gamma_derivative q e hq0 hq1
+      have hu := (dU (radius q e)).comp q hr
+      have hv := (dV (radius q e)).comp q hr
+      convert hu.add (hg.mul hv) using 1 <;> simp [F,D,Function.comp_def] <;> ring))
+  exact h.2
+
+theorem positive_rotated_derivative_integral (p : ℝ) (W T : ℝ → ℝ)
+    (hp : 0 < p) (hp' : p ≤ 1)
+    (hc : ContinuousOn (fun e => dr p e*W e+dg p e*T e) (Icc 0 1))
+    (hW : ∀ e ∈ Icc (0:ℝ) 1, 0 ≤ W e)
+    (hT : ∀ e ∈ Icc (0:ℝ) 1, 0 < T e) :
+    0 < ∫ e in (0:ℝ)..1, dr p e*W e+dg p e*T e := by
+  have hle : ∀ e ∈ Ioc (0:ℝ) 1, 0 ≤ dr p e*W e+dg p e*T e := by
+    intro e he
+    exact (symbol_derivative_strict p e (W e) (T e) hp hp' he.1 he.2
+      (hW e ⟨he.1.le,he.2⟩) (hT e ⟨he.1.le,he.2⟩)).le
+  have he : (1/2:ℝ) ∈ Icc 0 1 := by constructor <;> norm_num
+  have h := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
+    (by norm_num : (0:ℝ) < 1) continuous_const.continuousOn hc hle
+    ⟨1/2,he,symbol_derivative_strict p (1/2) (W (1/2)) (T (1/2)) hp hp'
+      (by norm_num) (by norm_num) (hW _ he) (hT _ he)⟩
+  simpa using h
+
+theorem spectral_interval_image (G : ℝ → ℝ) (hc : ContinuousOn G (Icc (-1) 1))
+    (hm : StrictMonoOn G (Icc (-1) 1)) :
+    G '' Icc (-1) 1 = Icc (G (-1)) (G 1) := by
+  apply Set.Subset.antisymm
+  · rintro y ⟨x,hx,rfl⟩
+    exact ⟨hm.monotoneOn (by constructor <;> norm_num) hx hx.1,
+      hm.monotoneOn hx (by constructor <;> norm_num) hx.2⟩
+  · exact intermediate_value_Icc (by norm_num) hc
+
+#print axioms angular_P_hasDerivAt
+#print axioms angular_Q_hasDerivAt
+#print axioms cos_double_zero_integral
+#print axioms angular_covariance_strict
+#print axioms rotated_integral_hasDerivAt
+#print axioms positive_rotated_derivative_integral
+#print axioms spectral_interval_image
+end Manuscript17.Thm84AngularAnalysis
