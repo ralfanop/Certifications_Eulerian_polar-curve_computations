@@ -31,16 +31,19 @@ theorem flux_derivative (k : ℕ) (p x : ℝ) :
 
 theorem moment_ibp_all (k : ℕ) (p : ℝ) :
     ((k:ℝ)+1)*mom k p = mom (k+4) p/10 + 12*p*mom (k+2) p := by
-  have h0 := (integrable_mom k p).const_mul ((k:ℝ)+1)
-  have h4 := (integrable_mom (k+4) p).const_mul (1/10)
-  have h2 := (integrable_mom (k+2) p).const_mul (12*p)
-  have h04 := h0.sub h4
-  have hd := h04.sub h2
+  have h0 : Integrable (fun x : ℝ => ((k:ℝ)+1)*(x^k*Real.exp (-V p x))) :=
+    (integrable_mom k p).const_mul _
+  have h4 : Integrable (fun x : ℝ => (1/10)*(x^(k+4)*Real.exp (-V p x))) :=
+    (integrable_mom (k+4) p).const_mul _
+  have h2 : Integrable (fun x : ℝ => 12*p*(x^(k+2)*Real.exp (-V p x))) :=
+    (integrable_mom (k+2) p).const_mul _
+  have h04 : Integrable (fun x : ℝ => ((k:ℝ)+1)*(x^k*Real.exp (-V p x)) -
+      (1/10)*(x^(k+4)*Real.exp (-V p x))) := h0.sub h4
+  have hd : Integrable (fun x : ℝ => ((k:ℝ)+1)*(x^k*Real.exp (-V p x)) -
+      (1/10)*(x^(k+4)*Real.exp (-V p x)) -
+      12*p*(x^(k+2)*Real.exp (-V p x))) := h04.sub h2
   have h := integral_eq_zero_of_hasDerivAt_of_integrable
     (flux_derivative k p) hd (integrable_mom (k+1) p)
-  change (∫ x : ℝ, (((fun y : ℝ => ((k:ℝ)+1)*(y^k*Real.exp (-V p y))) -
-      (fun y : ℝ => (1/10)*(y^(k+4)*Real.exp (-V p y)))) -
-      (fun y : ℝ => 12*p*(y^(k+2)*Real.exp (-V p y)))) x) = 0 at h
   rw [integral_sub h04 h2,integral_sub h0 h4,integral_const_mul,integral_const_mul,integral_const_mul] at h
   change ((k:ℝ)+1)*mom k p - (1/10)*mom (k+4) p - 12*p*mom (k+2) p = 0 at h
   linarith
