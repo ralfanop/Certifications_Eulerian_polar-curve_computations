@@ -26,7 +26,7 @@ theorem weight_nonneg (N : ℕ) (k : Fin N) : 0≤weight N k := by
 
 theorem weight_pos (N : ℕ) (k : Fin N) : 0<weight N k := by
   unfold weight
-  exact mul_pos (by positivity) (sq_pos_of_ne_zero (jacobiAngle_sin_pos N k).ne')
+  exact mul_pos (by positivity) (sq_pos_of_ne_zero (Real.sin_pos_of_pos_of_lt_pi (jacobiAngle_range N k).1 (jacobiAngle_range N k).2).ne')
 
 theorem weight_total (N : ℕ) (hN : 0<N) : ∑ k : Fin N,weight N k=1 :=
   jacobi_weights_sum N hN
