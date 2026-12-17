@@ -8,7 +8,7 @@ The analytic norm-convergent Taylor series is an input, not proved here. -/
 variable {n : ℕ}
 abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
 def Band (A : Mat n) (r : ℕ) : Prop :=
-  ∀ i j, i.val+r<j.val ∨ j.val+r<i.val → A i j=0
+  ∀ i j : Fin n, i.val+r < j.val ∨ j.val+r < i.val → A i j=0
 def Bond (k : ℕ) : Mat n := fun i j =>
   if (i.val=k ∧ j.val=k+1) ∨ (j.val=k ∧ i.val=k+1) then 1 else 0
 def marked (A E : Mat n) : ℕ → Mat n
@@ -20,7 +20,7 @@ theorem band_one (n : ℕ) : Band (1:Mat n) 0 := by
   have hn : i≠j := by intro he; subst j; omega
   simp [Matrix.one_apply,hn]
 theorem band_zero (n r : ℕ) : Band (0:Mat n) r := by intro i j h; rfl
-theorem band_mono (A : Mat n) (r s : ℕ) (h : Band A r) (hrs : r≤s) : Band A s := by
+theorem band_mono (A : Mat n) (r s : ℕ) (h : Band A r) (hrs : r ≤ s) : Band A s := by
   intro i j hj; exact h i j (by omega)
 theorem band_add (A B : Mat n) (r : ℕ) (ha : Band A r) (hb : Band B r) :
     Band (A+B) r := by
@@ -37,9 +37,9 @@ theorem band_mul (A B : Mat n) (r s : ℕ) (ha : Band A r) (hb : Band B s) :
   rw [Matrix.mul_apply]
   apply Finset.sum_eq_zero
   intro k hk
-  by_cases hh : i.val+r<k.val ∨ k.val+r<i.val
+  by_cases hh : i.val+r < k.val ∨ k.val+r < i.val
   · rw [ha i k hh,zero_mul]
-  · have he : k.val+s<j.val ∨ j.val+s<k.val := by omega
+  · have he : k.val+s < j.val ∨ j.val+s < k.val := by omega
     rw [hb k j he,mul_zero]
 theorem band_pow (A : Mat n) (h : Band A 1) (m : ℕ) : Band (A^m) m := by
   induction m with
@@ -64,7 +64,11 @@ theorem bond_symmetric (n k : ℕ) : (Bond k:Mat n)ᵀ=Bond k := by
   ext i j
   change Bond k j i=Bond k i j
   unfold Bond
-  rw [or_comm]
+  by_cases h : (j.val=k ∧ i.val=k+1) ∨ (i.val=k ∧ j.val=k+1)
+  · have h' : (i.val=k ∧ j.val=k+1) ∨ (j.val=k ∧ i.val=k+1) := h.elim Or.inr Or.inl
+    simp [h,h']
+  · have h' : ¬ ((i.val=k ∧ j.val=k+1) ∨ (j.val=k ∧ i.val=k+1)) := fun hh => h (hh.elim Or.inr Or.inl)
+    simp [h,h']
 theorem marked_zero (A E : Mat n) : marked A E 0=0 := rfl
 theorem marked_one (A E : Mat n) : marked A E 1=E := by simp [marked]
 theorem marked_two (A E : Mat n) : marked A E 2=E*A+A*E := by simp [marked,marked_one]
@@ -82,24 +86,24 @@ theorem marked_band (A E : Mat n) (ha : Band A 1) (he : Band E 1) (m : ℕ) :
   | succ m ih =>
     exact band_add _ _ _ (band_mul _ _ _ _ ih ha) (band_mul _ _ _ _ (band_pow A ha m) he)
 theorem word_band (A : Mat n) (ha : Band A 1) (k r s : ℕ) :
-    Band (A^r*Bond k*A^s) (r+1+s) :=
+    Band (A^r*(Bond k : Mat n)*A^s) (r+1+s) :=
   band_mul _ _ _ _ (band_mul _ _ _ _ (band_pow A ha r) (bond_band n k)) (band_pow A ha s)
 
-theorem forward_length_bound (i k r s : ℕ) (h₁ : i+r≥k) (h₂ : i+s≥k) :
-    2*k≤2*i+r+s := by omega
-theorem reverse_length_bound (i k r s : ℕ) (h₁ : k+r≥i) (h₂ : k+s≥i) :
-    2*i≤2*k+r+s := by omega
+theorem forward_length_bound (i k r s : ℕ) (h₁ : i+r ≥ k) (h₂ : i+s ≥ k) :
+    2*k ≤ 2*i+r+s := by omega
+theorem reverse_length_bound (i k r s : ℕ) (h₁ : k+r ≥ i) (h₂ : k+s ≥ i) :
+    2*i ≤ 2*k+r+s := by omega
 theorem bond_word_far_right (A : Mat n) (ha : Band A 1) (i j : Fin n) (k r s : ℕ)
-    (h : i.val+r<k) : (A^r*Bond k*A^s) i j=0 := by
+    (h : i.val+r < k) : (A^r*(Bond k : Mat n)*A^s) i j=0 := by
   have hA := band_pow A ha r
   rw [Matrix.mul_apply]
   apply Finset.sum_eq_zero
   intro v hv
-  have hz : (A^r*Bond k) i v=0 := by
+  have hz : (A^r*(Bond k : Mat n)) i v=0 := by
     rw [Matrix.mul_apply]
     apply Finset.sum_eq_zero
     intro u hu
-    by_cases h' : i.val+r<u.val
+    by_cases h' : i.val+r < u.val
     · rw [hA i u (Or.inl h'),zero_mul]
     · have hb : Bond k u v=0 := by
         unfold Bond
@@ -108,16 +112,16 @@ theorem bond_word_far_right (A : Mat n) (ha : Band A 1) (i j : Fin n) (k r s : �
       rw [hb,mul_zero]
   rw [hz,zero_mul]
 theorem bond_word_far_left (A : Mat n) (ha : Band A 1) (i j : Fin n) (k r s : ℕ)
-    (h : k+1+r<i.val) : (A^r*Bond k*A^s) i j=0 := by
+    (h : k+1+r < i.val) : (A^r*(Bond k : Mat n)*A^s) i j=0 := by
   have hA := band_pow A ha r
   rw [Matrix.mul_apply]
   apply Finset.sum_eq_zero
   intro v hv
-  have hz : (A^r*Bond k) i v=0 := by
+  have hz : (A^r*(Bond k : Mat n)) i v=0 := by
     rw [Matrix.mul_apply]
     apply Finset.sum_eq_zero
     intro u hu
-    by_cases h' : u.val+r<i.val
+    by_cases h' : u.val+r < i.val
     · rw [hA i u (Or.inr h'),zero_mul]
     · have hb : Bond k u v=0 := by
         unfold Bond
@@ -126,44 +130,44 @@ theorem bond_word_far_left (A : Mat n) (ha : Band A 1) (i j : Fin n) (k r s : �
       rw [hb,mul_zero]
   rw [hz,zero_mul]
 theorem word_return_far_right (A : Mat n) (ha : Band A 1) (i j : Fin n) (k r s : ℕ)
-    (h : j.val+s<k) : (A^r*Bond k*A^s) i j=0 := by
+    (h : j.val+s < k) : (A^r*(Bond k : Mat n)*A^s) i j=0 := by
   rw [mul_assoc,Matrix.mul_apply]
   apply Finset.sum_eq_zero
   intro u hu
-  have hz : (Bond k*A^s) u j=0 := by
+  have hz : ((Bond k : Mat n)*A^s) u j=0 := by
     rw [Matrix.mul_apply]
     apply Finset.sum_eq_zero
     intro v hv
-    by_cases h' : j.val+s<v.val
+    by_cases h' : j.val+s < v.val
     · rw [band_pow A ha s v j (Or.inr h'),mul_zero]
     · have hb : Bond k u v=0 := by unfold Bond; rw [if_neg]; omega
       rw [hb,zero_mul]
   rw [hz,mul_zero]
 theorem word_return_far_left (A : Mat n) (ha : Band A 1) (i j : Fin n) (k r s : ℕ)
-    (h : k+1+s<j.val) : (A^r*Bond k*A^s) i j=0 := by
+    (h : k+1+s < j.val) : (A^r*(Bond k : Mat n)*A^s) i j=0 := by
   rw [mul_assoc,Matrix.mul_apply]
   apply Finset.sum_eq_zero
   intro u hu
-  have hz : (Bond k*A^s) u j=0 := by
+  have hz : ((Bond k : Mat n)*A^s) u j=0 := by
     rw [Matrix.mul_apply]
     apply Finset.sum_eq_zero
     intro v hv
-    by_cases h' : v.val+s<j.val
+    by_cases h' : v.val+s < j.val
     · rw [band_pow A ha s v j (Or.inl h'),mul_zero]
     · have hb : Bond k u v=0 := by unfold Bond; rw [if_neg]; omega
       rw [hb,zero_mul]
   rw [hz,mul_zero]
 theorem marked_word_range (A : Mat n) (ha : Band A 1) (i j : Fin n)
     (k l r s m : ℕ) (hi : i.val=l) (hj : j.val=l+1) (hm : r+s=2*m)
-    (hfar : l+m<k ∨ k+m<l) : (A^r*Bond k*A^s) i j=0 := by
+    (hfar : l+m < k ∨ k+m < l) : (A^r*(Bond k : Mat n)*A^s) i j=0 := by
   rcases hfar with h | h
-  · by_cases h' : i.val+r<k
+  · by_cases h' : i.val+r < k
     · exact bond_word_far_right A ha i j k r s h'
-    · have he : j.val+s<k := by omega
+    · have he : j.val+s < k := by omega
       exact word_return_far_right A ha i j k r s he
-  · by_cases h' : k+1+r<i.val
+  · by_cases h' : k+1+r < i.val
     · exact bond_word_far_left A ha i j k r s h'
-    · have he : k+1+s<j.val := by omega
+    · have he : k+1+s < j.val := by omega
       exact word_return_far_left A ha i j k r s he
 #print axioms band_one
 #print axioms band_zero
