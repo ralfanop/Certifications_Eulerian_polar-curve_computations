@@ -72,8 +72,9 @@ theorem recurrence_weighted (z : ℂ) (hz : ‖z‖<1) :
       apply tsum_congr
       intro n
       push_cast
-      rw [pow_succ,show ((n:ℂ)+1)^2*coeff (n+1)=((n:ℂ)+1/2)^2*coeff n from picard_fuchs_coeff n]
-      ring
+      have h := picard_fuchs_coeff n
+      rw [pow_succ z n]
+      linear_combination (z^n*z)*h
 
 theorem picard_fuchs_nonzero (z : ℂ) (hz : ‖z‖<1) (hn : z≠0) :
     z*(1-z)*secondSeries z+(1-2*z)*firstSeries z-period z/4=0 := by
