@@ -58,8 +58,7 @@ theorem recurrence_weighted (z : ℂ) (hz : ‖z‖<1) :
   have hsum := euler_second_moment_summable z hz
   have hshift : eulerTwo z = ∑' n : ℕ, ((n+1:ℕ):ℂ)^2*coeff (n+1)*z^(n+1) := by
     unfold eulerTwo
-    calc
-      _ = _ := by simpa using (hsum.sum_add_tsum_nat_add 1).symm
+    simpa using (hsum.sum_add_tsum_nat_add 1).symm
   calc
     eulerTwo z = (∑' n : ℕ, ((n+1:ℕ):ℂ)^2*coeff (n+1)*z^(n+1)) := hshift
     _ = z*(eulerTwo z+eulerOne z+period z/4) := by
