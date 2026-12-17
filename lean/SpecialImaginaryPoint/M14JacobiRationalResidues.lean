@@ -135,7 +135,7 @@ theorem regular_continuousAt_pole (N : ℕ) (x : ℝ) (hx : x≠0) :
     ContinuousAt (regularPart N x) (pole x) := by
   classical
   unfold regularPart
-  apply ContinuousAt.finset_sum
+  apply continuousAt_finsetSum
   intro k hk
   exact continuousAt_const.div
     (continuousAt_const.add (continuousAt_id.mul continuousAt_const))
@@ -158,8 +158,9 @@ theorem residue_limit (N : ℕ) (x : ℝ) (hx : x≠0) :
   have hreg : Tendsto (regularPart N x) (𝓝[≠] (pole x)) (𝓝 (regularPart N x (pole x))) :=
     (regular_continuousAt_pole N x hx).tendsto.mono_left nhdsWithin_le_nhds
   have hz : Tendsto (fun z : ℂ=>z-pole x) (𝓝[≠] (pole x)) (𝓝 0) := by
-    simpa using ((continuousAt_id.sub continuousAt_const).tendsto.mono_left nhdsWithin_le_nhds :
-      Tendsto (fun z : ℂ=>z-pole x) (𝓝[≠] (pole x)) (𝓝 (pole x-pole x)))
+    have hc : ContinuousAt (fun z : ℂ=>z-pole x) (pole x) := continuousAt_id.sub continuousAt_const
+    have ht := hc.tendsto.mono_left (show 𝓝[≠] (pole x) ≤ 𝓝 (pole x) from nhdsWithin_le_nhds)
+    simpa only [sub_self] using ht
   have h := (tendsto_const_nhds (x := (residue N x:ℂ))).add (hz.mul hreg)
   simp only [zero_mul,add_zero] at h
   apply h.congr'
