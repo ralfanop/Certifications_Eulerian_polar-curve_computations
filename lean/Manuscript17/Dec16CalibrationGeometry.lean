@@ -18,7 +18,7 @@ theorem ellipse_axis_bound (a b : ℝ) (hb : 0<b) (hab : b≤a) (v : ℝ × ℝ)
   have hs : b^2≤a^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hab) (add_nonneg ha.le hb.le)]
   unfold radiusSq imageSq
   rw [add_div,div_pow,div_pow]
-  exact add_le_add_left (div_le_div_of_nonneg_left (sq_nonneg v.2) (sq_pos_of_ne_zero hb.ne') hs) _
+  exact add_le_add (le_refl _) (div_le_div_of_nonneg_left (sq_nonneg v.2) (sq_pos_of_ne_zero hb.ne') hs)
 
 theorem ellipse_axis_attains (a b gap : ℝ) :
     imageSq a b (gap,0)=gap^2/a^2 := by simp [imageSq,div_pow]
