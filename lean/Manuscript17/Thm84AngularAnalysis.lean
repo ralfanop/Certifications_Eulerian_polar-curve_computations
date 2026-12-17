@@ -149,11 +149,23 @@ theorem rotated_integral_hasDerivAt (U0 V0 U1 V1 : ℝ → ℝ) (p M : ℝ)
     intro q hq
     have hpos : 0 < q := by have := hq.1; linarith
     have hle : q ≤ 1 := hq.2.le
-    dsimp [F,radius,gamma,R,N]
-    fun_prop (disch := first | positivity | exact (R_positive q _ hpos hle).ne')
+    have hR : Continuous (R q) := by unfold R; fun_prop
+    have hN : Continuous (N q) := by unfold N; fun_prop
+    have hr : Continuous (radius q) := Real.continuous_sqrt.comp hR
+    have hg : Continuous (gamma q) := hN.div hR (fun e => (R_positive q e hpos hle).ne')
+    exact (hU.comp hr).add (hg.mul (hV.comp hr))
   have hdcont : Continuous (D p) := by
-    dsimp [D,dr,dg,radius,gamma,R,N]
-    fun_prop (disch := first | positivity | exact (R_positive p _ hp hp'.le).ne')
+    have hR : Continuous (R p) := by unfold R; fun_prop
+    have hN : Continuous (N p) := by unfold N; fun_prop
+    have hr : Continuous (radius p) := Real.continuous_sqrt.comp hR
+    have hg : Continuous (gamma p) := hN.div hR (fun e => (R_positive p e hp hp'.le).ne')
+    have hdn : Continuous (fun e : ℝ => 1-e^2) := by fun_prop
+    have hgn : Continuous (fun e : ℝ => 2*e^2) := by fun_prop
+    have hdr : Continuous (dr p) := hdn.div (continuous_const.mul hr) (fun e => by
+      unfold radius
+      exact mul_ne_zero (by norm_num) (Real.sqrt_pos.2 (R_positive p e hp hp'.le)).ne')
+    have hdg : Continuous (dg p) := hgn.div (hR.pow 2) (fun e => pow_ne_zero 2 (R_positive p e hp hp'.le).ne')
+    exact (hdr.mul ((hU1.comp hr).add (hg.mul (hV1.comp hr)))).add (hdg.mul (hV.comp hr))
   have hpS : p ∈ S := ⟨by linarith,hp'⟩
   have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (μ := volume) (a := 0) (b := 1) (F := F) (F' := D)
