@@ -134,7 +134,7 @@ theorem column_action (N : ℕ) (t : ℝ) (i : Fin N) :
   apply Complex.ext
   · simp only [J, Matrix.mulVec, dotProduct, Complex.re_sum, Complex.im_sum]
     change (∑ j : Fin N, (complexify N (finiteJacobi N) i j*greenColumn t N j.val).re)=_
-    simp only [complexify,Matrix.map_apply,Complex.algebraMap_eq_ofReal,Complex.mul_re,Complex.ofReal_re,
+    simp only [complexify,Matrix.map_apply,show (algebraMap ℝ ℂ) = Complex.ofReal from rfl,Complex.mul_re,Complex.ofReal_re,
       Complex.ofReal_im,zero_mul,sub_zero]
     have h := greenReal_action t N i
     change (∑ j : Fin N,finiteJacobi N i j*(greenColumn t N j.val).re)=_ at h
@@ -142,7 +142,7 @@ theorem column_action (N : ℕ) (t : ℝ) (i : Fin N) :
     by_cases hi : i.val=0 <;> simp [hi,Complex.mul_re,Complex.add_re] <;> ring
   · simp only [J, Matrix.mulVec, dotProduct, Complex.re_sum, Complex.im_sum]
     change (∑ j : Fin N, (complexify N (finiteJacobi N) i j*greenColumn t N j.val).im)=_
-    simp only [complexify,Matrix.map_apply,Complex.algebraMap_eq_ofReal,Complex.mul_im,Complex.ofReal_re,
+    simp only [complexify,Matrix.map_apply,show (algebraMap ℝ ℂ) = Complex.ofReal from rfl,Complex.mul_im,Complex.ofReal_re,
       Complex.ofReal_im,zero_mul,add_zero]
     have h := greenImag_action t N i
     change (∑ j : Fin N,finiteJacobi N i j*(greenColumn t N j.val).im)=_ at h
