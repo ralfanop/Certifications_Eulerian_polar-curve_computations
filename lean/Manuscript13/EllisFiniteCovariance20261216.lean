@@ -6,7 +6,7 @@ applications to shifted sampling, weighted observations and two-point
 principal minors. Positive definiteness is imported from the certified
 integral calculation. -/
 open MeasureTheory Set
-open scoped BigOperators
+open scoped BigOperators Matrix
 namespace Manuscript13.EllisFiniteCovariance20261216
 noncomputable section
 open Manuscript13.EllisFourierClosure20261129
@@ -24,7 +24,7 @@ theorem correlation_even (a q : ℝ) : correlation a (-q) = correlation a q := b
   simp only [correlation,averagedKernel_even]
 
 theorem correlation_integral (a q : ℝ) (ha : 0 < a) :
-    correlation a q = ∫ t in (0:ℝ)..1, (1+a*|q|*t)*Real.exp (-(a*|q|*t)) := by
+    correlation a q = ∫ t in (0:ℝ)..1, (1+a*|q| *t)*Real.exp (-(a*|q| *t)) := by
   unfold correlation
   rw [averagedKernel_eq_closed a q ha,← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
@@ -32,14 +32,14 @@ theorem correlation_integral (a q : ℝ) (ha : 0 < a) :
   have ht' : 0 ≤ t := (show t ∈ Icc (0:ℝ) 1 by simpa using ht).1
   change (2*a/Real.pi)*(Real.pi/(2*a)*(1+a*|t*q|)*Real.exp (-a*|t*q|)) = _
   rw [abs_mul,abs_of_nonneg ht']
-  have he : -a*(t*|q|) = -(a*|q|*t) := by ring
+  have he : -a*(t*|q|) = -(a*|q| *t) := by ring
   rw [he]
   field_simp [ha.ne',Real.pi_ne_zero] <;> ring
 
 theorem correlation_closed (a q : ℝ) (ha : 0 < a) (hq : q ≠ 0) :
     correlation a q = (2-(2+a*|q|)*Real.exp (-(a*|q|)))/(a*|q|) := by
   rw [correlation_integral a q ha]
-  exact Manuscript13.EllisBronnikov20261124.actual_average_integral _ (mul_ne_zero ha.ne' (abs_ne_zero.mpr hq))
+  simpa only [neg_mul] using Manuscript13.EllisBronnikov20261124.actual_average_integral (a*|q|) (mul_ne_zero ha.ne' (abs_ne_zero.mpr hq))
 
 theorem correlation_scale (a q k : ℝ) (ha : 0 < a) (hk : 0 < k) :
     correlation (a*k) (q/k) = correlation a q := by
@@ -54,15 +54,15 @@ theorem correlation_nonneg (a q : ℝ) (ha : 0 < a) : 0 ≤ correlation a q := b
 
 theorem correlation_le_one (a q : ℝ) (ha : 0 < a) : correlation a q ≤ 1 := by
   rw [correlation_integral a q ha]
-  have h : (∫ t in (0:ℝ)..1, (1+a*|q|*t)*Real.exp (-(a*|q|*t))) ≤ ∫ t in (0:ℝ)..1, (1:ℝ) := by
+  have h : (∫ t in (0:ℝ)..1, (1+a*|q| *t)*Real.exp (-(a*|q| *t))) ≤ ∫ t in (0:ℝ)..1, (1:ℝ) := by
     apply intervalIntegral.integral_mono_on (by norm_num)
-      ((by fun_prop : Continuous (fun t : ℝ => (1+a*|q|*t)*Real.exp (-(a*|q|*t)))).intervalIntegrable _ _)
+      ((by fun_prop : Continuous (fun t : ℝ => (1+a*|q| *t)*Real.exp (-(a*|q| *t)))).intervalIntegrable _ _)
       (continuous_const.intervalIntegrable _ _)
     intro t ht
-    have he := Real.add_one_le_exp (a*|q|*t)
-    have hp := Real.exp_pos (-(a*|q|*t))
+    have he := Real.add_one_le_exp (a*|q| *t)
+    have hp := Real.exp_pos (-(a*|q| *t))
     calc
-      _ ≤ Real.exp (a*|q|*t)*Real.exp (-(a*|q|*t)) := mul_le_mul_of_nonneg_right (by linarith) hp.le
+      _ ≤ Real.exp (a*|q| *t)*Real.exp (-(a*|q| *t)) := mul_le_mul_of_nonneg_right (by linarith) hp.le
       _ = 1 := by rw [← Real.exp_add,add_neg_cancel,Real.exp_zero]
   simpa using h
 
@@ -76,7 +76,7 @@ theorem covariance_hermitian {ι : Type*} (a : ℝ) (p : ι → ℝ) :
     (covariance a p)ᴴ = covariance a p := by
   ext i j
   change star (↑(correlation a (p j-p i)) : ℂ) = (correlation a (p i-p j) : ℂ)
-  rw [Complex.conj_ofReal,show p j-p i=-(p i-p j) by ring,correlation_even]
+  rw [show star (↑(correlation a (p j-p i)) : ℂ) = (↑(correlation a (p j-p i)) : ℂ) from Complex.conj_ofReal _,show p j-p i=-(p i-p j) by ring,correlation_even]
 
 theorem covariance_translation {ι : Type*} (a : ℝ) (p : ι → ℝ) (h : ℝ) :
     covariance a (fun i => p i+h) = covariance a p := by
@@ -119,7 +119,8 @@ theorem energy_scale_identity {ι : Type*} (F : Finset ι) (a : ℝ) (p : ι →
 theorem energy_real {ι : Type*} (F : Finset ι) (a : ℝ) (p : ι → ℝ) (v : ι → ℂ) :
     (covarianceEnergy F a p v).im = 0 := by
   rw [energy_scale_identity]
-  simp [Complex.mul_im,complex_averaged_gram_real F v p a]
+  rw [Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,complex_averaged_gram_real F v p a]
+  ring
 
 theorem energy_nonnegative {ι : Type*} (F : Finset ι) (a : ℝ) (ha : 0 < a) (p : ι → ℝ) (v : ι → ℂ) :
     0 ≤ (covarianceEnergy F a p v).re := by
