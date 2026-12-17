@@ -7,8 +7,7 @@ namespace M16QuarticOddAudit
 
 theorem level_01 : evenMoment 3 0 = (30:ℝ)*evenMoment 1 0 := by
   rw [show (3:ℕ) = 2*(0+1)+1 by decide,zero_odd_step]
-  change (40*(0:ℝ)+30)*evenMoment 1 0 = _
-  ring
+  norm_num
 
 theorem level_02 : evenMoment 5 0 = (2100:ℝ)*evenMoment 1 0 := by
   rw [show (5:ℕ) = 2*(1+1)+1 by decide,zero_odd_step]
