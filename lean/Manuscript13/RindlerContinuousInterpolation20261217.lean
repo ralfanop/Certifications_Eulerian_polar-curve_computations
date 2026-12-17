@@ -144,7 +144,7 @@ theorem realMultiplier_local_lipschitz (t u x R : ℝ) (hR : 0≤R) (ht : |t|≤
     intro v hv
     simpa only [Real.norm_eq_abs] using realMultiplier_local_deriv_bound v x R hR (abs_le.mpr hv) hx
   have hc : Differentiable ℝ (fun w:ℝ=>realMultiplier w x) := fun v=>(realMultiplier_derivative v x).differentiableAt
-  have he := (convex_Icc (-R) R).norm_image_sub_le_of_norm_deriv_le h hc.differentiableOn (abs_le.mp hu) (abs_le.mp ht)
+  have he := Convex.norm_image_sub_le_of_norm_deriv_le (fun v _ => (hc v)) h (convex_Icc (-R) R) (abs_le.mp hu) (abs_le.mp ht)
   simpa only [Real.norm_eq_abs] using he
 
 theorem realRindler_local_difference (t u R : ℝ) (hR : 0≤R) (ht : |t|≤R) (hu : |u|≤R) :

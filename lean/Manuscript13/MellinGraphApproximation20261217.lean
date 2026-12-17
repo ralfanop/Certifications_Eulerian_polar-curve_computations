@@ -212,7 +212,14 @@ theorem graph_second_derivative (f g v : H expMeasure) (h : generatorGraph f g) 
   have hh' : 3*t^2*‖v‖≤c*‖t‖ := by
     rw [Real.norm_eq_abs,← sq_abs t]
     nlinarith [mul_nonneg (abs_nonneg t) (show 0≤c-3*‖v‖*|t| by nlinarith [abs_nonneg t])]
-  simpa [sub_zero,Complex.ofReal_smul] using hh.trans hh'
+  have h0 : dilationGroup 0 f=f := by
+    apply mellinFourier.injective
+    apply Lp.ext
+    filter_upwards [dilationGroup_ae 0 f] with x hx
+    simpa using hx
+  rw [h0,sub_zero]
+  change ‖dilationGroup t f-f-(t:ℂ) • g‖≤c*‖t‖
+  exact hh.trans hh'
 end
 end Manuscript13.MellinGraphApproximation20261217
 #print axioms Manuscript13.MellinGraphApproximation20261217.graph_trunc

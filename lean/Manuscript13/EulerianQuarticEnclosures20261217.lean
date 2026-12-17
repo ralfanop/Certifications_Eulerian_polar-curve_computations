@@ -123,14 +123,14 @@ theorem quartic_first_lower (c : ℝ≥0) (hc : 0<c) :
   have hr : 0<(c:ℝ) := by exact_mod_cast hc
   have hs := Real.sqrt_pos.2 hr
   have h := (mass_first_bracket c hc).1
-  rw [quartic_mass_identity c hc] at h
-  apply (le_div_iff₀ hs).mp
+  rw [quartic_mass_quotient c hc]
+  apply (le_div_iff₀ hs).2
   have he : Real.pi*Real.sqrt (c:ℝ)/(1+(c:ℝ))*Real.sqrt (c:ℝ) =
       (c:ℝ)*Real.pi/(1+(c:ℝ)) := by
     field_simp [show 1+(c:ℝ) ≠ 0 by positivity]
     nlinarith [Real.sq_sqrt hr.le]
   rw [he]
-  simpa only [mul_comm] using h
+  exact h
 
 theorem quartic_bracket_first (c : ℝ≥0) (hc : 0<c) :
     Real.pi*Real.sqrt (c:ℝ)/(1+(c:ℝ))≤quarticPeriod c ∧ quarticPeriod c≤Real.pi/2 :=

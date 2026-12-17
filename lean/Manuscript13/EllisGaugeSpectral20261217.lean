@@ -117,17 +117,13 @@ theorem gaugeSpectralSection (a q : ℝ) (T : Op) (d : PositiveSpectralData T) (
   unfold spectralSection
   apply ContinuousLinearMap.ext
   intro f
-  have he := congrArg (fun v : HC => throatGauge a q v)
-    (show (∑ i ∈ Finset.range n, (d.eig i:ℂ) •
-      ((inner ℂ (d.basis i) (throatGauge a (-q) f)) • d.basis i)) =
-      (∑ i ∈ Finset.range n, (d.eig i:ℂ) •
-      ((inner ℂ (d.basis i) (throatGauge a (-q) f)) • d.basis i)) from rfl)
   -- Expand the finite spectral sums and transport each rank-one term.
-  simp only [ContinuousLinearMap.sum_apply,gaugeConjugate_apply,map_sum,map_smul]
+  simp only [ContinuousLinearMap.sum_apply,gaugeConjugate_apply,map_sum]
   apply Finset.sum_congr rfl
   intro i hi
-  change _ = _
-  simp only [gaugeData,gaugeBasis_apply]
+  change (d.eig i:ℂ) • (inner ℂ (gaugeBasis a q d.basis i) f • gaugeBasis a q d.basis i) =
+    throatGauge a q ((d.eig i:ℂ) • (inner ℂ (d.basis i) (throatGauge a (-q) f) • d.basis i))
+  rw [gaugeBasis_apply,map_smul,map_smul]
   have h := (throatGauge a q).inner_map_map (d.basis i) (throatGauge a (-q) f)
   have h' : throatGauge a q (throatGauge a (-q) f)=f := by
     simpa only [neg_neg] using throatGauge_inverse a (-q) f
