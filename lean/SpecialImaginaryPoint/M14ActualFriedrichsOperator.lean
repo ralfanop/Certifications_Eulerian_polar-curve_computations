@@ -29,12 +29,17 @@ theorem A_graph_shift (h : ℝ) (a1 a2 : Plane → ℝ) (u w : H) :
   constructor
   · rintro ⟨v,hv,hw⟩
     refine ⟨v,hv,?_⟩
-    rw [A_apply] at hw
-    rw [← hw,← hv]
+    change v.val=u at hv
+    change shiftedOperator h a1 a2 v-v.val=w at hw
+    change shiftedOperator h a1 a2 v=w+u
+    rw [← hv,← hw]
     abel
   · rintro ⟨v,hv,hw⟩
     refine ⟨v,hv,?_⟩
-    rw [A_apply,hw,hv]
+    change v.val=u at hv
+    change shiftedOperator h a1 a2 v=w+u at hw
+    change shiftedOperator h a1 a2 v-v.val=w
+    rw [hw,hv]
     abel
 
 theorem A_graph_exact (h : ℝ) (a1 a2 : Plane → ℝ)
@@ -125,7 +130,7 @@ def Rdomain (h : ℝ) (a1 a2 : Plane → ℝ)
 theorem R_solves (h : ℝ) (a1 a2 : Plane → ℝ)
     (ha1 : Continuous a1) (ha2 : Continuous a2) (f : H) :
     A h a1 a2 (Rdomain h a1 a2 ha1 ha2 f)+R h a1 a2 f=f := by
-  have hp := LinearPMap.mem_graph_snd_inj ((A h a1 a2).mem_graph (Rdomain h a1 a2 ha1 ha2 f))
+  have hp := LinearPMap.mem_graph_snd_inj (A h a1 a2) ((A h a1 a2).mem_graph (Rdomain h a1 a2 ha1 ha2 f))
     (R_graph h a1 a2 ha1 ha2 f) rfl
   rw [hp]
   abel
@@ -156,7 +161,8 @@ theorem R_energy_bound (h : ℝ) (a1 a2 : Plane → ℝ)
   rw [hrep] at hd he
   refine ⟨d1,d2,hd,?_⟩
   have hh := congrArg (fun z : H => (⟪z,R h a1 a2 f⟫_ℂ).re) (R_solves h a1 a2 ha1 ha2 f)
-  rw [inner_add_left,Complex.add_re,he,inner_self_eq_norm_sq] at hh
+  have hn : (⟪R h a1 a2 f,R h a1 a2 f⟫_ℂ).re=‖R h a1 a2 f‖^2 := inner_self_eq_norm_sq (𝕜:=ℂ) _
+  rw [inner_add_left,Complex.add_re,he,hn] at hh
   linarith
 
 theorem R_contractive (h : ℝ) (a1 a2 : Plane → ℝ)
@@ -215,7 +221,7 @@ theorem A_smooth_core_value (h : ℝ) (a1 a2 : Plane → ℝ)
     (hw1 : (w1 : Plane → ℂ)=ᵐ[volume] mag h e1 a1 (mag h e1 a1 f))
     (hw2 : (w2 : Plane → ℂ)=ᵐ[volume] mag h e2 a2 (mag h e2 a2 f)) :
     A h a1 a2 u=w1+w2 :=
-  LinearPMap.mem_graph_snd_inj ((A h a1 a2).mem_graph u)
+  LinearPMap.mem_graph_snd_inj (A h a1 a2) ((A h a1 a2).mem_graph u)
     (A_smooth_core h a1 a2 ha1 ha2 f hf hc u.val d1 d2 w1 w2 hu hd1 hd2 hw1 hw2) rfl
 
 end Manuscript14.ActualFriedrichsOperator
