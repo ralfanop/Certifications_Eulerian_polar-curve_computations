@@ -24,7 +24,8 @@ theorem argument_succ (x : ℝ) (n : ℕ) : 2*argument x (n+1)=argument x n := b
 
 theorem argument_limit (x : ℝ) : Tendsto (argument x) atTop (𝓝 0) := by
   have h := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : 0≤(1/2:ℝ)) (by norm_num : (1/2:ℝ)<1)
-  simpa [argument,scale] using (tendsto_const_nhds.mul h : Tendsto (fun n : ℕ=>x*(1/2:ℝ)^n) atTop (𝓝 (x*0)))
+  unfold argument scale
+  simpa only [mul_zero] using (tendsto_const_nhds.mul h : Tendsto (fun n : ℕ=>x*(1/2:ℝ)^n) atTop (𝓝 (x*0)))
 
 theorem profile_dup (x : ℝ) : profile (2*x)=profile x*Real.cosh x := by
   by_cases hx : x=0
@@ -140,7 +141,7 @@ theorem product_partial_eq (x : ℝ) (N : ℕ) :
 theorem product_limit (x : ℝ) : Tendsto (productPartial x) atTop (𝓝 (profile x)) := by
   have hp := ((profile_analytic 0).continuousAt.tendsto.comp (argument_limit x))
   rw [profile_zero] at hp
-  have h := tendsto_const_nhds.div hp one_ne_zero
+  have h : Tendsto (fun n=>profile x/profile (argument x n)) atTop (𝓝 (profile x/1)) := tendsto_const_nhds.div hp one_ne_zero
   simpa only [div_one,← product_partial_eq] using h
 
 theorem scale_limit : Tendsto scale atTop (𝓝 0) :=
@@ -174,14 +175,14 @@ theorem binaryVar_nonneg (x : ℝ) (n : ℕ) : 0≤binaryVar x n := by
   unfold binaryVar
   positivity
 
-theorem binaryVar_bound (x : ℝ) (n : ℕ) : binaryVar x n≤scale (n+1)^2 := by
+theorem binaryVar_bound (x : ℝ) (n : ℕ) : binaryVar x n≤ scale (n+1)^2 := by
   unfold binaryVar
   have hc : 1≤Real.cosh (argument x (n+1)) := by
     nlinarith [Real.cosh_sq_sub_sinh_sq (argument x (n+1)),Real.cosh_pos (argument x (n+1)),sq_nonneg (Real.sinh (argument x (n+1)))]
   apply div_le_self (sq_nonneg _) 
   nlinarith
 
-theorem binaryMean_bound (x : ℝ) (n : ℕ) : ‖binaryMean x n‖≤scale (n+1) := by
+theorem binaryMean_bound (x : ℝ) (n : ℕ) : ‖binaryMean x n‖≤ scale (n+1) := by
   have hc := Real.cosh_pos (argument x (n+1))
   have hs : |Real.sinh (argument x (n+1))|≤Real.cosh (argument x (n+1)) := by
     have he := Real.cosh_sq_sub_sinh_sq (argument x (n+1))
@@ -204,8 +205,7 @@ theorem var_summable (x : ℝ) : Summable (binaryVar x) := by
     rw [scale_succ]
     unfold scale
     rw [div_pow,← pow_mul,Nat.mul_comm,pow_mul]
-    norm_num
-    ring
+    norm_num <;> ring
   rw [← h]
   exact binaryVar_bound x n
 
