@@ -81,11 +81,13 @@ theorem magneticKernel_norm (χ : ℝ → ℝ) (q a k u v : ℝ) :
 theorem magneticKernel_reverse (χ : ℝ → ℝ) (q a k u v : ℝ) :
     star (magneticKernel χ q a k u v)=magneticKernel χ q a k v u := by
   unfold magneticKernel
-  rw [star_mul,phaseLink_reverse,Complex.conj_ofReal]
-  congr 2
-  unfold bsKernel
-  rw [abs_sub_comm u v]
-  ring
+  rw [star_mul,phaseLink_reverse]
+  rw [show star (↑(bsKernel a k u v) : ℂ) = (↑(bsKernel a k u v) : ℂ) from Complex.conj_ofReal _]
+  have he : bsKernel a k u v = bsKernel a k v u := by
+    unfold bsKernel
+    rw [abs_sub_comm u v]
+    ring
+  rw [he,mul_comm]
 
 theorem magneticKernel_zero_charge (χ : ℝ → ℝ) (a k u v : ℝ) :
     magneticKernel χ 0 a k u v=(bsKernel a k u v : ℂ) := by
