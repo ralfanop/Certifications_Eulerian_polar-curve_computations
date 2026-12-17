@@ -67,6 +67,8 @@ theorem sphereGraph_iff (c : ℝ) (F G : SphereH) :
   · intro hp
     refine ⟨graph_first_axial c F G hp,graph_second_axial c F G hp,?_⟩
     obtain ⟨f,hf,hg⟩ := hp
+    change F=JL f.val at hf
+    change G=JL (AClosed c f) at hg
     rw [hf,hg,lift_adjoint_left,lift_adjoint_left]
     exact (AClosed c).mem_graph f
   · rintro ⟨hf,hg,hp⟩
@@ -82,6 +84,8 @@ theorem sphereGraph_functional (c : ℝ) (F G G' : SphereH)
   obtain ⟨f,hf,hg⟩ := hG
   obtain ⟨g,hf',hg'⟩ := hG'
   have he : f=g := Subtype.ext (lift.injective (hf.symm.trans hf'))
+  change G=JL (AClosed c f) at hg
+  change G'=JL (AClosed c g) at hg'
   rw [hg,hg',he]
 
 theorem domain_image (c : ℝ) :
@@ -120,7 +124,8 @@ theorem original_graph_closed (c : ℝ) : IsClosed ((AClosed c).graph : Set (H �
   have h1 : Tendsto (fun n=>(p n).1) atTop (𝓝 q.1) :=
     continuous_fst.continuousAt.tendsto.comp ht
   have h2 : Tendsto (fun n=>Afun c (p n).1) atTop (𝓝 q.2) := by
-    simpa only [he] using (continuous_snd.continuousAt.tendsto.comp ht)
+    have hs : Tendsto (fun n => (p n).2) atTop (𝓝 q.2) := continuous_snd.continuousAt.tendsto.comp ht
+    exact hs.congr (fun n => (he n).symm)
   obtain ⟨hq,hval⟩ := Afun_closed c q.1 q.2 ⟨fun n=>(p n).1,hmem,h1,h2⟩
   rw [Afun_apply c _ hq] at hval
   exact (LinearPMap.mem_graph_iff (AClosed c)).2 ⟨⟨q.1,hq⟩,rfl,hval⟩
@@ -152,10 +157,12 @@ theorem gram_graph_commutes (c : ℝ) (hc : 0 < c) (F G : SphereH)
     (spatialGram c hc F,spatialGram c hc G) ∈ sphereGraph c := by
   obtain ⟨f,hf,hg⟩ := hp
   refine ⟨⟨S c hc f.val,S_range_subset_domain c hc _⟩,?_,?_⟩
-  · rw [hf,gram_intertwines]
-    rfl
-  · rw [hg,gram_intertwines,gram_commutes_with_perturbed_legendre]
-    rfl
+  · change F=JL f.val at hf
+    change spatialGram c hc F=JL (S c hc f.val)
+    rw [hf,gram_intertwines]
+  · change G=JL (AClosed c f) at hg
+    change spatialGram c hc G=JL (AClosed c ⟨S c hc f.val,S_range_subset_domain c hc _⟩)
+    rw [hg,gram_intertwines,gram_commutes_with_perturbed_legendre]
 
 theorem gram_graph_on_axial (c : ℝ) (hc : 0 < c) (f : (AClosed c).domain) :
     (spatialGram c hc (JL f.val),JL (S c hc (AClosed c f))) ∈ sphereGraph c := by
