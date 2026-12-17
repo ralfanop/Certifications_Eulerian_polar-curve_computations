@@ -170,8 +170,15 @@ theorem magneticGraph_limit (a q k : ℝ) (hk : 0<k) (u f : ℕ → H) (v g : H)
     (hu : Tendsto u atTop (𝓝 v)) (hf : Tendsto f atTop (𝓝 g))
     (hg : ∀ n, magneticShiftedGraph a q k (u n) (f n)) :
     magneticShiftedGraph a q k v g := by
-  exact (magneticGraph_closed a q k hk).mem_of_tendsto (hu.prodMk_nhds hf)
-    (Eventually.of_forall hg)
+  have he (n : ℕ) : u n = magneticResolvent a q k hk (f n) :=
+    magneticResolvent_unique a q k hk (u n) (f n) (hg n)
+  have ht : Tendsto (fun n => magneticResolvent a q k hk (f n)) atTop (𝓝 (magneticResolvent a q k hk g)) :=
+    (magneticResolvent a q k hk).continuous.continuousAt.tendsto.comp hf
+  have hfun : u = fun n => magneticResolvent a q k hk (f n) := funext he
+  rw [← hfun] at ht
+  have hv : v = magneticResolvent a q k hk g := tendsto_nhds_unique hu ht
+  rw [hv]
+  exact magneticResolvent_graph a q k hk g
 end
 end Manuscript13.EllisMagneticResolventParameters20261217
 #print axioms Manuscript13.EllisMagneticResolventParameters20261217.magneticResolvent_intertwines

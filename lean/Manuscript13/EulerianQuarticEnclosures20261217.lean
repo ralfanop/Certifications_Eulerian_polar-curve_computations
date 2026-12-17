@@ -51,7 +51,7 @@ theorem quartic_interval_contains (c : ℝ≥0) (hc : 0<c) (n : ℕ) :
     quarticPeriod c∈Icc (quarticLower c n) (quarticUpper c n) :=
   ⟨quarticLower_le c hc n,quarticUpper_ge c hc n⟩
 
-theorem quartic_interval_nested (c : ℝ≥0) (hc : 0<c) (n m : ℕ) (h : n≤m) :
+theorem quartic_interval_nested (c : ℝ≥0) (hc : 0<c) (n m : ℕ) (h : n ≤ m) :
     Set.Icc (quarticLower c m) (quarticUpper c m) ⊆ Set.Icc (quarticLower c n) (quarticUpper c n) := by
   intro x hx
   exact ⟨(quarticLower_mono c hc h).trans hx.1,hx.2.trans (quarticUpper_antitone c hc h)⟩
