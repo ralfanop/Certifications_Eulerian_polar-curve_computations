@@ -134,12 +134,21 @@ theorem spectral_split (N : ℕ) (x : ℝ) (z : ℂ) :
 theorem regular_continuousAt_pole (N : ℕ) (x : ℝ) (hx : x≠0) :
     ContinuousAt (regularPart N x) (pole x) := by
   classical
+  have hs (t : Finset (Fin N)) (ht : ∀ k ∈ t, node N k ≠ x) :
+      ContinuousAt (fun z : ℂ => ∑ k ∈ t,
+        (weight N k : ℂ) / (1 + z * (node N k : ℂ))) (pole x) := by
+    induction t using Finset.induction_on with
+    | empty => simpa using (continuousAt_const (c := (0 : ℂ)))
+    | @insert k t hk ih =>
+      have hterm : ContinuousAt (fun z : ℂ =>
+          (weight N k : ℂ) / (1 + z * (node N k : ℂ))) (pole x) :=
+        continuousAt_const.div
+          (continuousAt_const.add (continuousAt_id.mul continuousAt_const))
+          (pole_denom_ne x (node N k) hx (ht k (Finset.mem_insert_self k t)))
+      have htail := ih (fun j hj => ht j (Finset.mem_insert_of_mem hj))
+      simpa only [Finset.sum_insert hk] using hterm.add htail
   unfold regularPart
-  apply ContinuousAt.sum
-  intro k hk
-  exact continuousAt_const.div
-    (continuousAt_const.add (continuousAt_id.mul continuousAt_const))
-    (pole_denom_ne x (node N k) hx (Finset.mem_filter.mp hk).2)
+  exact hs _ (fun k hk => (Finset.mem_filter.mp hk).2)
 
 theorem residue_identity (N : ℕ) (x : ℝ) (hx : x≠0) (z : ℂ) (hz : z≠pole x) :
     (z-pole x)*spectral N z=(residue N x:ℂ)+(z-pole x)*regularPart N x z := by
