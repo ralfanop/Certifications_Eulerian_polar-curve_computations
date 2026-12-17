@@ -199,6 +199,51 @@ theorem unique_j8000_from_orbit_separation (C J : ℝ → ℝ)
   have hb' : C b ∈ Ioi 1 := hC.1 hb.1
   have he' : C b=2 := hJ hb' (by norm_num) (hb.2.trans h8000.symm)
   exact he'.trans he.symm
+
+/-- Actual differentiation under the normalized angular integral.
+The hypotheses give local bounds on the integrand derivative, not
+the desired derivative of the integral. -/
+theorem differentiate_normalized_mean (h g E E1 : ℝ → ℝ) (a M : ℝ) (S : Set ℝ)
+    (hS : S ∈ nhds a) (haS : a ∈ S)
+    (hh : Continuous h) (hE : Continuous E) (hE1 : Continuous E1)
+    (ha : ∀ b ∈ S, b ≠ 0) (hp : ∀ b ∈ S, P h b ≠ 0)
+    (hd : ∀ b ∈ S, ∀ t, HasDerivAt h (g (b*Real.sin t)) (b*Real.sin t))
+    (hP : ∀ b ∈ S, HasDerivAt (P h) (P1 g b) b)
+    (he : ∀ b ∈ S, ∀ t, weight h b t*X E b t=b*Real.sin t*g (b*Real.sin t))
+    (hEder : ∀ b ∈ S, ∀ t, HasDerivAt E (E1 (b*Real.sin t)) (b*Real.sin t))
+    (hb : ∀ b ∈ S, ∀ t ∈ Icc (0:ℝ) (Real.pi/2),
+      |(density h b t*(X E b t-mean h E b)/b)*X E b t+
+          density h b t*(Real.sin t*E1 (b*Real.sin t))| ≤ M) :
+    HasDerivAt (mean h E)
+      (I (fun t => (density h a t*(X E a t-mean h E a)/a)*X E a t+
+          density h a t*(Real.sin t*E1 (a*Real.sin t)))) a := by
+  let F := fun b t => density h b t*X E b t
+  let D := fun b t => (density h b t*(X E b t-mean h E b)/b)*X E b t+
+          density h b t*(Real.sin t*E1 (b*Real.sin t))
+  have hcF : ∀ b : ℝ, Continuous (F b) := by
+    intro b
+    dsimp [F,density,weight,X]
+    fun_prop
+  have hcD : Continuous (D a) := by
+    dsimp [D,density,weight,X]
+    fun_prop
+  have H := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := volume) (a := 0) (b := Real.pi/2) (x₀ := a) (F := F) (F' := D)
+    (bound := fun _ => M) hS
+    (Eventually.of_forall (fun b => (hcF b).aestronglyMeasurable))
+    ((hcF a).intervalIntegrable _ _) hcD.aestronglyMeasurable
+    (ae_of_all _ (fun t ht b hbs => by
+      rw [Real.norm_eq_abs]
+      rw [uIoc_of_le (by positivity : 0 ≤ Real.pi/2)] at ht
+      exact hb b hbs t ⟨ht.1.le,ht.2⟩))
+    (continuous_const.intervalIntegrable _ _)
+    (ae_of_all _ (fun t _ b hbs => by
+      have h1 := normalized_density_derivative h g E b t (ha b hbs) (hp b hbs)
+        (hd b hbs t) (hP b hbs) (he b hbs)
+      have h2 := (hEder b hbs t).comp b ((hasDerivAt_id b).mul_const (Real.sin t))
+      convert h1.mul h2 using 1 <;> simp [F,D,X,id_eq,Function.comp_def] <;> ring))
+  exact H.2
+
 #print axioms density_mass_one
 #print axioms mean_integral_quotient
 #print axioms density_nonnegative
@@ -211,4 +256,5 @@ theorem unique_j8000_from_orbit_separation (C J : ℝ → ℝ)
 #print axioms condition_derivative_positive
 #print axioms modular_bijection
 #print axioms unique_j8000_from_orbit_separation
+#print axioms differentiate_normalized_mean
 end Manuscript17.Thm85AngularVariance
