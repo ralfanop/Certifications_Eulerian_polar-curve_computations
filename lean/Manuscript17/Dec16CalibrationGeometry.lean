@@ -13,7 +13,7 @@ def radiusSq (v : ℝ × ℝ) := v.1^2+v.2^2
 def cal (A root gap : ℝ) := Real.sqrt (Real.pi*A)/root*gap
 
 theorem ellipse_axis_bound (a b : ℝ) (hb : 0<b) (hab : b≤a) (v : ℝ × ℝ) :
-    radiusSq v/a^2≤imageSq a b v := by
+    radiusSq v/a^2 ≤ imageSq a b v := by
   have ha : 0<a := hb.trans_le hab
   have hs : b^2≤a^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hab) (add_nonneg ha.le hb.le)]
   unfold radiusSq imageSq
@@ -41,6 +41,7 @@ theorem ellipse_gap (S : Set (ℝ × ℝ)) (a b gap : ℝ)
   have h := ellipse_zero_min S a b gap hb hab hmin haxis
   constructor
   · refine ⟨(gap,0),haxis,?_⟩
+    change Real.sqrt (imageSq a b (gap,0)) = gap/a
     rw [ellipse_axis_attains,← div_pow,Real.sqrt_sq_eq_abs,abs_of_nonneg (div_nonneg hg ha.le)]
   · rintro y ⟨v,hv,rfl⟩
     have hle := Real.sqrt_le_sqrt (h.2 ⟨v,hv,rfl⟩)
@@ -52,7 +53,7 @@ theorem ellipse_calibration (a b root : ℝ) (ha : 0<a) (hb : 0<b) (hr : 0<root)
   have hp := Real.pi_pos
   have h : Real.pi*(Real.pi*a*b)=Real.pi^2*(a*b) := by ring
   rw [h,Real.sqrt_mul (sq_nonneg _),Real.sqrt_sq_eq_abs,abs_of_pos hp]
-  have h' : a*b=a^2*(b/a) := by field_simp [ha.ne']; ring
+  have h' : a*b=a^2*(b/a) := by field_simp [ha.ne'] <;> ring
   rw [h',Real.sqrt_mul (sq_nonneg _),Real.sqrt_sq_eq_abs,abs_of_pos ha]
   field_simp [hr.ne',ha.ne'] <;> ring
 
@@ -104,7 +105,7 @@ theorem path_weight_upper (t w C : ℝ) (ht : 0≤t) (ht' : t≤1)
   nlinarith [mul_nonneg (sub_nonneg.mpr ht') (sub_nonneg.mpr hC),mul_nonneg ht (sub_nonneg.mpr hw)]
 theorem path_weight_difference (t u w : ℝ) : wPath t w-wPath u w=(t-u)*(w-1) := by unfold wPath; ring
 theorem path_weight_uniform (t u w M : ℝ) (h : |w-1|≤M) :
-    |wPath t w-wPath u w|≤|t-u|*M := by
+    |wPath t w-wPath u w| ≤ |t-u| * M := by
   rw [path_weight_difference,abs_mul]
   exact mul_le_mul_of_nonneg_left h (abs_nonneg _)
 
@@ -122,7 +123,7 @@ theorem constant_area_path {α : Type*} [MeasurableSpace α] {μ : Measure α}
 theorem weighted_form_difference (t u w f : ℝ) :
     wPath t w*f^2-wPath u w*f^2=(t-u)*(w-1)*f^2 := by unfold wPath; ring
 theorem weighted_form_pointwise_bound (t u w f M : ℝ) (h : |w-1|≤M) :
-    |wPath t w*f^2-wPath u w*f^2|≤|t-u|*M*f^2 := by
+    |wPath t w*f^2-wPath u w*f^2| ≤ |t-u| * M*f^2 := by
   rw [weighted_form_difference,abs_mul,abs_mul,abs_of_nonneg (sq_nonneg f)]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h (abs_nonneg _)) (sq_nonneg _)
 
