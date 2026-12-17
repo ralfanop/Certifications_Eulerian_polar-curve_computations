@@ -76,11 +76,11 @@ def qprime (x : ℝ) := 4*x^3-x
 theorem quartic_derivative (x : ℝ) : HasDerivAt quartic (qprime x) x := by
   unfold quartic qprime
   convert (((hasDerivAt_id x).pow 4).sub ((hasDerivAt_id x).pow 2 |>.div_const 2)).add
-    (hasDerivAt_const x (1/32:ℝ)) using 1 <;> try (funext y) <;> dsimp [id] <;> norm_num <;> ring
+    (hasDerivAt_const x (1/32:ℝ)) using 1 <;> try (funext y) <;> dsimp [id] <;> norm_num [id_eq] <;> ring
 
 theorem qprime_derivative (x : ℝ) : HasDerivAt qprime (12*x^2-1) x := by
   unfold qprime
-  convert (((hasDerivAt_id x).pow 3).const_mul 4).sub (hasDerivAt_id x) using 1 <;> try (funext y) <;> dsimp [id] <;> norm_num <;> ring
+  convert (((hasDerivAt_id x).pow 3).const_mul 4).sub (hasDerivAt_id x) using 1 <;> try (funext y) <;> dsimp [id] <;> norm_num [id_eq] <;> ring
 
 theorem radicand_derivative (x : ℝ) : HasDerivAt radicand (2*qprime x) x := by
   unfold radicand
