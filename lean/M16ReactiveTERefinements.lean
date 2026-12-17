@@ -76,7 +76,9 @@ theorem decay_derivative (b z : ℝ) : HasDerivAt (decay b) (-(2*b)*decay b z) z
     funext x
     simp only [decay,id_eq,neg_mul]
   rw [he]
-  simpa only [id_eq, mul_one, mul_comm] using h
+  have hh : HasDerivAt (fun x : ℝ => Real.exp (-(2*b) * id x)) (Real.exp (-(2*b) * z) * -(2*b)) z := by
+    simpa only [id_eq, mul_one, one_mul] using h
+  simpa only [id_eq] using (show HasDerivAt (fun x : ℝ => Real.exp (-(2*b) * id x)) (-(2*b) * Real.exp (-(2*b) * z)) z from (by rw [mul_comm (-(2*b))]; exact hh))
 
 theorem decay_integral (b : ℝ) (hb : 0 < b) : (∫ z : ℝ in Set.Ioi 0, decay b z) = 1/(2*b) := by
   exact te_decay_integral b hb
