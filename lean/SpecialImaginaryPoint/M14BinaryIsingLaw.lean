@@ -18,8 +18,8 @@ def siteMass (x : ℝ) (n : ℕ) : ℝ := up x n+down x n
 def siteFirst (x : ℝ) (n : ℕ) : ℝ := momentSize n*(up x n-down x n)
 def siteSecond (x : ℝ) (n : ℕ) : ℝ := momentSize n^2*siteMass x n
 
-theorem up_pos (x : ℝ) (n : ℕ) : 0<up x n := by unfold up; positivity
-theorem down_pos (x : ℝ) (n : ℕ) : 0<down x n := by unfold down; positivity
+private theorem up_pos (x : ℝ) (n : ℕ) : 0<up x n := by unfold up; positivity
+private theorem down_pos (x : ℝ) (n : ℕ) : 0<down x n := by unfold down; positivity
 
 theorem siteMass_exact (x : ℝ) (n : ℕ) : siteMass x n=binaryFactor x n := by
   unfold siteMass up down binaryFactor argument momentSize
@@ -29,7 +29,7 @@ theorem siteMass_exact (x : ℝ) (n : ℕ) : siteMass x n=binaryFactor x n := by
 theorem siteMass_pos (x : ℝ) (n : ℕ) : 0<siteMass x n :=
   add_pos (up_pos x n) (down_pos x n)
 
-theorem siteFirst_exact (x : ℝ) (n : ℕ) :
+private theorem siteFirst_exact (x : ℝ) (n : ℕ) :
     siteFirst x n=momentSize n*Real.sinh (argument x (n+1)) := by
   unfold siteFirst up down argument momentSize
   rw [Real.sinh_eq]
@@ -194,11 +194,8 @@ end Manuscript14.BinaryIsingLaw
 #print axioms Manuscript14.BinaryIsingLaw.siteMass
 #print axioms Manuscript14.BinaryIsingLaw.siteFirst
 #print axioms Manuscript14.BinaryIsingLaw.siteSecond
-#print axioms Manuscript14.BinaryIsingLaw.up_pos
-#print axioms Manuscript14.BinaryIsingLaw.down_pos
 #print axioms Manuscript14.BinaryIsingLaw.siteMass_exact
 #print axioms Manuscript14.BinaryIsingLaw.siteMass_pos
-#print axioms Manuscript14.BinaryIsingLaw.siteFirst_exact
 #print axioms Manuscript14.BinaryIsingLaw.pUp
 #print axioms Manuscript14.BinaryIsingLaw.pDown
 #print axioms Manuscript14.BinaryIsingLaw.pUp_pos
