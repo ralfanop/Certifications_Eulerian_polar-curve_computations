@@ -177,7 +177,8 @@ theorem positive_line_fixed (p : Disk) : sym p.val *ᵥ positiveLine p.val=posit
   fin_cases i <;>
     simp [sym,positiveLine,Matrix.mulVec,dotProduct,Fin.sum_univ_succ,KreinDiskModel.diag,off] <;>
     push_cast <;> field_simp [hn] <;>
-    simp [den,he,KreinDiskModel.diag] <;> push_cast <;> field_simp [hn] <;> ring_nf <;> linear_combination 2*he
+    simp [den,he,KreinDiskModel.diag] <;> push_cast <;> field_simp [hn] <;> ring_nf <;>
+    first | linear_combination -2*he | linear_combination 2*he | ring
 
 theorem positive_line_transport (a b : ℂ) (h : admissible a b) (p : Disk) :
     sym (act a b h p).val *ᵥ (B a b *ᵥ positiveLine p.val)=
