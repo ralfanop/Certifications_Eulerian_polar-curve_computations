@@ -36,7 +36,9 @@ theorem realWeight_diff_sign (a b x : ℝ) (ha : 0<a) (hb : 0<b) (hab : a<b) :
   have hd : 0<(x^2+a^2)*(x^2+b^2) := by positivity
   constructor
   · intro hh
-    have hn : (a-b)*(x^2-a*b)≤0 := (div_nonpos_iff_of_pos_right hd).mp (by rw [← h]; linarith)
+    have hn : (a-b)*(x^2-a*b)≤0 := by
+      have hh' : (a-b)*(x^2-a*b)/((x^2+a^2)*(x^2+b^2)) ≤ 0 := by rw [← h]; linarith
+      simpa only [zero_mul] using (div_le_iff₀ hd).mp hh'
     by_contra h'
     have hp := mul_pos_of_neg_of_neg (sub_neg.mpr hab) (sub_neg.mpr (lt_of_not_ge h'))
     linarith
@@ -151,6 +153,8 @@ theorem bs_scale_local_bound (a b k A : ℝ) (hA : 0<A) (ha : A≤a) (hb : A≤b
     ‖birmanSchwinger a k (hA.trans_le ha) hk-birmanSchwinger b k (hA.trans_le hb) hk‖≤
       2*|a-b|/(A^3*k^2) := by
   apply (bs_scale_difference_norm a b k (hA.trans_le ha) (hA.trans_le hb) hk).trans
+  have ha' : 0<a := hA.trans_le ha
+  have hb' : 0<b := hA.trans_le hb
   have h1 : |a-b|/(a*b)≤|a-b|/(A*A) :=
     div_le_div_of_nonneg_left (abs_nonneg _) (by positivity)
       (mul_le_mul ha hb hA.le (hA.le.trans ha))
@@ -218,7 +222,7 @@ theorem potential_difference_bound (a b x : ℝ) (ha : 0<a) (hb : 0<b) :
     abs_mul,abs_of_nonneg (add_nonneg (realWeight_pos a x ha).le (realWeight_pos b x hb).le)]
   have h := weight_difference_bound a b x ha hb
   rw [weight_eq_realWeight a x ha,weight_eq_realWeight b x hb,← Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs] at h
-  exact mul_le_mul h (add_le_add (realWeight_bound a x ha) (realWeight_bound b x hb)) (by positivity) (by positivity)
+  exact mul_le_mul h (add_le_add (realWeight_bound a x ha) (realWeight_bound b x hb)) (add_nonneg (realWeight_pos a x ha).le (realWeight_pos b x hb).le) (by positivity)
 
 theorem potential_crossing (a b : ℝ) (ha : 0<a) (hb : 0<b) :
     potential a (Real.sqrt (a*b))=potential b (Real.sqrt (a*b)) := by

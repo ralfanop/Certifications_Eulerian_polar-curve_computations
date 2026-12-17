@@ -37,19 +37,19 @@ theorem phase_scale_potential (χ : ℝ → ℝ) (p q x : ℝ) :
 theorem gauge_sum_potential (χ ψ : ℝ → ℝ) (hχ : Continuous χ) (hψ : Continuous ψ) (q : ℝ) (f : H volume) :
     gauge (fun t => χ t+ψ t) (hχ.add hψ) q f=gauge χ hχ q (gauge ψ hψ q f) := by
   apply Lp.ext
-  filter_upwards [gauge_ae _ (hχ.add hψ) q f,gauge_ae χ hχ q (gauge ψ hψ q f),gauge_ae ψ hψ q f] with x h1 h2 h3
+  filter_upwards [gauge_ae (fun t => χ t+ψ t) (hχ.add hψ) q f,gauge_ae χ hχ q (gauge ψ hψ q f),gauge_ae ψ hψ q f] with x h1 h2 h3
   rw [h1,h2,h3,phase_sum_potential,mul_assoc]
 
 theorem gauge_neg_potential (χ : ℝ → ℝ) (hχ : Continuous χ) (q : ℝ) (f : H volume) :
     gauge (fun t => -χ t) hχ.neg q f=gauge χ hχ (-q) f := by
   apply Lp.ext
-  filter_upwards [gauge_ae _ hχ.neg q f,gauge_ae χ hχ (-q) f] with x h1 h2
+  filter_upwards [gauge_ae (fun t => -χ t) hχ.neg q f,gauge_ae χ hχ (-q) f] with x h1 h2
   rw [h1,h2,phase_neg_potential]
 
 theorem gauge_scale_potential (χ : ℝ → ℝ) (hχ : Continuous χ) (p q : ℝ) (f : H volume) :
     gauge (fun t => p*χ t) (continuous_const.mul hχ) q f=gauge χ hχ (p*q) f := by
   apply Lp.ext
-  filter_upwards [gauge_ae _ (continuous_const.mul hχ) q f,gauge_ae χ hχ (p*q) f] with x h1 h2
+  filter_upwards [gauge_ae (fun t => p*χ t) (continuous_const.mul hχ) q f,gauge_ae χ hχ (p*q) f] with x h1 h2
   rw [h1,h2,phase_scale_potential]
 
 theorem gauge_const_apply (c q : ℝ) (f : H volume) :

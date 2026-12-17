@@ -21,16 +21,18 @@ theorem graph_skew (f g u v : H expMeasure)
   apply integral_congr_ae
   filter_upwards [hf,hu] with x hx hy
   rw [← hx,← hy]
-  simp only [RCLike.inner_apply,star_mul,generator_symbol_star]
+  simp only [RCLike.inner_apply,map_mul]
+  have hs : (starRingEnd ℂ) (generatorSymbol x) = -generatorSymbol x := generator_symbol_star x
+  rw [hs]
   ring
 
 theorem graph_inner_real_zero (f g : H expMeasure) (h : generatorGraph f g) :
     (inner ℂ f g).re=0 := by
   have he := graph_skew f g f g h h
-  have hc := inner_conj_symm ℂ f g
+  have hc := inner_re_symm (𝕜 := ℂ) f g
   have hh := congrArg Complex.re he
-  have hcc := congrArg Complex.re hc
-  simp [Complex.neg_re,Complex.conj_re] at hh hcc
+  change (inner ℂ f g).re = (inner ℂ g f).re at hc
+  rw [Complex.neg_re] at hh
   linarith
 
 theorem graph_shift_energy (f g : H expMeasure) (h : generatorGraph f g) (c : ℝ) :
@@ -44,9 +46,9 @@ theorem graph_shift_energy_plus (f g : H expMeasure) (h : generatorGraph f g) (c
   simp [Complex.mul_re,Complex.conj_ofReal,graph_inner_real_zero f g h]
 
 theorem graph_shift_norm_lower (f g : H expMeasure) (h : generatorGraph f g) (c : ℝ) :
-    |c|*‖f‖≤‖(c:ℂ) • f-g‖ := by
+    |c| *‖f‖≤‖(c:ℂ) • f-g‖ := by
   have he := graph_shift_energy f g h c
-  have hh : (|c|*‖f‖)^2≤‖(c:ℂ) • f-g‖^2 := by
+  have hh : (|c| *‖f‖)^2≤‖(c:ℂ) • f-g‖^2 := by
     rw [mul_pow,sq_abs,he]
     nlinarith [sq_nonneg ‖g‖]
   nlinarith [norm_nonneg ((c:ℂ) • f-g),mul_nonneg (abs_nonneg c) (norm_nonneg f)]
@@ -60,6 +62,7 @@ theorem inverse_energy (f : H expMeasure) :
     ‖generatorInverse f‖^2+‖generatorInverse f-f‖^2=‖f‖^2 := by
   have h := graph_shift_energy _ _ (generator_resolvent_graph f) 1
   have he : (1:ℂ) • generatorInverse f-(generatorInverse f-f)=f := by simp
+  change ‖(1:ℂ) • generatorInverse f-(generatorInverse f-f)‖^2 = _ at h
   rw [he] at h
   simpa using h.symm
 
@@ -113,7 +116,7 @@ theorem project_pythagoras (f : H expMeasure) :
   have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero
     (mellinProject f) (complementProject f) (project_orthogonal f f)
   rw [project_split] at h
-  exact h.symm
+  simpa only [pow_two] using h.symm
 
 theorem complement_norm_le (f : H expMeasure) : ‖complementProject f‖≤‖f‖ := by
   nlinarith [project_pythagoras f,norm_nonneg (complementProject f),norm_nonneg f,sq_nonneg ‖mellinProject f‖]

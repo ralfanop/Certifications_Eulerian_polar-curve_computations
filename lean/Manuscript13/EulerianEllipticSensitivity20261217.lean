@@ -99,7 +99,7 @@ theorem integrand_difference (b c t : ℝ) (hb : 0≤b) (hbc : b≤c) (hc : c<1)
 theorem root_uniform_lower (b R t : ℝ) (hb : 0≤b) (hbr : b≤R) (hR : R<1) :
     complementary R≤Real.sqrt (radicand b t) := by
   apply Real.sqrt_le_sqrt
-  unfold complementary radicand
+  unfold radicand
   have h : b^2≤R^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hbr) (show 0≤R+b by linarith)]
   have hs : Real.sin t^2≤1 := by nlinarith [Real.sin_sq_add_cos_sq t,sq_nonneg (Real.cos t)]
   nlinarith [mul_nonneg (sq_nonneg b) (sub_nonneg.mpr hs)]
@@ -128,8 +128,8 @@ theorem integrand_uniform_difference (b c R t : ℝ) (hb : 0≤b) (hbc : b≤c) 
 
 theorem elliptic_uniform_difference (b c R : ℝ) (hb : 0≤b) (hbc : b≤c) (hcr : c≤R) (hR : R<1) :
     ellipticK c-ellipticK b≤Real.pi*(c^2-b^2)/(4*complementary R^3) := by
-  have hi := (integrand_continuous c (hb.trans hbc) (hcr.trans_lt hR)).intervalIntegrable 0 (Real.pi/2)
-  have hj := (integrand_continuous b hb (hbc.trans_lt (hcr.trans_lt hR))).intervalIntegrable 0 (Real.pi/2)
+  have hi := (integrand_continuous c (hb.trans hbc) (hcr.trans_lt hR)).intervalIntegrable (μ := volume) 0 (Real.pi/2)
+  have hj := (integrand_continuous b hb (hbc.trans_lt (hcr.trans_lt hR))).intervalIntegrable (μ := volume) 0 (Real.pi/2)
   unfold ellipticK
   rw [← intervalIntegral.integral_sub hi hj]
   have h : (∫ t in (0:ℝ)..(Real.pi/2), ellipticIntegrand c t-ellipticIntegrand b t)≤

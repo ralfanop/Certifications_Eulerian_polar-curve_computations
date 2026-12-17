@@ -72,7 +72,7 @@ theorem symmetric_mass (a u : ℝ) (ha : 0<a) :
     (∫ x in -u..u, potential a x)=u/(u^2+a^2)+Real.arctan (u/a)/a := by
   rw [window_mass a (-u) u ha]
   simp only [massPrimitive,neg_pow_two,neg_div,Real.arctan_neg]
-  ring
+  field_simp [ha.ne',show u^2+a^2 ≠ 0 by positivity] <;> ring
 
 theorem symmetric_first (a u : ℝ) (ha : 0<a) :
     (∫ x in -u..u, x*potential a x)=0 := by
