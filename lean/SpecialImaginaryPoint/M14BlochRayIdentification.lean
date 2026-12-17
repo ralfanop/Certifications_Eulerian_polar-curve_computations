@@ -100,6 +100,7 @@ theorem south_bloch : bloch south.val=![0,0,-1] := by
 
 theorem chart_bloch_injective : Function.Injective (fun z : ℂ=>bloch (northChart z).val) := by
   intro z w h
+  change bloch (northChart z).val=bloch (northChart w).val at h
   rw [chart_bloch,chart_bloch] at h
   have h0 := congrFun h (0:Fin 3)
   have h1 := congrFun h (1:Fin 3)
@@ -217,7 +218,7 @@ theorem thetaRay_involutive : Function.Involutive thetaRay := by
     apply Quotient.sound
     refine ⟨-1,by norm_num,?_⟩
     change v.val=(-1:ℂ) • Θ (Θ v.val)
-    rw [Θ_Θ,neg_smul,one_smul,smul_neg,neg_neg]
+    rw [Θ_Θ,neg_smul,one_smul,neg_neg]
 
 def antipode (v : Sphere) : Sphere := ⟨-v.val,by simpa [Pi.neg_apply] using v.property⟩
 
