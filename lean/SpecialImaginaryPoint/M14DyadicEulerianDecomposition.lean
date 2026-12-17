@@ -1,5 +1,6 @@
 import SpecialImaginaryPoint.EulerianLegendreOrigin
 import SpecialImaginaryPoint.Section67ScalarCertificate
+import SpecialImaginaryPoint.Section89Certificate
 
 /-! Literal infinite binary identities of M14, eq:binary-product,
 eq:binary-langevin and eq:binary-variance, with exact finite residuals.
@@ -28,20 +29,18 @@ theorem argument_limit (x : ℝ) : Tendsto (argument x) atTop (𝓝 0) := by
 theorem profile_dup (x : ℝ) : profile (2*x)=profile x*Real.cosh x := by
   by_cases hx : x=0
   · simp [hx,profile]
-  · simp only [profile,if_neg hx,if_neg (mul_ne_zero two_ne_zero hx),Real.sinh_two_mul]
-    field_simp [hx] <;> ring
+  · simp only [profile,if_neg hx,if_neg (mul_ne_zero two_ne_zero hx)]
+    rw [Real.cosh_eq]
+    exact Manuscript14Section89.product_split x hx
 
 theorem langevin_dup_global (x : ℝ) :
     2*langevin (2*x)=langevin x+Real.tanh x := by
   by_cases hx : x=0
   · simp [hx,langevin]
   · simp only [langevin,if_neg hx,if_neg (mul_ne_zero two_ne_zero hx)]
-    unfold langevinRaw
-    rw [Real.sinh_two_mul,Real.cosh_two_mul,Real.tanh_eq_sinh_div_cosh]
-    have hs := sinh_ne_of_ne x hx
-    have hc := (Real.cosh_pos x).ne'
-    field_simp [hx,hs,hc]
-    nlinarith only [Real.cosh_sq_sub_sinh_sq x]
+    simpa [langevinRaw,Manuscript14Section67.Lval,one_div] using
+      Manuscript14Section67.langevin_dup x hx
+
 
 theorem curvature_value (x : ℝ) (hx : x≠0) : curvature x=curvatureRaw x :=
   (langevin_hasDerivAt_of_ne x hx).deriv
@@ -68,12 +67,9 @@ theorem curvature_dup_global (x : ℝ) :
   by_cases hx : x=0
   · simp [hx,curvature_zero] <;> norm_num
   · rw [curvature_value x hx,curvature_value (2*x) (mul_ne_zero two_ne_zero hx)]
-    unfold curvatureRaw
-    rw [Real.sinh_two_mul]
-    have hs := sinh_ne_of_ne x hx
-    have hc := (Real.cosh_pos x).ne'
-    field_simp [hx,hs,hc]
-    nlinarith only [Real.cosh_sq_sub_sinh_sq x]
+    simpa [curvatureRaw,Manuscript14Section67.Vval,one_div] using
+      Manuscript14Section67.var_dup x hx
+
 
 def productPartial (x : ℝ) (N : ℕ) := ∏ k ∈ Finset.range N,binaryFactor x k
 def meanPartial (x : ℝ) (N : ℕ) := ∑ k ∈ Finset.range N,binaryMean x k
@@ -204,7 +200,14 @@ theorem var_summable (x : ℝ) : Summable (binaryVar x) := by
   have hs := (summable_geometric_of_lt_one (by norm_num : 0≤(1/4:ℝ)) (by norm_num : (1/4:ℝ)<1)).mul_left (1/4:ℝ)
   apply Summable.of_nonneg_of_le (binaryVar_nonneg x) _ hs
   intro n
-  simpa [scale,← pow_mul,pow_mul,pow_succ,mul_comm] using binaryVar_bound x n
+  have h : scale (n+1)^2=(1/4:ℝ)*(1/4:ℝ)^n := by
+    rw [scale_succ]
+    unfold scale
+    rw [div_pow,← pow_mul,Nat.mul_comm,pow_mul]
+    norm_num
+    ring
+  rw [← h]
+  exact binaryVar_bound x n
 
 theorem binary_mean_identity (x : ℝ) : (∑' n,binaryMean x n)=langevin x :=
   tendsto_nhds_unique (mean_summable x).hasSum.tendsto_sum_nat (mean_limit x)
