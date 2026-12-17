@@ -53,12 +53,12 @@ theorem lorentz_identity (p : Disk) : diag p.val^2-Complex.normSq (off p.val)=1 
 
 theorem sym_involutive (p : Disk) : sym p.val*sym p.val=1 := by
   have h := lorentz_identity p
-  have he : (diag p.val:ℂ)^2-star (off p.val)*off p.val=1 := by
+  have he : (diag p.val:ℂ)^2-(starRingEnd ℂ) (off p.val)*off p.val=1 := by
     apply Complex.ext <;> simp [pow_two,Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [sym,Matrix.mul_apply,Fin.sum_univ_succ,Matrix.one_apply] <;>
-    first | simpa only [starRingEnd_apply, pow_two] using he | linear_combination he | ring
+    first | exact he | linear_combination he | ring
 
 theorem sym_J_adjoint (p : ℂ) : (sym p).conjTranspose*J=J*sym p := by
   ext i j
@@ -215,14 +215,13 @@ theorem characteristic (p : Disk) (y : ℂ) :
     (y • (1:Mat)-transvection p.val).det =
       (y-(upper p.val:ℂ))*(y-(lower p.val:ℂ)) := by
   have h := lorentz_identity p
-  have he : (diag p.val:ℂ)^2-star (off p.val)*off p.val=1 := by
+  have he : (diag p.val:ℂ)^2-(starRingEnd ℂ) (off p.val)*off p.val=1 := by
     apply Complex.ext <;> simp [pow_two,Complex.mul_re,Complex.mul_im,Complex.star_def,Complex.normSq_apply] at h ⊢ <;> nlinarith
   have hs := congrArg (fun x : ℝ=>(x:ℂ)) (radial_sum p)
   have hm := congrArg (fun x : ℝ=>(x:ℂ)) (radial_product p)
   push_cast at hs hm
   rw [transvection_entries,Matrix.det_fin_two]
   simp [Matrix.one_apply]
-  change (y-(diag p.val:ℂ))*(y-(diag p.val:ℂ)) - (-star (off p.val))*(-off p.val) = _
   linear_combination he + y*hs-hm
 
 theorem spectrum_exact (p : Disk) (y : ℂ) :
