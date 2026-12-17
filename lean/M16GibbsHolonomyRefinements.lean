@@ -120,7 +120,7 @@ theorem opt_mass_translation (q : ℝ) (m n k : ℕ) (h : m≤n) : optMass q (m+
   ring
 
 theorem opt_mass_conditional_factor (q : ℝ) (m k : ℕ) : optMass q m (m+k) = magneticLaw q m*((1-q)^2*q^k*(2*(k:ℝ)+3)/(3-q)) := by
-  have h : m≤m+k := by omega
+  have h : m ≤ m + k := by omega
   simp only [optMass,if_pos h,magneticLaw,Nat.cast_add,pow_add]
   ring
 
