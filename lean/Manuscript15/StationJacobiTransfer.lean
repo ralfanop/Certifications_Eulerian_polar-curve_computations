@@ -142,7 +142,7 @@ theorem shell_five_amplification (a x : ℝ) (ha : a ≠ 0) (hx : x ≠ 0) :
   norm_num
 
 theorem parallel_amplitude_at_entry (R q : ℝ) (hR : R ≠ 0) :
-    R*(1/R+q*0)=1 := by field_simp [hR]
+    R*(1/R+q*0)=1 := by field_simp [hR] <;> ring
 
 theorem parallel_amplitude_positive (R R₀ q I : ℝ) (hR : 0<R) (hR₀ : 0<R₀)
     (hq : 0≤q) (hI : 0≤I) :
