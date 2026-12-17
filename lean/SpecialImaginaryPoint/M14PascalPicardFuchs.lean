@@ -60,19 +60,21 @@ theorem recurrence_weighted (z : ℂ) (hz : ‖z‖<1) :
     unfold eulerTwo
     calc
       _ = _ := by simpa using (hsum.sum_add_tsum_nat_add 1).symm
-  conv_lhs => rw [hshift]
-  unfold eulerTwo eulerOne period
-  simp only [div_eq_mul_inv]
-  rw [← tsum_mul_right]
-  rw [← (euler_second_moment_summable z hz).tsum_add (eulerOne_summable z hz)]
-  rw [← ((euler_second_moment_summable z hz).add (eulerOne_summable z hz)).tsum_add
-    ((period_summable z hz).mul_right (4:ℂ)⁻¹)]
-  rw [← tsum_mul_left]
-  apply tsum_congr
-  intro n
-  push_cast
-  rw [pow_succ,show ((n:ℂ)+1)^2*coeff (n+1)=((n:ℂ)+1/2)^2*coeff n from picard_fuchs_coeff n]
-  ring
+  calc
+    eulerTwo z = (∑' n : ℕ, ((n+1:ℕ):ℂ)^2*coeff (n+1)*z^(n+1)) := hshift
+    _ = z*(eulerTwo z+eulerOne z+period z/4) := by
+      unfold eulerTwo eulerOne period
+      simp only [div_eq_mul_inv]
+      rw [← tsum_mul_right]
+      rw [← (euler_second_moment_summable z hz).tsum_add (eulerOne_summable z hz)]
+      rw [← ((euler_second_moment_summable z hz).add (eulerOne_summable z hz)).tsum_add
+        ((period_summable z hz).mul_right (4:ℂ)⁻¹)]
+      rw [← tsum_mul_left]
+      apply tsum_congr
+      intro n
+      push_cast
+      rw [pow_succ,show ((n:ℂ)+1)^2*coeff (n+1)=((n:ℂ)+1/2)^2*coeff n from picard_fuchs_coeff n]
+      ring
 
 theorem picard_fuchs_nonzero (z : ℂ) (hz : ‖z‖<1) (hn : z≠0) :
     z*(1-z)*secondSeries z+(1-2*z)*firstSeries z-period z/4=0 := by
