@@ -122,12 +122,12 @@ theorem causal_dilate (a k u t c : ℝ) (hc : 0 < c) :
   unfold causal
   rw [sqrtPotential_dilate a u c hc]
   by_cases h : u<t
-  · have hh : c*u<c*t := (mul_lt_mul_iff_left₀ hc).2 h
+  · have hh : c*u<c*t := (mul_lt_mul_iff_right₀ hc).2 h
     rw [if_pos h,if_pos hh]
     have he : -(k/c)*(c*t-c*u) = -k*(t-u) := by field_simp [hc.ne'] <;> ring
     rw [he]
     ring
-  · have hh : ¬c*u<c*t := fun hh => h ((mul_lt_mul_iff_left₀ hc).1 hh)
+  · have hh : ¬c*u<c*t := fun hh => h ((mul_lt_mul_iff_right₀ hc).1 hh)
     rw [if_neg hh,if_neg h,zero_div]
 
 theorem bsKernel_diagonal_product (a k u v : ℝ) (hk : 0 < k) :
