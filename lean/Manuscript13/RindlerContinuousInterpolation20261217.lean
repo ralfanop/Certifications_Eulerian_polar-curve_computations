@@ -117,23 +117,20 @@ theorem realMultiplier_log (t x : ℝ) : Real.log (realMultiplier t x)=-(2*Real.
 theorem realMultiplier_derivative (t x : ℝ) :
     HasDerivAt (fun u:ℝ=>realMultiplier u x) ((-2*Real.pi*x)*realMultiplier t x) t := by
   have h := (((hasDerivAt_id t).const_mul (-2*Real.pi)).mul_const x).exp
-  convert h using 1
-  · funext u
-    unfold realMultiplier
+  have he : (fun u : ℝ => Real.exp (-2 * Real.pi * id u * x)) = (fun u : ℝ => realMultiplier u x) := by
+    funext u
+    simp only [id_eq,realMultiplier]
     congr 1
     ring
-  · unfold realMultiplier
-    simp only [id_eq, mul_one]
-    congr 1
-    congr 1
-    ring
+  rw [he] at h
+  convert h using 1 <;> simp only [id_eq,realMultiplier] <;> ring
 
 theorem realMultiplier_local_deriv_bound (t x R : ℝ) (hR : 0≤R) (ht : |t|≤R) (hx : x∈band) :
     |deriv (fun u:ℝ=>realMultiplier u x) t|≤Real.pi*Real.exp (Real.pi*R) := by
   rw [(realMultiplier_derivative t x).deriv,abs_mul,abs_of_pos (realMultiplier_positive t x)]
   have hx' : |x|≤1/2 := abs_le.mpr hx
   have h1 : |-2*Real.pi*x|≤Real.pi := by
-    rw [abs_mul,show |-2*Real.pi|=2*Real.pi by rw [abs_of_nonpos (by positivity : -2*Real.pi≤0)]; ring]
+    rw [abs_mul,show |-2*Real.pi|=2*Real.pi by rw [abs_of_nonpos (by linarith [Real.pi_pos] : -2*Real.pi≤0)]; ring]
     nlinarith only [mul_le_mul_of_nonneg_left hx' (show 0≤2*Real.pi by positivity)]
   have h2 := (realMultiplier_bound t x hx).trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ht Real.pi_pos.le))
   exact mul_le_mul h1 h2 (realMultiplier_positive t x).le Real.pi_pos.le

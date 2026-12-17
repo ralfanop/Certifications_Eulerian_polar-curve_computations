@@ -5,6 +5,7 @@ open MeasureTheory Set Filter
 open scoped Topology
 namespace Manuscript13.EllisMagneticResolventParameters20261217
 noncomputable section
+set_option maxHeartbeats 1200000
 open Manuscript13.EllisComplexResolvent20261127
 open Manuscript13.EllisMagneticDomain20261216
 open Manuscript13.EllisResolventParameters20261216
@@ -27,12 +28,13 @@ theorem magneticResolvent_identity (a q k l : ℝ) (hk : 0<k) (hl : 0<l) (f : H)
     magneticResolvent a q k hk f-magneticResolvent a q l hl f=
       ((l^2-k^2:ℝ):ℂ) • magneticResolvent a q k hk (magneticResolvent a q l hl f) := by
   rw [magneticResolvent_apply,magneticResolvent_apply,← map_sub,
-    resolvent_identity_apply k l hk hl,map_smul,magneticResolvent_apply,magneticResolvent_ungauge]
+    resolvent_identity_apply k l hk hl,map_smul,magneticResolvent_apply,throatGauge_inverse]
 
 theorem magneticResolvent_identity_map (a q k l : ℝ) (hk : 0<k) (hl : 0<l) :
     magneticResolvent a q k hk-magneticResolvent a q l hl=
       ((l^2-k^2:ℝ):ℂ) • (magneticResolvent a q k hk).comp (magneticResolvent a q l hl) := by
-  ext f
+  apply ContinuousLinearMap.ext
+  intro f
   exact magneticResolvent_identity a q k l hk hl f
 
 theorem magneticResolvent_difference_norm (a q k l : ℝ) (hk : 0<k) (hl : 0<l) :
@@ -123,6 +125,7 @@ theorem magneticDomain_charge_transport (a p q : ℝ) (u : H) :
   unfold magneticWeakDomain
   change Manuscript13.EllisWeakSobolev20261127.weakH2 (throatGauge a (-(p+q)) (throatGauge a p u)) ↔ _
   rw [← throatGauge_composition,show -(p+q)+p= -q by ring]
+  rfl
 
 theorem magneticResolvent_charge_norm (a p q k : ℝ) (hk : 0<k) :
     ‖magneticResolvent a p k hk‖=‖magneticResolvent a q k hk‖ := by

@@ -52,7 +52,7 @@ theorem quartic_interval_contains (c : ℝ≥0) (hc : 0<c) (n : ℕ) :
   ⟨quarticLower_le c hc n,quarticUpper_ge c hc n⟩
 
 theorem quartic_interval_nested (c : ℝ≥0) (hc : 0<c) (n m : ℕ) (h : n≤m) :
-    Icc (quarticLower c m) (quarticUpper c m) ⊆ Icc (quarticLower c n) (quarticUpper c n) := by
+    Set.Icc (quarticLower c m) (quarticUpper c m) ⊆ Set.Icc (quarticLower c n) (quarticUpper c n) := by
   intro x hx
   exact ⟨(quarticLower_mono c hc h).trans hx.1,hx.2.trans (quarticUpper_antitone c hc h)⟩
 
@@ -83,6 +83,7 @@ theorem quarticWidth_antitone (c : ℝ≥0) (hc : 0<c) : Antitone (quarticWidth 
 
 theorem quarticWidth_limit (c : ℝ≥0) (hc : 0<c) :
     Tendsto (quarticWidth c) atTop (𝓝 0) := by
+  change Tendsto (fun n => quarticWidth c n) atTop (𝓝 0)
   simp_rw [quarticWidth_eq]
   simpa only [zero_div] using (enclosureWidth_limit c hc).div_const (Real.sqrt (c:ℝ))
 

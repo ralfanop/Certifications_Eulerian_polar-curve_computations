@@ -49,7 +49,7 @@ theorem graph_evolution_increment (t : ℝ) (f g : H expMeasure) (h : generatorG
   filter_upwards [h,dilationGroup_ae t f,Lp.coeFn_sub (mellinFourier (dilationGroup t f)) (mellinFourier f)] with x hx hy hz
   rw [hz]
   change ‖mellinFourier (dilationGroup t f) x-mellinFourier f x‖≤_
-  rw [hy,← sub_mul,norm_mul,← hx,norm_mul]
+  rw [hy,show Complex.exp ((t:ℂ)*generatorSymbol x)*mellinFourier f x-mellinFourier f x=(Complex.exp ((t:ℂ)*generatorSymbol x)-1)*mellinFourier f x by ring,norm_mul,← hx,norm_mul]
   simpa only [mul_assoc] using mul_le_mul_of_nonneg_right (evolution_symbol_increment t x) (norm_nonneg (mellinFourier f x))
 
 theorem symbol_remainder_global (t x : ℝ) :
@@ -105,7 +105,7 @@ theorem trunc_generator_range (R : ℝ) (hR : 0≤R) (f : H expMeasure) :
   apply Lp.ext
   filter_upwards [truncProject_ae R (truncGenerator R hR f),truncGenerator_ae R hR f] with x h1 h2
   rw [h1,h2,truncSymbol]
-  by_cases hx : |2*Real.pi*x|≤R <;> simp [angularCutoff,hx]
+  by_cases hx : |2*Real.pi*x|≤R <;> simp only [angularCutoff,hx,if_true,if_false,mul_one,one_mul,mul_zero,zero_mul]
 
 theorem graph_second_domain_trunc (R : ℝ) (hR : 0≤R) (f : H expMeasure) :
     generatorGraph (truncGenerator R hR f) (truncGenerator R hR (truncGenerator R hR f)) := by
@@ -144,7 +144,7 @@ theorem graph_high_frequency (R : ℝ) (hR : 0<R) (f g : H expMeasure) (h : gene
   change ‖mellinFourier f x-mellinFourier (truncProject R f) x‖≤_
   rw [hy,← hx,norm_mul]
   by_cases hb : |2*Real.pi*x|≤R
-  · simp [angularCutoff,hb]
+  · simp only [angularCutoff,hb,if_true,one_mul,sub_self,norm_zero]
     positivity
   · simp only [angularCutoff,hb,if_false,zero_mul,sub_zero]
     rw [generator_norm]
@@ -205,7 +205,9 @@ theorem graph_second_derivative (f g v : H expMeasure) (h : generatorGraph f g) 
   rw [Asymptotics.isLittleO_iff]
   intro c hc
   have he : ∀ᶠ t : ℝ in 𝓝 0, |t| < c/(3*‖v‖+1) := by
-    simpa [Metric.ball,Real.dist_eq] using (Metric.ball_mem_nhds (0:ℝ) (show 0<c/(3*‖v‖+1) by positivity))
+    have hball := Metric.ball_mem_nhds (0:ℝ) (show 0<c/(3*‖v‖+1) by positivity)
+    filter_upwards [hball] with t ht
+    simpa only [Metric.mem_ball,Real.dist_eq,sub_zero] using ht
   filter_upwards [he] with t ht
   have hh := graph_second_remainder t f g v h h2
   have ht' := (lt_div_iff₀ (show 0<3*‖v‖+1 by positivity)).mp ht

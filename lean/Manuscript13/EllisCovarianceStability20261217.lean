@@ -55,48 +55,49 @@ theorem covarianceEnergy_norm {ι : Type*} (F : Finset ι) (a : ℝ) (ha : 0<a) 
       intro j hj
       rw [norm_mul,norm_mul,norm_star]
       simpa using mul_le_mul_of_nonneg_left (covariance_entry_bound a ha p i j) (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-    _ = _ := by simp only [Finset.mul_sum,← Finset.sum_mul,pow_two]
+    _ = _ := by
+      simp only [← Finset.mul_sum,← Finset.sum_mul,pow_two]
 
-def ridgeEnergy {ι : Type*} (F : Finset ι) (a λ : ℝ) (p : ι → ℝ) (v : ι → ℂ) : ℝ :=
-  (covarianceEnergy F a p v).re+λ*observationMass F v
+def ridgeEnergy {ι : Type*} (F : Finset ι) (a lam : ℝ) (p : ι → ℝ) (v : ι → ℂ) : ℝ :=
+  (covarianceEnergy F a p v).re+lam*observationMass F v
 
-theorem ridge_coercive {ι : Type*} (F : Finset ι) (a λ : ℝ) (ha : 0<a) (p : ι → ℝ) (v : ι → ℂ) :
-    λ*observationMass F v≤ridgeEnergy F a λ p v := by
+theorem ridge_coercive {ι : Type*} (F : Finset ι) (a lam : ℝ) (ha : 0<a) (p : ι → ℝ) (v : ι → ℂ) :
+    lam*observationMass F v≤ridgeEnergy F a lam p v := by
   unfold ridgeEnergy
   linarith [energy_nonnegative F a ha p v]
 
-theorem ridge_upper {ι : Type*} (F : Finset ι) (a λ : ℝ) (ha : 0<a) (p : ι → ℝ) (v : ι → ℂ) :
-    ridgeEnergy F a λ p v≤observationL1 F v^2+λ*observationMass F v := by
+theorem ridge_upper {ι : Type*} (F : Finset ι) (a lam : ℝ) (ha : 0<a) (p : ι → ℝ) (v : ι → ℂ) :
+    ridgeEnergy F a lam p v≤observationL1 F v^2+lam*observationMass F v := by
   unfold ridgeEnergy
   have h := (Complex.re_le_norm (covarianceEnergy F a p v)).trans (covarianceEnergy_norm F a ha p v)
   linarith
 
-theorem ridge_positive {ι : Type*} (F : Finset ι) (a λ : ℝ) (ha : 0<a) (hλ : 0<λ) (p : ι → ℝ) (v : ι → ℂ)
-    (i : ι) (hi : i∈F) (hv : v i≠0) : 0<ridgeEnergy F a λ p v := by
+theorem ridge_positive {ι : Type*} (F : Finset ι) (a lam : ℝ) (ha : 0<a) (hlam : 0<lam) (p : ι → ℝ) (v : ι → ℂ)
+    (i : ι) (hi : i∈F) (hv : v i≠0) : 0<ridgeEnergy F a lam p v := by
   have h : ‖v i‖^2≤observationMass F v := Finset.single_le_sum (fun j _ => sq_nonneg ‖v j‖) hi
   have hp : 0<observationMass F v := (sq_pos_of_pos (norm_pos_iff.mpr hv)).trans_le h
-  exact (mul_pos hλ hp).trans_le (ridge_coercive F a λ ha p v)
+  exact (mul_pos hlam hp).trans_le (ridge_coercive F a lam ha p v)
 
-theorem ridge_parameter_difference {ι : Type*} (F : Finset ι) (a λ μ : ℝ) (p : ι → ℝ) (v : ι → ℂ) :
-    ridgeEnergy F a μ p v-ridgeEnergy F a λ p v=(μ-λ)*observationMass F v := by
+theorem ridge_parameter_difference {ι : Type*} (F : Finset ι) (a lam μ : ℝ) (p : ι → ℝ) (v : ι → ℂ) :
+    ridgeEnergy F a μ p v-ridgeEnergy F a lam p v=(μ-lam)*observationMass F v := by
   unfold ridgeEnergy
   ring
 
 theorem ridge_parameter_mono {ι : Type*} (F : Finset ι) (a : ℝ) (p : ι → ℝ) (v : ι → ℂ) :
-    Monotone (fun λ => ridgeEnergy F a λ p v) := by
-  intro λ μ h
-  have he := ridge_parameter_difference F a λ μ p v
+    Monotone (fun lam => ridgeEnergy F a lam p v) := by
+  intro lam μ h
+  have he := ridge_parameter_difference F a lam μ p v
   have hn := mul_nonneg (sub_nonneg.mpr h) (observationMass_nonneg F v)
   linarith
 
-theorem ridge_translation {ι : Type*} (F : Finset ι) (a λ h : ℝ) (p : ι → ℝ) (v : ι → ℂ) :
-    ridgeEnergy F a λ (fun i=>p i+h) v=ridgeEnergy F a λ p v := by
+theorem ridge_translation {ι : Type*} (F : Finset ι) (a lam h : ℝ) (p : ι → ℝ) (v : ι → ℂ) :
+    ridgeEnergy F a lam (fun i=>p i+h) v=ridgeEnergy F a lam p v := by
   unfold ridgeEnergy
   rw [energy_translation]
 
-theorem ridge_scale {ι : Type*} (F : Finset ι) (a λ k : ℝ) (ha : 0<a) (hk : 0<k)
+theorem ridge_scale {ι : Type*} (F : Finset ι) (a lam k : ℝ) (ha : 0<a) (hk : 0<k)
     (p : ι → ℝ) (v : ι → ℂ) :
-    ridgeEnergy F (a*k) λ (fun i=>p i/k) v=ridgeEnergy F a λ p v := by
+    ridgeEnergy F (a*k) lam (fun i=>p i/k) v=ridgeEnergy F a lam p v := by
   unfold ridgeEnergy
   rw [energy_scaling F a k ha hk p v]
 
@@ -118,8 +119,8 @@ theorem covarianceEnergy_smul {ι : Type*} (F : Finset ι) (a : ℝ) (p : ι →
   rw [← h]
   ring
 
-theorem ridge_smul {ι : Type*} (F : Finset ι) (a λ : ℝ) (p : ι → ℝ) (v : ι → ℂ) (c : ℂ) :
-    ridgeEnergy F a λ p (fun i=>c*v i)=‖c‖^2*ridgeEnergy F a λ p v := by
+theorem ridge_smul {ι : Type*} (F : Finset ι) (a lam : ℝ) (p : ι → ℝ) (v : ι → ℂ) (c : ℂ) :
+    ridgeEnergy F a lam p (fun i=>c*v i)=‖c‖^2*ridgeEnergy F a lam p v := by
   unfold ridgeEnergy
   rw [covarianceEnergy_smul,observationMass_smul]
   simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
@@ -151,12 +152,12 @@ theorem observationError_bound {ι : Type*} (F : Finset ι) (a ε : ℝ) (p r : 
       exact mul_le_mul_of_nonneg_left (he i hi j hj) (by positivity)
     _ = _ := by simp only [← Finset.mul_sum,← Finset.sum_mul,pow_two]
 
-theorem ridge_observation_error {ι : Type*} (F : Finset ι) (a λ ε : ℝ) (p r : ι → ℝ) (v : ι → ℂ)
+theorem ridge_observation_error {ι : Type*} (F : Finset ι) (a lam ε : ℝ) (p r : ι → ℝ) (v : ι → ℂ)
     (he : ∀ i∈F, ∀ j∈F, ‖covariance a p i j-covariance a r i j‖≤ε) :
-    |ridgeEnergy F a λ p v-ridgeEnergy F a λ r v|≤ε*observationL1 F v^2 := by
+    |ridgeEnergy F a lam p v-ridgeEnergy F a lam r v|≤ε*observationL1 F v^2 := by
   unfold ridgeEnergy
-  have hh : (covarianceEnergy F a p v).re+λ*observationMass F v-
-      ((covarianceEnergy F a r v).re+λ*observationMass F v)=(observationError F a p r v).re := by
+  have hh : (covarianceEnergy F a p v).re+lam*observationMass F v-
+      ((covarianceEnergy F a r v).re+lam*observationMass F v)=(observationError F a p r v).re := by
     simp only [observationError,Complex.sub_re]
     ring
   rw [hh]

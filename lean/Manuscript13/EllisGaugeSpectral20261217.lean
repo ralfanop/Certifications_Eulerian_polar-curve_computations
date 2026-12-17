@@ -29,32 +29,38 @@ theorem gaugeConjugate_intertwines (a q : ℝ) (T : Op) (f : HC) :
   rw [gaugeConjugate_apply,throatGauge_inverse]
 
 theorem gaugeConjugate_zero_charge (a : ℝ) (T : Op) : gaugeConjugate a 0 T=T := by
-  ext f
+  apply ContinuousLinearMap.ext
+  intro f
   rw [gaugeConjugate_apply,neg_zero,throatGauge_zero,throatGauge_zero]
 
 theorem gaugeConjugate_add (a q : ℝ) (T S : Op) :
     gaugeConjugate a q (T+S)=gaugeConjugate a q T+gaugeConjugate a q S := by
-  ext f
+  apply ContinuousLinearMap.ext
+  intro f
   simp only [gaugeConjugate_apply,ContinuousLinearMap.add_apply,map_add]
 
 theorem gaugeConjugate_sub (a q : ℝ) (T S : Op) :
     gaugeConjugate a q (T-S)=gaugeConjugate a q T-gaugeConjugate a q S := by
-  ext f
+  apply ContinuousLinearMap.ext
+  intro f
   simp only [gaugeConjugate_apply,ContinuousLinearMap.sub_apply,map_sub]
 
 theorem gaugeConjugate_smul (a q : ℝ) (c : ℂ) (T : Op) :
     gaugeConjugate a q (c • T)=c • gaugeConjugate a q T := by
-  ext f
+  apply ContinuousLinearMap.ext
+  intro f
   simp only [gaugeConjugate_apply,ContinuousLinearMap.smul_apply,map_smul]
 
 theorem gaugeConjugate_comp (a q : ℝ) (T S : Op) :
     gaugeConjugate a q (T.comp S)=(gaugeConjugate a q T).comp (gaugeConjugate a q S) := by
-  ext f
+  apply ContinuousLinearMap.ext
+  intro f
   simp only [gaugeConjugate_apply,ContinuousLinearMap.comp_apply,throatGauge_inverse]
 
 theorem gaugeConjugate_inverse (a q : ℝ) (T : Op) :
     gaugeConjugate a (-q) (gaugeConjugate a q T)=T := by
-  ext f
+  apply ContinuousLinearMap.ext
+  intro f
   rw [gaugeConjugate_apply,gaugeConjugate_apply,neg_neg,throatGauge_inverse,throatGauge_inverse]
 
 theorem gaugeConjugate_norm (a q : ℝ) (T : Op) : ‖gaugeConjugate a q T‖=‖T‖ := by
@@ -100,7 +106,7 @@ def gaugeTraceClass (a q : ℝ) (T : TC) (d : PositiveSpectralData T.1) : TC :=
 
 theorem gaugeTraceClass_norm (a q : ℝ) (T : TC) (d : PositiveSpectralData T.1) :
     ‖gaugeTraceClass a q T d‖=‖T‖ := by
-  change ProbabilisticTheory.traceNorm _ (gaugeTraceClass a q T d).2=ProbabilisticTheory.traceNorm T.1 T.2
+  change ProbabilisticTheory.traceNorm (gaugeConjugate a q T.1) (diagonal_isTraceClass _ (gaugeData a q T.1 d))=ProbabilisticTheory.traceNorm T.1 T.2
   rw [cfc_traceNorm_diagonal _ (gaugeData a q T.1 d),cfc_traceNorm_diagonal _ d]
   rfl
 
@@ -108,6 +114,7 @@ theorem gaugeTraceClass_det (D : TC → ℂ) (hD : ClassicalFredholm D)
     (a q : ℝ) (T : TC) (d : PositiveSpectralData T.1) :
     D (gaugeTraceClass a q T d)=D T := by
   rw [hD.spectral (gaugeTraceClass a q T d) (gaugeData a q T.1 d),hD.spectral T d]
+  change (positiveFredholmDet (gaugeConjugate a q T.1) ⟨gaugeData a q T.1 d⟩:ℂ) = (positiveFredholmDet T.1 ⟨d⟩:ℂ)
   rw [positiveFredholmDet_eq _ _ (gaugeData a q T.1 d),positiveFredholmDet_eq _ _ d]
   rfl
 
@@ -160,7 +167,8 @@ theorem gaugedEllis_det_bounds (D : TC → ℂ) (hD : ClassicalFredholm D)
 theorem gaugedEllis_operator (a q k : ℝ) (ha : 0<a) (hk : 0<k) :
     (gaugedEllisClass a q k ha hk).1=
       gaugedBirman (throatAngle a) (throatAngle_continuous a) q a k ha hk := by
-  ext f
+  apply ContinuousLinearMap.ext
+  intro f
   rfl
 end
 end Manuscript13.EllisGaugeSpectral20261217
