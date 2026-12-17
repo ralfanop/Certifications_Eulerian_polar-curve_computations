@@ -1,7 +1,7 @@
 import Mathlib
 noncomputable section
 namespace Manuscript17.Dec17DyadicCycloid
-open Real Finset
+open Real Finset Filter
 /-! sec:strong-cycle, spectral form of the dyadic product and
 the Eulerian endpoint determinant. Classical Viete product and the
 principal Chebyshev spectral branch are inputs; the actual endpoint
@@ -61,7 +61,7 @@ theorem endpoint_determinant_cube : endpointDet=(rad Real.pi)^3 := by
   rw [endpoint_determinant,radius_endpoint]
   ring
 theorem cycloid_vertex_x (a : ℝ) : cycX a Real.pi=a*Real.pi := by simp [cycX]
-theorem cycloid_vertex_y (a : ℝ) : cycY a Real.pi=2*a := by simp [cycY]; ring
+theorem cycloid_vertex_y (a : ℝ) : cycY a Real.pi=2*a := by simp [cycY] <;> ring
 theorem cycloid_vertex_ratio (a : ℝ) (ha : 0 < a) :
     cycY a Real.pi/cycX a Real.pi=rad Real.pi := by
   rw [cycloid_vertex_x,cycloid_vertex_y,radius_endpoint]
@@ -79,17 +79,21 @@ theorem cycloid_y_derivative (a t : ℝ) :
 theorem cycloid_vertex_speed_sq (a : ℝ) :
     (deriv (cycX a) Real.pi)^2+(deriv (cycY a) Real.pi)^2=4*a^2 := by
   rw [(cycloid_x_derivative a Real.pi).deriv,(cycloid_y_derivative a Real.pi).deriv]
-  simp
-  ring
+  simp <;> ring
 theorem dyadic_finite_transfer (θ : ℝ) (N : ℕ) (λ : ℕ→ℝ)
     (hλ : ∀ k ∈ range N, λ k=Real.cos (θ/2^(k+2))) :
     ∏ k ∈ range N, λ k = ∏ k ∈ range N, Real.cos (θ/2^(k+2)) := by
   exact Finset.prod_congr rfl hλ
-theorem dyadic_cycloidal_transfer (N : ℕ) (λ : ℕ→ℝ)
-    (hλ : ∀ k ∈ range N, λ k=Real.cos (Real.pi/2^(k+2)))
-    (hprod : ∏ k ∈ range N, Real.cos (Real.pi/2^(k+2))=rad Real.pi) :
-    (∏ k ∈ range N, λ k)^3=endpointDet := by
-  rw [dyadic_finite_transfer _ _ _ hλ,hprod,endpoint_determinant_cube]
+theorem dyadic_cycloidal_transfer (λ : ℕ→ℝ)
+    (hλ : ∀ k, λ k=Real.cos (Real.pi/2^(k+2)))
+    (hprod : Tendsto (fun N : ℕ => ∏ k ∈ range N, Real.cos (Real.pi/2^(k+2))) atTop (nhds (rad Real.pi))) :
+    Tendsto (fun N : ℕ => (∏ k ∈ range N, λ k)^3) atTop (nhds endpointDet) := by
+  rw [endpoint_determinant_cube]
+  have he : (fun N : ℕ => ∏ k ∈ range N, λ k) = (fun N : ℕ => ∏ k ∈ range N, Real.cos (Real.pi/2^(k+2))) := by
+    funext N
+    exact dyadic_finite_transfer _ _ _ (fun k _ => hλ k)
+  rw [← he] at hprod
+  exact hprod.pow 3
 #print axioms radius_even
 #print axioms slope_odd
 #print axioms radius_derivative
