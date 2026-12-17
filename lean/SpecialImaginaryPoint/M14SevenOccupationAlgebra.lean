@@ -193,12 +193,15 @@ def oneSector (c : Mode → ℂ) : Core := ∑ k : Mode,c k • ket (excitation 
 
 theorem oneSector_coefficient (c : Mode → ℂ) (k : Mode) :
     oneSector c (excitation k)=c k := by
+  classical
   unfold oneSector
-  simp only [Finsupp.sum_apply,Finsupp.smul_apply,ket,Finsupp.single_apply,smul_eq_mul]
+  rw [Finset.sum_apply']
   rw [Finset.sum_eq_single k]
-  · simp
+  · simp [ket]
   · intro j _ hj
-    simp [show excitation j ≠ excitation k from fun h=>hj (excitation_injective h), show excitation k ≠ excitation j from fun h=>hj (excitation_injective h.symm)]
+    have h : excitation j ≠ excitation k := fun h=>hj (excitation_injective h)
+    rw [Finsupp.smul_apply]
+    simp only [ket,Finsupp.single_apply,if_neg h,smul_zero]
   · simp
 
 theorem oneSector_injective : Function.Injective oneSector := by
