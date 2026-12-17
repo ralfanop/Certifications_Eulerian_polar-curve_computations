@@ -34,8 +34,13 @@ theorem H_add_S (p : P) : H p+S p=2*p 0^2 := by unfold H S; ring
 theorem squared_modulus (p : P) :
     Complex.normSq (xi p^2-1/2)=F p+1/4 := by
   have hs := Real.sq_sqrt (show 0 ≤ p 1^2+p 2^2 by positivity)
-  simp [xi,Complex.normSq_apply,Complex.pow_re,Complex.pow_im,pow_two,Complex.mul_re,Complex.mul_im,Complex.I_re,Complex.I_im,F,S,H]
-  nlinarith [congrArg (fun x : ℝ => x^2) hs,congrArg (fun x : ℝ => x*(p 0)^2) hs]
+  simp [xi,Complex.normSq_apply,pow_two,Complex.mul_re,Complex.mul_im,Complex.I_re,Complex.I_im,F,S,H]
+  have he : Real.sqrt (p 1*p 1+p 2*p 2)*Real.sqrt (p 1*p 1+p 2*p 2)=p 1*p 1+p 2*p 2 := by simpa [pow_two] using hs
+  calc
+    _ = (p 0*p 0-(p 1*p 1+p 2*p 2)-2⁻¹)^2+4*(p 0)^2*(p 1*p 1+p 2*p 2) := by
+      rw [he]
+      linear_combination 4*(p 0)^2*he
+    _ = _ := by ring
 theorem rotational_equivalence (p : P) (c : ℝ) (hc : 0 ≤ c) :
     ‖xi p^2-1/2‖=c ↔ F p=c^2-1/4 := by
   have h := squared_modulus p
@@ -47,10 +52,10 @@ theorem rotational_equivalence (p : P) (c : ℝ) (hc : 0 ≤ c) :
     nlinarith [norm_nonneg (xi p^2-1/2)]
 theorem inversion_S (p : P) (h : p≠0) : S (inv p)=1/S p := by
   have hp := (S_positive p h).ne'
-  unfold S inv
+  change (p 0/S p)^2+(p 1/S p)^2+(p 2/S p)^2=1/S p
+  rw [div_pow,div_pow,div_pow,← add_div,← add_div]
+  change S p/(S p)^2=1/S p
   field_simp [hp]
-  unfold S at *
-  ring
 theorem inversion_H (p : P) (h : p≠0) : H (inv p)=H p/(S p)^2 := by
   have hp := (S_positive p h).ne'
   unfold H inv
@@ -81,7 +86,8 @@ theorem inversion_sign (p : P) (h : p≠0) :
   have hp := S_positive p h
   constructor
   · exact div_pos_iff_of_pos_right hp
-  · exact div_neg_iff_of_pos_right hp
+  · change p 0 / S p < 0 ↔ p 0 < 0
+    rw [div_lt_iff₀ hp,zero_mul]
 theorem critical_bounded (p : P) (h : F p=0) : S p≤1 := by
   have he := H_le_S p
   unfold F at h
