@@ -76,7 +76,7 @@ theorem ratioMass_gm_upper (c : ℝ≥0) (hc : 0<c) : ratioMass c ≤ Real.sqrt 
   rw [NNReal.agmSequences_zero,one_mul] at h
   change NNReal.sqrt c ≤ NNReal.agm 1 c at h
   have hr : Real.sqrt (c:ℝ) ≤ (NNReal.agm 1 c:ℝ) := by
-    change ((NNReal.sqrt c : ℝ≥0) : ℝ) ≤ ((NNReal.agm 1 c : ℝ≥0) : ℝ)
+    rw [← Real.coe_sqrt]
     exact_mod_cast h
   have hp : 0<(NNReal.agm 1 c:ℝ) := by exact_mod_cast NNReal.agm_pos (by norm_num : (0:ℝ≥0)<1) hc
   apply (div_le_iff₀ hp).2
