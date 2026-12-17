@@ -33,8 +33,7 @@ theorem scaledGreen_hasDerivAt (L : ℝ) (hL : L≠0) (f : ℝ → ℝ)
   convert he using 1
   · rfl
   · unfold scaledSlope
-    field_simp [hL]
-    ring
+    field_simp [hL] <;> ring
 
 theorem scaledGreen_deriv (L : ℝ) (hL : L≠0) (f : ℝ → ℝ)
     (hf : Continuous f) (a : ℝ) : deriv (scaledGreen L f a)=scaledSlope L f a :=
@@ -51,8 +50,7 @@ theorem scaledSlope_hasDerivAt (L : ℝ) (hL : L≠0) (f : ℝ → ℝ)
   · simp only [scaledSource]
     have hx : L*(x/L)=x := by field_simp [hL]
     rw [hx]
-    field_simp [hL]
-    ring
+    field_simp [hL] <;> ring
 
 theorem scaledGreen_second (L : ℝ) (hL : L≠0) (f : ℝ → ℝ)
     (hf : Continuous f) (a x : ℝ) :
@@ -130,7 +128,9 @@ theorem DN_complex_jet (L : ℝ) (hL : 0<L) (f : ℝ → ℝ) (hf : Continuous f
     smoothJet L (complexify (DN L f)) (complexify_smooth _ (DN_smooth L f hf)) ∈
       secondGraph L .rightZero .leftZero := by
   have hs := complexify_smooth _ (DN_smooth L f hf)
-  change (_ ∈ weakGraph L .rightZero ∧ _ ∈ weakGraph L .leftZero)
+  change ((smoothJet L (complexify (DN L f)) hs).1,(smoothJet L (complexify (DN L f)) hs).2.1) ∈ weakGraph L .rightZero ∧
+    ((smoothJet L (complexify (DN L f)) hs).2.1,(smoothJet L (complexify (DN L f)) hs).2.2) ∈ weakGraph L .leftZero
+  unfold smoothJet
   rw [smooth_rightZero_iff L hL _ (hs.of_le (by norm_num)),
     smooth_leftZero_iff L hL _ (show ContDiff ℝ (1+1) (complexify (DN L f)) from hs).deriv']
   obtain ⟨ha,hb⟩ := DN_boundary L hL.ne' f hf
@@ -155,7 +155,8 @@ theorem DD_actual_graph (L : ℝ) (hL : 0<L) (f : ℝ → ℝ) (hf : Continuous 
       have h := DD_second L hL.ne' f hf x
       unfold complexify
       exact_mod_cast (neg_eq_iff_eq_neg.mp h)
-    filter_upwards [repr_ae L (deriv (deriv u)) _,repr_ae L (complexify f) _,Lp.coeFn_neg (rhs L f hf)] with x ha hb hc
+    have hc2 : Continuous (deriv (deriv u)) := (show ContDiff ℝ (0+1) (deriv u) from (show ContDiff ℝ (1+1) u from hs).deriv').deriv'.continuous
+    filter_upwards [repr_ae L (deriv (deriv u)) hc2,repr_ae L (complexify f) (Complex.continuous_ofReal.comp hf),Lp.coeFn_neg (rhs L f hf)] with x ha hb hc
     change p.2.2 x = (-rhs L f hf) x
     rw [show p.2.2 x=deriv (deriv u) x from ha,hc,hh]
     exact congrArg Neg.neg hb.symm
@@ -178,7 +179,8 @@ theorem DN_actual_graph (L : ℝ) (hL : 0<L) (f : ℝ → ℝ) (hf : Continuous 
       have h := DN_second L hL.ne' f hf x
       unfold complexify
       exact_mod_cast (neg_eq_iff_eq_neg.mp h)
-    filter_upwards [repr_ae L (deriv (deriv u)) _,repr_ae L (complexify f) _,Lp.coeFn_neg (rhs L f hf)] with x ha hb hc
+    have hc2 : Continuous (deriv (deriv u)) := (show ContDiff ℝ (0+1) (deriv u) from (show ContDiff ℝ (1+1) u from hs).deriv').deriv'.continuous
+    filter_upwards [repr_ae L (deriv (deriv u)) hc2,repr_ae L (complexify f) (Complex.continuous_ofReal.comp hf),Lp.coeFn_neg (rhs L f hf)] with x ha hb hc
     change p.2.2 x = (-rhs L f hf) x
     rw [show p.2.2 x=deriv (deriv u) x from ha,hc,hh]
     exact congrArg Neg.neg hb.symm
