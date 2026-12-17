@@ -23,8 +23,7 @@ theorem gap_exact (g a : ℝ) (h : PositiveBranch g a) :
     Gap g a=Center a/Real.sqrt 2 := by
   have hc : 0<Center a := sub_pos.mpr h.2.1
   unfold Gap dd
-  rw [discriminant_scale g a h.2.2,Real.sqrt_div (sq_nonneg (2-a^2)),Real.sqrt_sq hc.le]
-  rfl
+  rw [discriminant_scale g a h.2.2,Real.sqrt_div (sq_nonneg (2-a^2)),Real.sqrt_sq hc.le] <;> rfl
 
 theorem gap_pos (g a : ℝ) (h : PositiveBranch g a) : 0<Gap g a := by
   rw [gap_exact g a h]
@@ -161,8 +160,12 @@ theorem freq_ratio (g a : ℝ) (h : PositiveBranch g a) :
   have he : Eplus g a=(1+Real.sqrt 2)^2*Eminus g a := by
     unfold Eplus Eminus
     rw [hd]
-    field_simp [hn]
-    linear_combination (Center a)*hs
+    have haux : (1+Real.sqrt 2)^2*(Real.sqrt 2-1)=Real.sqrt 2+1 := by
+      linear_combination (Real.sqrt 2+1)*hs
+    calc
+      (Center a+Center a/Real.sqrt 2)/2 = Center a*(Real.sqrt 2+1)/(2*Real.sqrt 2) := by field_simp [hn] <;> ring
+      _ = Center a*((1+Real.sqrt 2)^2*(Real.sqrt 2-1))/(2*Real.sqrt 2) := by rw [haux]
+      _ = _ := by field_simp [hn] <;> ring
   have hsq : freqPlus g a^2=((1+Real.sqrt 2)*freqMinus g a)^2 := by
     rw [mul_pow,hp,hm,he]
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq with h1|h2
