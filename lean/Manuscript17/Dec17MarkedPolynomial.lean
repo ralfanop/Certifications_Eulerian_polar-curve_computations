@@ -48,14 +48,13 @@ theorem W_commuting (A E : M n) (h : Commute A E) (k : ℕ) :
     have he := (h.pow_left (k-r)).eq
     rw [show k+1-1-r=k-r by omega,mul_assoc,← he,← mul_assoc,← pow_add,Nat.add_sub_of_le hr']
   rw [Finset.sum_congr rfl hh]
-  simp [nsmul_eq_mul, Nat.cast_succ]
+  simp [Nat.cast_succ,add_smul]
 theorem W_cubic (A E : M n) : W A E 3=E*A^2+A*E*A+A^2*E := by
   rw [show (3:ℕ)=2+1 by norm_num,W_step,W_two,add_mul]
   noncomm_ring
 theorem W_quintic (A E : M n) :
     W A E 5=E*A^4+A*E*A^3+A^2*E*A^2+A^3*E*A+A^4*E := by
-  norm_num [W,Finset.sum_range_succ]
-  noncomm_ring
+  norm_num [W,Finset.sum_range_succ] <;> noncomm_ring
 theorem P_zero (A : M n) (c : ℕ→ℝ) : P A c 0=0 := by simp [P]
 theorem J_zero (A E : M n) (c : ℕ→ℝ) : J A E c 0=0 := by simp [J]
 theorem J_step (A E : M n) (c : ℕ→ℝ) (N : ℕ) :
