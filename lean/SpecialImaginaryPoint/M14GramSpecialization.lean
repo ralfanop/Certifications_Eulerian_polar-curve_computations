@@ -134,7 +134,8 @@ theorem trace_interval (c : ℝ) :
     traceIntegral c=(1/2:ℝ)*(∫ u in (-1:ℝ)..1,Real.exp (c*u^2)) := by
   have he := integral_nu (fun u=>(Real.exp (c*u^2):ℂ))
   rw [integral_complex_ofReal,intervalIntegral.integral_ofReal] at he
-  exact_mod_cast he
+  have hh := congrArg Complex.re he
+  simpa [traceIntegral,Complex.mul_re] using hh
 
 def basisTrace {ι : Type*} (c : ℝ) (hc : 0<c) (B : HilbertBasis ι ℂ H) : ℝ :=
   ∑' i : ι,(⟪S c hc (B i),B i⟫_ℂ).re
