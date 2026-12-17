@@ -1,0 +1,109 @@
+name: M14 Dec 17 — 150 binary Ising, Brillouin and Gram declarations
+on:
+  pull_request:
+    paths:
+      - 'lean/SpecialImaginaryPoint/M14DyadicEulerianDecomposition.lean'
+      - 'lean/SpecialImaginaryPoint/M14BinaryIsingLaw.lean'
+      - 'lean/SpecialImaginaryPoint/M14BrillouinIdentification.lean'
+      - 'lean/SpecialImaginaryPoint/M14GramSpecialization.lean'
+      - '.github/workflows/m14-20261217-dyadic-spin.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m14-dec17-dyadic-spin-150-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    name: ${{ matrix.title }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - title: Dyadic Ising chain
+            targets: 'M14DyadicEulerianDecomposition:42 M14BinaryIsingLaw:40'
+          - title: Brillouin finite-spin identification
+            targets: 'M14BrillouinIdentification:30'
+          - title: Gram specializations
+            targets: 'M14GramSpecialization:38'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Retrieve pinned Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Compile local dependency closure and audit all target declarations
+        working-directory: lean
+        env:
+          TARGETS: ${{ matrix.targets }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os, pathlib, re, subprocess
+          root=pathlib.Path('.')
+          targets={ 'SpecialImaginaryPoint.'+m:int(n) for m,n in (x.split(':') for x in os.environ['TARGETS'].split()) }
+          logs=pathlib.Path('/tmp/m14-dec17-dyadic-spin-audit')
+          logs.mkdir(exist_ok=True)
+          done=set()
+          visiting=set()
+          def src(module):
+              return root.joinpath(*module.split('.')).with_suffix('.lean')
+          def compile_module(module):
+              if module in done:
+                  return
+              if module in visiting:
+                  raise RuntimeError('cyclic local import: '+module)
+              path=src(module)
+              if not path.is_file():
+                  return
+              visiting.add(module)
+              content=path.read_text()
+              for line in content.splitlines():
+                  m=re.match(r'^\s*(?:(?:public|meta)\s+)?import\s+([A-Za-z0-9_\. ]+)',line)
+                  if m:
+                      for dep in m.group(1).split():
+                          if src(dep).is_file():
+                              compile_module(dep)
+              out=pathlib.Path('.lake/build/lib/lean').joinpath(*module.split('.')).with_suffix('.olean')
+              out.parent.mkdir(parents=True,exist_ok=True)
+              cmd=['lake','env','lean','-o',str(out),str(path)]
+              print('Compile',module,flush=True)
+              if module in targets:
+                  result=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+                  (logs/(module+'.log')).write_text(result.stdout)
+                  print(result.stdout,flush=True)
+                  result.check_returncode()
+              else:
+                  subprocess.run(cmd,check=True)
+              visiting.remove(module)
+              done.add(module)
+          for target,expected in targets.items():
+              compile_module(target)
+              content=src(target).read_text()
+              assert not re.search(r'(?m)^\s*(?:axiom|sorry|admit)\b',content)
+              names=re.findall(r'^#print axioms\s+(\S+)\s*$',content,re.M)
+              assert len(names)==len(set(names))==expected,names
+              log=(logs/(target+'.log')).read_text()
+              assert not re.search(r'sorryAx|Lean\.ofReduceBool|declaration uses|: error:',log),log
+              records=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",log,re.M)
+              assert len(records)==expected,records
+              assert {n for n,_ in records}==set(names),(names,records)
+              for n,ax in records:
+                  assert set(filter(None,(v.strip() for v in ax.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,ax)
+              print(f'{expected}/{expected} exact-head declarations audited in {target}')
+          print(f'{sum(targets.values())}/{sum(targets.values())} declarations audited in specialist group')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m14-dec17-dyadic-spin-${{ strategy.job-index }}-audit
+          path: /tmp/m14-dec17-dyadic-spin-audit/
