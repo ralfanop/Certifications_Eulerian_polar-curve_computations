@@ -56,7 +56,7 @@ theorem altitude_regular_lipschitz (x y : Point) (hx : Regular x) (hy : Regular 
   have hsy : c^2≤(y 2)^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hcy) (add_nonneg hc.le hy.2.le)]
   have hsum : 3*c^2≤(x 2)^2+x 2*y 2+(y 2)^2 := by linarith
   have he : |(x 2)^3-(y 2)^3|=|x 2-y 2| * ((x 2)^2+x 2*y 2+(y 2)^2) := by
-    rw [show (x 2)^3-(y 2)^3=(x 2-y 2)*((x 2)^2+x 2*y 2+(y 2)^2) by ring,abs_mul,abs_of_nonneg (by positivity)]
+    rw [show (x 2)^3-(y 2)^3=(x 2-y 2)*((x 2)^2+x 2*y 2+(y 2)^2) by ring,abs_mul,abs_of_nonneg (by linarith [sq_nonneg c] : 0 ≤ (x 2)^2+x 2*y 2+(y 2)^2)]
   have hh := mul_le_mul_of_nonneg_left hsum (abs_nonneg (x 2-y 2))
   have hd := altitude_cube_bound x y hx hy
   rw [he] at hd
