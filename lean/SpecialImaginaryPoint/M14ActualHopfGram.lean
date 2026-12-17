@@ -64,8 +64,11 @@ theorem uniform01_moment (n : ℕ) :
   simp
 
 theorem Tlaw_moment (n : ℕ) : (∫ t,t^n ∂Tlaw)=1/((n:ℝ)+1) := by
-  rw [Tlaw,integral_map_of_stronglyMeasurable T_cont.measurable
-    ((continuous_id.pow n : Continuous (fun t : ℝ=>t^n)).stronglyMeasurable)]
+  unfold Tlaw
+  have hc : Continuous (fun t : ℝ => t^n) := continuous_id.pow n
+  have he := integral_map_of_stronglyMeasurable (μ:=quaternionHaar) T_cont.measurable hc.stronglyMeasurable
+  change (∫ t : ℝ,t^n ∂quaternionHaar.map T) = (∫ q,T q^n ∂quaternionHaar) at he
+  rw [he]
   exact moment_exact n
 
 theorem Tlaw_eq_uniform01 : Tlaw=uniform01 := by
@@ -101,7 +104,8 @@ theorem sphere_axial_integral (g : ℝ → ℂ) (hg : Continuous g) :
   rw [← h1,integral_nu]
   have he := intervalIntegral.integral_comp_mul_sub g (a:=0) (b:=1)
     (c:=2) (by norm_num : (2:ℝ)≠0) 1
-  simpa [Complex.real_smul] using he
+  norm_num [Complex.real_smul] at he ⊢
+  first | exact he | rfl
 
 theorem axial_law_eq : quaternionHaar.map axial=ν := by
   have hfinite : IsFiniteMeasure (quaternionHaar.map axial) := by infer_instance
@@ -201,12 +205,14 @@ theorem row_pairing (c u : ℝ) (f : H) :
   unfold SFun
   apply integral_congr_ae
   filter_upwards [row_rep c u] with t ht
-  simp [ht,RCLike.inner_apply,Complex.star_def]
+  rw [RCLike.inner_apply,ht]
+  simp only [Complex.conj_ofReal]
+  ring
 
 theorem lifted_row_rep (c u : ℝ) :
     (JL (row c u) : Manuscript14.HopfAxial.Q → ℂ) =ᵐ[quaternionHaar]
       fun q=>(Real.exp (c*u*axial q):ℂ) := by
-  have he := axial_preserving.ae (row_rep c u)
+  have he := axial_preserving.quasiMeasurePreserving.ae_eq_comp (row_rep c u)
   exact (lift_rep (row c u)).trans he
 
 theorem actual_integral_row (c u : ℝ) (F : SphereH) :
@@ -215,13 +221,15 @@ theorem actual_integral_row (c u : ℝ) (F : SphereH) :
   rw [← row_pairing,JL.adjoint_inner_right,L2.inner_def]
   apply integral_congr_ae
   filter_upwards [lifted_row_rep c u] with q hq
-  simp [hq,RCLike.inner_apply,Complex.star_def]
+  rw [RCLike.inner_apply,hq]
+  simp only [Complex.conj_ofReal]
+  ring
 
 theorem actual_spatial_kernel (c : ℝ) (hc : 0 < c) (F : SphereH) :
     (spatialGram c hc F : Manuscript14.HopfAxial.Q → ℂ) =ᵐ[quaternionHaar]
       fun q=>∫ r,(Real.exp (c*axial q*axial r):ℂ)*F r ∂quaternionHaar := by
   have h := (lift_rep (S c hc (JL.adjoint F))).trans
-    (axial_preserving.ae (S_apply_ae c hc (JL.adjoint F)))
+    (axial_preserving.quasiMeasurePreserving.ae_eq_comp (S_apply_ae c hc (JL.adjoint F)))
   filter_upwards [h] with q hq
   exact hq.trans (actual_integral_row c (axial q) F)
 
