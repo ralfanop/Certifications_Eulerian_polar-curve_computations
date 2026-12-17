@@ -9,7 +9,7 @@ def eps (a : ℝ) := 1/2-a
 def F (a : ℝ) := a^2/4
 def Fgap (a : ℝ) := 1/16-F a
 def Fprime (a d : ℝ) := a/(2*d)
-def edgeLow (a I : ℝ) := I/a
+def edgeLow (a I : ℝ) := 2*I/a
 def edgeHigh (a d : ℝ) := 4*d/a
 
 theorem epsilon_positive (a : ℝ) (ha : a < 1/2) : 0 < eps a := by unfold eps; linarith
@@ -40,7 +40,7 @@ theorem rescaled_denominator_lower (a v : ℝ) (ha : 0 < a) (hb : a < 1/2) :
   rw [rescaled_denominator a v hb]
   have h := epsilon_positive a hb
   have hcos := Real.cos_le_one (Real.sqrt (eps a)*v)
-  have hp : 0 ≤ a*(1-Real.cos (Real.sqrt (eps a)*v))/eps a := by positivity
+  have hp : 0 ≤ a*(1-Real.cos (Real.sqrt (eps a)*v))/eps a := by exact div_nonneg (mul_nonneg ha.le (sub_nonneg.mpr hcos)) h.le
   linarith
 theorem rescaled_quadratic_majorant (a v c : ℝ) (ha : 0 < a) (hb : a < 1/2)
     (h : c*(Real.sqrt (eps a)*v)^2 ≤ 1-Real.cos (Real.sqrt (eps a)*v)) :
@@ -109,10 +109,16 @@ theorem upper_edge_scaled_limit (a A d : ℕ→ℝ)
   convert hh using 1
   · funext n; exact upper_edge_scaled_identity _ _ _
   · norm_num
-theorem lower_edge_scaled_limit (A I L : ℕ→ℝ) (h : Tendsto (fun n => I n/A n) atTop (nhds 4))
-    (ha : Tendsto (fun n => L n) atTop (nhds 4)) :
-    Tendsto (fun n => L n*(I n/A n)) atTop (nhds 16) := by
-  simpa using ha.mul h
+theorem lower_edge_scaled_limit (a A I : ℕ→ℝ) (h : Tendsto (fun n => I n/A n) atTop (nhds 4))
+    (ha : Tendsto a atTop (nhds (1/2))) :
+    Tendsto (fun n => edgeLow (a n) (I n)/A n) atTop (nhds 16) := by
+  have hh := ((tendsto_const_nhds (x:=(2:ℝ))).mul h).div ha (by norm_num : (1/2:ℝ) ≠ 0)
+  convert hh using 1
+  · funext n
+    unfold edgeLow
+    simp only [Pi.div_apply,Pi.mul_apply]
+    simp [div_eq_mul_inv] <;> ring
+  · norm_num
 theorem condition_scaled_identity (A L U : ℝ) (hA : A ≠ 0) :
     (U/L)/A^2=(U/A^3)/(L/A) := by
   by_cases hL : L=0
