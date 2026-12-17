@@ -89,10 +89,11 @@ theorem integrand_difference (b c t : ℝ) (hb : 0≤b) (hbc : b≤c) (hc : c<1)
   have hC := Real.sqrt_pos.2 (radicand_pos c t (hb.trans hbc) hc)
   have hS : 0<Real.sqrt (radicand b t)+Real.sqrt (radicand c t) := add_pos hB hC
   rw [integrand_radicand,integrand_radicand,← radicand_difference b c t]
-  rw [← Real.sq_sqrt (radicand_pos b t hb (hbc.trans_lt hc)).le,
-    ← Real.sq_sqrt (radicand_pos c t (hb.trans hbc) hc).le]
-  -- Rewrite only the numerator radicands, rather than the roots themselves.
-  simp only [Real.sqrt_sq_eq_abs,abs_of_pos hB,abs_of_pos hC]
+  have he : radicand b t-radicand c t =
+      Real.sqrt (radicand b t)^2-Real.sqrt (radicand c t)^2 := by
+    rw [Real.sq_sqrt (radicand_pos b t hb (hbc.trans_lt hc)).le,
+      Real.sq_sqrt (radicand_pos c t (hb.trans hbc) hc).le]
+  rw [he]
   field_simp [hB.ne',hC.ne',hS.ne'] <;> ring
 
 theorem root_uniform_lower (b R t : ℝ) (hb : 0≤b) (hbr : b≤R) (hR : R<1) :
@@ -166,6 +167,16 @@ theorem elliptic_local_abs_lipschitz (b c R : ℝ) (hb : 0≤b) (hc : 0≤c)
   · rw [abs_of_nonpos (sub_nonpos.mpr (elliptic_mono_modulus c b hc h (hbr.trans_lt hR))),abs_of_nonpos (sub_nonpos.mpr h)]
     simpa only [neg_sub] using elliptic_local_lipschitz c b R hc h hbr hR
 
+theorem overlap_modulus_comparison (a b c : ℝ) (ha : 0<a) (hb : 0≤b) (hbc : b≤c) (hc : c<1) :
+    overlap a (complementary b)/complementary b≤overlap a (complementary c)/complementary c := by
+  have h1 : overlap a (complementary b)=complementary b*ellipticK b :=
+    actual_throat_period a b ha hb (hbc.trans_lt hc)
+  have h2 : overlap a (complementary c)=complementary c*ellipticK c :=
+    actual_throat_period a c ha (hb.trans hbc) hc
+  rw [h1,h2]
+  rw [mul_comm (complementary b),mul_div_cancel_right₀ _ (complementary_pos b hb (hbc.trans_lt hc)).ne',
+    mul_comm (complementary c),mul_div_cancel_right₀ _ (complementary_pos c (hb.trans hbc) hc).ne']
+  exact elliptic_mono_modulus b c hb hbc hc
 end
 end Manuscript13.EulerianEllipticSensitivity20261217
 #print axioms Manuscript13.EulerianEllipticSensitivity20261217.radicand
@@ -192,3 +203,5 @@ end Manuscript13.EulerianEllipticSensitivity20261217
 #print axioms Manuscript13.EulerianEllipticSensitivity20261217.elliptic_gap
 #print axioms Manuscript13.EulerianEllipticSensitivity20261217.elliptic_local_lipschitz
 #print axioms Manuscript13.EulerianEllipticSensitivity20261217.elliptic_local_abs_lipschitz
+
+#print axioms Manuscript13.EulerianEllipticSensitivity20261217.overlap_modulus_comparison
