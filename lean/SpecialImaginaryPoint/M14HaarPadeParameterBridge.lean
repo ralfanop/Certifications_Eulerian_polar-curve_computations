@@ -117,7 +117,7 @@ theorem Q_continuant (u : ℝ) (hu : 0≤u) (n : ℕ) :
     rw [pade_continuant _ (rho_pos u h) (rho_range u hu).2,rho_quarter u hu]
 
 theorem Q_one (u : ℝ) (hu : 0≤u) : Q u 1=1/(1+u/4) := by
-  rw [Q_succ u hu 0,Q_zero_order]
+  rw [Q_succ u hu 0,Q_zero_order,mul_one]
 
 theorem Q_two (u : ℝ) (hu : 0≤u) :
     Q u 2=(1+u/4)/(1+u/2) := by
@@ -165,7 +165,7 @@ theorem Q_even_odd_gap (u : ℝ) (hu : 0<u) (k : ℕ) :
     Q u (2*k)-Q u (2*k+1)=
       (u/4)^(2*k+1)/(contEval (u/4) (2*k+1)*contEval (u/4) (2*k+2)) := by
   rw [Q_gap_exact u hu.le]
-  rw [pow_succ,pow_mul,neg_sq,← pow_mul,pow_succ]
+  rw [pow_succ,pow_mul,show (-u/4)^2=(u/4)^2 by ring,← pow_mul,pow_succ]
   ring
 
 theorem Q_even_error_enclosure (u : ℝ) (hu : 0<u) (k : ℕ) :
@@ -194,16 +194,15 @@ theorem spin_F_identity (j : ℝ) (hj : 0<j) :
   have hroot : Real.sqrt (1+1/j)*j=Real.sqrt (j*(j+1)) := by
     have hsq : (Real.sqrt (1+1/j)*j)^2=j*(j+1) := by
       rw [mul_pow,Real.sq_sqrt (by positivity)]
-      field_simp [hj.ne']
-      ring
+      field_simp [hj.ne'] <;> ring
     rw [← hsq,Real.sqrt_sq (by positivity)]
   have he : F (1/j)=2*j*(Real.sqrt (1+1/j)-1) := by
     unfold F
     rw [haarTransform_closed _ (by positivity)]
     have h := Real.sq_sqrt (show 0≤1+1/j by positivity)
     apply (div_eq_iff (by positivity : 1+Real.sqrt (1+1/j)≠0)).2
-    field_simp [hj.ne'] at h
-    nlinarith [h]
+    have hs : j*(Real.sqrt (1+1/j))^2=j+1 := by rw [h]; field_simp [hj.ne']
+    nlinarith only [hs]
   unfold spinReference
   rw [he,← hroot]
   ring
