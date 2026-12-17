@@ -13,10 +13,10 @@ theorem coupling_diff (T : TC) (d : PositiveSpectralData T.1) (c e : ℝ)
     (hc : 0≤c) (he : c≤e) :
     coupledClass T d e (hc.trans he)-coupledClass T d c hc =
       coupledClass T d (e-c) (sub_nonneg.mpr he) := by
-  have h := coupled_add T d c (e-c) hc (sub_nonneg.mpr he)
-  rw [show c+(e-c)=e by ring] at h
-  rw [h]
-  abel
+  apply Subtype.ext
+  rw [ProbabilisticTheory.TraceClass.sub_operator]
+  change (e:ℂ) • T.1 - (c:ℂ) • T.1 = ((e-c:ℝ):ℂ) • T.1
+  rw [Complex.ofReal_sub,sub_smul]
 
 theorem coupling_distance_ordered (T : TC) (d : PositiveSpectralData T.1) (c e : ℝ)
     (hc : 0≤c) (he : c≤e) :
@@ -95,14 +95,14 @@ theorem ellisRay_det_continuous (D : TC → ℂ) (hD : ClassicalFredholm D)
   hD.continuous.comp (ellisRay_continuous a k ha hk)
 
 theorem ellisRay_zero (a k : ℝ) (ha : 0<a) (hk : 0<k) :
-    ellisRay a k ha hk 0=0 := coupled_zero _ _
+    ellisRay a k ha hk 0=0 := coupled_zero (ellisTraceClass a k ha hk) (ellisData a k ha hk)
 
 theorem ellisRay_one (a k : ℝ) (ha : 0<a) (hk : 0<k) :
-    ellisRay a k ha hk 1=ellisTraceClass a k ha hk := coupled_one _ _
+    ellisRay a k ha hk 1=ellisTraceClass a k ha hk := coupled_one (ellisTraceClass a k ha hk) (ellisData a k ha hk)
 
 theorem ellisRay_add (a k : ℝ) (ha : 0<a) (hk : 0<k) (c e : ℝ≥0) :
     ellisRay a k ha hk (c+e)=ellisRay a k ha hk c+ellisRay a k ha hk e :=
-  coupled_add _ _ c e c.property e.property
+  coupled_add (ellisTraceClass a k ha hk) (ellisData a k ha hk) c e c.property e.property
 
 theorem ellisRay_norm (a k : ℝ) (ha : 0<a) (hk : 0<k) (c : ℝ≥0) :
     ‖ellisRay a k ha hk c‖=(c:ℝ)*Real.pi/(4*a*k) :=
@@ -111,13 +111,14 @@ theorem ellisRay_norm (a k : ℝ) (ha : 0<a) (hk : 0<k) (c : ℝ≥0) :
 theorem ellisRay_norm_strict (a k : ℝ) (ha : 0<a) (hk : 0<k) :
     StrictMono (fun c : ℝ≥0 => ‖ellisRay a k ha hk c‖) := by
   intro c e h
+  change ‖ellisRay a k ha hk c‖ < ‖ellisRay a k ha hk e‖
   rw [ellisRay_norm,ellisRay_norm]
   apply div_lt_div_of_pos_right _ (by positivity)
   exact mul_lt_mul_of_pos_right (by exact_mod_cast h) Real.pi_pos
 
 theorem ellisRay_det_at_zero (D : TC → ℂ) (hD : ClassicalFredholm D)
     (a k : ℝ) (ha : 0<a) (hk : 0<k) :
-    D (ellisRay a k ha hk 0)=1 := coupled_det_zero D hD _ _
+    D (ellisRay a k ha hk 0)=1 := coupled_det_zero D hD (ellisTraceClass a k ha hk) (ellisData a k ha hk)
 
 theorem ellisRay_det_at_one (D : TC → ℂ) (hD : ClassicalFredholm D)
     (a k : ℝ) (ha : 0<a) (hk : 0<k) :
@@ -126,13 +127,13 @@ theorem ellisRay_det_at_one (D : TC → ℂ) (hD : ClassicalFredholm D)
 
 theorem ellisRay_det_real (D : TC → ℂ) (hD : ClassicalFredholm D)
     (a k : ℝ) (ha : 0<a) (hk : 0<k) (c : ℝ≥0) :
-    (D (ellisRay a k ha hk c)).im=0 := coupled_det_real D hD _ _ c c.property
+    (D (ellisRay a k ha hk c)).im=0 := coupled_det_real D hD (ellisTraceClass a k ha hk) (ellisData a k ha hk) c c.property
 
 theorem ellisRay_det_mono (D : TC → ℂ) (hD : ClassicalFredholm D)
     (a k : ℝ) (ha : 0<a) (hk : 0<k) :
     Monotone (fun c : ℝ≥0 => (D (ellisRay a k ha hk c)).re) := by
   intro c e h
-  exact coupled_det_monotone D hD _ _ c e c.property (by exact_mod_cast h)
+  exact coupled_det_monotone D hD (ellisTraceClass a k ha hk) (ellisData a k ha hk) c e c.property (by exact_mod_cast h)
 
 theorem ellisRay_det_limit_zero (D : TC → ℂ) (hD : ClassicalFredholm D)
     (a k : ℝ) (ha : 0<a) (hk : 0<k) :

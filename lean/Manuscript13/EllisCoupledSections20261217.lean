@@ -5,6 +5,7 @@ open Filter MeasureTheory
 open scoped Topology BigOperators
 namespace Manuscript13.EllisCoupledSections20261217
 noncomputable section
+set_option maxHeartbeats 1200000
 open Manuscript13.EllisComplexSpectral20261128
 open Manuscript13.EllisTraceNorm20261129 (Op spectralSection tailData tail_mass)
 open Manuscript13.EllisCFCTrace20261129
@@ -20,7 +21,8 @@ def ellisSectionData (a k : ℝ) (ha : 0<a) (hk : 0<k) (n : ℕ) :
   sectionData _ (ellisData a k ha hk) n
 
 def ellisTail (a k : ℝ) (ha : 0<a) (hk : 0<k) (n : ℕ) : TC :=
-  ellisTraceClass a k ha hk-ellisSection a k ha hk n
+  ⟨(ellisTraceClass a k ha hk).1 - spectralSection _ (ellisData a k ha hk) n,
+    diagonal_isTraceClass _ (tailData _ (ellisData a k ha hk) n)⟩
 
 def ellisTailData (a k : ℝ) (ha : 0<a) (hk : 0<k) (n : ℕ) :
     PositiveSpectralData (ellisTail a k ha hk n).1 :=
@@ -40,7 +42,9 @@ theorem ellisSection_zero (a k : ℝ) (ha : 0<a) (hk : 0<k) :
 
 theorem ellisTail_zero (a k : ℝ) (ha : 0<a) (hk : 0<k) :
     ellisTail a k ha hk 0=ellisTraceClass a k ha hk := by
-  rw [ellisTail,ellisSection_zero,sub_zero]
+  apply Subtype.ext
+  change (ellisTraceClass a k ha hk).1 - spectralSection _ (ellisData a k ha hk) 0 = _
+  simp [spectralSection]
 
 theorem ellisTail_norm (a k : ℝ) (ha : 0<a) (hk : 0<k) (n : ℕ) :
     ‖ellisTail a k ha hk n‖=Real.pi/(4*a*k)-
@@ -92,7 +96,10 @@ theorem ellisTail_norm_antitone (a k : ℝ) (ha : 0<a) (hk : 0<k) :
 
 theorem ellisTail_norm_tendsto (a k : ℝ) (ha : 0<a) (hk : 0<k) :
     Tendsto (fun n=>‖ellisTail a k ha hk n‖) atTop (𝓝 0) := by
-  exact cfc_tail_norm_tendsto _ (ellisData a k ha hk)
+  change Tendsto (fun n => ProbabilisticTheory.traceNorm
+    ((ellisTraceClass a k ha hk).1 - spectralSection _ (ellisData a k ha hk) n)
+    (diagonal_isTraceClass _ (tailData _ (ellisData a k ha hk) n))) atTop (𝓝 0)
+  exact cfc_tail_norm_tendsto (ellisTraceClass a k ha hk).1 (ellisData a k ha hk)
 
 theorem coupledSection_norm (a k c : ℝ) (ha : 0<a) (hk : 0<k) (hc : 0≤c) (n : ℕ) :
     ‖coupledSection a k c ha hk hc n‖=c*∑ i ∈ Finset.range n, (ellisData a k ha hk).eig i := by
@@ -107,6 +114,7 @@ theorem coupled_section_difference (a k c : ℝ) (ha : 0<a) (hk : 0<k) (hc : 0�
     coupledEllis a k c ha hk hc-coupledSection a k c ha hk hc n=
       coupledTail a k c ha hk hc n := by
   apply Subtype.ext
+  rw [ProbabilisticTheory.TraceClass.sub_operator]
   change (c:ℂ) • (ellisTraceClass a k ha hk).1-(c:ℂ) • (ellisSection a k ha hk n).1=
     (c:ℂ) • ((ellisTraceClass a k ha hk).1-(ellisSection a k ha hk n).1)
   rw [smul_sub]

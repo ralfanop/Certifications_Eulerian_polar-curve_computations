@@ -79,6 +79,7 @@ theorem current_explicit (A : ℝ → ℝ) (q : ℝ) (f : ℝ → ℂ) (x : ℝ)
   have he : f x*star (f x)=(‖f x‖^2:ℝ) := by
     rw [Complex.star_def,Complex.mul_conj,Complex.normSq_eq_norm_sq]
   rw [he]
+  rw [← Complex.ofReal_pow]
   simp [Complex.mul_im,Complex.mul_re]
 
 theorem current_zero_charge (A : ℝ → ℝ) (f : ℝ → ℂ) (x : ℝ) :

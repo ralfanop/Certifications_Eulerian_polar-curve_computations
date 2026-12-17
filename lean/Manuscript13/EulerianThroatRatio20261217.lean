@@ -49,7 +49,7 @@ theorem ratioMass_large_upper (c : ℝ≥0) (h : 1≤c) : ratioMass c≤(c:ℝ) 
 theorem ratioMass_reciprocal_agm (c : ℝ≥0) (hc : 0<c) :
     NNReal.agm 1 c⁻¹ = c⁻¹ * NNReal.agm 1 c := by
   have h := NNReal.agm_mul_distrib (k := c⁻¹) (x := c) (y := 1)
-  rw [inv_mul_cancel₀ hc.ne',mul_one,NNReal.agm_comm c 1] at h
+  rw [inv_mul_cancel₀ hc.ne',mul_one,show NNReal.agm c 1 = NNReal.agm 1 c from NNReal.agm_comm] at h
   exact h
 
 theorem ratioMass_reciprocal (c : ℝ≥0) (hc : 0<c) :
@@ -74,7 +74,9 @@ theorem ratioMass_gm_upper (c : ℝ≥0) (hc : 0<c) : ratioMass c ≤ Real.sqrt 
   rw [ratioMass_agm c hc]
   have h := NNReal.agmSequences_fst_le_agm (x := 1) (y := c) 0
   rw [NNReal.agmSequences_zero,one_mul] at h
-  have hr : Real.sqrt (c:ℝ) ≤ (NNReal.agm 1 c:ℝ) := by exact_mod_cast h
+  change NNReal.sqrt c ≤ NNReal.agm 1 c at h
+  have hr : Real.sqrt (c:ℝ) ≤ (NNReal.agm 1 c:ℝ) := by
+    exact_mod_cast h
   have hp : 0<(NNReal.agm 1 c:ℝ) := by exact_mod_cast NNReal.agm_pos (by norm_num : (0:ℝ≥0)<1) hc
   apply (div_le_iff₀ hp).2
   nlinarith [Real.sq_sqrt (show 0≤(c:ℝ) by positivity),mul_nonneg (Real.sqrt_nonneg (c:ℝ)) (sub_nonneg.mpr hr)]

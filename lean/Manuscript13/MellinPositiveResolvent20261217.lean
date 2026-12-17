@@ -134,7 +134,10 @@ theorem shiftedInverse_graph (h : ℝ) (hh : 0<h) (f : H expMeasure) :
   filter_upwards [shiftedInverse_ae h hh f,
     Lp.coeFn_sub ((h:ℂ) • mellinFourier (shiftedInverse h hh f)) (mellinFourier f),
     Lp.coeFn_smul (h:ℂ) (mellinFourier (shiftedInverse h hh f))] with x ha hs hm
-  rw [hs,hm]
+  rw [hs]
+  change generatorSymbol x*mellinFourier (shiftedInverse h hh f) x =
+    ((h:ℂ) • mellinFourier (shiftedInverse h hh f)) x-mellinFourier f x
+  rw [hm]
   change generatorSymbol x*mellinFourier (shiftedInverse h hh f) x =
     (h:ℂ)*mellinFourier (shiftedInverse h hh f) x-mellinFourier f x
   rw [ha]
@@ -150,7 +153,9 @@ theorem shiftedInverse_reconstruct (h : ℝ) (hh : 0<h) (f g : H expMeasure)
   filter_upwards [shiftedInverse_ae h hh ((h:ℂ) • f-g),hg,
     Lp.coeFn_sub ((h:ℂ) • mellinFourier f) (mellinFourier g),
     Lp.coeFn_smul (h:ℂ) (mellinFourier f)] with x hi hx hs hm
-  rw [hi,map_sub,map_smul,hs,hm,← hx]
+  rw [hi,map_sub,map_smul,hs]
+  change shiftSymbol h x*(((h:ℂ) • mellinFourier f) x-mellinFourier g x)=_
+  rw [hm,← hx]
   change shiftSymbol h x*((h:ℂ)*mellinFourier f x-generatorSymbol x*mellinFourier f x)=_
   unfold shiftSymbol
   field_simp [shiftDen_nonzero h x hh]
@@ -175,7 +180,7 @@ theorem shiftedInverse_injective (h : ℝ) (hh : 0<h) :
   have hg := shiftedInverse_graph h hh g
   rw [he] at hf
   have h := generatorGraph_singlevalued _ _ _ hf hg
-  exact sub_left_inj.mp h
+  exact sub_right_inj.mp h
 
 theorem shiftedInverse_project (h : ℝ) (hh : 0<h) (f : H expMeasure) :
     shiftedInverse h hh (mellinProject f)=mellinProject (shiftedInverse h hh f) := by
