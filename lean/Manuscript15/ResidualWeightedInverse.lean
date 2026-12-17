@@ -133,7 +133,10 @@ theorem pole_difference (δ t E : ℝ) (hδ : δ≠0) (ht : t≠0) (hE : E≠1)
 theorem pole_subtraction (y : ℝ) (hy : y≠0)
     (h₁ : 1/2-y≠0) (h₂ : 1/2+y≠0) (h₃ : 1-4*y^2≠0) :
     (1/(1/2-y)-1/(1/2+y))/y=8/(1-4*y^2) := by
-  field_simp [hy,h₁,h₂,h₃] <;> ring
+  have h₄ : 1-2*y ≠ 0 := by intro h; apply h₁; linarith
+  have h₅ : 1+2*y ≠ 0 := by intro h; apply h₂; linarith
+  have h₆ : 1-y^2*4 ≠ 0 := by intro h; apply h₃; linarith
+  field_simp [hy,h₁,h₂,h₃,h₄,h₅,h₆] <;> ring
 
 theorem regular_endpoint_value :
     2/((1/2:ℝ)*(1+2*(1/2)))=2 := by norm_num
