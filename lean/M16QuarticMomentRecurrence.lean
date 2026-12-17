@@ -38,6 +38,9 @@ theorem moment_ibp_all (k : ℕ) (p : ℝ) :
   have hd := h04.sub h2
   have h := integral_eq_zero_of_hasDerivAt_of_integrable
     (flux_derivative k p) hd (integrable_mom (k+1) p)
+  change (∫ x : ℝ, (((fun y : ℝ => ((k:ℝ)+1)*(y^k*Real.exp (-V p y))) -
+      (fun y : ℝ => (1/10)*(y^(k+4)*Real.exp (-V p y)))) -
+      (fun y : ℝ => 12*p*(y^(k+2)*Real.exp (-V p y)))) x) = 0 at h
   rw [integral_sub h04 h2,integral_sub h0 h4,integral_const_mul,integral_const_mul,integral_const_mul] at h
   change ((k:ℝ)+1)*mom k p - (1/10)*mom (k+4) p - 12*p*mom (k+2) p = 0 at h
   linarith
@@ -73,10 +76,14 @@ theorem even_moment_two (p : ℝ) : evenMoment 2 p = 10-120*p*evenMoment 1 p := 
   linarith
 
 theorem even_moment_three (p : ℝ) : evenMoment 3 p = 30*evenMoment 1 p-120*p*evenMoment 2 p := by
-  simpa using normalized_even_recurrence 1 p
+  have h := normalized_even_recurrence 1 p
+  norm_num at h
+  exact h
 
 theorem even_moment_four (p : ℝ) : evenMoment 4 p = 50*evenMoment 2 p-120*p*evenMoment 3 p := by
-  simpa using normalized_even_recurrence 2 p
+  have h := normalized_even_recurrence 2 p
+  norm_num at h
+  exact h
 
 theorem normalized_derivative (k : ℕ) (p : ℝ) :
     HasDerivAt (normalizedMoment k)
@@ -120,6 +127,7 @@ theorem normalized_even_nonnegative (n : ℕ) (p : ℝ) : 0 ≤ evenMoment n p :
   unfold mom
   apply integral_nonneg
   intro x
+  change 0 ≤ x^(2*n)*Real.exp (-V p x)
   rw [pow_mul]
   positivity
 
