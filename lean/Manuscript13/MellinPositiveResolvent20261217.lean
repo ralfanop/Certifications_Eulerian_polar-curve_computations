@@ -30,7 +30,7 @@ theorem shiftDen_norm_lower (h x : ℝ) (hh : 0<h) : h≤‖shiftDen h x‖ := b
 
 theorem shiftSymbol_bound (h x : ℝ) (hh : 0<h) : ‖shiftSymbol h x‖≤1/h := by
   rw [shiftSymbol,norm_inv,one_div]
-  exact (inv_le_inv₀ (lt_of_lt_of_le hh (shiftDen_norm_lower h x hh)) hh).2 (shiftDen_norm_lower h x hh)
+  exact by simpa only [one_div] using one_div_le_one_div_of_le hh (shiftDen_norm_lower h x hh)
 
 theorem shiftSymbol_measurable (h : ℝ) : Measurable (shiftSymbol h) := by
   unfold shiftSymbol shiftDen generatorSymbol
@@ -51,7 +51,7 @@ theorem shiftSymbol_difference_bound (h k x : ℝ) (hh : 0<h) (hk : 0<k) :
     ‖shiftSymbol h x-shiftSymbol k x‖≤|k-h|/(h*k) := by
   rw [shiftSymbol_identity h k x hh hk,norm_mul,norm_mul,Complex.norm_real,Real.norm_eq_abs]
   calc
-    _ ≤ |k-h|*(1/h)*(1/k) := mul_le_mul
+    _ ≤ |k-h| *(1/h)*(1/k) := mul_le_mul
       (mul_le_mul_of_nonneg_left (shiftSymbol_bound h x hh) (abs_nonneg _))
       (shiftSymbol_bound k x hk) (norm_nonneg _) (by positivity)
     _ = _ := by ring
@@ -122,8 +122,8 @@ theorem shiftedInverse_difference (h k : ℝ) (hh : 0<h) (hk : 0<k) (f : H expMe
     (ContinuousLinearMap.le_opNorm _ _).trans
       (mul_le_mul_of_nonneg_right (shiftedInverse_norm a ha) (norm_nonneg _))
   calc
-    _ ≤ |k-h|*((1/h)*‖shiftedInverse k hk f‖) := mul_le_mul_of_nonneg_left (hb h hh _) (abs_nonneg _)
-    _ ≤ |k-h|*((1/h)*((1/k)*‖f‖)) := mul_le_mul_of_nonneg_left
+    _ ≤ |k-h| *((1/h)*‖shiftedInverse k hk f‖) := mul_le_mul_of_nonneg_left (hb h hh _) (abs_nonneg _)
+    _ ≤ |k-h| *((1/h)*((1/k)*‖f‖)) := mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_left (hb k hk f) (by positivity)) (abs_nonneg _)
     _ = _ := by ring
 

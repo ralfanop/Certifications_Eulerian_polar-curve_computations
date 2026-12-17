@@ -108,7 +108,7 @@ theorem kernel_near_relative (a q : ℝ) (ha : 0 < a) :
     1-(a*q)^2/3 ≤ averagedKernel a q/(averagedKernel a 0) := by
   rw [kernel_origin a ha,kernel_profile a q ha]
   have h : Real.pi/(2*a) ≠ 0 := (show 0 < Real.pi/(2*a) by positivity).ne'
-  rw [mul_div_cancel_left₀ _ h]
+  rw [mul_comm (Real.pi/(2*a)),mul_div_cancel_right₀ _ h]
   have hh := deficit_sharper_quadratic (a*|q|) (by positivity)
   unfold deficit at hh
   rw [mul_pow,sq_abs] at hh
@@ -118,7 +118,7 @@ theorem kernel_far_relative (a q : ℝ) (ha : 0 < a) (hq : q ≠ 0) :
     2-(a*|q|)*(averagedKernel a q/averagedKernel a 0) =
       (a*|q|+2)*Real.exp (-(a*|q|)) := by
   rw [kernel_origin a ha,kernel_profile a q ha]
-  rw [mul_div_cancel_left₀ _ (show Real.pi/(2*a) ≠ 0 by positivity)]
+  rw [mul_comm (Real.pi/(2*a)),mul_div_cancel_right₀ _ (show Real.pi/(2*a) ≠ 0 by positivity)]
   exact averageProfile_far_relative _ (mul_pos ha (abs_pos.mpr hq))
 
 theorem kernel_half_lower (a q : ℝ) (ha : 0 < a) (h : |a*q| ≤ 1) :

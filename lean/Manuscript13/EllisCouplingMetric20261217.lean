@@ -2,7 +2,7 @@ import Manuscript13.EllisCoupledFredholm20261216
 /-! Exact trace-norm distance on the concrete positive coupling ray and
 stability of its Fredholm value. -/
 open Filter MeasureTheory
-open scoped Topology
+open scoped Topology NNReal
 namespace Manuscript13.EllisCouplingMetric20261217
 noncomputable section
 open Manuscript13.EllisFredholmApplication20261204
@@ -25,7 +25,7 @@ theorem coupling_distance_ordered (T : TC) (d : PositiveSpectralData T.1) (c e :
 
 theorem coupling_distance (T : TC) (d : PositiveSpectralData T.1) (c e : ℝ)
     (hc : 0≤c) (he : 0≤e) :
-    ‖coupledClass T d e he-coupledClass T d c hc‖ = |e-c|*‖T‖ := by
+    ‖coupledClass T d e he-coupledClass T d c hc‖ = |e-c| *‖T‖ := by
   rcases le_total c e with h|h
   · rw [abs_of_nonneg (sub_nonneg.mpr h)]
     exact coupling_distance_ordered T d c e hc h
@@ -34,14 +34,14 @@ theorem coupling_distance (T : TC) (d : PositiveSpectralData T.1) (c e : ℝ)
 
 theorem coupling_dist (T : TC) (d : PositiveSpectralData T.1) (c e : ℝ)
     (hc : 0≤c) (he : 0≤e) :
-    dist (coupledClass T d e he) (coupledClass T d c hc)=|e-c|*‖T‖ := by
+    dist (coupledClass T d e he) (coupledClass T d c hc)=|e-c| *‖T‖ := by
   rw [dist_eq_norm,coupling_distance]
 
 def couplingRay (T : TC) (d : PositiveSpectralData T.1) (c : ℝ≥0) : TC :=
   coupledClass T d c c.property
 
 theorem couplingRay_dist (T : TC) (d : PositiveSpectralData T.1) (c e : ℝ≥0) :
-    dist (couplingRay T d e) (couplingRay T d c)=|(e:ℝ)-(c:ℝ)|*‖T‖ :=
+    dist (couplingRay T d e) (couplingRay T d c)=|(e:ℝ)-(c:ℝ)| *‖T‖ :=
   coupling_dist T d c e c.property e.property
 
 theorem couplingRay_injective (T : TC) (d : PositiveSpectralData T.1) (hT : 0<‖T‖) :
@@ -74,7 +74,7 @@ def ellisRay (a k : ℝ) (ha : 0<a) (hk : 0<k) (c : ℝ≥0) : TC :=
 
 theorem ellisRay_dist (a k : ℝ) (ha : 0<a) (hk : 0<k) (c e : ℝ≥0) :
     dist (ellisRay a k ha hk e) (ellisRay a k ha hk c)=
-      |(e:ℝ)-(c:ℝ)|*(Real.pi/(4*a*k)) := by
+      |(e:ℝ)-(c:ℝ)| *(Real.pi/(4*a*k)) := by
   change dist (couplingRay (ellisTraceClass a k ha hk) (ellisData a k ha hk) e)
     (couplingRay (ellisTraceClass a k ha hk) (ellisData a k ha hk) c)=_
   rw [couplingRay_dist,ellisTraceClass_norm]
@@ -138,8 +138,8 @@ theorem ellisRay_det_limit_zero (D : TC → ℂ) (hD : ClassicalFredholm D)
     (a k : ℝ) (ha : 0<a) (hk : 0<k) :
     Tendsto (fun c : ℝ≥0 => D (ellisRay a k ha hk c)) (𝓝 0) (𝓝 1) := by
   have h := (ellisRay_det_continuous D hD a k ha hk).continuousAt (x := 0)
-  rw [ContinuousAt,ellisRay_det_at_zero D hD a k ha hk] at h
-  exact h
+  change Tendsto (fun c : ℝ≥0 => D (ellisRay a k ha hk c)) (𝓝 0) (𝓝 (D (ellisRay a k ha hk 0))) at h
+  rwa [ellisRay_det_at_zero D hD a k ha hk] at h
 
 theorem ellisRay_dist_from_zero (a k : ℝ) (ha : 0<a) (hk : 0<k) (c : ℝ≥0) :
     dist (ellisRay a k ha hk c) 0=(c:ℝ)*Real.pi/(4*a*k) := by
