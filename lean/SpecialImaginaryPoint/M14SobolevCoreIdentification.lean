@@ -103,7 +103,7 @@ theorem smooth_graph_iff (L : ℝ) (hL : 0≤L) (f : ℝ → ℂ) (hf : ContDiff
 theorem smooth_all_iff (L : ℝ) (hL : 0<L) (f : ℝ → ℂ) (hf : ContDiff ℝ 1 f) :
     (repr L f hf.continuous,repr L (deriv f) (continuous_deriv f hf)) ∈ weakGraph L .all ↔
       f 0=0 ∧ f L=0 := by
-  rw [smooth_graph_iff L hL.le]
+  rw [smooth_graph_iff L hL.le f hf]
   constructor
   · intro h
     have h1 := h (leftTest L) (by trivial)
@@ -122,7 +122,7 @@ theorem smooth_all_iff (L : ℝ) (hL : 0<L) (f : ℝ → ℂ) (hf : ContDiff ℝ
 theorem smooth_rightZero_iff (L : ℝ) (hL : 0<L) (f : ℝ → ℂ) (hf : ContDiff ℝ 1 f) :
     (repr L f hf.continuous,repr L (deriv f) (continuous_deriv f hf)) ∈ weakGraph L .rightZero ↔
       f 0=0 := by
-  rw [smooth_graph_iff L hL.le]
+  rw [smooth_graph_iff L hL.le f hf]
   constructor
   · intro h
     have he := h (leftTest L) (leftTest_endpoints L).2
@@ -135,7 +135,7 @@ theorem smooth_rightZero_iff (L : ℝ) (hL : 0<L) (f : ℝ → ℂ) (hf : ContDi
 theorem smooth_leftZero_iff (L : ℝ) (hL : 0<L) (f : ℝ → ℂ) (hf : ContDiff ℝ 1 f) :
     (repr L f hf.continuous,repr L (deriv f) (continuous_deriv f hf)) ∈ weakGraph L .leftZero ↔
       f L=0 := by
-  rw [smooth_graph_iff L hL.le]
+  rw [smooth_graph_iff L hL.le f hf]
   constructor
   · intro h
     have he := h (rightTest L) (rightTest_endpoints L).1
@@ -147,7 +147,7 @@ theorem smooth_leftZero_iff (L : ℝ) (hL : 0<L) (f : ℝ → ℂ) (hf : ContDif
 
 theorem smooth_bothZero (L : ℝ) (hL : 0≤L) (f : ℝ → ℂ) (hf : ContDiff ℝ 1 f) :
     (repr L f hf.continuous,repr L (deriv f) (continuous_deriv f hf)) ∈ weakGraph L .bothZero := by
-  rw [smooth_graph_iff L hL]
+  rw [smooth_graph_iff L hL f hf]
   intro t ht
   change t.f 0=0 ∧ t.f L=0 at ht
   simp [ht.1,ht.2]
@@ -164,13 +164,15 @@ def smoothJet (L : ℝ) (f : ℝ → ℂ) (hf : ContDiff ℝ 2 f) : H L × H L �
 
 theorem smooth_dirichlet_iff (L : ℝ) (hL : 0<L) (f : ℝ → ℂ) (hf : ContDiff ℝ 2 f) :
     smoothJet L f hf ∈ dirichletGraph L ↔ f 0=0 ∧ f L=0 := by
-  change (_ ∈ weakGraph L .all ∧ _ ∈ weakGraph L .bothZero) ↔ _
+  change ((repr L f hf.continuous,repr L (deriv f) (second_smooth f hf).continuous) ∈ weakGraph L .all ∧
+    (repr L (deriv f) (second_smooth f hf).continuous,repr L (deriv (deriv f)) (continuous_deriv _ (second_smooth f hf))) ∈ weakGraph L .bothZero) ↔ _
   rw [smooth_all_iff L hL f (hf.of_le (by norm_num))]
   exact and_iff_left (smooth_bothZero L hL.le (deriv f) (second_smooth f hf))
 
 theorem smooth_mixed_iff (f : ℝ → ℂ) (hf : ContDiff ℝ 2 f) :
     smoothJet 1 f hf ∈ mixedGraph ↔ f 0=0 ∧ deriv f 1=0 := by
-  change (_ ∈ weakGraph 1 .rightZero ∧ _ ∈ weakGraph 1 .leftZero) ↔ _
+  change ((repr 1 f hf.continuous,repr 1 (deriv f) (second_smooth f hf).continuous) ∈ weakGraph 1 .rightZero ∧
+    (repr 1 (deriv f) (second_smooth f hf).continuous,repr 1 (deriv (deriv f)) (continuous_deriv _ (second_smooth f hf))) ∈ weakGraph 1 .leftZero) ↔ _
   rw [smooth_rightZero_iff 1 (by norm_num) f (hf.of_le (by norm_num)),
     smooth_leftZero_iff 1 (by norm_num) (deriv f) (second_smooth f hf)]
 
