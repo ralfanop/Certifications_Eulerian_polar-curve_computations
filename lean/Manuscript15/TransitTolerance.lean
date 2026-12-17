@@ -32,8 +32,7 @@ theorem residual_strict_decrease (p q : ℝ) (hp : 0≤p) (hpq : p<q) :
     e q<e p := by
   unfold e
   have hq : 0≤q := by linarith
-  have hs : p^2≤q^2 := by nlinarith [mul_nonneg (show 0≤q-p by linarith)
-    (show 0≤q+p by linarith)]
+  have hs : p^2≤q^2 := by nlinarith [mul_nonneg (show 0≤q-p by linarith) (show 0≤q+p by linarith)]
   have hr : Real.sqrt (1+p^2)≤Real.sqrt (1+q^2) := Real.sqrt_le_sqrt (by linarith)
   apply (div_lt_div_iff₀ (residual_den_pos q hq) (residual_den_pos p hp)).2
   linarith
@@ -52,8 +51,7 @@ theorem residual_weight_decrease (p q h k : ℝ) (hp : 0≤p) (hpq : p<q)
     (hh : 0<h) (hhk : h≤k) :
     e q/k^2<e p/h^2 := by
   have hk : 0<k := lt_of_lt_of_le hh hhk
-  have hsq : h^2≤k^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hhk)
-    (show 0≤k+h by linarith)]
+  have hsq : h^2≤k^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hhk) (show 0≤k+h by linarith)]
   have he := residual_strict_decrease p q hp hpq
   have hep := residual_positive p hp
   apply (div_lt_div_iff₀ (by positivity : 0<k^2) (by positivity : 0<h^2)).2
@@ -82,8 +80,7 @@ theorem speed_square (w : ℝ) :
 theorem speed_strict_monotone (u w : ℝ) (hu : 0≤u) (huw : u<w) :
     speed u<speed w := by
   have hw : 0<w := lt_of_le_of_lt hu huw
-  have hs : u^2<w^2 := by nlinarith [mul_pos (show 0<w-u by linarith)
-    (show 0<w+u by linarith)]
+  have hs : u^2<w^2 := by nlinarith [mul_pos (show 0<w-u by linarith) (show 0<w+u by linarith)]
   have hsq : speed u ^ 2<speed w ^ 2 := by
     rw [speed_square,speed_square]
     apply (div_lt_div_iff₀ (by positivity : 0<1+u^2) (by positivity : 0<1+w^2)).2
@@ -120,11 +117,9 @@ theorem velocity_bound_iff (a D K M w : ℝ)
   constructor
   · intro h
     by_contra! hn
-    nlinarith [mul_pos (show 0<w-a*Real.sqrt (M/(D*K)) by linarith)
-      (show 0<w+a*Real.sqrt (M/(D*K)) by linarith)]
+    nlinarith [mul_pos (show 0<w-a*Real.sqrt (M/(D*K)) by linarith) (show 0<w+a*Real.sqrt (M/(D*K)) by linarith)]
   · intro h
-    nlinarith [mul_nonneg (show 0≤a*Real.sqrt (M/(D*K))-w by linarith)
-      (show 0≤a*Real.sqrt (M/(D*K))+w by linarith)]
+    nlinarith [mul_nonneg (show 0≤a*Real.sqrt (M/(D*K))-w by linarith) (show 0≤a*Real.sqrt (M/(D*K))+w by linarith)]
 
 theorem saturated_time (a d D K M w : ℝ)
     (ha : 0<a) (hD : 0<D) (hK : 0<K) (hM : 0<M) (hw : 0<w)
@@ -140,7 +135,7 @@ theorem saturated_time (a d D K M w : ℝ)
   have he : w*Real.sqrt (D*K/M)=a := by
     rcases mul_eq_zero.mp hz with hz | hz <;> linarith
   field_simp [ne_of_gt hw,ne_of_gt ha]
-  nlinarith
+  linear_combination -d * he
 
 theorem functional_square (d K : ℝ) (hK : 0≤K) :
     functional d K ^ 2=d^2*K := by
@@ -163,8 +158,7 @@ theorem lower_tail_numeric :
 theorem tail_time_numeric (d K : ℝ) (hd : 4≤d) (hK : (26176/10000:ℝ)<K) :
     (64715/10000:ℝ)<functional d K := by
   have hs := functional_square d K (by linarith)
-  have hds : 16≤d^2 := by nlinarith [mul_nonneg (show 0≤d-4 by linarith)
-    (show 0≤d+4 by linarith)]
+  have hds : 16≤d^2 := by nlinarith [mul_nonneg (show 0≤d-4 by linarith) (show 0≤d+4 by linarith)]
   have hsq : (64715/10000:ℝ)^2<d^2*K := by
     calc
       _<16*K := by linarith
