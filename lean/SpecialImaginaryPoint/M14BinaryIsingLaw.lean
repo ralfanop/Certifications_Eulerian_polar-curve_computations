@@ -118,8 +118,7 @@ theorem chainMean_step (x : ℝ) (n : ℕ) :
   rw [← site_normalized_first]
   change (rawFirst x n*siteMass x n+partition x n*siteFirst x n)/
     (partition x n*siteMass x n)=rawFirst x n/partition x n+siteFirst x n/siteMass x n
-  field_simp [(partition_pos x n).ne',(siteMass_pos x n).ne']
-  ring
+  field_simp [(partition_pos x n).ne',(siteMass_pos x n).ne'] <;> ring
 
 theorem chainSecond_step (x : ℝ) (n : ℕ) :
     chainSecond x (n+1)=chainSecond x n+2*chainMean x n*binaryMean x n+momentSize n^2 := by
@@ -127,8 +126,7 @@ theorem chainSecond_step (x : ℝ) (n : ℕ) :
   change (rawSecond x n*siteMass x n+2*rawFirst x n*siteFirst x n+partition x n*siteSecond x n)/
     (partition x n*siteMass x n)=rawSecond x n/partition x n+
     2*(rawFirst x n/partition x n)*(siteFirst x n/siteMass x n)+siteSecond x n/siteMass x n
-  field_simp [(partition_pos x n).ne',(siteMass_pos x n).ne']
-  ring
+  field_simp [(partition_pos x n).ne',(siteMass_pos x n).ne'] <;> ring
 
 theorem chainVariance_step (x : ℝ) (n : ℕ) :
     chainVariance x (n+1)=chainVariance x n+binaryVar x n := by
