@@ -131,7 +131,7 @@ theorem geometric_remainder (z : ℂ) (N : ℕ) (h : z ≠ 1)
   have hn : 1-z ≠ 0 := sub_ne_zero.mpr (Ne.symm h)
   unfold K
   field_simp [hn]
-  linear_combination hs
+  linear_combination -hs
 
 theorem denominator_norm_lower (z : ℂ) (r : ℝ) (h : ‖z‖ ≤ r) :
     1-r ≤ ‖1-z‖ := by
@@ -166,7 +166,7 @@ theorem translated_strip (q : ℂ) (r : ℝ) (hr : r < 1/4) (hq : ‖q‖ ≤ r)
 theorem pole_outside_disc (r τ : ℝ) (hr : r < 1/4) :
     r < ‖(1/4:ℂ)-Complex.I*(τ:ℂ)‖ := by
   have h := Complex.abs_re_le_norm ((1/4:ℂ)-Complex.I*(τ:ℂ))
-  have he : |((1/4:ℂ)-Complex.I*(τ:ℂ)).re|=1/4 := by simp; norm_num
+  have he : |((1/4:ℂ)-Complex.I*(τ:ℂ)).re|=1/4 := by norm_num
   rw [he] at h
   exact hr.trans_le h
 
@@ -178,10 +178,9 @@ theorem cauchy_jet_transfer (r δ ε : ℝ) (m : ℕ)
   have hp : 0 < r^m := pow_pos hr _
   have hh := (lt_div_iff₀ hf).mp hε
   apply hE.trans_lt
+  rw [div_mul_eq_mul_div]
   apply (div_lt_iff₀ hp).2
-  calc
-    (Nat.factorial m:ℝ)/r^m*ε*r^m = ε*(Nat.factorial m:ℝ) := by field_simp [hp.ne']; ring
-    _ < δ*r^m := hh
+  simpa [mul_comm] using hh
 
 theorem simultaneous_jet_transfer (r δ ε : ℝ) (M : ℕ) (E : ℕ → ℝ)
     (hr : 0 < r) (he : 0 < ε)
