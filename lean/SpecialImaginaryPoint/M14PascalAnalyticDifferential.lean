@@ -77,7 +77,7 @@ theorem first_zero : firstSeries 0=1/4 := by
 theorem second_zero : secondSeries 0=9/32 := by
   unfold secondSeries
   rw [tsum_eq_single 0]
-  · norm_num [secondCoeff,coeff,coeffReal,Nat.centralBinom]
+  · norm_num [secondCoeff,coeff,coeffReal,Nat.centralBinom,Nat.choose]
   · intro n hn
     simp [zero_pow hn]
 
@@ -113,13 +113,13 @@ theorem period_hasDerivAt (z : ℂ) (hz : ‖z‖<1) :
       push_cast
       have h1 := mul_le_mul_of_nonneg_left (coeff_norm_le_one (n+1)) (show 0≤(n:ℝ)+1 by positivity)
       have h2 : ((n:ℝ)+1)*‖coeff (n+1)‖≤((n:ℝ)+2)^2 := by nlinarith [Nat.cast_nonneg (α:=ℝ) n]
-      exact mul_le_mul h2 (pow_le_pow_left₀ (norm_nonneg w) hw' _) (by positivity) (by positivity)
+      exact mul_le_mul (show _ ≤ ((n:ℝ)+1+1)^2 by convert h2 using 1 <;> ring) (pow_le_pow_left₀ (norm_nonneg w) hw' _) (by positivity) (by positivity)
   have hzero : (0:ℂ) ∈ Metric.ball 0 r := by simpa using hr
   have hz' : z ∈ Metric.ball 0 r := by
     rw [Metric.mem_ball,dist_zero_right]
     dsimp [r]; linarith
   have hd := hasDerivAt_tsum_of_isPreconnected hb Metric.isOpen_ball
-    (convex_ball (𝕜:=ℝ) (0:ℂ) r).isPreconnected
+    (convex_ball (0:ℂ) r).isPreconnected
     (fun n w _=>shift_deriv coeff n w) hbound hzero
     (period_summable 0 (by norm_num)) hz'
   have hs : Summable (fun n => d n z) := by
@@ -156,13 +156,13 @@ theorem first_hasDerivAt (z : ℂ) (hz : ‖z‖<1) :
       push_cast at h1
       have h2 : ((n:ℝ)+1)*‖firstCoeff (n+1)‖≤((n:ℝ)+2)^2 := by
         nlinarith [mul_le_mul_of_nonneg_left h1 (show 0≤(n:ℝ)+1 by positivity)]
-      exact mul_le_mul h2 (pow_le_pow_left₀ (norm_nonneg w) hw' _) (by positivity) (by positivity)
+      exact mul_le_mul (show _ ≤ ((n:ℝ)+1+1)^2 by convert h2 using 1 <;> ring) (pow_le_pow_left₀ (norm_nonneg w) hw' _) (by positivity) (by positivity)
   have hzero : (0:ℂ) ∈ Metric.ball 0 r := by simpa using hr
   have hz' : z ∈ Metric.ball 0 r := by
     rw [Metric.mem_ball,dist_zero_right]
     dsimp [r]; linarith
   have hd := hasDerivAt_tsum_of_isPreconnected hb Metric.isOpen_ball
-    (convex_ball (𝕜:=ℝ) (0:ℂ) r).isPreconnected
+    (convex_ball (0:ℂ) r).isPreconnected
     (fun n w _=>shift_deriv firstCoeff n w) hbound hzero
     (first_summable 0 (by norm_num)) hz'
   have hs : Summable (fun n => d n z) := by
@@ -187,7 +187,7 @@ theorem period_second (z : ℂ) (hz : ‖z‖<1) :
   have he : deriv period =ᶠ[𝓝 z] firstSeries := by
     filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hz] with w hw
     exact period_derivative w hw
-  exact ((first_hasDerivAt z hz).congr_of_eventuallyEq he.symm).deriv
+  exact ((first_hasDerivAt z hz).congr_of_eventuallyEq he).deriv
 
 theorem period_holomorphic : DifferentiableOn ℂ period {z | ‖z‖<1} := by
   intro z hz
@@ -206,12 +206,13 @@ theorem coefficient_ode_succ (n : ℕ) :
   cases n with
   | zero =>
     unfold secondCoeff firstCoeff
-    norm_num [coeff,coeffReal,Nat.centralBinom]
+    norm_num [coeff,coeffReal,Nat.centralBinom,Nat.choose]
   | succ n =>
     simp only [Nat.succ_ne_zero,if_false,Nat.succ_sub_one]
     unfold secondCoeff firstCoeff
     push_cast
-    have h := picard_fuchs_coeff (n+1)
+    have h := picard_fuchs_coeff (n+2)
+    simp only [Nat.succ_eq_add_one, Nat.cast_add, Nat.cast_one] at *
     push_cast at h
     linear_combination h
 
