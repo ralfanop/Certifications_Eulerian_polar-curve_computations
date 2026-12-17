@@ -1,0 +1,74 @@
+name: M17 Dec16 jacobi-corner 25-declaration audit
+on:
+  pull_request:
+    paths:
+      - 'lean/Manuscript17/Dec16JacobiCorner.lean'
+      - '.github/workflows/m17-dec16c-jacobi-corner-25.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'lean/Manuscript17/Dec16JacobiCorner.lean'
+      - '.github/workflows/m17-dec16c-jacobi-corner-25.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Verify exact head and pinned Lean and Mathlib
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD | tee /tmp/m17-dec16-head.log
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          grep -F '0272bbe1c093d038d7257ab15306abd58245f9ff' lakefile.toml
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan.sh
+          sh /tmp/elan.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+      - name: Compile Dec16JacobiCorner and audit exactly 25 distinct theorems
+        working-directory: lean
+        run: |
+          set -uo pipefail
+          rc=0
+          for m in Dec16JacobiCorner; do
+            lake env lean "Manuscript17/$m.lean" 2>&1 | tee "/tmp/m17-dec16-$m.log" || rc=1
+          done
+          python - <<'PY' || rc=1
+          import re
+          from pathlib import Path
+          modules = ['Dec16JacobiCorner']
+          total = 0
+          for m in modules:
+              src = Path('Manuscript17/'+m+'.lean').read_text()
+              names = re.findall(r'^theorem (\w+)', src, re.M)
+              prints = re.findall(r'^#print axioms (\w+)', src, re.M)
+              assert len(names) == len(set(names)) == 25 and names == prints
+              log = Path('/tmp/m17-dec16-'+m+'.log').read_text()
+              assert not re.search(r'\berror:|sorryAx|Lean.ofReduceBool', log), m
+              reports = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", log)
+              assert len(reports)==25, (m,len(reports))
+              assert {name.split('.')[-1] for name,_ in reports} == set(names), m
+              assert all(set(a.strip() for a in axioms.split(',') if a.strip()) <= {'propext','Classical.choice','Quot.sound'} for _,axioms in reports), m
+              total += len(reports)
+              print('PASS',m,len(reports))
+          assert total == 25
+          print('SUCCESS M17 DEC16 JACOBI-CORNER 25 DISTINCT THEOREMS; STANDARD AXIOMS ONLY')
+          PY
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m17-dec16c-jacobi-corner-exact-head-logs
+          path: /tmp/m17-dec16-*.log
+          if-no-files-found: error
