@@ -116,7 +116,9 @@ theorem raw_mean_hyperbolic (n : ℕ) (t : ℝ) (ht : t≠0) :
   have hd := ((quotient_hasDerivAt n t ht).congr_of_eventuallyEq he).deriv
   rw [(rawMoment_hasDerivAt n 0 t).deriv] at hd
   unfold mean
-  rw [hd,← raw_hyperbolic n t ht]
+  rw [hd]
+  have hq : quotient n t=rawMoment n 0 t := (raw_hyperbolic n t ht).symm
+  rw [hq]
   exact mul_div_cancel_right₀ _ (raw_zero_pos n t).ne'
 
 theorem q_raw (n : ℕ) (hn : 0<n) (t : ℝ) (ht : t≠0) : q n t=brillouinRaw n t := by
