@@ -83,7 +83,7 @@ theorem aP_derivative (h g : ℝ→ℝ) (a : ℝ) (hd : HasDerivAt (P h) (P1 g a
     HasDerivAt (fun v => v*P h v) (P h a+a*P1 g a) a := by
   convert (hasDerivAt_id a).mul hd using 1
   · rfl
-  · simp [id_eq]; ring
+  · simp [id_eq]
 theorem high_Phi (h g : ℝ→ℝ) (a : ℝ) (ha : 0<a)
     (he : P h a-2*Q h a+a*(P1 g a-Q1 g a)=0)
     (hd : HasDerivAt (Q h) (Q1 g a) a) :
@@ -107,7 +107,7 @@ theorem P_at_zero (h : ℝ→ℝ) (hh : h 0=12) : P h 0=6*Real.pi := by
 theorem low_at_zero (h : ℝ→ℝ) (hh : h 0=12) : low h 0=24 := by
   unfold low
   rw [P_at_zero h hh]
-  field_simp [Real.pi_ne_zero]
+  field_simp [Real.pi_ne_zero] <;> norm_num
 theorem P_nonnegative (h : ℝ→ℝ) (a : ℝ) (hh : ∀ x, 0≤h x) : 0≤P h a := by
   unfold P
   apply intervalIntegral.integral_nonneg (by positivity)
