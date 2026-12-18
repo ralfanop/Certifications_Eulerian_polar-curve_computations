@@ -77,8 +77,8 @@ theorem variance_expansion (h E : ℝ → ℝ) (a : ℝ)
     variance h E a=I (fun t => density h a t*(X E a t)^2)-(mean h E a)^2 := by
   have hd : Continuous (density h a) := by unfold density weight; fun_prop
   have hx : Continuous (X E a) := by unfold X; fun_prop
-  have h1 := (hd.mul (hx.pow 2)).intervalIntegrable (μ := volume) 0 (Real.pi/2)
-  have h2 := (hd.mul hx).intervalIntegrable (μ := volume) 0 (Real.pi/2)
+  have h1 : IntervalIntegrable (fun t => density h a t*(X E a t)^2) volume 0 (Real.pi/2) := (hd.mul (hx.pow 2)).intervalIntegrable _ _
+  have h2 : IntervalIntegrable (fun t => density h a t*X E a t) volume 0 (Real.pi/2) := (hd.mul hx).intervalIntegrable _ _
   have h3 := hd.intervalIntegrable (μ := volume) 0 (Real.pi/2)
   unfold variance
   have he : (fun t => density h a t*(X E a t-mean h E a)^2)=
@@ -110,7 +110,7 @@ theorem angular_mean_derivative (h E E1 : ℝ → ℝ) (a : ℝ)
       (I (fun t => (density h a t*(X E a t-mean h E a)/a)*X E a t+
           density h a t*(Real.sin t*E1 (a*Real.sin t)))) a := by
     unfold conditioning
-    simpa using (hasDerivAt_const a (1:ℝ)).add hd
+    convert (hasDerivAt_const a (1:ℝ)).add hd using 1 <;> first | rfl | simp
   rw [hd'.deriv]
   have he : (fun t => a*((density h a t*(X E a t-mean h E a)/a)*X E a t+
           density h a t*(Real.sin t*E1 (a*Real.sin t)))) =
@@ -118,8 +118,8 @@ theorem angular_mean_derivative (h E E1 : ℝ → ℝ) (a : ℝ)
       (density h a t*(X E a t)^2-mean h E a*(density h a t*X E a t))) := by
     funext t; field_simp [ha]; ring
   have hA : Continuous (fun t => density h a t*(a*Real.sin t*E1 (a*Real.sin t))) := by fun_prop
-  have hB := (hdens.mul (hx.pow 2)).intervalIntegrable (μ := volume) 0 (Real.pi/2)
-  have hC := (hdens.mul hx).intervalIntegrable (μ := volume) 0 (Real.pi/2)
+  have hB : IntervalIntegrable (fun t => density h a t*(X E a t)^2) volume 0 (Real.pi/2) := (hdens.mul (hx.pow 2)).intervalIntegrable _ _
+  have hC : IntervalIntegrable (fun t => density h a t*X E a t) volume 0 (Real.pi/2) := (hdens.mul hx).intervalIntegrable _ _
   rw [variance_expansion h E a hp hh hE]
   unfold I
   rw [← intervalIntegral.integral_const_mul,he,
@@ -241,7 +241,7 @@ theorem differentiate_normalized_mean (h g E E1 : ℝ → ℝ) (a M : ℝ) (S : 
       have h1 := normalized_density_derivative h g E b t (ha b hbs) (hp b hbs)
         (hd b hbs t) (hP b hbs) (he b hbs)
       have h2 := (hEder b hbs t).comp b ((hasDerivAt_id b).mul_const (Real.sin t))
-      convert h1.mul h2 using 1 <;> simp [F,D,X,id_eq,Function.comp_def] <;> ring))
+      convert h1.mul h2 using 1 <;> first | rfl | (dsimp [D,X,Function.comp_def]; ring)))
   exact H.2
 
 #print axioms density_mass_one
