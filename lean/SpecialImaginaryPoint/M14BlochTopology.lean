@@ -9,6 +9,15 @@ noncomputable section
 set_option maxHeartbeats 5000000
 namespace Manuscript14.BlochTopology
 open Manuscript14Section89 Manuscript14.BlochRayIdentification
+
+local instance sphereTopologicalSpace : TopologicalSpace Sphere := by
+  unfold Sphere
+  infer_instance
+
+local instance sphereT2Space : T2Space Sphere := by
+  unfold Sphere
+  infer_instance
+
 abbrev UnitSpinor := Metric.sphere (0 : Spinor) 1
 
 def unitToNonzero (u : UnitSpinor) : NonzeroSpinor :=
