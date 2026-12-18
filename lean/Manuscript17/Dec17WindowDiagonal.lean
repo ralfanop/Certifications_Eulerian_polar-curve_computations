@@ -52,7 +52,7 @@ theorem bond_product_error (a c b ε : ℝ) (ha : |a-b|≤ε) (hc : |c-b|≤ε)
   rw [he]
   calc
     _ ≤ |(a-b)*c|+|b*(c-b)| := abs_add_le _ _
-    _ = |a-b|*|c|+b*|c-b| := by rw [abs_mul,abs_mul,abs_of_nonneg hb]
+    _ = |a-b| *|c|+b*|c-b| := by rw [abs_mul,abs_mul,abs_of_nonneg hb]
     _ ≤ ε*(1/2)+b*ε := add_le_add
       (mul_le_mul ha hca (abs_nonneg c) ((abs_nonneg _).trans ha))
       (mul_le_mul_of_nonneg_left hc hb)
@@ -92,7 +92,7 @@ theorem diagonal_at_frozen (x b : ℝ) : diag x b b=x/b^2 := by simp [diag,pow_t
 theorem reciprocal_derivative (x a : ℝ) (ha : a≠0) :
     HasDerivAt (fun t : ℝ => -x/t) (x/a^2) a := by
   convert (hasDerivAt_const a (-x)).div (hasDerivAt_id a) ha using 1
-  <;> simp [id_eq] <;> ring
+  <;> first | rfl | ring | (simp [id_eq] <;> ring)
 theorem reciprocal_secant (x a c : ℝ) (ha : a≠0) (hc : c≠0) :
     -x/a-(-x/c)=diag x a c*(a-c) := by unfold diag; field_simp [ha,hc] <;> ring
 theorem diagonal_lower_from_band (x a c δ : ℝ) (hx : δ≤x) (hd : 0<δ)
@@ -115,7 +115,7 @@ theorem compression_diagonal_error (W : Finset ι) (v e : ι→ℝ) (ε : ℝ)
     _ ≤ ∑ i∈W,ε*(v i)^2 := by
       apply sum_le_sum
       intro i hi
-      rw [abs_mul,abs_of_nonneg (sq_nonneg _)]
+      rw [abs_mul,abs_of_nonneg (sq_nonneg (v i))]
       exact mul_le_mul_of_nonneg_right (h i hi) (sq_nonneg _)
     _ = _ := by rw [mul_sum]
 theorem frozen_form_lower (W : Finset ι) (v d : ι→ℝ) (L : ℝ)
