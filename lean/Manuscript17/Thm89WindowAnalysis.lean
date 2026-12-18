@@ -27,11 +27,22 @@ theorem weighted_row_column_bound (A : ι → ι → ℂ) (v : ι → ℂ) (R C 
     _ = ((∑ i, (∑ j, ‖A i j‖)*‖v i‖^2)+(∑ j, (∑ i, ‖A i j‖)*‖v j‖^2))/2 := by
       have he : ∀ i j, ‖A i j‖*((‖v i‖^2+‖v j‖^2)/2)=
           (‖A i j‖*‖v i‖^2+‖A i j‖*‖v j‖^2)/2 := by intros; ring
-      simp_rw [he,Finset.sum_div,Finset.sum_add_distrib,← Finset.sum_mul]
-      congr 1
-      congr 1
-      rw [Finset.sum_comm]
-      simp_rw [← Finset.sum_mul]
+      have h1 : (∑ i, ∑ j, ‖A i j‖ * ‖v i‖^2) =
+          ∑ i, (∑ j, ‖A i j‖)*‖v i‖^2 := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [Finset.sum_mul]
+      have h2 : (∑ i, ∑ j, ‖A i j‖ * ‖v j‖^2) =
+          ∑ j, (∑ i, ‖A i j‖)*‖v j‖^2 := by
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro j hj
+        rw [Finset.sum_mul]
+      calc
+        _ = (∑ i, ∑ j, (‖A i j‖*‖v i‖^2+‖A i j‖*‖v j‖^2))/2 := by
+          simp only [he, Finset.sum_div]
+        _ = _ := by rw [show (∑ i, ∑ j, (‖A i j‖*‖v i‖^2+‖A i j‖*‖v j‖^2)) =
+            (∑ i, ∑ j, ‖A i j‖*‖v i‖^2)+(∑ i, ∑ j, ‖A i j‖*‖v j‖^2) by simp only [Finset.sum_add_distrib], h1,h2]
     _ ≤ _ := by
       have hR : (∑ i, (∑ j, ‖A i j‖)*‖v i‖^2) ≤ R*(∑ i, ‖v i‖^2) := by
         rw [Finset.mul_sum]
@@ -157,8 +168,11 @@ theorem overlap_symbol_bound (N d : ℕ) (hN : 0<N) (hd : d≤N)
   have he : c*(((N-d:ℕ):ℂ)*q^d/(N:ℂ))-c*q^d =
       c*q^d*(((N-d:ℕ):ℂ)/(N:ℂ)-1) := by ring
   rw [he,norm_mul,norm_mul,norm_pow,hq,one_pow,mul_one]
-  have hh : (((N-d:ℕ):ℂ)/(N:ℂ)-1)=((((N-d:ℕ):ℝ)/(N:ℝ)-1):ℂ) := by push_cast; rfl
-  rw [hh,Complex.norm_real,Real.norm_eq_abs,rectangular_overlap_error N d hN hd]
+  have hh : (((N-d:ℕ):ℂ)/(N:ℂ)-1)=Complex.ofReal (((N-d:ℕ):ℝ)/(N:ℝ)-1) := by push_cast; rfl
+  rw [hh]
+  have hnrm : ‖Complex.ofReal (((N-d:ℕ):ℝ)/(N:ℝ)-1)‖ = |((N-d:ℕ):ℝ)/(N:ℝ)-1| := by
+    exact Complex.norm_real _
+  rw [hnrm,rectangular_overlap_error N d hN hd]
 
 theorem finite_symbol_overlap_error (N R : ℕ) (hN : 0<N) (hR : R≤N)
     (q : ℂ) (hq : ‖q‖=1) (hs : star q*q=1) (c : ℕ→ℂ) :
