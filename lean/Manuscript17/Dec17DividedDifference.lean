@@ -95,7 +95,13 @@ theorem phase_modulus (u v : ℂ) :
   simp [Complex.normSq_apply]; ring
 theorem phase_pair (t : ℝ) :
     Complex.normSq (Complex.ofReal (Real.cos t)+Complex.I*Complex.ofReal (Real.sin t)+(Complex.ofReal (Real.cos t)-Complex.I*Complex.ofReal (Real.sin t)))=4*Real.cos t^2 := by
-  simp [Complex.normSq_apply,Complex.mul_re,Complex.mul_im]; ring
+  have he :
+      Complex.ofReal (Real.cos t)+Complex.I*Complex.ofReal (Real.sin t)+
+        (Complex.ofReal (Real.cos t)-Complex.I*Complex.ofReal (Real.sin t)) =
+      Complex.ofReal (2*Real.cos t) := by
+    apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im] <;> ring
+  rw [he,Complex.normSq_ofReal]
+  ring
 theorem kernel_three (a θ t : ℝ) :
     K a θ t 3=a^2*(4*Real.cos t^2*Real.cos (θ/2)^2-(Real.cos t^2+Real.cos (θ/2)^2-1)) := by
   unfold K
