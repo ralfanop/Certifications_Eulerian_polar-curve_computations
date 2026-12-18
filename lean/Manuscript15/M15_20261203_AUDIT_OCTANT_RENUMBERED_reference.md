@@ -1,0 +1,5 @@
+# M15 AUDIT_OCTANT_RENUMBERED (3 December 2026)
+Source archive Manuscript_15_20261203_AUDIT_OCTANT_RENUMBERED(1).zip.
+15.tex SHA-256: 53da0ba5620cd71d7fbab282852f051a3ea94eeed2c189b6e5821911f6a05252
+15.pdf SHA-256: 65baa37c59b67044f6143e72f1297ac64a3366f3a80f902dadded8af6ac573c3
+207 pages, 137 references. 30 newly numbered labels vs FERMAT_AGNESI. Equation correspondence: octant 213–225 pp47–49; astroid/Fermat 394–404 pp87–89; meridional curvature 452–454 p98; Sabin intrinsic 623–625 p129. The initial candidate batch concerns iterated row differences (214–216), zero mass and centered algebra (220,222–223), discrete-symbol algebra and continuity transfer (224–225), and algebraic parts of 403 and 452–454. It does not certify the identification with Worpitzky coefficients, spline derivatives, full moments, parity, trigonometric Fourier identification, actual multiplier convergence/uniformity, elliptic periods/ramification or the underlying geometric differential equations. Prior PRs #1005–1007 retain their original edition hashes. Full PDF–Lean and Arb correspondence remains to be audited.
