@@ -101,8 +101,7 @@ theorem thetaRay_continuous : Continuous thetaRay := by
   have he : thetaRay = (fun r => blochHomeomorph.symm (antipode (blochHomeomorph r))) := by
     funext r
     apply blochHomeomorph.injective
-    rw [blochHomeomorph.apply_symm_apply]
-    exact blochHomeomorph_theta r
+    simpa using blochHomeomorph_theta r
   rw [he]
   exact blochHomeomorph.symm.continuous.comp (antipode_continuous.comp blochHomeomorph.continuous)
 
