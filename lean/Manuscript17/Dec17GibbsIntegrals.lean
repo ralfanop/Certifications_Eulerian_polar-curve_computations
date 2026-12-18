@@ -98,6 +98,7 @@ theorem constant_modular_regime (L u d : ℝ) (hl : 0 < L) (hu : 0 < u) (hd : 0 
     have hh := (eq_div_iff (mul_ne_zero hd.ne' hl.ne')).mp h
     linarith
   · rw [he,sub_self, mul_zero,zero_div] at h
+    rw [he]
     linarith
 #print axioms W_gap
 #print axioms W_gap_pos
