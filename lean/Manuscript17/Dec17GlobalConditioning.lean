@@ -16,7 +16,10 @@ theorem condition_positive (P g : ℝ → ℝ) (a : ℝ) (ha : 0 < a) (hp : 0 < 
   have h : 0 ≤ a*g a/P a := by positivity
   linarith
 theorem condition_strict (P g : ℝ → ℝ) (a : ℝ) (ha : 0 < a) (hp : 0 < P a) (hg : 0 < g a) :
-    1 < C P g a := by unfold C; have h : 0 < a*g a/P a := by positivity; linarith
+    1 < C P g a := by
+  unfold C
+  have h : 0 < a*g a/P a := by positivity
+  linarith
 theorem condition_log_bound (P g : ℝ → ℝ) (a K : ℝ) (ha : 0 < a) (hp : 0 < P a)
     (h : C P g a ≤ K) : g a/P a ≤ (K-1)/a := by
   unfold C at h
@@ -32,9 +35,7 @@ theorem log_barrier_derivative (P g : ℝ → ℝ) (K a : ℝ)
     HasDerivAt (logBarrier P K) (g a/P a-(K-1)/a) a := by
   unfold logBarrier
   convert (hd.log hp.ne').sub ((Real.hasDerivAt_log ha.ne').const_mul (K-1)) using 1
-  · funext x
-    simp [Pi.sub_apply,Pi.mul_apply,Function.comp_apply]
-  · ring
+  <;> ring
 theorem log_barrier_derivative_nonpos (P g : ℝ → ℝ) (K a : ℝ)
     (ha : 0 < a) (hp : 0 < P a) (hd : HasDerivAt P (g a) a) (h : C P g a ≤ K) :
     deriv (logBarrier P K) a ≤ 0 := by
@@ -48,6 +49,9 @@ theorem barrier_antitone (P g : ℝ → ℝ) (a₀ b K : ℝ) (ha : 0 < a₀)
   apply antitoneOn_of_deriv_nonpos (convex_Icc _ _)
   · intro a ha'
     exact (log_barrier_derivative P g K a (ha.trans_le ha'.1) (hp a ha') (hd a ha')).continuousAt.continuousWithinAt
+  · intro a ha'
+    have hm : a ∈ Icc a₀ b := interior_subset ha'
+    exact (log_barrier_derivative P g K a (ha.trans_le hm.1) (hp a hm) (hd a hm)).differentiableAt.differentiableWithinAt
   · intro a ha'
     have hm : a ∈ Icc a₀ b := interior_subset ha'
     exact log_barrier_derivative_nonpos P g K a (ha.trans_le hm.1) (hp a hm) (hd a hm) (h a hm)
@@ -152,8 +156,9 @@ theorem imaginary_lower_height (r : ℝ) (hr : 1 < r) :
     0 < (Complex.I/(Real.sqrt r:ℂ)).im ∧ (Complex.I/(Real.sqrt r:ℂ)).im < 1 := by
   have hp : 0 < Real.sqrt r := Real.sqrt_pos.2 (by linarith)
   have hq : 1 < Real.sqrt r := by nlinarith [Real.sq_sqrt (by linarith : 0 ≤ r),Real.sqrt_nonneg r]
-  rw [show Complex.I/(Real.sqrt r:ℂ)=((1/Real.sqrt r:ℝ):ℂ)*Complex.I by push_cast; ring]
-  simp [Complex.mul_im]
+  rw [show Complex.I/(Real.sqrt r:ℂ)=Complex.ofReal (1/Real.sqrt r)*Complex.I by push_cast; ring]
+  simp only [Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,mul_one,mul_zero,add_zero]
+  change 0 < 1 / Real.sqrt r ∧ 1 / Real.sqrt r < 1
   exact ⟨div_pos (by norm_num) hp,(div_lt_iff₀ hp).2 (by simpa using hq)⟩
 theorem imaginary_upper_height (r : ℝ) (hr : 1 < r) :
     1 < (Complex.I*(Real.sqrt r:ℂ)).im := by
@@ -165,7 +170,10 @@ theorem modular_pair_iff (r : ℝ) (hr : 0 < r) :
   · intro h
     have he := congrArg Complex.im h
     simp [Complex.mul_im] at he
-    nlinarith [Real.sq_sqrt hr.le,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+    calc
+      r = (Real.sqrt r)^2 := (Real.sq_sqrt hr.le).symm
+      _ = (Real.sqrt 2)^2 := congrArg (fun x : ℝ => x^2) he
+      _ = 2 := Real.sq_sqrt (by norm_num)
   · rintro rfl; rfl
 theorem modular_index_transfer (G : ℝ→ℝ) (h : StrictMonoOn G (Ioi 0))
     (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (d e : ℕ)
