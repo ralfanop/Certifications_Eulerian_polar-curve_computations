@@ -62,8 +62,8 @@ theorem dd_bound (n : ℕ) (a v w : ℝ) (ha : 0≤a) (hv : |v|≤a) (hw : |w|�
       apply sum_le_sum
       intro k hk
       rw [abs_mul,abs_pow,abs_pow]
-      have he := mul_le_mul (pow_le_pow_left₀ (abs_nonneg v) hv _) (pow_le_pow_left₀ (abs_nonneg w) hw _)
-        (pow_nonneg (abs_nonneg w) _) (pow_nonneg ha _)
+      have he := mul_le_mul (pow_le_pow_left₀ (abs_nonneg v) hv k) (pow_le_pow_left₀ (abs_nonneg w) hw (n+1-1-k))
+        (pow_nonneg (abs_nonneg w) (n+1-1-k)) (pow_nonneg ha k)
       have hh : k+(n+1-1-k)=n := by have := mem_range.mp hk; omega
       rw [← pow_add,hh] at he
       exact he
@@ -89,13 +89,12 @@ theorem kernel_uniform (a θ t : ℝ) (n : ℕ) (ha : 0≤a) :
   apply dd_bound n a _ _ ha
   all_goals
     rw [abs_mul,abs_of_nonneg ha]
-    have hh := Real.abs_cos_le_one _
-    nlinarith [mul_le_mul_of_nonneg_left hh ha]
+    exact mul_le_of_le_one_right ha (Real.abs_cos_le_one _)
 theorem phase_modulus (u v : ℂ) :
     Complex.normSq (u+v)=Complex.normSq u+Complex.normSq v+2*(u.re*v.re+u.im*v.im) := by
   simp [Complex.normSq_apply]; ring
 theorem phase_pair (t : ℝ) :
-    Complex.normSq ((Real.cos t:ℂ)+Complex.I*(Real.sin t:ℂ)+((Real.cos t:ℂ)-Complex.I*(Real.sin t:ℂ)))=4*Real.cos t^2 := by
+    Complex.normSq (Complex.ofReal (Real.cos t)+Complex.I*Complex.ofReal (Real.sin t)+(Complex.ofReal (Real.cos t)-Complex.I*Complex.ofReal (Real.sin t)))=4*Real.cos t^2 := by
   simp [Complex.normSq_apply,Complex.mul_re,Complex.mul_im]; ring
 theorem kernel_three (a θ t : ℝ) :
     K a θ t 3=a^2*(4*Real.cos t^2*Real.cos (θ/2)^2-(Real.cos t^2+Real.cos (θ/2)^2-1)) := by
@@ -106,8 +105,14 @@ theorem kernel_three (a θ t : ℝ) :
 theorem kernel_five (a θ t : ℝ) :
     K a θ t 5=a^4*((2*Real.cos t*Real.cos (θ/2))^4-3*(Real.cos t^2+Real.cos (θ/2)^2-1)*(2*Real.cos t*Real.cos (θ/2))^2+(Real.cos t^2+Real.cos (θ/2)^2-1)^2) := by
   unfold K
-  rw [dd_five_symmetric,show a*Real.cos (t+θ/2)+a*Real.cos (t-θ/2)=a*(Real.cos (t+θ/2)+Real.cos (t-θ/2)) by ring,cos_pair_sum]
-  rw [show a*Real.cos (t+θ/2)*(a*Real.cos (t-θ/2))=a^2*(Real.cos (t+θ/2)*Real.cos (t-θ/2)) by ring,cos_pair_product]
+  rw [dd_five_symmetric]
+  have hs : a*Real.cos (t+θ/2)+a*Real.cos (t-θ/2)=a*(2*Real.cos t*Real.cos (θ/2)) := by
+    rw [← mul_add,cos_pair_sum]
+  have hp : a*Real.cos (t+θ/2)*(a*Real.cos (t-θ/2))=a^2*(Real.cos t^2+Real.cos (θ/2)^2-1) := by
+    calc
+      _ = a^2*(Real.cos (t+θ/2)*Real.cos (t-θ/2)) := by ring
+      _ = _ := by rw [cos_pair_product]
+  simp only [hs,hp]
   ring
 theorem half_angle_conversion (θ : ℝ) : Real.cos (θ/2)^2=(1+Real.cos θ)/2 := by
   have h := Real.cos_two_mul (θ/2)
