@@ -25,7 +25,8 @@ theorem W_step (A E : M n) (k : ℕ) : W A E (k+1)=W A E k*A+A^k*E := by
     apply Finset.sum_congr rfl
     intro r hr
     have h : k+1-1-r=(k-1-r)+1 := by have := mem_range.mp hr; omega
-    rw [h,pow_succ,mul_assoc]
+    rw [h,pow_succ]
+    simp only [mul_assoc]
   rw [hh]
   simp
 theorem W_rec (A E : M n) (k : ℕ) : W A E k=recW A E k := by
@@ -48,7 +49,8 @@ theorem W_commuting (A E : M n) (h : Commute A E) (k : ℕ) :
     have he := (h.pow_left (k-r)).eq
     rw [show k+1-1-r=k-r by omega,mul_assoc,← he,← mul_assoc,← pow_add,Nat.add_sub_of_le hr']
   rw [Finset.sum_congr rfl hh]
-  simp [Nat.cast_succ,add_smul]
+  rw [Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul ℝ]
+  congr 1 <;> push_cast <;> ring
 theorem W_cubic (A E : M n) : W A E 3=E*A^2+A*E*A+A^2*E := by
   rw [show (3:ℕ)=2+1 by norm_num,W_step,W_two,add_mul]
   noncomm_ring
@@ -66,7 +68,10 @@ theorem J_direction_add (A E F : M n) (c : ℕ→ℝ) (N : ℕ) :
 theorem J_direction_scale (A E : M n) (c : ℕ→ℝ) (N : ℕ) (d : ℝ) :
     J A (d • E) c N=d • J A E c N := by
   unfold J
-  simp_rw [W_linear_smul,smul_comm,Finset.smul_sum]
+  rw [Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  rw [W_linear_smul,smul_comm]
 theorem J_coefficient_add (A E : M n) (c d : ℕ→ℝ) (N : ℕ) :
     J A E (fun k => c k+d k) N=J A E c N+J A E d N := by
   unfold J
@@ -85,7 +90,7 @@ theorem W_scale_base (A E : M n) (a : ℝ) (k : ℕ) :
   rw [Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro r hr
-  have h : r+(k+1-1-r)=k := by have := mem_range.mp hr; omega
+  have h : (k+1-1-r)+r=k := by have := mem_range.mp hr; omega
   simp only [smul_pow,smul_mul_assoc,mul_smul_comm,smul_smul,← pow_add,h]
 theorem odd_degree_scale (A E : M n) (a : ℝ) (k : ℕ) :
     W (a • A) E (2*k+1)=a^(2*k) • W A E (2*k+1) :=
@@ -97,7 +102,9 @@ theorem inverse_Langevin_quintic_transfer (A E : M n) :
 theorem residual_fifth_order (A E : M n) (a : ℝ) :
     12 • W (a • A) E 1+(144/5:ℝ) • W (a • A) E 3+(19008/175:ℝ) • W (a • A) E 5 =
     12 • E+(144/5*a^2:ℝ) • W A E 3+(19008/175*a^4:ℝ) • W A E 5 := by
-  rw [W_one,show (3:ℕ)=2+1 by norm_num,W_scale_base,show (5:ℕ)=4+1 by norm_num,W_scale_base]
+  have h3 : W (a • A) E 3 = a^2 • W A E 3 := W_scale_base A E a 2
+  have h5 : W (a • A) E 5 = a^4 • W A E 5 := W_scale_base A E a 4
+  rw [W_one,h3,h5]
   simp only [smul_smul]
 #print axioms W_zero
 #print axioms W_one
