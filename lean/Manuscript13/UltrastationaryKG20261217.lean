@@ -75,8 +75,10 @@ theorem separated_KG (dt : R →+ R) (dx : Fin 3 → R →+ R)
     box dt dx A W invDensity (e*u) - massSquared*(e*u) =
       e*(weightedMagnetic dx A W invDensity ζ u - ζ^2*u - massSquared*u) := by
   have htime : dt (dt (e*u)) = ζ^2*e*u := by
-    simp only [ht, he, hu, map_neg, hz]
-    ring
+    have he1 : dt (e*u) = -(ζ*e*u) := by
+      rw [ht, he, hu]
+      ring
+    rw [he1, map_neg, ht, ht, hz, he, hu] <;> ring
   have hterm (i j : Fin 3) :
       horizontal dt (dx i) (A i) (W i j * horizontal dt (dx j) (A j) (e*u)) =
       e * magneticCovDerivative (dx i) ζ (A i)
