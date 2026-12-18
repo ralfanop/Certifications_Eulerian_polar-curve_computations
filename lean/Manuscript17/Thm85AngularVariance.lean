@@ -90,7 +90,7 @@ theorem variance_expansion (h E : ℝ → ℝ) (a : ℝ)
     intervalIntegral.integral_sub h1 (h2.const_mul _),
     intervalIntegral.integral_const_mul,intervalIntegral.integral_const_mul]
   change I (fun t => density h a t*(X E a t)^2)-2*mean h E a*mean h E a+
-      (mean h E a)^2*I (density h a)=_
+      (mean h E a)^2*I (density h a)=I (fun t => density h a t*(X E a t)^2)-(mean h E a)^2
   rw [density_mass_one h a hp]
   ring
 
@@ -126,7 +126,9 @@ theorem angular_mean_derivative (h E E1 : ℝ → ℝ) (a : ℝ)
     intervalIntegral.integral_add (hA.intervalIntegrable _ _) (hB.sub (hC.const_mul _)),
     intervalIntegral.integral_sub hB (hC.const_mul _),intervalIntegral.integral_const_mul]
   change I (fun t => density h a t*(a*Real.sin t*E1 (a*Real.sin t)))+
-    (I (fun t => density h a t*(X E a t)^2)-mean h E a*mean h E a)=_
+    (I (fun t => density h a t*(X E a t)^2)-mean h E a*mean h E a)=
+    I (fun t => density h a t*(a*Real.sin t*E1 (a*Real.sin t)))+
+      (I (fun t => density h a t*(X E a t)^2)-(mean h E a)^2)
   ring
 
 theorem angular_positive_term (h E1 : ℝ → ℝ) (a : ℝ)
