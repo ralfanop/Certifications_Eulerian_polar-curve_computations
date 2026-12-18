@@ -111,14 +111,19 @@ theorem kernel_three (a θ t : ℝ) :
 theorem kernel_five (a θ t : ℝ) :
     K a θ t 5=a^4*((2*Real.cos t*Real.cos (θ/2))^4-3*(Real.cos t^2+Real.cos (θ/2)^2-1)*(2*Real.cos t*Real.cos (θ/2))^2+(Real.cos t^2+Real.cos (θ/2)^2-1)^2) := by
   unfold K
+  let v := a*Real.cos (t+θ/2)
+  let w := a*Real.cos (t-θ/2)
+  change dd 5 v w = _
   rw [dd_five_symmetric]
-  have hs : a*Real.cos (t+θ/2)+a*Real.cos (t-θ/2)=a*(2*Real.cos t*Real.cos (θ/2)) := by
+  have hs : v+w=a*(2*Real.cos t*Real.cos (θ/2)) := by
+    dsimp [v,w]
     rw [← mul_add,cos_pair_sum]
-  have hp : a*Real.cos (t+θ/2)*(a*Real.cos (t-θ/2))=a^2*(Real.cos t^2+Real.cos (θ/2)^2-1) := by
+  have hp : v*w=a^2*(Real.cos t^2+Real.cos (θ/2)^2-1) := by
+    dsimp [v,w]
     calc
       _ = a^2*(Real.cos (t+θ/2)*Real.cos (t-θ/2)) := by ring
       _ = _ := by rw [cos_pair_product]
-  simp only [hs,hp]
+  rw [hs,hp]
   ring
 theorem half_angle_conversion (θ : ℝ) : Real.cos (θ/2)^2=(1+Real.cos θ)/2 := by
   have h := Real.cos_two_mul (θ/2)
