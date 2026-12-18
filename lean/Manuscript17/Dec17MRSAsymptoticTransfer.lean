@@ -68,7 +68,7 @@ theorem Fgap_scaled_limit (a A : ℕ → ℝ) (ha : Tendsto a atTop (nhds (1/2))
   have h1 : Tendsto (fun n => 1-eps (a n)) atTop (nhds 1) := by
     simpa using (tendsto_const_nhds (x:=(1:ℝ))).sub (eps_limit a ha)
   have hh := (h.mul h1).div_const 4
-  simpa [Fgap_scaled_identity,show (1/4:ℝ)*1/4=1/16 by norm_num,show (1/4:ℝ)/4=1/16 by norm_num] using hh
+  simpa only [Fgap_scaled_identity, show ((1/4:ℝ)*1)/4=1/16 by norm_num] using hh
 theorem Phi_prime_scaled_identity (a A d : ℝ) (ha : a < 1/2) :
     d/A^3=(d*(eps a*Real.sqrt (eps a)))/(A*Real.sqrt (eps a))^3 := by
   by_cases hA : A=0
