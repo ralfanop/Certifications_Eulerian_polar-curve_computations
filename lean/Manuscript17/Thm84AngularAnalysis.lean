@@ -104,7 +104,7 @@ theorem angular_covariance_strict (H : ℝ → ℝ) (hc : Continuous H)
     have hmem : Real.cos u^2 ∈ Icc (0:ℝ) 1 :=
       ⟨sq_nonneg _, by nlinarith [Real.sin_sq_add_cos_sq u,sq_nonneg (Real.sin u)]⟩
     have hm : (1/2:ℝ) ∈ Icc (0:ℝ) 1 := by constructor <;> norm_num
-    have he : Real.cos (2*u)=2*Real.cos u^2-1 := by rw [Real.cos_two_mul]; ring
+    have he : Real.cos (2*u)=2*Real.cos u^2-1 := by rw [Real.cos_two_mul]
     by_cases h : Real.cos u^2 ≤ 1/2
     · dsimp [g]
       rw [he]
@@ -120,15 +120,20 @@ theorem angular_covariance_strict (H : ℝ → ℝ) (hc : Continuous H)
     simpa [g] using sub_pos.mpr hh
   have hpos : 0 < ∫ u in -Real.pi..Real.pi, g u := by
     have hh := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
-      (by linarith [Real.pi_pos]) continuous_const.continuousOn hg.continuousOn
-      (fun u _ => hnon u) ⟨0,⟨by linarith [Real.pi_pos],Real.pi_pos.le⟩,h0⟩
+      (show -Real.pi < Real.pi by linarith [Real.pi_pos])
+      (show ContinuousOn (fun _ : ℝ => (0:ℝ)) (Icc (-Real.pi) Real.pi) from continuous_const.continuousOn)
+      hg.continuousOn (fun u _ => hnon u)
+      ⟨(0:ℝ),⟨by linarith [Real.pi_pos],Real.pi_pos.le⟩,h0⟩
     simpa using hh
   have hsplit : g=(fun u => Real.cos (2*u)*H (Real.cos u^2)-H (1/2)*Real.cos (2*u)) := by
     funext u; dsimp [g]; ring
-  rw [hsplit,intervalIntegral.integral_sub
-    ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).mul
-      (hc.comp (Real.continuous_cos.pow 2)) |>.intervalIntegrable _ _)
-    ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).const_mul _ |>.intervalIntegrable _ _),
+  have h1 : IntervalIntegrable (fun u => Real.cos (2*u)*H (Real.cos u^2)) volume (-Real.pi) Real.pi := by
+    apply Continuous.intervalIntegrable
+    fun_prop
+  have h2 : IntervalIntegrable (fun u => H (1/2)*Real.cos (2*u)) volume (-Real.pi) Real.pi := by
+    apply Continuous.intervalIntegrable
+    fun_prop
+  rw [hsplit,intervalIntegral.integral_sub h1 h2,
     intervalIntegral.integral_const_mul,cos_double_zero_integral,mul_zero,sub_zero] at hpos
   exact div_pos hpos (by positivity)
 
@@ -185,7 +190,7 @@ theorem rotated_integral_hasDerivAt (U0 V0 U1 V1 : ℝ → ℝ) (p M : ℝ)
       have hg := gamma_derivative q e hq0 hq1
       have hu := (dU (radius q e)).comp q hr
       have hv := (dV (radius q e)).comp q hr
-      convert hu.add (hg.mul hv) using 1 <;> simp [F,D,Function.comp_def] <;> ring))
+      convert hu.add (hg.mul hv) using 1 <;> first | rfl | ring | (funext x; rfl)))
   exact h.2
 
 theorem positive_rotated_derivative_integral (p : ℝ) (W T : ℝ → ℝ)
@@ -219,17 +224,17 @@ theorem spectral_interval_image (G : ℝ → ℝ) (hc : ContinuousOn G (Icc (-1)
 U with weight 1 and V with weight cos(2u). -/
 theorem angular_average_derivative (f g w : ℝ → ℝ) (a r B M : ℝ)
     (hr : |r| < B) (hf : Continuous f) (hg : Continuous g) (hw : Continuous w)
-    (hd : ∀ x, |x| < |a|*B → HasDerivAt f (g x) x)
+    (hd : ∀ x, |x| < |a| *B → HasDerivAt f (g x) x)
     (ha : a ≠ 0)
     (hb : ∀ s, |s| < B → ∀ u : ℝ, |w u*(g (a*s*Real.cos u)*(a*Real.cos u))| ≤ M) :
     HasDerivAt (fun s => average (fun u => w u*f (a*s*Real.cos u)))
       (average (fun u => w u*(g (a*r*Real.cos u)*(a*Real.cos u)))) r := by
   let S : Set ℝ := {s | |s| < B}
   have hS : S ∈ nhds r := (isOpen_lt continuous_abs continuous_const).mem_nhds hr
-  have harg : ∀ s ∈ S, ∀ u : ℝ, |a*s*Real.cos u| < |a|*B := by
+  have harg : ∀ s ∈ S, ∀ u : ℝ, |a*s*Real.cos u| < |a| *B := by
     intro s hs u
     rw [abs_mul,abs_mul]
-    have h1 : |a|*|s|*|Real.cos u| ≤ |a|*|s| :=
+    have h1 : |a| *|s| *|Real.cos u| ≤ |a| *|s| :=
       mul_le_of_le_one_right (mul_nonneg (abs_nonneg _) (abs_nonneg _)) (Real.abs_cos_le_one u)
     exact h1.trans_lt (mul_lt_mul_of_pos_left hs (abs_pos.mpr ha))
   let F := fun s u => w u*f (a*s*Real.cos u)
