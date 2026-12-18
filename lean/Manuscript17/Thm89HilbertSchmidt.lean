@@ -48,18 +48,18 @@ theorem divided_bound (g g' : ℝ→ℝ) (ε v w : ℝ)
   · rw [abs_div]
     apply (div_le_iff₀ (abs_pos.mpr (sub_ne_zero.mpr he))).2
     have h := (convex_Icc (-1:ℝ) 1).norm_image_sub_le_of_norm_deriv_le
-      (fun x hx => (hd x hx).differentiableAt.differentiableWithinAt)
+      (fun x hx => (hd x hx).differentiableAt)
       (fun x hx => by
         rw [(hd x hx).deriv,Real.norm_eq_abs]
         exact hb x hx) hv hw
     simpa [Real.norm_eq_abs,abs_sub_comm] using h
 
-theorem divided_multiplier_bound (g g' : ℝ→ℝ) (λ : ι→ℝ) (A : ι→ι→ℂ)
-    (ε : ℝ) (hε : 0≤ε) (hλ : ∀ i, λ i ∈ Set.Icc (-1:ℝ) 1)
+theorem divided_multiplier_bound (g g' : ℝ→ℝ) (eig : ι→ℝ) (A : ι→ι→ℂ)
+    (ε : ℝ) (hε : 0≤ε) (heig : ∀ i, eig i ∈ Set.Icc (-1:ℝ) 1)
     (hd : ∀ x ∈ Set.Icc (-1:ℝ) 1, HasDerivAt g (g' x) x)
     (hb : ∀ x ∈ Set.Icc (-1:ℝ) 1, |g' x| ≤ ε) :
-    Real.sqrt (hsSq (multiplier (fun i j => divided g g' (λ i) (λ j)) A)) ≤ ε*Real.sqrt (hsSq A) := by
-  exact multiplier_hs_norm_bound _ A ε hε (fun i j => divided_bound g g' ε _ _ (hλ i) (hλ j) hd hb)
+    Real.sqrt (hsSq (multiplier (fun i j => divided g g' (eig i) (eig j)) A)) ≤ ε*Real.sqrt (hsSq A) := by
+  exact multiplier_hs_norm_bound _ A ε hε (fun i j => divided_bound g g' ε _ _ (heig i) (heig j) hd hb)
 
 theorem compressed_bond_bound (E : (κ→ℂ)→(ι→ι→ℂ)) (B : (ι→ι→ℂ)→(κ→ℂ))
     (D : (ι→ι→ℂ)→(ι→ι→ℂ)) (v : κ→ℂ) (ε : ℝ)
@@ -85,7 +85,9 @@ theorem bond_matrix_symmetric (n : ℕ) (v : Fin n→ℂ) (i j : Fin (n+1)) :
   unfold bondMatrix
   apply Finset.sum_congr rfl
   intro k hk
-  rw [or_comm]
+  by_cases h : (i.val=k.val ∧ j.val=k.val+1) ∨ (j.val=k.val ∧ i.val=k.val+1)
+  · rw [if_pos h, if_pos (Or.comm.mp h)]
+  · rw [if_neg h, if_neg (fun hh => h (Or.comm.mp hh))]
 
 theorem bond_matrix_zero_diagonal (n : ℕ) (v : Fin n→ℂ) (i : Fin (n+1)) :
     bondMatrix n v i i=0 := by
@@ -112,7 +114,7 @@ theorem bond_matrix_lower (n : ℕ) (v : Fin n→ℂ) (k : Fin n) :
   rw [bond_matrix_symmetric,bond_matrix_upper]
 
 theorem bond_matrix_far (n : ℕ) (v : Fin n→ℂ) (i j : Fin (n+1))
-    (h : i.val+1<j.val ∨ j.val+1<i.val) :
+    (h : i.val+1 < j.val ∨ j.val+1 < i.val) :
     bondMatrix n v i j=0 := by
   unfold bondMatrix
   apply Finset.sum_eq_zero
