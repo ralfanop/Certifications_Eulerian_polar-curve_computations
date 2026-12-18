@@ -182,7 +182,12 @@ theorem positive_line_fixed (p : Disk) : sym p.val *ᵥ positiveLine p.val=posit
   have hs : star (off p.val) =
       2 * (starRingEnd ℂ) p.val / (den p.val : ℂ) := by
     change (starRingEnd ℂ) (off p.val) = _
-    simp [off, map_div₀, map_mul, Complex.star_def]
+    have htwo : (starRingEnd ℂ) (2 : ℂ) = 2 := by
+      calc
+        (starRingEnd ℂ) (2 : ℂ) = (starRingEnd ℂ) (1 + 1) := by norm_num
+        _ = 1 + 1 := by rw [map_add, map_one]
+        _ = 2 := by norm_num
+    simp [off, map_div₀, map_mul, Complex.star_def] <;> rw [htwo]
   have h₁ : (KreinDiskModel.diag p.val : ℂ) +
       -star (off p.val) * p.val = 1 := by
     rw [hdg, hs]
