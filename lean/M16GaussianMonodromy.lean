@@ -167,7 +167,7 @@ theorem no_square_summable_solution {lam ε : ℝ} (hlam : 0 < lam) (hε : 0 < �
   have hlim : Filter.Tendsto (fun n => x n ^ 2) Filter.atTop (nhds 0) :=
     hs.tendsto_atTop_zero
   have hcontr : (1 / lam)^2 ≤ (0 : ℝ) :=
-    le_of_tendsto hlim (Filter.Eventually.of_forall hlow)
+    ge_of_tendsto hlim (Filter.Eventually.of_forall hlow)
   have hp : 0 < (1 / lam : ℝ)^2 := by positivity
   linarith
 
