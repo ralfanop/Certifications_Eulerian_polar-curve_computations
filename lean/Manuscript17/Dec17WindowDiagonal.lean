@@ -92,7 +92,9 @@ theorem diagonal_at_frozen (x b : ℝ) : diag x b b=x/b^2 := by simp [diag,pow_t
 theorem reciprocal_derivative (x a : ℝ) (ha : a≠0) :
     HasDerivAt (fun t : ℝ => -x/t) (x/a^2) a := by
   convert (hasDerivAt_const a (-x)).div (hasDerivAt_id a) ha using 1
-  <;> (try simp only [id_eq]) <;> ring
+  · funext t
+    simp [div_eq_mul_inv]
+  · ring
 theorem reciprocal_secant (x a c : ℝ) (ha : a≠0) (hc : c≠0) :
     -x/a-(-x/c)=diag x a c*(a-c) := by unfold diag; field_simp [ha,hc] <;> ring
 theorem diagonal_lower_from_band (x a c δ : ℝ) (hx : δ≤x) (hd : 0<δ)
