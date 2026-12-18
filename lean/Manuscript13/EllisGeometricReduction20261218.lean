@@ -24,7 +24,8 @@ theorem flux_identity (a : ℝ) (ha : 0 < a) (ψ : ℝ → ℝ)
   have hd := (hψ u).hasDerivAt.div (radius_derivative a u ha) hr
   unfold flux
   change radius a u ^ 2 * deriv (fun x => ψ x / radius a x) u = _
-  rw [hd.deriv]
+  have hd' : HasDerivAt (fun x => ψ x / radius a x) _ u := hd
+  rw [hd'.deriv]
   field_simp [hr] <;> ring
 
 theorem flux_derivative (a : ℝ) (ha : 0 < a) (ψ : ℝ → ℝ)
