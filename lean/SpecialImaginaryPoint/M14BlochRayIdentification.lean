@@ -30,7 +30,7 @@ def raySetoid : Setoid NonzeroSpinor where
   iseqv := ⟨ray_refl,fun h=>ray_symm _ _ h,fun h h'=>ray_trans _ _ _ h h'⟩
 
 abbrev Rays := Quotient raySetoid
-abbrev Sphere := {v : Fin 3 → ℝ // v 0^2+v 1^2+v 2^2=1}
+def Sphere := {v : Fin 3 → ℝ // v 0^2+v 1^2+v 2^2=1}
 
 theorem nrm_pos (u : NonzeroSpinor) : 0<nrm u.val := by
   unfold nrm
