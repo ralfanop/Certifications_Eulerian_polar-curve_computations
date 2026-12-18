@@ -1,0 +1,81 @@
+name: M12 Section 5 cumulative kernel audit
+on:
+  workflow_dispatch:
+    inputs:
+      require_complete:
+        description: Fail if a pending target module is absent
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - '.github/workflows/m12-section5-cumulative-audit-20261201.yml'
+      - 'docs/manuscript12/M12_20261201_SECTION5_CROSSWALK.md'
+permissions:
+  contents: read
+jobs:
+  weighted:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Check exact checkout and install pinned Lean
+        run: |
+          test "$(git rev-parse HEAD)" = '${{ github.event.pull_request.head.sha || github.sha }}'
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build weighted Hilbert modules and audit axioms
+        working-directory: lean/EulerianGrothendieck
+        run: |
+          set -euo pipefail
+          lean --version
+          lake exe cache get
+          git rev-parse HEAD | tee /tmp/m12-weighted.log
+          for m in ActualOrthogonalFamily20261129 ActualOrthogonalJacobi20261130 ActualParityMultiplication20261130 ActualWeightedHilbert20261130 ActualComplexWeightedHilbert20261201; do
+            if [ ! -f "UniformLanczos/$m.lean" ]; then
+              echo "PENDING: $m (not on exact checkout)" | tee -a /tmp/m12-weighted.log
+              if [ '${{ inputs.require_complete || 'false' }}' = true ]; then exit 1; fi
+              continue
+            fi
+            lake build "UniformLanczos.$m"
+            lake env lean "UniformLanczos/$m.lean" 2>&1 | tee -a /tmp/m12-weighted.log
+          done
+          if grep -E 'sorryAx|Lean.ofReduceBool|: error:' /tmp/m12-weighted.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-section5-weighted-log
+          path: /tmp/m12-weighted.log
+  operator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Check exact checkout and install pinned Lean
+        run: |
+          test "$(git rev-parse HEAD)" = '${{ github.event.pull_request.head.sha || github.sha }}'
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile operator chain and audit axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          lean --version
+          lake exe cache get
+          mkdir -p /tmp/m12-audit/{Manuscript16,EulerianGrothendieck}
+          git rev-parse HEAD | tee /tmp/m12-operator.log
+          for m in Manuscript16/V166L2SpectralInverse EulerianGrothendieck/KreinBilateralJacobi20261127 EulerianGrothendieck/JacobiFrechet20261127 EulerianGrothendieck/JacobiDuhamel20261127 EulerianGrothendieck/JacobiExpFrechet20261127 EulerianGrothendieck/JacobiFourier20261127 EulerianGrothendieck/JacobiPropagation20261127 EulerianGrothendieck/JacobiDKBilateral20261127 EulerianGrothendieck/JacobiStrongCompressions20261127 EulerianGrothendieck/JacobiSmoothCompressions20261127 EulerianGrothendieck/JacobiCFCIntegral20261127 EulerianGrothendieck/JacobiSchwartzFourier20261127 EulerianGrothendieck/JacobiDKFourierBridge20261127 EulerianGrothendieck/JacobiFiniteSpectrum20261127 EulerianGrothendieck/JacobiFourierLocality20261127 EulerianGrothendieck/JacobiSchwartzFrechetTransport20261129 EulerianGrothendieck/JacobiDKActualGram20261127 EulerianGrothendieck/JacobiActualSchwartzLocality20261129 EulerianGrothendieck/JacobiArbitraryBilateralFrechet20261130 EulerianGrothendieck/JacobiSummedSchwartzLocality20261130 EulerianGrothendieck/JacobiResolventWeights20261127 EulerianGrothendieck/RecurrenceAllOrder20261127 EulerianGrothendieck/JacobiCauchyResolventCoefficients20261129 EulerianGrothendieck/JacobiLocalJetCutoff20261130 EulerianGrothendieck/JacobiAnalyticResolvent20261130 EulerianGrothendieck/JacobiNormalizedCauchy20261130 EulerianGrothendieck/JacobiHigherJetSpatialRemoval20261201 EulerianGrothendieck/JacobiFrechetSummedIdentification20261130 EulerianGrothendieck/JacobiInfiniteJetContour20261201; do
+            if [ ! -f "$m.lean" ]; then
+              echo "PENDING: $m (not on exact checkout)" | tee -a /tmp/m12-operator.log
+              if [ '${{ inputs.require_complete || 'false' }}' = true ]; then exit 1; fi
+              continue
+            fi
+            lake env bash -c 'export LEAN_PATH="/tmp/m12-audit:$LEAN_PATH"; lean -M16768 -o "/tmp/m12-audit/$1.olean" "$1.lean"' _ "$m" 2>&1 | tee -a /tmp/m12-operator.log
+          done
+          if grep -E 'sorryAx|Lean.ofReduceBool|: error:' /tmp/m12-operator.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m12-section5-operator-log
+          path: /tmp/m12-operator.log
