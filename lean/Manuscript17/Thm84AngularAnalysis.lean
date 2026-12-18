@@ -190,7 +190,10 @@ theorem rotated_integral_hasDerivAt (U0 V0 U1 V1 : ℝ → ℝ) (p M : ℝ)
       have hg := gamma_derivative q e hq0 hq1
       have hu := (dU (radius q e)).comp q hr
       have hv := (dV (radius q e)).comp q hr
-      convert hu.add (hg.mul hv) using 1 <;> first | rfl | ring | (funext x; rfl)))
+      convert hu.add (hg.mul hv) using 1 <;> first
+      | rfl
+      | (dsimp [D, Function.comp_def]; ring)
+      | (funext x; rfl)))
   exact h.2
 
 theorem positive_rotated_derivative_integral (p : ℝ) (W T : ℝ → ℝ)
