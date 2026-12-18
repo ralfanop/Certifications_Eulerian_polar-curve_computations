@@ -1,0 +1,76 @@
+name: M16 §10.4 — Gaussian small-divisor obstruction on the infinite Fourier sequence
+on:
+  pull_request:
+    paths:
+      - 'lean/M16GaussianMonodromy.lean'
+      - '.github/workflows/m16-gaussian-monodromy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Pinned toolchain and exact head
+        working-directory: lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD | tee /tmp/M16GaussianMonodromy-head.log
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          grep -F '0272bbe1c093d038d7257ab15306abd58245f9ff' lakefile.toml
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake env lean --version
+      - name: Compile and check axioms
+        working-directory: lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean M16GaussianMonodromy.lean 2>&1 | tee /tmp/M16GaussianMonodromy.log
+      - name: Strict audit of every theorem
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re, json, hashlib
+          from pathlib import Path
+          mod = 'M16GaussianMonodromy'
+          p = Path('lean') / (mod + '.lean')
+          src = p.read_text()
+          log = Path('/tmp/' + mod + '.log').read_text()
+          assert not re.search(r'\b(sorry|admit|axiom|opaque|unsafe|native_decide)\b', src)
+          assert not re.search(r'error:|sorryAx|Lean.ofReduceBool', log)
+          expected = re.findall(r'^#print axioms (\S+)$', src, re.M)
+          assert len(expected) == 17 and len(set(expected)) == 17
+          declared = re.findall(r'^theorem (\w+)', src, re.M)
+          assert set(expected) == {mod+'.'+x for x in declared}
+          actual = re.findall(r"^'(\S+)' (?:depends on axioms: \[([^\]]*)\]|(does not depend on any axioms))", log, re.M)
+          assert len(actual) == 17
+          reports = {}
+          for name, body, empty in actual:
+              vals = sorted(x.strip() for x in body.split(',') if x.strip())
+              assert set(vals) <= {'propext','Classical.choice','Quot.sound'}, (name,vals)
+              reports[name] = vals
+              print('AXIOM AUDIT SUCCESS', name)
+          assert set(reports) == set(expected)
+          out = {'head':Path('/tmp/'+mod+'-head.log').read_text().strip(), 'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(), 'axioms':reports}
+          Path('/tmp/'+mod+'-audit.json').write_text(json.dumps(out,indent=2)+'\n')
+          print('SUCCESS: 17 distinct general theorem reports')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ github.job }}-M16GaussianMonodromy-audit
+          path: |
+            /tmp/M16GaussianMonodromy.log
+            /tmp/M16GaussianMonodromy-head.log
+            /tmp/M16GaussianMonodromy-audit.json
