@@ -138,7 +138,9 @@ theorem regular_continuousAt_pole (N : ℕ) (x : ℝ) (hx : x≠0) :
       ContinuousAt (fun z : ℂ => ∑ k ∈ t,
         (weight N k : ℂ) / (1 + z * (node N k : ℂ))) (pole x) := by
     induction t using Finset.induction_on with
-    | empty => simpa using (continuousAt_const (c := (0 : ℂ)))
+    | empty =>
+      simpa only [Finset.sum_empty] using
+        (continuousAt_const : ContinuousAt (fun _ : ℂ => (0 : ℂ)) (pole x))
     | @insert k t hk ih =>
       have hterm : ContinuousAt (fun z : ℂ =>
           (weight N k : ℂ) / (1 + z * (node N k : ℂ))) (pole x) :=
@@ -146,7 +148,12 @@ theorem regular_continuousAt_pole (N : ℕ) (x : ℝ) (hx : x≠0) :
           (continuousAt_const.add (continuousAt_id.mul continuousAt_const))
           (pole_denom_ne x (node N k) hx (ht k (Finset.mem_insert_self k t)))
       have htail := ih (fun j hj => ht j (Finset.mem_insert_of_mem hj))
-      simpa only [Finset.sum_insert hk] using hterm.add htail
+      simp only [Finset.sum_insert hk]
+      change ContinuousAt
+        ((fun z : ℂ => (weight N k : ℂ) / (1 + z * (node N k : ℂ))) +
+          (fun z : ℂ => ∑ j ∈ t, (weight N j : ℂ) / (1 + z * (node N j : ℂ))))
+        (pole x)
+      exact hterm.add htail
   unfold regularPart
   exact hs _ (fun k hk => (Finset.mem_filter.mp hk).2)
 
