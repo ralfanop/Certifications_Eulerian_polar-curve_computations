@@ -52,14 +52,13 @@ theorem weights_signs (g a : ℝ) (h : PositiveBranch g a) :
     0 < weights g 2 ∧ weights g 3 < 0 := by
   have hg := h.1
   have hg' := g_lt_one g a h
-  simp [weights] <;> linarith
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [weights] <;> linarith
 
 theorem printed_symmetry (g a : ℝ) (h : PositiveBranch g a) :
     Spt g a =
       ((((2-a^2)/Real.sqrt 2 : ℝ):ℂ)⁻¹) •
         ((2:ℂ) • (H g a * H g a) - (2-(a:ℂ)^2) • (1:Mat)) := by
-  rw [Spt, gap_exact g a h, numerator_identity]
-  rfl
+  rw [Spt, gap_exact g a h, numerator_identity] <;> rfl
 
 theorem metric_positive (g a : ℝ) (h : PositiveBranch g a) :
     (metric g a).PosDef := by
