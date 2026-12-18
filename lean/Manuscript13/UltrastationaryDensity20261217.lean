@@ -96,8 +96,7 @@ theorem phase_conj (χ : X → ℝ) (ω : ℝ) (x : X) :
   unfold phase
   rw [← Complex.exp_conj]
   congr 1
-  simp [map_mul, Complex.conj_I, Complex.conj_ofReal]
-  ring
+  simp [map_mul, Complex.conj_I, Complex.conj_ofReal] <;> ring
 
 theorem phase_add (χ : X → ℝ) (p q : ℝ) (x : X) :
     phase χ (p+q) x = phase χ p x * phase χ q x := by
@@ -171,7 +170,7 @@ def imagKernel (F : X → X → ℂ) (x y : X) : ℂ :=
 
 theorem adj_twist (χ : X → ℝ) (ω : ℝ) (F : X → X → ℂ) (x y : X) :
     adjKernel (twist χ ω F) x y = twist χ ω (adjKernel F) x y := by
-  simp only [adjKernel, twist, map_mul, map_star, star_star] <;> ring
+  simp only [adjKernel, twist, map_mul, phase_conj, neg_neg] <;> ring
 
 theorem imag_twist (χ : X → ℝ) (ω : ℝ) (F : X → X → ℂ) (x y : X) :
     imagKernel (twist χ ω F) x y = twist χ ω (imagKernel F) x y := by
