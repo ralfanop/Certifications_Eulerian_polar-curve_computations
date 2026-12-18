@@ -25,11 +25,11 @@ theorem p_from_q (t : ℝ) : 1-q t^2=4*p t/Real.pi^2 := by unfold q p; field_sim
 theorem q_derivative (t : ℝ) : HasDerivAt q (-2/Real.pi) t := by
   unfold q
   convert (hasDerivAt_const t (1:ℝ)).sub (((hasDerivAt_id t).const_mul 2).div_const Real.pi) using 1
-  <;> simp [id_eq]
+  <;> first | rfl | (simp [id_eq]) | (funext x; rfl)
 theorem p_derivative (t : ℝ) : HasDerivAt p (Real.pi-2*t) t := by
   unfold p
   convert (hasDerivAt_id t).mul ((hasDerivAt_const t Real.pi).sub (hasDerivAt_id t)) using 1
-  <;> simp [id_eq] <;> ring
+  <;> first | rfl | ring | (simp [id_eq] <;> ring)
 theorem transport_first_jet (f : ℝ→ℝ) (t d : ℝ) (hf : HasDerivAt f d (q t)) :
     HasDerivAt (f ∘ q) (d*(-2/Real.pi)) t :=
   hf.comp t (q_derivative t)
@@ -43,6 +43,7 @@ theorem second_jet_transfer (d e t : ℝ) :
 theorem H_eval (v : ℝ→ℝ) (t d e : ℝ) (hd : deriv v t=d) (he : HasDerivAt (deriv v) e t) :
     H v t= -4*((Real.pi-2*t)*d+p t*e) := by
   unfold H
+  change -4 * deriv (p * deriv v) t = _
   rw [((p_derivative t).mul he).deriv,hd]
 theorem azimuthal_transfer (m : ℤ) (t : ℝ) (ht : 0<t) (ht' : t<Real.pi) :
     4*(m:ℝ)^2/(1-q t^2)=az m t := by
@@ -71,7 +72,7 @@ theorem commutator_actual (g v : ℝ→ℝ) (t dg ddg dv ddv : ℝ)
   have hdd := (hgd.mul (hv' t)).add ((hg' t).mul hvd)
   rw [hg,hv] at hdd
   rw [H_eval v t dv ddv hv hvd]
-  have hprod : deriv (fun x => g x*v x) t=dg*v t+g t*dv := by rw [he,hg,hv]
+  have hprod : deriv (fun x => g x*v x) t=dg*v t+g t*dv := by rw [he]; change deriv g t * v t + g t * deriv v t = _; rw [hg,hv]
   have hprod' : HasDerivAt (deriv (fun x => g x*v x)) (ddg*v t+2*dg*dv+g t*ddv) t := by
     rw [he]
     convert hdd using 1 <;> ring
