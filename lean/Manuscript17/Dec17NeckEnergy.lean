@@ -38,8 +38,7 @@ theorem neck_derivative (T q : ℝ) (h : -1<q) (h' : q<1) :
     HasDerivAt (neck T) (1/(T*(1-q^2))) q := by
   unfold neck
   convert (primitive_derivative q h h').div_const T using 1
-  · rfl
-  · ring
+  <;> ring
 theorem neck_derivative_pos (T q : ℝ) (hT : 0<T) (h : -1<q) (h' : q<1) :
     0<deriv (neck T) q := by
   rw [(neck_derivative T q h h').deriv]
@@ -57,7 +56,13 @@ theorem primitive_of_tanh (T : ℝ) : primitive (cap T)=T := by
   have hden : Real.exp (2*T)+1≠0 := by positivity
   have he : cap T=(Real.exp (2*T)-1)/(Real.exp (2*T)+1) := by
     unfold cap
-    exact Real.tanh_eq_exp T
+    first
+    | exact?
+    | rw [Real.tanh_eq]
+      rw [Real.exp_neg, show 2*T=T+T by ring, Real.exp_add]
+      field_simp [(Real.exp_pos T).ne'] <;> ring
+    | rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq, Real.exp_neg, show 2*T=T+T by ring, Real.exp_add]
+      field_simp [(Real.exp_pos T).ne'] <;> ring
   have h1 : 1+cap T=2*Real.exp (2*T)/(Real.exp (2*T)+1) := by rw [he]; field_simp [hden]; ring
   have h2 : 1-cap T=2/(Real.exp (2*T)+1) := by rw [he]; field_simp [hden]; ring
   unfold primitive
@@ -90,16 +95,16 @@ theorem exact_neck_energy (T : ℝ) (hT : 0<T) :
 theorem neck_energy_small (T : ℝ) (hT : 4<T) : 4*Real.pi/T<Real.pi := by
   apply (div_lt_iff₀ (by linarith : 0<T)).2
   nlinarith [mul_pos Real.pi_pos (sub_pos.mpr hT)]
-theorem neck_rayleigh (T mass : ℝ) (hT : 4<T) (hm : Real.pi/2<mass) :
+theorem neck_rayleigh (T mass : ℝ) (hT : 4<T) (hm : Real.pi/2< mass) :
     (4*Real.pi/T)/mass<2 := by
-  have hp : 0<mass := by linarith [Real.pi_pos]
+  have hp : 0< mass := by linarith [Real.pi_pos]
   apply (div_lt_iff₀ hp).2
   linarith [neck_energy_small T hT]
-theorem smoothed_rayleigh_margin (T mass δ : ℝ) (hT : 0<T) (hm : 0<mass)
-    (hδ : δ<2*mass-4*Real.pi/T) : (4*Real.pi/T+δ)/mass<2 := by
+theorem smoothed_rayleigh_margin (T mass δ : ℝ) (hT : 0<T) (hm : 0< mass)
+    (hδ : δ<2 * mass-4*Real.pi/T) : (4*Real.pi/T+δ)/mass<2 := by
   exact (div_lt_iff₀ hm).2 (by linarith)
-theorem cap_density_norm_lower (mass δ : ℝ) (h : 0≤δ) (hm : 0≤mass) (h' : δ≤1) :
-    (1-δ)^2*mass≤mass := by
+theorem cap_density_norm_lower (mass δ : ℝ) (h : 0≤δ) (hm : 0≤ mass) (h' : δ≤1) :
+    (1-δ)^2 * mass≤ mass := by
   have hh : (1-δ)^2≤1 := by nlinarith [mul_nonneg h (sub_nonneg.mpr h')]
   nlinarith [mul_le_mul_of_nonneg_right hh hm]
 theorem modular_crossing (f : ℝ→ℝ) (hc : ContinuousOn f (Icc 0 1))
