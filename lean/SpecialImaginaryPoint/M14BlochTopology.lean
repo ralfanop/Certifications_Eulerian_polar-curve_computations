@@ -9,8 +9,6 @@ noncomputable section
 set_option maxHeartbeats 5000000
 namespace Manuscript14.BlochTopology
 open Manuscript14Section89 Manuscript14.BlochRayIdentification
-attribute [local reducible] Sphere
-
 abbrev UnitSpinor := Metric.sphere (0 : Spinor) 1
 
 def unitToNonzero (u : UnitSpinor) : NonzeroSpinor :=
