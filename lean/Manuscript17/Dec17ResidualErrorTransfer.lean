@@ -32,7 +32,7 @@ theorem absolute_error_bound (l u dl du a b : ℝ) (hl : 0<l) (hu : 0≤u)
       (mul_le_mul_of_nonneg_left (by linarith [(abs_le.mp ha).1]) hl.le))
 theorem cond_monotone_upper (l u v : ℝ) (hl : 0≤l) (h : u≤v) :
     cond l u≤cond l v := div_le_div_of_nonneg_right h hl
-theorem cond_antitone_lower (l m u : ℝ) (hl : 0<l) (hm : l≤m) (hu : 0≤u) :
+theorem cond_antitone_lower (l m u : ℝ) (hl : 0<l) (hm : l≤ m) (hu : 0≤u) :
     cond m u≤cond l u := div_le_div_of_nonneg_left hu hl hm
 theorem enclosure (l u L U : ℝ) (hL : 0<L) (hl : L≤l) (hu : u≤U) (h : 0≤U) :
     cond l u≤cond L U :=
