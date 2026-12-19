@@ -1,4 +1,4 @@
-import Manuscript13.EulerianMagneticApplications20261216
+import Mathlib
 
 /-!
 # Manuscript 13, Corollary 4.7: three-dimensional gauge-kernel algebra
