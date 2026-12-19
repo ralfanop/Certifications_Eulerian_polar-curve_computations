@@ -1,0 +1,51 @@
+name: M13 Corollary 4.7 gauge-kernel bridge
+
+on:
+  pull_request:
+    paths:
+      - 'lean/Manuscript13/GaugeSpectralDensityBridge20261219.lean'
+      - '.github/workflows/m13-cor47-gauge-kernel.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gauge-kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Compile exact HEAD and inspect kernel axioms
+        working-directory: lean
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean -M16768 Manuscript13/GaugeSpectralDensityBridge20261219.lean 2>&1 | tee /tmp/m13-cor47-gauge-kernel.log
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          src=Path('Manuscript13/GaugeSpectralDensityBridge20261219.lean').read_text()
+          log=Path('/tmp/m13-cor47-gauge-kernel.log').read_text()
+          names=re.findall(r'^#print axioms\s+(\S+)\s*$',src,re.M)
+          assert len(names)==5,(len(names),names)
+          assert 'sorry' not in src and 'admit' not in src
+          assert 'error:' not in log and 'sorryAx' not in log
+          for name in names:
+              pat=re.escape("'"+name+"'")+r" depends on axioms: \[([^\]]*)\]"
+              hits=re.findall(pat,log,re.S)
+              assert hits or "'"+name+"' does not depend on any axioms" in log,name
+              for h in hits:
+                  assert {v.strip() for v in h.split(',') if v.strip()} <= {'propext','Classical.choice','Quot.sound'},(name,h)
+              print('AUDITED',name)
+          PY
