@@ -20,7 +20,9 @@ def twistKernel (u : X → ℂ) (K : X → X → ℂ) (x y : X) : ℂ :=
 theorem twistKernel_hermitian (u : X → ℂ) (K : X → X → ℂ)
     (hK : ∀ x y, K y x = star (K x y)) (x y : X) :
     twistKernel u K y x = star (twistKernel u K x y) := by
-  simp only [twistKernel, hK, star_mul, star_star]
+  simp only [twistKernel]
+  rw [hK x y]
+  simp only [star_mul, star_star]
   ring
 
 /-- Pointwise unitary kernel conjugation preserves the diagonal. -/
