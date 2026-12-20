@@ -113,7 +113,7 @@ theorem sharp (n : ℤ) : ‖op n‖ = bound n := by
   have hf : μ s ≠ ∞ := by
     rw [he]
     exact ne_of_lt ((measure_mono inter_subset_right).trans_lt (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top))
-  let f : H := indicatorConstLp 2 hs.measurableSet.nullMeasurableSet hf (1:ℂ)
+  let f : H := indicatorConstLp 2 hs.measurableSet hf (1:ℂ)
   have hf0 : 0 < ‖f‖ := by
     have hp : 0 < μ.real s := ENNReal.toReal_pos (by rw [he]; exact (hs.measure_pos volume hne).ne') hf
     unfold f
