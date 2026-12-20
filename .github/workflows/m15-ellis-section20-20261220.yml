@@ -41,6 +41,10 @@ jobs:
           lake update
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
           lake exe cache get
+          export LEAN_PATH="$PWD:${LEAN_PATH:-}"
+          if [ "$MODULE" = "EllisSection20Transform" ]; then
+            lake env lean -M16768 -o Manuscript15/EllisSection20Overlap.olean Manuscript15/EllisSection20Overlap.lean
+          fi
           lake env lean -M16768 "Manuscript15/$MODULE.lean" 2>&1 | tee "/tmp/m15-$MODULE.log"
           python3 - <<'PY'
           import os,re
