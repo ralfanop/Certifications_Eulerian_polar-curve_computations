@@ -30,9 +30,12 @@ theorem bernTable (n : ℕ) (hn : n≤60) : bernoulli n = bernTab n := by
           ∑ k ∈ range n, ((n+1).choose k:ℚ)*bernTab k := by
         apply Finset.sum_congr rfl
         intro k hk
-        rw [ih k (Finset.mem_range.mp hk) (by omega : k≤60)]
+        have hklt : k < n := Finset.mem_range.mp hk
+        have hk60 : k ≤ 60 := le_trans (Nat.le_of_lt hklt) hn
+        rw [ih k hklt hk60]
       rw [he]
-      interval_cases n <;> norm_num [bernTab, Finset.sum_range_succ, Nat.choose]
+      interval_cases n <;>
+        norm_num [bernTab, Finset.sum_range_succ, Nat.choose] <;> omega
 
 theorem lambdaTable (l : ℕ) (hl : 2≤l) (hL : l≤30) :
     lam l = lamTab l := by
