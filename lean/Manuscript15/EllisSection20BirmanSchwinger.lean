@@ -66,7 +66,8 @@ theorem bsTrace_joint_scale (a eta k : ℝ)
 
 theorem bsTrace_at_unit :
     bsTrace 1 1 = Real.pi/4 := by
-  norm_num [bsTrace, throatIntegral]
+  unfold bsTrace throatIntegral
+  ring
 
 theorem detUpper_positive (a eta : ℝ) :
     0 < detUpper a eta := by
@@ -80,7 +81,7 @@ theorem detUpper_gt_one (a eta : ℝ) (ha : 0 < a) (heta : 0 < eta) :
 
 theorem oneMode_exp_bound (x : ℝ) :
     1+x ≤ Real.exp x := by
-  exact Real.add_one_le_exp x
+  simpa [add_comm] using Real.add_one_le_exp x
 
 theorem twoModeDet_nonnegative (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
     0 ≤ twoModeDet x y := by
@@ -95,11 +96,15 @@ theorem twoModeDet_ge_one (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
 theorem twoModeDet_exp_bound (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
     twoModeDet x y ≤ Real.exp (x+y) := by
   unfold twoModeDet
+  have hxexp : 1+x ≤ Real.exp x := by
+    simpa [add_comm] using Real.add_one_le_exp x
+  have hyexp : 1+y ≤ Real.exp y := by
+    simpa [add_comm] using Real.add_one_le_exp y
   calc
     (1+x)*(1+y) ≤ Real.exp x*(1+y) :=
-      mul_le_mul_of_nonneg_right (Real.add_one_le_exp x) (by linarith)
+      mul_le_mul_of_nonneg_right hxexp (by linarith)
     _ ≤ Real.exp x*Real.exp y :=
-      mul_le_mul_of_nonneg_left (Real.add_one_le_exp y) (Real.exp_pos x).le
+      mul_le_mul_of_nonneg_left hyexp (Real.exp_pos x).le
     _ = Real.exp (x+y) := by rw [Real.exp_add]
 
 theorem threeModeDet_exp_bound (x y z : ℝ)
@@ -108,12 +113,14 @@ theorem threeModeDet_exp_bound (x y z : ℝ)
   unfold threeModeDet
   have hxy := twoModeDet_exp_bound x y hx hy
   unfold twoModeDet at hxy
+  have hzexp : 1+z ≤ Real.exp z := by
+    simpa [add_comm] using Real.add_one_le_exp z
   calc
     (1+x)*(1+y)*(1+z) ≤ Real.exp (x+y)*(1+z) :=
       mul_le_mul_of_nonneg_right hxy (by linarith)
     _ ≤ Real.exp (x+y)*Real.exp z :=
-      mul_le_mul_of_nonneg_left (Real.add_one_le_exp z) (Real.exp_pos (x+y)).le
-    _ = Real.exp (x+y+z) := by rw [Real.exp_add]
+      mul_le_mul_of_nonneg_left hzexp (Real.exp_pos (x+y)).le
+    _ = Real.exp (x+y+z) := by rw [← Real.exp_add]
 
 theorem twoModeDet_bounded_by_trace (a eta x y : ℝ)
     (ha : 0 < a) (heta : 0 < eta)
