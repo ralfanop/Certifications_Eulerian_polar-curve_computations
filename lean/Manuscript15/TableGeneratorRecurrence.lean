@@ -57,25 +57,29 @@ theorem p_table (j : ℕ) (hj : j<30) : p j = qPoly j := by
   induction j using Nat.strong_induction_on with
   | h j ih =>
     cases j with
-    | zero => simp [p_zero,qPoly,qTab]
+    | zero =>
+      rw [p_zero]
+      have h00 : qTab 0 0 = 1 := by rfl
+      simp [qPoly, h00, ← Polynomial.C_mul_X_pow_eq_monomial]
     | succ j =>
       have hp := polynomial_recurrence j
       rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
         (fun i k => p i*(Polynomial.monomial (k+2) (-lam (k+2))*((k:Polynomial ℚ)+1))) j] at hp
       have hs : (∑ k ∈ range (j+1), p k *
-          (Polynomial.monomial (j-k+2) (-lam (j-k+2))*((j-k:Polynomial ℚ)+1))) =
+          (Polynomial.monomial (j-k+2) (-lam (j-k+2))*(((j-k : ℕ):Polynomial ℚ)+1))) =
           ∑ k ∈ range (j+1), qPoly k *
           (Polynomial.monomial (j-k+2) (-lamTab (j-k+2))*((j-k:Polynomial ℚ)+1)) := by
         apply Finset.sum_congr rfl
         intro k hk
         have hk' := Finset.mem_range.mp hk
-        rw [ih k (by omega) (by omega),lambdaTable (j-k+2) (by omega) (by omega)]
+        have hkj : k ≤ j := by omega
+        rw [Nat.cast_sub hkj, ih k (by omega) (by omega),
+          lambdaTable (j-k+2) (by omega) (by omega)]
       rw [hs,← q_rec j (by omega)] at hp
-      exact mul_right_cancel₀ (by
-        intro h
-        have hh := congrArg (fun P : Polynomial ℚ => P.coeff 0) h
-        simp at hh
-        positivity) hp
+      have hne : (j : Polynomial ℚ) + 1 ≠ 0 := by
+        rw [← Nat.cast_succ]
+        exact Nat.cast_ne_zero.mpr (Nat.succ_ne_zero j)
+      exact mul_right_cancel₀ hne hp
 
 
 end Manuscript15.TableGeneratorBridge
