@@ -134,14 +134,18 @@ theorem offDiagonal (x y : ℝ) {k r : ℝ} (hk : 0 < k) (hr : 0 < r) :
   unfold density
   rw [Real.sinc_of_ne_zero (mul_pos hk hr).ne', Complex.ofReal_div, Complex.ofReal_mul]
   have hp := Real.pi_pos
+  have hkc : (k : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hk.ne'
+  have hrc : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
   congr 1
-  field_simp
+  field_simp [hkc, hrc] <;> ring
 
 theorem normalized (x y r : ℝ) {k : ℝ} (hk : 0 < k) :
     (4 * (Real.pi:ℂ) / k) * density x y k r = twist x y (Real.sinc (k*r)) := by
   unfold density twist
   have hp := Real.pi_pos
-  field_simp
+  have hkc : (k : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hk.ne'
+  have hpc : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hp.ne'
+  field_simp [hkc, hpc] <;> ring
 
 theorem diagonalValue (x k : ℝ) : density x x k 0 = (k:ℂ)/(4*Real.pi) := by
   simp [density, twist, phase]
