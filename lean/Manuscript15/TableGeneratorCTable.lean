@@ -9,6 +9,20 @@ set_option maxRecDepth 100000
 
 namespace Manuscript15.TableGeneratorBridge
 
+private def momentSum (j : ℕ) : ℕ → ℚ
+  | 0 => 0
+  | n+1 => momentSum j n + qTab j n * G n
+
+private lemma momentSum_eq (j n : ℕ) :
+    momentSum j n = ∑ r ∈ range n, qTab j r * G r := by
+  induction n with
+  | zero => simp [momentSum]
+  | succ n ih => rw [momentSum, ih, Finset.sum_range_succ]
+
+private lemma momentExact (j : ℕ) (hj : j < 30) :
+    momentSum j (2*j+1) = cTab j := by
+  interval_cases j <;> decide +kernel
+
 theorem c_table (j : ℕ) (hj : j<30) : c j = cTab j := by
   unfold c
   rw [p_table j hj]
@@ -25,8 +39,8 @@ theorem c_table (j : ℕ) (hj : j<30) : c j = cTab j := by
     apply Finset.sum_congr rfl
     intro r hr
     rw [qPoly_coeff,if_pos (by have h := Finset.mem_range.mp hr; omega)]
-  rw [he]
-  interval_cases j <;> norm_num [qTab,G,cTab,Finset.sum_range_succ,Nat.factorial]
+  rw [he, ← momentSum_eq]
+  exact momentExact j hj
 
 
 end Manuscript15.TableGeneratorBridge
