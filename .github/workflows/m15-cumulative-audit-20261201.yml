@@ -1,0 +1,63 @@
+name: M15 cumulative kernel and 758-equation audit
+on:
+  pull_request:
+    paths:
+      - 'audits/manuscript15/**'
+      - 'lean/Manuscript15/**'
+      - '.github/workflows/m15-cumulative-audit-20261201.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cumulative:
+    strategy:
+      fail-fast: false
+      matrix:
+        snapshot: [integrated, candidate-overlay]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Record exact base and pinned candidate sources
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          SNAPSHOT: ${{ matrix.snapshot }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m15-cumulative
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git rev-parse HEAD > /tmp/m15-cumulative/head.txt
+          if [ "$SNAPSHOT" = candidate-overlay ]; then
+            for pair in "2ca81a1f6af24a3faae79cc6e4bdeda7d90d08fd Fermat432BetaGammaAnalytic20261201" "bc31055b2ced3f07f8338cb50c5cf1cd2f439e82 PECClosedOperator20261201" "3a23224be33db80d4fc5ef662da4469c012de91f PECCompactnessCriterion20261201" "3e255b47604713651a6b601a16215717ae28215a Fermat432IndependentLSeries20261201" "116052847756370b5788e226dfc16f0fbd768483 QuarticProjectiveDescent20261201" "3bfd38110f12572b85f8180ae6c0c871977ef281 CreaseUniformPhaseRemainder20261201"; do
+              read -r sha mod <<< "$pair"
+              git fetch --no-tags --depth=1 origin "$sha"
+              path="lean/Manuscript15/$mod.lean"
+              git show "$sha:$path" > /tmp/m15-cumulative/candidate.lean
+              if [ -f "$path" ]; then
+                cmp "$path" /tmp/m15-cumulative/candidate.lean
+              else
+                cp /tmp/m15-cumulative/candidate.lean "$path"
+              fi
+              printf '%s %s ' "$sha" "$path" >> /tmp/m15-cumulative/candidates.txt
+              sha256sum "$path" >> /tmp/m15-cumulative/candidates.txt
+            done
+          fi
+      - name: Compile every M15 module and audit explicit axiom dependencies
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          python3 ../audits/manuscript15/check_cumulative_lean_20261201.py /tmp/m15-cumulative
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15-cumulative-${{ matrix.snapshot }}
+          path: /tmp/m15-cumulative/
