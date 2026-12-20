@@ -74,13 +74,15 @@ theorem twoScaleProduct_formula (a c x : ℝ) (ha : a ≠ 0) (hc : c ≠ 0) :
       c^4 / ((1+x^2)^2 * (c^2+x^2)^2) := by
   unfold twoScaleProduct
   rw [normalizedV_scaled a x ha, normalizedV_second_scale a c x ha hc]
-  ring
+  have h1 : 1+x^2 ≠ 0 := by positivity
+  have h2 : c^2+x^2 ≠ 0 := by positivity
+  field_simp [h1, h2]
+  <;> ring
 
 theorem twoScaleProduct_even (a c x : ℝ) :
     twoScaleProduct a c (-x) = twoScaleProduct a c x := by
   unfold twoScaleProduct normalizedV throatV
   ring_nf
-  simp [neg_sq]
 
 theorem quarticCore_even (c x : ℝ) :
     quarticCore c (-x) = quarticCore c x := by
@@ -127,7 +129,6 @@ theorem complement_positive (b : ℝ) (hb : |b| < 1) :
 theorem selfDual_square :
     (1/Real.sqrt 2 : ℝ)^2 = 1/2 := by
   rw [div_pow, one_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-  norm_num
 
 theorem selfDual_complement :
     1-(1/Real.sqrt 2 : ℝ)^2 = 1/2 := by
