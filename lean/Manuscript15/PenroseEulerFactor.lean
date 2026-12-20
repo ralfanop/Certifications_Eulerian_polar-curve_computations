@@ -47,12 +47,12 @@ theorem reservoir_even (F : ℝ) : reservoir (-F)=reservoir F := by
 theorem reservoir_zero : reservoir 0=0 := by norm_num [reservoir,massRatio]
 
 theorem reservoir_strict_abs (F G : ℝ) (h : |F| < |G|) :
-    reservoir F<reservoir G := by
+    reservoir F < reservoir G := by
   have hp : 0 < |G| + |F| := by linarith [abs_nonneg F]
-  have hs : F^2<G^2 := by nlinarith [mul_pos (sub_pos.mpr h) hp,sq_abs F,sq_abs G]
-  have hr : Real.sqrt (1+F^2)<Real.sqrt (1+G^2) :=
+  have hs : F^2 < G^2 := by nlinarith [mul_pos (sub_pos.mpr h) hp,sq_abs F,sq_abs G]
+  have hr : Real.sqrt (1+F^2) < Real.sqrt (1+G^2) :=
     Real.sqrt_lt_sqrt (denominator_pos F).le (by linarith)
-  have hm : massRatio G<massRatio F := by
+  have hm : massRatio G < massRatio F := by
     unfold massRatio
     apply (div_lt_div_iff₀ (Real.sqrt_pos.2 (denominator_pos G))
       (Real.sqrt_pos.2 (denominator_pos F))).2
