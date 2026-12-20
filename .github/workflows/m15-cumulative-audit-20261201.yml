@@ -29,6 +29,18 @@ jobs:
           mkdir -p /tmp/m15-cumulative
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git rev-parse HEAD > /tmp/m15-cumulative/head.txt
+          # PR branches created before this cumulative audit was merged do not
+          # contain its driver/ledger. Materialise only missing audit inputs
+          # from current main; the candidate Lean head remains unchanged.
+          git fetch --no-tags --depth=1 origin main
+          for audit_path in \
+            audits/manuscript15/check_cumulative_lean_20261201.py \
+            audits/manuscript15/M15_20261130_SECTION11_COMPLETE_equation_audit.csv; do
+            if [ ! -f "$audit_path" ]; then
+              mkdir -p "$(dirname "$audit_path")"
+              git show origin/main:"$audit_path" > "$audit_path"
+            fi
+          done
           if [ "$SNAPSHOT" = candidate-overlay ]; then
             for pair in "2ca81a1f6af24a3faae79cc6e4bdeda7d90d08fd Fermat432BetaGammaAnalytic20261201" "bc31055b2ced3f07f8338cb50c5cf1cd2f439e82 PECClosedOperator20261201" "3a23224be33db80d4fc5ef662da4469c012de91f PECCompactnessCriterion20261201" "3e255b47604713651a6b601a16215717ae28215a Fermat432IndependentLSeries20261201" "116052847756370b5788e226dfc16f0fbd768483 QuarticProjectiveDescent20261201" "3bfd38110f12572b85f8180ae6c0c871977ef281 CreaseUniformPhaseRemainder20261201"; do
               read -r sha mod <<< "$pair"
