@@ -88,13 +88,14 @@ theorem avgIntegrand_le_one (a p t : ℝ) :
   have h : 1 + a * |p| * t ≤ Real.exp (a * |p| * t) := by
     simpa [add_comm] using Real.add_one_le_exp (a * |p| * t)
   have hm := mul_le_mul_of_nonneg_right h
-    (Real.exp_pos (-(a * |p| * t))).le
-  have he : Real.exp (a * |p| * t) * Real.exp (-(a * |p| * t)) = 1 := by
+    (Real.exp_pos (-a * |p| * t)).le
+  have he : Real.exp (a * |p| * t) * Real.exp (-a * |p| * t) = 1 := by
     rw [← Real.exp_add]
-    simp
+    have hz : a * |p| * t + (-a * |p| * t) = 0 := by ring
+    rw [hz, Real.exp_zero]
   calc
-    (1 + a * |p| * t) * Real.exp (-(a * |p| * t))
-        ≤ Real.exp (a * |p| * t) * Real.exp (-(a * |p| * t)) := hm
+    (1 + a * |p| * t) * Real.exp (-a * |p| * t)
+        ≤ Real.exp (a * |p| * t) * Real.exp (-a * |p| * t) := hm
     _ = 1 := he
 
 theorem fourierV_le_throat_value (a q : ℝ) (ha : 0 < a) :
