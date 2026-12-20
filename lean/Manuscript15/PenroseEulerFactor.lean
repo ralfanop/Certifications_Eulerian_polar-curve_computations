@@ -2,7 +2,13 @@ import Mathlib
 /-! M15 20261215 DEDEKIND_COMPLETE, prop:penrose-eulerian and
 eq:penrose-conformal-energy, eq:penrose-z0-factor. The classical Kerr
 area theorem and principal-character factorization are inputs, not
-reproved. The finite scalar identities and inequalities are proved here. -/
+reproved. The finite scalar identities and inequalities are proved here.
+
+Notation revision of 19 December 2026, 15.tex SHA-256
+7ea8129df074ae52e82a915cf3b665f5ef17e3f4e30d22a8a6c20b797fd358ca.
+The labels above now refer to Proposition 20.1 (p. 415), equation (1822)
+(p. 415) and equation (1823) (p. 416). The parameter F is the signed
+spin coordinate and argument F is the real parameter s_F. -/
 noncomputable section
 namespace Manuscript15.PenroseEulerFactor
 
