@@ -84,16 +84,17 @@ theorem avgIntegrand_positive (a p t : ℝ) (ha : 0 ≤ a) (ht : 0 ≤ t) :
 
 theorem avgIntegrand_le_one (a p t : ℝ) :
     avgIntegrand a p t ≤ 1 := by
-  let y : ℝ := a* |p| *t
-  have h := Real.add_one_le_exp y
-  have hm := mul_le_mul_of_nonneg_right h (Real.exp_pos (-y)).le
-  have he : Real.exp y * Real.exp (-y) = 1 := by
+  unfold avgIntegrand
+  have h : 1 + a * |p| * t ≤ Real.exp (a * |p| * t) := by
+    simpa [add_comm] using Real.add_one_le_exp (a * |p| * t)
+  have hm := mul_le_mul_of_nonneg_right h
+    (Real.exp_pos (-(a * |p| * t))).le
+  have he : Real.exp (a * |p| * t) * Real.exp (-(a * |p| * t)) = 1 := by
     rw [← Real.exp_add]
     simp
-  unfold avgIntegrand
-  change (1+y)*Real.exp (-y) ≤ 1
   calc
-    (1+y)*Real.exp (-y) ≤ Real.exp y*Real.exp (-y) := hm
+    (1 + a * |p| * t) * Real.exp (-(a * |p| * t))
+        ≤ Real.exp (a * |p| * t) * Real.exp (-(a * |p| * t)) := hm
     _ = 1 := he
 
 theorem fourierV_le_throat_value (a q : ℝ) (ha : 0 < a) :
