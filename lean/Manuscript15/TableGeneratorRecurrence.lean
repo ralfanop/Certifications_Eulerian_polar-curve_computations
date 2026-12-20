@@ -19,10 +19,48 @@ theorem qPoly_coeff (j r : ℕ) :
 
 theorem p_zero : p 0 = 1 := by
   unfold p exponentialSeries
-  rw [PowerSeries.coeff_zero_eq_constantCoeff_apply,
-    PowerSeries.constantCoeff_subst_of_constantCoeff_zero]
-  · simp
-  · simp [exponentSeries]
+  rw [PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  have hz : PowerSeries.constantCoeff exponentSeries = 0 := by
+    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
+    simp [exponentSeries]
+  have h := PowerSeries.constantCoeff_subst_of_constantCoeff_zero
+    (a := (exponentSeries : MvPowerSeries Unit (Polynomial ℚ))) hz
+    (PowerSeries.exp (Polynomial ℚ))
+  rw [PowerSeries.constantCoeff_exp, map_one] at h
+  exact h
+
+private def entry (j r : ℕ) : ℚ :=
+  if r ≤ 2*j then qTab j r else 0
+
+private def summandQ (j r k : ℕ) : ℚ :=
+  (if j-k+2 ≤ r then entry k (r-(j-k+2)) else 0) *
+    (-lamTab (j-k+2)) * ((j:ℚ) - k + 1)
+
+-- Reduce only closed rational expressions. Avoid reduction of polynomial instances.
+private def accum (j r : ℕ) : ℕ → ℚ
+  | 0 => 0
+  | n+1 => accum j r n + summandQ j r n
+
+private lemma accum_eq (j r n : ℕ) :
+    accum j r n = ∑ k ∈ range n, summandQ j r k := by
+  induction n with
+  | zero => simp [accum]
+  | succ n ih => rw [accum, ih, Finset.sum_range_succ]
+
+private lemma rows (j : ℕ) (hj : j < 29) :
+    ∀ r : Fin (2*(j+1)+1),
+      entry (j+1) r.val * ((j:ℚ)+1) = accum j r.val (j+1) := by
+  interval_cases j <;> decide +kernel
+
+private lemma term_coeff (j r k : ℕ) :
+    (qPoly k * (Polynomial.monomial (j-k+2) (-lamTab (j-k+2)) *
+      ((j-k:Polynomial ℚ)+1))).coeff r = summandQ j r k := by
+  have hc : (j-k:Polynomial ℚ)+1 = Polynomial.C ((j:ℚ)-k+1) := by simp
+  rw [hc, ← mul_assoc, Polynomial.coeff_mul_C,
+    ← Polynomial.C_mul_X_pow_eq_monomial,
+    mul_comm (Polynomial.C _) (Polynomial.X ^ _), ← mul_assoc,
+    Polynomial.coeff_mul_C, Polynomial.coeff_mul_X_pow', qPoly_coeff]
+  rfl
 
 /-- Check the recurrence on the sparse rational table itself; each coefficient is exact. -/
 theorem q_rec (j : ℕ) (hj : j<29) :
@@ -30,27 +68,22 @@ theorem q_rec (j : ℕ) (hj : j<29) :
       ∑ k ∈ range (j+1), qPoly k *
         (Polynomial.monomial (j-k+2) (-lamTab (j-k+2)) *
           ((j-k:Polynomial ℚ)+1)) := by
-  have hdegree : (qPoly (j+1)).natDegree ≤ 2*(j+1) := by
-    apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
-    intro r hr
-    rw [qPoly_coeff,if_neg (by omega)]
   ext r
-  simp only [Polynomial.finsetSum_coeff, ← Polynomial.C_eq_natCast, ← Polynomial.C_1,
-    ← map_add, Polynomial.coeff_mul_C, ← Polynomial.C_mul_X_pow_eq_monomial,
-    ← mul_assoc, mul_comm (Polynomial.C _) (Polynomial.X^_), mul_assoc,
-    Polynomial.coeff_mul_X_pow', qPoly_coeff]
-  by_cases hr : r≤2*(j+1)
-  · interval_cases j <;> interval_cases r <;>
-      norm_num [qTab, lamTab, Finset.sum_range_succ]
-  · have hz : (qPoly (j+1)).coeff r=0 :=
-      Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
-    rw [qPoly_coeff] at hz
-    rw [hz,zero_mul]
-    apply Eq.symm
+  have hc : (j:Polynomial ℚ)+1 = Polynomial.C ((j:ℚ)+1) := by simp
+  rw [hc, Polynomial.coeff_mul_C, Polynomial.finsetSum_coeff]
+  simp only [term_coeff]
+  by_cases hr : r ≤ 2*(j+1)
+  · have h := rows j hj ⟨r, by omega⟩
+    rw [accum_eq] at h
+    rw [qPoly_coeff]
+    exact h
+  · rw [qPoly_coeff, if_neg hr, zero_mul]
+    symm
     apply Finset.sum_eq_zero
     intro k hk
     have hk' := Finset.mem_range.mp hk
-    split_ifs <;> try ring <;> omega
+    have hkr : ¬ r-(j-k+2) ≤ 2*k := by omega
+    simp [summandQ, entry, hkr]
 
 /-- Identify the actual exponential-series coefficients by uniqueness of its recurrence. -/
 theorem p_table (j : ℕ) (hj : j<30) : p j = qPoly j := by

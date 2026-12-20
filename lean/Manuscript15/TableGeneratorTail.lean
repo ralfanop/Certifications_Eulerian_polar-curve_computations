@@ -29,15 +29,16 @@ theorem shifted_table (a b : ℚ) (j : ℕ) (hj : j<30) :
   rw [c_table k (by omega),binom_ident]
 
 theorem d_table (j : ℕ) (hj : j<30) : d j = dTab j := by
-  rw [d,shifted_table _ _ j hj,odd_shift_table j hj]
+  rw [d,shifted_table _ _ j hj,← odd_shift_table j hj]
 
 theorem e_table (j : ℕ) (hj : j<30) : e j = eTab j := by
-  rw [e,shifted_table _ _ j hj,even_shift_table j hj]
+  rw [e,shifted_table _ _ j hj,← even_shift_table j hj]
 
 theorem tail_table (a aT : ℕ → ℚ) (h : ∀ j<30, a j=aT j) (j : ℕ) (hj : j≤21) :
     tailError a j = tailError aT j := by
   unfold tailError
-  congr 2
+  apply congrArg₂ (· + ·) _ rfl
+  apply congrArg₂ (· + ·) _ rfl
   apply Finset.sum_congr rfl
   intro i hi
   rw [h (j+1+i) (by have hh:=Finset.mem_range.mp hi; omega)]
@@ -51,7 +52,5 @@ theorem even_tail_actual (j : ℕ) (h1 : 1≤j) (h2 : j≤21) :
     tailError e j < |e j| ∧ e j*e (j-1)<0 := by
   rw [tail_table e eTab e_table j h2,e_table j (by omega),e_table (j-1) (by omega)]
   exact even_tail42 j h1 h2
-
-end Manuscript15.TableGeneratorBridge
 
 end Manuscript15.TableGeneratorBridge

@@ -18,7 +18,7 @@ theorem c_table (j : ℕ) (hj : j<30) : c j = cTab j := by
     by_contra! h
     have hz : (qPoly j).coeff r=0 := by rw [qPoly_coeff,if_neg (by omega)]
     exact (Polynomial.mem_support_iff.mp hr) hz
-  rw [Finset.sum_subset hs (fun r _ hr => by
+  rw [Finset.sum_subset (f := fun r => (qPoly j).coeff r * G r) hs (fun r _ hr => by
     rw [Polynomial.notMem_support_iff.mp hr,zero_mul])]
   have he : (∑ r ∈ range (2*j+1), (qPoly j).coeff r*G r) =
       ∑ r ∈ range (2*j+1), qTab j r*G r := by
