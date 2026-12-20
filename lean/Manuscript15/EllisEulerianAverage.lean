@@ -12,7 +12,7 @@ theorem primitive_deriv (x t : ℝ) :
   unfold primitive
   have h := (((hasDerivAt_id' t).const_mul x).const_add 2).neg.mul
     ((hasDerivAt_id' t).const_mul (-x)).exp
-  convert h using 1 <;> ring
+  convert h using 1 <;> simp only [Pi.neg_apply] <;> ring
 
 theorem scaled_average (a p : ℝ) :
     (a * |p|) * (∫ t in (0 : ℝ)..1, avgIntegrand a p t) =
@@ -51,7 +51,7 @@ theorem average_eq (a p : ℝ) (ha : 0 < a) :
         simp [avgIntegrand_zero_p, eulerClosed_zero, intervalIntegral.integral_const]
       · rw [eulerClosed_nonzero_formula a p hp, ← scaled_average a p]
         have habs := abs_pos.mpr hp
-        field_simp <;> ring
+        field_simp
 
 theorem numerator_pos (x : ℝ) (hx : 0 < x) : 0 < closedNumerator x := by
   unfold closedNumerator

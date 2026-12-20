@@ -23,7 +23,7 @@ theorem partial_upper (hu : ∀ i, 0 ≤ u i) (h : HasSum u T) (s : Finset ℕ) 
     ∏ i ∈ s, (1 + u i) ≤ Real.exp T := by
   calc
     _ ≤ ∏ i ∈ s, Real.exp (u i) := by
-      apply Finset.prod_le_prod
+      apply Finset.prod_le_prod₀
       · exact fun i _ => add_nonneg zero_le_one (hu i)
       · intro i _
         simpa only [add_comm] using Real.add_one_le_exp (u i)
