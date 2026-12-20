@@ -59,7 +59,7 @@ theorem residual_weight_decrease (p q h k : ℝ) (hp : 0≤p) (hpq : p<q)
     e q*h^2<e p*h^2 := mul_lt_mul_of_pos_right he (by positivity)
     _≤e p*k^2 := mul_le_mul_of_nonneg_left hsq hep.le
 
-theorem speed_positive (w : ℝ) (hw : 0<w) : 0<speed w := by
+theorem speed_positive (w : ℝ) (hw : 0 < w) : 0<speed w := by
   unfold speed
   positivity
 
@@ -77,19 +77,19 @@ theorem speed_square (w : ℝ) :
   unfold speed
   rw [div_pow,Real.sq_sqrt (by positivity)]
 
-theorem speed_strict_monotone (u w : ℝ) (hu : 0≤u) (huw : u<w) :
-    speed u<speed w := by
-  have hw : 0<w := lt_of_le_of_lt hu huw
-  have hs : u^2<w^2 := by nlinarith [mul_pos (show 0<w-u by linarith) (show 0<w+u by linarith)]
-  have hsq : speed u ^ 2<speed w ^ 2 := by
+theorem speed_strict_monotone (u w : ℝ) (hu : 0 ≤ u) (huw : u < w) :
+    speed u < speed w := by
+  have hw : 0 < w := lt_of_le_of_lt hu huw
+  have hs : u^2 < w^2 := by nlinarith [mul_pos (show 0 < w-u by linarith) (show 0 < w+u by linarith)]
+  have hsq : speed u ^ 2 < speed w ^ 2 := by
     rw [speed_square,speed_square]
     apply (div_lt_div_iff₀ (by positivity : 0<1+u^2) (by positivity : 0<1+w^2)).2
     nlinarith
-  have hn : 0≤speed u := by unfold speed; positivity
+  have hn : 0 ≤ speed u := by unfold speed; positivity
   have hp := speed_positive w hw
   by_contra! h
-  nlinarith [mul_nonneg (show 0≤speed u-speed w by linarith)
-    (show 0≤speed u+speed w by linarith)]
+  nlinarith [mul_nonneg (show 0 ≤ speed u - speed w by linarith)
+    (show 0 ≤ speed u + speed w by linarith)]
 
 theorem velocity_bound_iff (a D K M w : ℝ)
     (ha : 0<a) (hD : 0<D) (hK : 0<K) (hM : 0<M) (hw : 0≤w) :
@@ -117,12 +117,12 @@ theorem velocity_bound_iff (a D K M w : ℝ)
   constructor
   · intro h
     by_contra! hn
-    nlinarith [mul_pos (show 0<w-a*Real.sqrt (M/(D*K)) by linarith) (show 0<w+a*Real.sqrt (M/(D*K)) by linarith)]
+    nlinarith [mul_pos (show 0 < w-a*Real.sqrt (M/(D*K)) by linarith) (show 0 < w+a*Real.sqrt (M/(D*K)) by linarith)]
   · intro h
     nlinarith [mul_nonneg (show 0≤a*Real.sqrt (M/(D*K))-w by linarith) (show 0≤a*Real.sqrt (M/(D*K))+w by linarith)]
 
 theorem saturated_time (a d D K M w : ℝ)
-    (ha : 0<a) (hD : 0<D) (hK : 0<K) (hM : 0<M) (hw : 0<w)
+    (ha : 0<a) (hD : 0<D) (hK : 0<K) (hM : 0<M) (hw : 0 < w)
     (h : w^2*D*K=M*a^2) : 2*d/w=T a d D K M := by
   unfold T
   have hr : 0≤Real.sqrt (D*K/M) := Real.sqrt_nonneg _
