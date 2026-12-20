@@ -16,17 +16,17 @@ def nullEnergy (a G ell : ℝ) : ℝ :=
   -throatV a ell / (4*Real.pi*G)
 
 def fourierV (a q : ℝ) : ℝ :=
-  Real.pi/(2*a) * (1+a*|q|) * Real.exp (-a*|q|)
+  Real.pi/(2*a) * (1+a* |q|) * Real.exp (-a* |q|)
 
 def avgIntegrand (a p t : ℝ) : ℝ :=
-  (1+a*|p|*t) * Real.exp (-a*|p|*t)
+  (1+a* |p| *t) * Real.exp (-a* |p| *t)
 
 def closedNumerator (x : ℝ) : ℝ :=
   2-(2+x)*Real.exp (-x)
 
 def eulerClosed (a p : ℝ) : ℝ :=
   if p=0 then Real.pi/(2*a)
-  else Real.pi/(2*a^2*|p|) * closedNumerator (a*|p|)
+  else Real.pi/(2*a^2* |p|) * closedNumerator (a* |p|)
 
 theorem nullEnergy_even (a G ell : ℝ) :
     nullEnergy a G (-ell) = nullEnergy a G ell := by
@@ -35,10 +35,9 @@ theorem nullEnergy_even (a G ell : ℝ) :
 theorem nullEnergy_negative (a G ell : ℝ) (ha : a ≠ 0) (hG : 0 < G) :
     nullEnergy a G ell < 0 := by
   unfold nullEnergy
-  have hv := throatV_positive a ell ha
-  have hd : 0 < 4*Real.pi*G := by positivity
-  have hq : 0 < throatV a ell / (4*Real.pi*G) := div_pos hv hd
-  linarith
+  exact div_neg_of_neg_of_pos
+    (neg_lt_zero.mpr (throatV_positive a ell ha))
+    (by positivity)
 
 theorem nullEnergy_at_throat (a G : ℝ) (ha : a ≠ 0) :
     nullEnergy a G 0 = -(1/a^2)/(4*Real.pi*G) := by
@@ -49,7 +48,6 @@ theorem nullEnergy_recovers_potential (a G ell : ℝ) (hG : G ≠ 0) :
     -(4*Real.pi*G) * nullEnergy a G ell = throatV a ell := by
   unfold nullEnergy
   field_simp [hG, ne_of_gt Real.pi_pos]
-  <;> ring
 
 theorem fourierV_even (a q : ℝ) :
     fourierV a (-q) = fourierV a q := by
@@ -63,7 +61,7 @@ theorem fourierV_positive (a q : ℝ) (ha : 0 < a) :
     0 < fourierV a q := by
   unfold fourierV
   have hfac : 0 < Real.pi/(2*a) := by positivity
-  have hlin : 0 < 1+a*|q| := by positivity
+  have hlin : 0 < 1+a* |q| := by positivity
   exact mul_pos (mul_pos hfac hlin) (Real.exp_pos _)
 
 theorem avgIntegrand_zero_p (a t : ℝ) :
@@ -81,12 +79,12 @@ theorem avgIntegrand_even (a p t : ℝ) :
 theorem avgIntegrand_positive (a p t : ℝ) (ha : 0 ≤ a) (ht : 0 ≤ t) :
     0 < avgIntegrand a p t := by
   unfold avgIntegrand
-  have hlin : 0 < 1+a*|p|*t := by positivity
+  have hlin : 0 < 1+a* |p| *t := by positivity
   exact mul_pos hlin (Real.exp_pos _)
 
 theorem avgIntegrand_le_one (a p t : ℝ) :
     avgIntegrand a p t ≤ 1 := by
-  let y : ℝ := a*|p|*t
+  let y : ℝ := a* |p| *t
   have h := Real.add_one_le_exp y
   have hm := mul_le_mul_of_nonneg_right h (Real.exp_pos (-y)).le
   have he : Real.exp y * Real.exp (-y) = 1 := by
@@ -101,9 +99,10 @@ theorem avgIntegrand_le_one (a p t : ℝ) :
 theorem fourierV_le_throat_value (a q : ℝ) (ha : 0 < a) :
     fourierV a q ≤ Real.pi/(2*a) := by
   have h := avgIntegrand_le_one a q 1
+  simp [avgIntegrand] at h
   have hf : 0 ≤ Real.pi/(2*a) := by positivity
   have hm := mul_le_mul_of_nonneg_left h hf
-  simpa [fourierV, avgIntegrand, mul_assoc] using hm
+  simpa [fourierV, mul_assoc] using hm
 
 theorem closedNumerator_zero :
     closedNumerator 0 = 0 := by
@@ -111,7 +110,8 @@ theorem closedNumerator_zero :
 
 theorem closedNumerator_nonnegative (x : ℝ) (hx : 0 ≤ x) :
     0 ≤ closedNumerator x := by
-  have h1 := Real.add_one_le_exp x
+  have h1 : 1+x ≤ Real.exp x := by
+    simpa [add_comm] using Real.add_one_le_exp x
   have h2 : 2+x ≤ 2*(1+x) := by linarith
   have h3 : 2*(1+x) ≤ 2*Real.exp x :=
     mul_le_mul_of_nonneg_left h1 (by norm_num)
@@ -143,13 +143,13 @@ theorem eulerClosed_nonnegative (a p : ℝ) (ha : 0 < a) :
   · simp [eulerClosed, hp]
     positivity
   · rw [eulerClosed, if_neg hp]
-    have hfac : 0 ≤ Real.pi/(2*a^2*|p|) := by positivity
-    have hnum := closedNumerator_nonnegative (a*|p|) (by positivity)
+    have hfac : 0 ≤ Real.pi/(2*a^2* |p|) := by positivity
+    have hnum := closedNumerator_nonnegative (a* |p|) (by positivity)
     exact mul_nonneg hfac hnum
 
 theorem eulerClosed_nonzero_formula (a p : ℝ) (hp : p ≠ 0) :
     eulerClosed a p =
-      Real.pi/(2*a^2*|p|) * closedNumerator (a*|p|) := by
+      Real.pi/(2*a^2* |p|) * closedNumerator (a* |p|) := by
   simp [eulerClosed, hp]
 
 theorem eulerClosed_zero_positive (a : ℝ) (ha : 0 < a) :
