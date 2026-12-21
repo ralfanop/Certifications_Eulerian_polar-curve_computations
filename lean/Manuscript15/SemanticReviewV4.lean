@@ -1014,20 +1014,22 @@ theorem eq1255 (k : ℝ) (hk : 0<k) :
     1 < lambdaN k ∧ lambdaSmallN k < 1 := by
   have hs := ellNSq k
   have hp := ellNPos k
-  have ht : k < ellN k := by nlinarith
+  have ht : k < ellN k := by
+    by_contra! h
+    nlinarith [mul_nonneg (sub_nonneg.mpr h) (add_nonneg hk.le hp.le)]
   refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [projN, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;>
-      field_simp <;> nlinarith only [hs]
+      field_simp [hp.ne'] <;> nlinarith only [hs, congrArg (fun x : ℝ => k*x) hs]
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [projN, Matrix.one_apply]
   · simp [projN, Matrix.one_apply] <;> ring
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [tkR, projN, lambdaN, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;>
-      field_simp <;> first | ring | nlinarith only [hs] | nlinarith only [congrArg (fun x : ℝ => k*x) hs]
+      field_simp [hp.ne'] <;> first | ring | nlinarith only [hs, congrArg (fun x : ℝ => k*x) hs, congrArg (fun x : ℝ => ellN k*x) hs]
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [tkR, projN, lambdaSmallN, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;>
-      field_simp <;> first | ring | nlinarith only [hs] | nlinarith only [congrArg (fun x : ℝ => k*x) hs]
+      field_simp [hp.ne'] <;> first | ring | nlinarith only [hs, congrArg (fun x : ℝ => k*x) hs, congrArg (fun x : ℝ => ellN k*x) hs]
   · unfold lambdaN
     nlinarith [mul_pos hk hp]
   · unfold lambdaSmallN
@@ -1083,11 +1085,20 @@ theorem eq1259 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
 private theorem thetaParts (a h : ℝ) (ha : 0<a) :
     Real.cos (thetaN a h) = (4*a^2-h^2)/(4*a^2+h^2) ∧
     Real.sin (thetaN a h) = 4*a*h/(4*a^2+h^2) := by
+  have hp : 0<4*a^2+h^2 := by positivity
   have ht : 0<1+(h/(2*a))^2 := by positivity
-  have hs := Real.sq_sqrt ht.le
-  unfold thetaN
-  rw [Real.cos_two_mul,Real.sin_two_mul,Real.sin_arctan,Real.cos_arctan]
-  constructor <;> field_simp <;> first | ring | nlinarith only [hs] | ring_nf at hs ⊢ <;> nlinarith only [hs]
+  constructor
+  · have hc := cycloid_one_sub_cos (thetaN a h)
+    rw [ratioSin a h ha] at hc
+    have he : Real.cos (thetaN a h) = 1-2*(h^2/(4*a^2+h^2)) := by linarith only [hc]
+    rw [he]
+    field_simp <;> ring
+  · unfold thetaN
+    rw [Real.sin_two_mul,Real.sin_arctan,Real.cos_arctan]
+    calc
+      2*(h/(2*a)/Real.sqrt (1+(h/(2*a))^2))*(1/Real.sqrt (1+(h/(2*a))^2)) =
+          2*(h/(2*a))/(Real.sqrt (1+(h/(2*a))^2))^2 := by ring
+      _ = 4*a*h/(4*a^2+h^2) := by rw [Real.sq_sqrt ht.le]; field_simp <;> ring
 
 -- M15v4|eq|1261|282|eq:newton-cardioid-rational|-|eq1261|The pointwise observable agrees with both the rational square and the Mandelbrot parameter curve.
 theorem eq1261 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
@@ -1105,11 +1116,30 @@ theorem eq1261 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
       ((4*a*h:ℝ):ℂ)/((4*a^2+h^2:ℝ):ℂ)*Complex.I := by
     rw [phase_parts,(thetaParts a h ha).1,(thetaParts a h ha).2]
     push_cast <;> rfl
+  have hpC' : 4*(a:ℂ)^2+(h:ℂ)^2 ≠ 0 := by push_cast at hpC; exact hpC
+  have hprod : (2*(a:ℂ)-Complex.I*(h:ℂ))*(2*(a:ℂ)+Complex.I*(h:ℂ)) = 4*(a:ℂ)^2+(h:ℂ)^2 := by
+    calc
+      _ = 4*(a:ℂ)^2-Complex.I^2*(h:ℂ)^2 := by ring
+      _ = _ := by rw [Complex.I_sq]; ring
+  have hsq : (2*(a:ℂ)+Complex.I*(h:ℂ))^2 = 4*(a:ℂ)^2-(h:ℂ)^2+4*(a:ℂ)*(h:ℂ)*Complex.I := by
+    calc
+      _ = 4*(a:ℂ)^2+Complex.I^2*(h:ℂ)^2+4*(a:ℂ)*(h:ℂ)*Complex.I := by ring
+      _ = _ := by rw [Complex.I_sq]; ring
+  have hphase : unitPhase (thetaN a h) = (2*(a:ℂ)+Complex.I*(h:ℂ))^2/(4*(a:ℂ)^2+(h:ℂ)^2) := by
+    rw [he,hsq]
+    push_cast
+    ring
+  have hquot : (h:ℂ)*(2*(a:ℂ)+Complex.I*(h:ℂ))/(4*(a:ℂ)^2+(h:ℂ)^2) =
+      (h:ℂ)/(2*(a:ℂ)-Complex.I*(h:ℂ)) := by
+    apply (div_eq_div_iff hpC' hden).2
+    calc
+      _ = (h:ℂ)*((2*(a:ℂ)-Complex.I*(h:ℂ))*(2*(a:ℂ)+Complex.I*(h:ℂ))) := by ring
+      _ = _ := by rw [hprod]
   constructor
   · unfold obsN
-    rw [eq1263 K a h hK ha hh,he]
-    push_cast at hpC ⊢
-    field_simp <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+    rw [eq1263 K a h hK ha hh,hphase,← hquot]
+    push_cast
+    ring
   · unfold obsN
     rw [(eq1259 K a h hK ha hh).1, ← displacement]
     ring
@@ -1167,7 +1197,7 @@ private theorem periodicN_const (H : ℝ → ℝ) (d : ℝ) (hd : 0<d)
     have hdif : 0<(H y-H x)*d := by positivity
     obtain ⟨n,hn⟩ := exists_nat_gt ((H x*y-H y*x)/((H y-H x)*d))
     have hn' := (div_lt_iff₀ hdif).mp hn
-    have hv := hmono (x+(n:ℝ)*d) (y+(n:ℝ)*d) (by positivity) (add_le_add_right hxy _)
+    have hv := hmono (x+(n:ℝ)*d) (y+(n:ℝ)*d) (by positivity) (by linarith)
     rw [stepN H d hd hper x hx n,stepN H d hd hper y hy n] at hv
     have hv' := (div_le_div_iff₀ (by positivity : 0<y+(n:ℝ)*d) (by positivity : 0<x+(n:ℝ)*d)).mp hv
     nlinarith only [hn',hv']
@@ -1192,7 +1222,7 @@ theorem eq1269 (H : ℝ → ℝ) (d x y : ℝ) (hd : 0<d) (hx : 0<x) (hxy : x≤
     H x/(x+((n:ℝ)+1)*d)≤H y/(y+(n:ℝ)*d) := by
   have hy : 0<y := lt_of_lt_of_le hx hxy
   constructor
-  · have hv := hmono (x+(n:ℝ)*d) (y+(n:ℝ)*d) (by positivity) (add_le_add_right hxy _)
+  · have hv := hmono (x+(n:ℝ)*d) (y+(n:ℝ)*d) (by positivity) (by linarith)
     rwa [stepN H d hd hper x hx n,stepN H d hd hper y hy n] at hv
   · have hle : y+(n:ℝ)*d≤x+((n:ℝ)+1)*d := by linarith
     have hv := hmono (y+(n:ℝ)*d) (x+((n:ℝ)+1)*d) (by positivity) hle
