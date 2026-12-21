@@ -1,0 +1,251 @@
+import Manuscript15.CycloidalReconstruction
+import Manuscript15.CycloidSpeedCurvature
+import Manuscript15.CharacteristicMeasureUniqueness
+import Manuscript15.CuspQuotientLimit
+import Manuscript15.GravitationalEllipticAlgebra20261201
+
+/-! Reviewed statements of M15 v4, 448 pages. 15.tex SHA-256
+8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05
+
+Each M15v4 line binds kind, printed number, page, TeX label, historical
+row (or -), Lean witness and review note. The typed theorem immediately
+following it restates the obligation. See its proof for the exact upstream
+lemmas. Equations in a proof do not certify its enclosing proposition.
+The correspondence to the printed text is a mathematical review. The
+kernel checks the restatement and proof, not natural language or TeX.
+-/
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real MeasureTheory Filter Topology
+
+private theorem atPi : eulerianSinc π = 2 / π := by
+  rw [show eulerianSinc π = 2 * Real.sin (π / 2) / π from
+    EulerianCert.FourierModes.rE_of_ne_zero Real.pi_pos.ne', Real.sin_pi_div_two, mul_one]
+
+-- M15v4|eq|5|11|eq:dE|-|eq5|The parametrised d_E is the cube of the real radius at pi. No intrinsic curvature claim.
+theorem eq5 : eulerianSinc π ^ 3 = (2 / π : ℝ) ^ 3 ∧ (2 / π : ℝ) ^ 3 = 8 / π ^ 3 := by
+  constructor
+  · rw [atPi]
+  · rw [div_pow]
+    norm_num
+
+-- M15v4|eq|61|23|eq:exact-cycloid|-|eq61|The pair uses X and Y of (59) and (60). Both identities hold also at the removable zero.
+theorem eq61 (a : ℝ) (_ha : 0 < a) (t : ℝ) :
+    (X a eulerianSinc t, Y a eulerianSinc t) = (a * (t - sin t), a * (1 - cos t)) :=
+  Prod.ext (eulerian_X_eq_cycloid a t) (eulerian_Y_eq_cycloid a t)
+
+-- M15v4|result|3.2|23|thm:reconstruction|-|thm3_2|Function equality on the entire stated real parameter domain. No assertion of a complex analytic continuation.
+theorem thm3_2 (a : ℝ) (ha : 0 < a) :
+    (fun t => (X a eulerianSinc t, Y a eulerianSinc t)) =
+    (fun t => (a * (t - sin t), a * (1 - cos t))) := funext (eq61 a ha)
+
+-- Use component derivatives to avoid the max norm on Lean's product type.
+def cx (a t : ℝ) := a * (t - sin t)
+def cy (a t : ℝ) := a * (1 - cos t)
+def speed (a t : ℝ) := √((deriv (cx a) t)^2 + (deriv (cy a) t)^2)
+def curvature (a t : ℝ) :=
+  |deriv (cx a) t * deriv (deriv (cy a)) t - deriv (cy a) t * deriv (deriv (cx a)) t| / (speed a t)^3
+
+private theorem dx (a : ℝ) : deriv (cx a) = fun t => a * (1 - cos t) := by
+  funext t
+  exact (((hasDerivAt_id' t).sub (hasDerivAt_sin t)).const_mul a).deriv
+
+private theorem dy (a : ℝ) : deriv (cy a) = fun t => a * sin t := by
+  funext t
+  have h := (((hasDerivAt_cos t).const_sub (1 : ℝ)).const_mul a).deriv
+  simpa [cy] using h
+
+private theorem curv_eq (a t : ℝ) : curvature a t = cycloidCurvature a t := by
+  have hy : deriv (fun x => a * sin x) t = a * cos t := ((hasDerivAt_sin t).const_mul a).deriv
+  have hx : deriv (fun x => a * (1 - cos x)) t = a * sin t := congrFun (dy a) t
+  unfold curvature speed cycloidCurvature
+  rw [dx, dy, hy, hx]
+
+variable (a t : ℝ) (ha : 0 < a) (ht : 0 < t) (hπ : t < 2 * π)
+include ha ht hπ in
+-- M15v4|eq|62|23|eq:speed-curvature|-|eq62|Euclidean speed of (3) via actual component derivatives on the open regular arc.
+theorem eq62 : speed a t = 2 * a * sin (t / 2) := by
+  unfold speed
+  rw [dx, dy]
+  exact cycloid_speed a t ha ht hπ
+
+include ha ht hπ in
+-- M15v4|eq|63|23|eq:curvature-realisation|-|eq63|Absolute determinant of velocity and acceleration divided by speed cubed. Cusps excluded.
+theorem eq63 : curvature a t = 1 / (4 * a * sin (t / 2)) := by
+  rw [curv_eq, cycloid_curvature_exact a t ha ht hπ]
+
+include ha ht hπ in
+-- M15v4|eq|64|23|eq:curvature-radius|-|eq64|Radius is reciprocal unsigned curvature on the same regular arc.
+theorem eq64 : (curvature a t)⁻¹ = 4 * a * sin (t / 2) := by
+  rw [curv_eq, cycloid_curvature_radius a t ha ht hπ]
+
+include ha ht hπ in
+-- M15v4|eq|65|23|eq:curvature-recovery|-|eq65|Both quotients recover the radius profile. Positive scale and parameter exclude zero denominators.
+theorem eq65 : eulerianSinc t = speed a t / (a*t) ∧ eulerianSinc t = (curvature a t)⁻¹ / (2*a*t) := by
+  rw [eq62 a t ha ht hπ, eq64 a t ha ht hπ,
+    show eulerianSinc t = 2 * sin (t/2) / t from EulerianCert.FourierModes.rE_of_ne_zero ht.ne']
+  constructor <;> field_simp <;> ring
+
+include ha ht hπ in
+-- M15v4|result|3.3|23|prop:curvature|-|prop3_3|All four displayed conclusions with Euclidean norm, unsigned curvature, reciprocal radius and both recoveries.
+theorem prop3_3 : speed a t = 2*a*sin (t/2) ∧ curvature a t = 1/(4*a*sin (t/2)) ∧
+    (curvature a t)⁻¹ = 4*a*sin (t/2) ∧ eulerianSinc t = speed a t/(a*t) ∧
+    eulerianSinc t = (curvature a t)⁻¹/(2*a*t) :=
+  ⟨eq62 a t ha ht hπ, eq63 a t ha ht hπ, eq64 a t ha ht hπ, eq65 a t ha ht hπ⟩
+
+include ha ht hπ in
+-- M15v4|eq|66|23|eq:curvature-proof|-|eq66|Includes the intermediate determinant quotient as well as its simplification.
+theorem eq66 : curvature a t = a^2*(1-cos t)/(8*a^3*sin (t/2)^3) ∧
+    a^2*(1-cos t)/(8*a^3*sin (t/2)^3) = 1/(4*a*sin (t/2)) := by
+  have hs := Real.sin_pos_of_pos_of_lt_pi (show 0 < t/2 by linarith) (show t/2 < π by linarith)
+  have h : a^2*(1-cos t)/(8*a^3*sin (t/2)^3) = 1/(4*a*sin (t/2)) := by
+    rw [cycloid_one_sub_cos]
+    field_simp <;> ring
+  exact ⟨(eq63 a t ha ht hπ).trans h.symm, h⟩
+
+-- M15v4|eq|67|24|eq:cycloid-vertex|-|eq67|X_1 denotes the Eulerian profile at scale a. Evaluate the first coordinate at pi.
+theorem eq67 (a : ℝ) : X a eulerianSinc π = π*a := by
+  rw [eulerian_X_eq_cycloid, sin_pi, sub_zero, mul_comm]
+
+-- M15v4|eq|68|24|eq:cycloid-vertex-y|-|eq68|Y_1 denotes the same profile and scale with no restriction on the real scale needed.
+theorem eq68 (a : ℝ) : Y a eulerianSinc π = 2*a := eulerian_Y_pi a
+
+-- M15v4|eq|69|24|eq:cycloid-vertex-ratio|-|eq69|Both equalities at the vertex. Positive a and pi justify cancellation.
+theorem eq69 (a : ℝ) (ha : 0 < a) :
+    Y a eulerianSinc π / X a eulerianSinc π = 2/π ∧ 2/π = eulerianSinc π := by
+  refine ⟨?_, atPi.symm⟩
+  rw [eq67, eq68]
+  have hp := Real.pi_pos
+  field_simp <;> ring
+
+-- M15v4|eq|70|24|eq:cycloidal-determinant-vertex|-|eq70|Use exactly the parametrised determinant of (5) and the two vertex values.
+theorem eq70 (a : ℝ) (ha : 0 < a) :
+    eulerianSinc π ^ 3 = (Y a eulerianSinc π / X a eulerianSinc π)^3 := by
+  rw [(eq69 a ha).1, atPi]
+
+-- M15v4|eq|95|30|eq:compatibility|-|eq95|All real functions suffice, including the even continuous normalized ones. No division by t.
+theorem eq95 (a : ℝ) (ha : 0 < a) (f : ℝ → ℝ) (t : ℝ) :
+    Y a f t = 1/(2*a) * (a*t - 2*X a f (t/2))^2 := by
+  rw [reconstruction_compatibility a t f ha.ne']
+  ring
+
+-- M15v4|eq|96|30|eq:inverse-coordinate|-|eq96|Only nonzero t. The normalization at zero is a hypothesis, not a further theorem.
+theorem eq96 (a : ℝ) (ha : 0 < a) (f : ℝ → ℝ) (t : ℝ) (ht : t ≠ 0) :
+    f t = 1 - 2/(a*t)*X a f (t/2) := reconstruction_inverse a t f ha.ne' ht
+
+/-- Extend X to complex characteristic functions so that the proof works
+for arbitrary probability laws, without a real-valuedness assumption. -/
+def lawX (a : ℝ) (μ : ProbabilityMeasure ℝ) (t : ℝ) : ℂ :=
+  (a : ℂ) * t * (1 - charFun μ (2*t))
+
+theorem law_injective (a : ℝ) (ha : 0 < a) : Function.Injective (lawX a) := by
+  intro μ ν h
+  apply real_probabilityMeasure_eq_of_charFun_eq
+  intro t
+  by_cases ht : t = 0
+  · subst t
+    simp
+  have hv := congrFun h (t/2)
+  unfold lawX at hv
+  rw [show 2*(t/2) = t by ring] at hv
+  have hz : (a : ℂ) * ((t/2 : ℝ) : ℂ) ≠ 0 := by
+    exact mul_ne_zero (by exact_mod_cast ha.ne') (by exact_mod_cast div_ne_zero ht (by norm_num : (2:ℝ) ≠ 0))
+  have he := mul_left_cancel₀ hz hv
+  linear_combination -he
+
+-- M15v4|result|5.3|30|prop:compatibility|-|prop5_3|Compatibility and inversion hold for every normalized real function. Equality of first coordinates already determines any law by its complex characteristic function, hence also symmetric laws.
+theorem prop5_3 (a : ℝ) (ha : 0 < a) (f : ℝ → ℝ) (h0 : f 0 = 1) :
+    (∀ t, Y a f t = 1/(2*a) * (a*t - 2*X a f (t/2))^2) ∧
+    (∀ t, t ≠ 0 → f t = 1 - 2/(a*t)*X a f (t/2)) ∧ f 0 = 1 ∧ Function.Injective (lawX a) :=
+  ⟨eq95 a ha f, eq96 a ha f, h0, law_injective a ha⟩
+
+-- M15v4|eq|106|31|eq:cusp-exact-square|-|eq106|Continuity at zero and normalization give nonvanishing locally. No claim about the sixth moment expansion.
+theorem eq106 (a : ℝ) (ha : 0 < a) (f : ℝ → ℝ) (hf : ContinuousAt f 0) (h0 : f 0 = 1) :
+    ∀ᶠ t in 𝓝[≠] (0 : ℝ), f t ≠ 0 ∧ (X a f t)^2 / (Y a f t)^3 =
+      8/a * ((1-f (2*t))/(t^2 * (f t)^3))^2 := by
+  have hn : ∀ᶠ t in 𝓝 (0 : ℝ), f t ≠ 0 := hf.eventually_ne (by rw [h0]; norm_num)
+  filter_upwards [hn.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with t hft ht
+  refine ⟨hft, ?_⟩
+  change t ≠ 0 at ht
+  change cuspQ a f t = _
+  rw [cusp_quotient_factorization a t f ha.ne' ht hft]
+  field_simp <;> ring
+
+open GravitationalEllipticAlgebra20261201
+
+-- M15v4|eq|1284|289|eq:grav-g3|658|eq1284|Set c = 4s/27 from s = 27c/4. The definition of g3 expands to 8/27 minus 4c.
+theorem eq1284 (s : ℝ) : 8/27-4*(4*s/27) = 8/27*(1-2*s) := g3_normalized s
+
+-- M15v4|eq|1285|289|eq:grav-discriminant|659|eq1285|Substitute g2 = 4/3 and c = 4s/27. Polynomial identity valid for all real s.
+theorem eq1285 (s : ℝ) : (4/3:ℝ)^3 - 27*(8/27-4*(4*s/27))^2 = 256/27*s*(1-s) :=
+  discriminant_normalized s
+
+-- M15v4|eq|1286|289|eq:grav-j|660|eq1286|Both excluded endpoints follow from the open physical interval. The invariant uses the factor 1728.
+theorem eq1286 (s : ℝ) (h : 0 < s) (k : s < 1) :
+    1728*(4/3:ℝ)^3/((4/3:ℝ)^3-27*(8/27-4*(4*s/27))^2) = 432/(s*(1-s)) :=
+  j_normalized s h.ne' k.ne
+
+-- M15v4|result|15.5|289|prop:grav-j|-|prop15_5|Both conclusions under exactly 0 < s < 1. The auxiliary minimum in the proof is outside the statement.
+theorem prop15_5 (s : ℝ) (h : 0 < s) (k : s < 1) :
+    disc g2 (g3 (4*s/27)) = 256/27*s*(1-s) ∧ jInvariant g2 (g3 (4*s/27)) = 432/(s*(1-s)) :=
+  ⟨eq1285 s, eq1286 s h k⟩
+
+-- M15v4|eq|1299|291|eq:grav-mordell-model|673|eq1299|Real affine equation under (1297) and (1298). No assertion about the full projective isomorphism or torsion.
+theorem eq1299 (x y : ℝ) (h : x^3+y^3=432) :
+    (9*(x-y)/(x+y))^2 = (36/(x+y))^3-27 := by
+  apply mordell_affine x y h
+  intro hz
+  rw [show x = -y by linarith] at h
+  ring_nf at h <;> norm_num at h
+
+-- M15v4|eq|1303|293|eq:grav-contact-jet|677|eq1303|Substitute u = (1+t)/2 and dilation 24 in both coordinates. Identity holds for all real t.
+theorem eq1303 (t : ℝ) : (24*((1+t)/2)^2)^3+(24*((1-t)/2)^2)^3-432 =
+    432*t^2*(t^4+15*t^2+15) := contact_jet t
+
+-- M15v4|eq|1305|294|eq:grav-division3-eq|679|eq1305|Division polynomial at invariants 0 and 1. Direct polynomial proof covers complex arguments.
+theorem eq1305 (w : ℂ) : 3*w^4-3*0*w^2/2-3*1*w-0^2/16 = 3*w*(w^3-1) := by ring
+
+-- M15v4|eq|1306|294|eq:grav-division3-marked|680|eq1306|Unscaled marked coordinate with gravitational g2 and g3 for all real c. No separate torsion claim.
+theorem eq1306 (c : ℝ) : psi3 (4/3) (8/27-4*c) (-1/3) = -4*c := marked_division_polynomial c
+
+-- M15v4|eq|1315|295|eq:grav-mt-identity|689|eq1315|The real polynomial identity specializes to all positive integers. The three factors of U are ordered as in (1313).
+theorem eq1315 (m n : ℝ) : 4*(m^2+m*n+n^2)^3-((2*m+n)*(m-n)*(m+2*n))^2 =
+    27*(m^2*n^2*(m+n)^2) := mordell_tornheim_discriminant m n
+
+-- M15v4|eq|1316|295|eq:grav-mt-j|690|eq1316|Y squared equals four times the centred cubic, giving negative g3. Positivity proves nonzero discriminant. No sum claimed.
+theorem eq1316 (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
+    jInvariant (4*Q m n/3) (-4*U m n/27) = 256*(Q m n)^3/D m n := by
+  apply mt_j
+  unfold D
+  positivity
+
+end Manuscript15.ReviewV4
+
+#print axioms Manuscript15.ReviewV4.eq5
+#print axioms Manuscript15.ReviewV4.eq61
+#print axioms Manuscript15.ReviewV4.thm3_2
+#print axioms Manuscript15.ReviewV4.eq62
+#print axioms Manuscript15.ReviewV4.eq63
+#print axioms Manuscript15.ReviewV4.eq64
+#print axioms Manuscript15.ReviewV4.eq65
+#print axioms Manuscript15.ReviewV4.prop3_3
+#print axioms Manuscript15.ReviewV4.eq66
+#print axioms Manuscript15.ReviewV4.eq67
+#print axioms Manuscript15.ReviewV4.eq68
+#print axioms Manuscript15.ReviewV4.eq69
+#print axioms Manuscript15.ReviewV4.eq70
+#print axioms Manuscript15.ReviewV4.eq95
+#print axioms Manuscript15.ReviewV4.eq96
+#print axioms Manuscript15.ReviewV4.law_injective
+#print axioms Manuscript15.ReviewV4.prop5_3
+#print axioms Manuscript15.ReviewV4.eq106
+#print axioms Manuscript15.ReviewV4.eq1284
+#print axioms Manuscript15.ReviewV4.eq1285
+#print axioms Manuscript15.ReviewV4.eq1286
+#print axioms Manuscript15.ReviewV4.prop15_5
+#print axioms Manuscript15.ReviewV4.eq1299
+#print axioms Manuscript15.ReviewV4.eq1303
+#print axioms Manuscript15.ReviewV4.eq1305
+#print axioms Manuscript15.ReviewV4.eq1306
+#print axioms Manuscript15.ReviewV4.eq1315
+#print axioms Manuscript15.ReviewV4.eq1316
