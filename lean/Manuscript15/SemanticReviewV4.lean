@@ -880,3 +880,411 @@ end
 #print axioms Manuscript15.ReviewV4.recover_sixth
 #print axioms Manuscript15.ReviewV4.mordell_inverse
 #print axioms Manuscript15.ReviewV4.mordell_forward_inverse
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real Filter Topology Matrix
+
+/-! Newtonian two-source reconstruction, M15 v4 pp. 278–287.
+The two equal fixed sources are at (-a,0) and (a,0).
+The source strength K represents G_N m; no dynamical equilibrium is assumed.
+-/
+def cmN : ℝ := Real.sqrt (5/2)
+def kapN : ℝ := 4/(5*Real.sqrt 5)
+def fieldN (K a : ℝ) : ℝ × ℝ :=
+  (-(K*(2*a)/(Real.sqrt ((2*a)^2+a^2))^3),
+   -(K*a/(Real.sqrt ((2*a)^2+a^2))^3 + K*a/(Real.sqrt (a^2))^3))
+
+private theorem sq5 : (Real.sqrt 5)^2 = 5 := Real.sq_sqrt (by norm_num)
+private theorem sqCM : cmN^2 = 5/2 := Real.sq_sqrt (by norm_num)
+private theorem cmPos : 0 < cmN := Real.sqrt_pos.2 (by norm_num)
+private theorem rt5Pos : 0 < Real.sqrt 5 := Real.sqrt_pos.2 (by norm_num)
+private theorem cmTwo : Real.sqrt 2 * cmN = Real.sqrt 5 := by
+  unfold cmN
+  rw [← Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 2)]
+  congr 1 <;> norm_num
+private theorem cmCube : Real.sqrt 8*cmN^3 = 5*Real.sqrt 5 := by
+  have h8 : Real.sqrt 8 = 2*Real.sqrt 2 := by
+    rw [show (8:ℝ) = 4*2 by norm_num, Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 4)]
+    norm_num
+  rw [h8]
+  calc
+    2*Real.sqrt 2*cmN^3 = 2*(Real.sqrt 2*cmN)*cmN^2 := by ring
+    _ = 5*Real.sqrt 5 := by rw [cmTwo,sqCM]; ring
+private theorem apexHalf : Real.cos (apex/2) = 2/Real.sqrt 5 ∧
+    Real.sin (apex/2) = 1/Real.sqrt 5 := by
+  have hv : apex/2 = Real.arctan (1/2) := by unfold apex; ring
+  have h : Real.sqrt (1+(1/2:ℝ)^2) = Real.sqrt 5/2 := by
+    rw [show 1+(1/2:ℝ)^2 = 5/4 by norm_num, Real.sqrt_div (by norm_num : (0:ℝ) ≤ 5)]
+    norm_num
+  rw [hv, Real.cos_arctan, Real.sin_arctan, h]
+  constructor <;> field_simp <;> ring
+
+-- M15v4|eq|1249|279|eq:agnesi-newton-superposition|-|eq1249|Newtonian force vectors evaluated using the two actual displacement lengths.
+theorem eq1249 (K a : ℝ) (ha : 0<a) : fieldN K a =
+    (-K/a^2*(2/(5*Real.sqrt 5)), -K/a^2*(1+1/(5*Real.sqrt 5))) := by
+  have hr : Real.sqrt ((2*a)^2+a^2) = Real.sqrt 5*a := by
+    rw [show (2*a)^2+a^2 = 5*a^2 by ring, Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 5), Real.sqrt_sq_eq_abs, abs_of_pos ha]
+  have hc : (Real.sqrt 5)^3 = 5*Real.sqrt 5 := by
+    calc
+      (Real.sqrt 5)^3 = (Real.sqrt 5)^2*Real.sqrt 5 := by ring
+      _ = 5*Real.sqrt 5 := by rw [sq5]
+  unfold fieldN
+  rw [hr, Real.sqrt_sq_eq_abs, abs_of_pos ha, mul_pow, hc]
+  apply Prod.ext <;> dsimp <;> field_simp <;> ring
+
+-- M15v4|eq|1246|279|eq:agnesi-newton-CM|-|eq1246|Explicit field from both centres in the C_M normalisation.
+theorem eq1246 (K a : ℝ) (ha : 0<a) : fieldN K a =
+    (-K/a^2*(1/(Real.sqrt 5*cmN^2)), -K/a^2*(1+1/(Real.sqrt 8*cmN^3))) := by
+  rw [eq1249 K a ha,sqCM,cmCube]
+  apply Prod.ext <;> dsimp <;> field_simp <;> ring
+
+-- M15v4|eq|1247|279|eq:agnesi-newton-kappa|-|eq1247|The curvature parameter has the explicit value of equation 408.
+theorem eq1247 (K a : ℝ) (ha : 0<a) : fieldN K a =
+    (-K/a^2*(kapN/2), -K/a^2*(1+kapN/4)) := by
+  rw [eq1249 K a ha]
+  unfold kapN
+  apply Prod.ext <;> dsimp <;> ring
+
+-- M15v4|eq|1248|279|eq:agnesi-newton-angle|-|eq1248|The same field expressed in the actual half-angle of the modular triple.
+theorem eq1248 (K a : ℝ) (ha : 0<a) : fieldN K a =
+    (-K/a^2*(1/5*Real.cos (apex/2)), -K/a^2*(1+1/5*Real.sin (apex/2))) := by
+  rw [eq1249 K a ha,apexHalf.1,apexHalf.2]
+  apply Prod.ext <;> dsimp <;> ring
+
+-- M15v4|result|15.1|278|prop:agnesi-newton-curvature|-|prop15_1|All three vector representations for equal fixed sources, with C_M, curvature value and half-angle identified explicitly.
+theorem prop15_1 (K a : ℝ) (ha : 0<a) (_hK : 0<K) :
+    fieldN K a = (-K/a^2*(1/(Real.sqrt 5*cmN^2)), -K/a^2*(1+1/(Real.sqrt 8*cmN^3))) ∧
+    fieldN K a = (-K/a^2*(kapN/2), -K/a^2*(1+kapN/4)) ∧
+    fieldN K a = (-K/a^2*(1/5*Real.cos (apex/2)), -K/a^2*(1+1/5*Real.sin (apex/2))) :=
+  ⟨eq1246 K a ha,eq1247 K a ha,eq1248 K a ha⟩
+
+-- M15v4|eq|1250|279|eq:agnesi-newton-resultant-angle|-|eq1250|For positive source strength the ratio of horizontal to vertical acceleration is the tangent of the actual angle from downward vertical.
+theorem eq1250 (K a : ℝ) (ha : 0<a) (hK : 0<K) :
+    (fieldN K a).1/(fieldN K a).2 = 2/(1+5*Real.sqrt 5) ∧ 2/(1+5*Real.sqrt 5) < 1 := by
+  have h5 : 1 < Real.sqrt 5 := by nlinarith [sq5,rt5Pos]
+  constructor
+  · rw [eq1249 K a ha]
+    dsimp
+    have hden : 1+1/(5*Real.sqrt 5) ≠ 0 := by positivity
+    have hden' : 1+5*Real.sqrt 5 ≠ 0 := by positivity
+    field_simp <;> ring
+  · apply (div_lt_iff₀ (by positivity : 0<1+5*Real.sqrt 5)).2
+    linarith
+
+-- M15v4|eq|1252|280|eq:agnesi-newton-lagrange-CM|-|eq1252|The first two Lagrange values are sqrt 5 and sqrt 8 as specified in the text; the theorem checks their normalisation.
+theorem eq1252 : cmN = 2*(Real.sqrt 5/Real.sqrt 8) := by
+  have h8 : Real.sqrt 8 = 2*Real.sqrt 2 := by
+    rw [show (8:ℝ)=4*2 by norm_num,Real.sqrt_mul (by norm_num : (0:ℝ)≤4)]
+    norm_num
+  rw [h8, ← cmTwo]
+  field_simp <;> ring
+
+-- M15v4|eq|1253|280|eq:agnesi-newton-lagrange-field|-|eq1253|Lagrange-spectrum representation with the first two specified values.
+theorem eq1253 (K a : ℝ) (ha : 0<a) : fieldN K a =
+    (-K/a^2*(1/(Real.sqrt 5*cmN^2)), -K/a^2*(1+1/(Real.sqrt 8*cmN^3))) := eq1246 K a ha
+
+/-! The modular projector is represented as an actual 2 by 2 matrix. -/
+def tkZ (k : ℤ) : Matrix (Fin 2) (Fin 2) ℤ := !![k^2+1,k;k,1]
+def tkR (k : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![k^2+1,k;k,1]
+def ellN (k : ℝ) := Real.sqrt (k^2+4)
+def projN (k : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  (1/2:ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + (1/(2*ellN k):ℝ) • !![k,2;2,-k]
+def lambdaN (k : ℝ) := (k^2+2+k*ellN k)/2
+def lambdaSmallN (k : ℝ) := (k^2+2-k*ellN k)/2
+
+-- M15v4|eq|1254|280|eq:agnesi-newton-modular-matrices|-|eq1254|Integral determinant one and square of the continued-fraction matrix, for all integers.
+theorem eq1254 (k : ℤ) : (tkZ k).det = 1 ∧ tkZ k = (!![k,1;1,0] : Matrix (Fin 2) (Fin 2) ℤ)^2 := by
+  constructor
+  · rw [Matrix.det_fin_two]
+    simp [tkZ] <;> ring
+  · rw [pow_two]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [tkZ, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
+private theorem ellNPos (k : ℝ) : 0 < ellN k := by unfold ellN; positivity
+private theorem ellNSq (k : ℝ) : ellN k^2 = k^2+4 := by unfold ellN; rw [Real.sq_sqrt (by positivity)]
+
+-- M15v4|eq|1255|280|eq:agnesi-newton-projector|-|eq1255|Symmetric idempotent with trace one, eigenvalue greater than one on its range and the smaller eigenvalue on its complementary range.
+theorem eq1255 (k : ℝ) (hk : 0<k) :
+    projN k * projN k = projN k ∧ (projN k).transpose = projN k ∧
+    (projN k) 0 0 + (projN k) 1 1 = 1 ∧
+    tkR k * projN k = lambdaN k • projN k ∧
+    tkR k * (1-projN k) = lambdaSmallN k • (1-projN k) ∧
+    1 < lambdaN k ∧ lambdaSmallN k < 1 := by
+  have hs := ellNSq k
+  have hp := ellNPos k
+  have ht : k < ellN k := by nlinarith
+  refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [projN, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;>
+      field_simp <;> nlinarith only [hs]
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [projN, Matrix.one_apply]
+  · simp [projN, Matrix.one_apply] <;> ring
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [tkR, projN, lambdaN, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;>
+      field_simp <;> first | ring | nlinarith only [hs] | nlinarith only [congrArg (fun x : ℝ => k*x) hs]
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [tkR, projN, lambdaSmallN, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;>
+      field_simp <;> first | ring | nlinarith only [hs] | nlinarith only [congrArg (fun x : ℝ => k*x) hs]
+  · unfold lambdaN
+    nlinarith [mul_pos hk hp]
+  · unfold lambdaSmallN
+    nlinarith [mul_pos hk (sub_pos.mpr ht)]
+
+private theorem projOff (k : ℝ) : projN k 0 1 = 1/ellN k := by
+  simp [projN,Matrix.one_apply] <;> ring
+
+-- M15v4|eq|1256|280|eq:agnesi-newton-projector-field|-|eq1256|Evaluate the off-diagonal entries at the first two constant continued-fraction digits.
+theorem eq1256 (K a : ℝ) (ha : 0<a) : fieldN K a =
+    (-K/a^2*(projN 1 0 1/cmN^2), -K/a^2*(1+projN 2 0 1/cmN^3)) := by
+  rw [eq1246 K a ha,projOff,projOff]
+  have h1 : ellN 1 = Real.sqrt 5 := by unfold ellN; norm_num
+  have h2 : ellN 2 = Real.sqrt 8 := by unfold ellN; norm_num
+  rw [h1,h2]
+  apply Prod.ext <;> dsimp <;> ring
+
+-- M15v4|eq|1257|280|eq:agnesi-newton-projector-direction|-|eq1257|Off-diagonal and diagonal differences of the first projector give the signed displacement direction.
+theorem eq1257 : (2*projN 1 0 1,projN 1 0 0-projN 1 1 1) =
+    (2/Real.sqrt 5,1/Real.sqrt 5) := by
+  have h1 : ellN 1 = Real.sqrt 5 := by unfold ellN; norm_num
+  apply Prod.ext <;> simp [projN,Matrix.one_apply,h1] <;> ring
+
+/-! Exact pointwise Newtonian cardioid formulas. These do not yet certify
+homeomorphism on the compactification or the convolution expectation. -/
+def thetaN (a h : ℝ) := 2*Real.arctan (h/(2*a))
+def intensityN (K r : ℝ) := K/r^2
+def ratioN (K a h : ℝ) := intensityN K (Real.sqrt (4*a^2+h^2))/intensityN K |h|
+def obsN (K a h : ℝ) : ℂ := 1/4+(ratioN K a h:ℂ)*unitPhase (thetaN a h)
+
+-- M15v4|eq|1263|283|eq:newton-cardioid-distance-ratio|-|eq1263|The ratio uses the two exact source distances and a common positive inverse-square source strength.
+theorem eq1263 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
+    ratioN K a h = h^2/(4*a^2+h^2) := by
+  have hp : 0<4*a^2+h^2 := by positivity
+  unfold ratioN intensityN
+  rw [Real.sq_sqrt hp.le, sq_abs]
+  field_simp <;> ring
+
+private theorem thetaHalf (a h : ℝ) : thetaN a h/2 = Real.arctan (h/(2*a)) := by unfold thetaN; ring
+private theorem ratioSin (a h : ℝ) (ha : 0<a) : Real.sin (thetaN a h/2)^2 = h^2/(4*a^2+h^2) := by
+  rw [thetaHalf,Real.sin_arctan,div_pow,Real.sq_sqrt (by positivity)]
+  field_simp <;> ring
+
+-- M15v4|eq|1259|282|eq:newton-cardioid-ratio|-|eq1259|Both equalities hold for nonzero h and all positive a and K, using the actual Eulerian kernel.
+theorem eq1259 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
+    ratioN K a h = Real.sin (thetaN a h/2)^2 ∧
+    Real.sin (thetaN a h/2)^2 = thetaN a h^2/4*eulerianSinc (thetaN a h)^2 := by
+  refine ⟨(eq1263 K a h hK ha hh).trans (ratioSin a h ha).symm,?_⟩
+  have he := real_radius (thetaN a h)
+  rw [cycloid_one_sub_cos] at he
+  nlinarith only [he]
+
+private theorem thetaParts (a h : ℝ) (ha : 0<a) :
+    Real.cos (thetaN a h) = (4*a^2-h^2)/(4*a^2+h^2) ∧
+    Real.sin (thetaN a h) = 4*a*h/(4*a^2+h^2) := by
+  have ht : 0<1+(h/(2*a))^2 := by positivity
+  have hs := Real.sq_sqrt ht.le
+  unfold thetaN
+  rw [Real.cos_two_mul,Real.sin_two_mul,Real.sin_arctan,Real.cos_arctan]
+  constructor <;> field_simp <;> first | ring | nlinarith only [hs] | ring_nf at hs ⊢ <;> nlinarith only [hs]
+
+-- M15v4|eq|1261|282|eq:newton-cardioid-rational|-|eq1261|The pointwise observable agrees with both the rational square and the Mandelbrot parameter curve.
+theorem eq1261 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
+    obsN K a h = 1/4+((h:ℂ)/(2*(a:ℂ)-Complex.I*(h:ℂ)))^2 ∧
+    obsN K a h = mand (thetaN a h) := by
+  have haC : (a:ℂ) ≠ 0 := by exact_mod_cast ha.ne'
+  have hden : 2*(a:ℂ)-Complex.I*(h:ℂ) ≠ 0 := by
+    intro he
+    have h := congrArg Complex.re he
+    simp [Complex.mul_re] at h
+    linarith
+  have hp : (4*a^2+h^2:ℝ) ≠ 0 := by positivity
+  have hpC : ((4*a^2+h^2:ℝ):ℂ) ≠ 0 := by exact_mod_cast hp
+  have he : unitPhase (thetaN a h) = ((4*a^2-h^2:ℝ):ℂ)/((4*a^2+h^2:ℝ):ℂ) +
+      ((4*a*h:ℝ):ℂ)/((4*a^2+h^2:ℝ):ℂ)*Complex.I := by
+    rw [phase_parts,(thetaParts a h ha).1,(thetaParts a h ha).2]
+    push_cast <;> rfl
+  constructor
+  · unfold obsN
+    rw [eq1263 K a h hK ha hh,he]
+    push_cast at hpC ⊢
+    field_simp <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+  · unfold obsN
+    rw [(eq1259 K a h hK ha hh).1, ← displacement]
+    ring
+
+-- M15v4|eq|1265|283|eq:newton-cardioid-modular-phase|-|eq1265|The normalised squared complex displacement at h=a is the distinguished modular unit phase.
+theorem eq1265 : ((2+Complex.I)/(Real.sqrt 5:ℝ))^2 = (3+4*Complex.I)/5 ∧
+    (3+4*Complex.I)/5 = unitPhase apex := by
+  have hs : ((Real.sqrt 5:ℝ):ℂ)^2=5 := by exact_mod_cast sq5
+  constructor
+  · rw [div_pow, hs]
+    have ht : (2+Complex.I)^2 = 3+4*Complex.I := by ring_nf; simp [Complex.I_sq]; ring
+    rw [ht]
+  · exact ((eq395.1.trans eq395.2)).symm
+
+-- M15v4|eq|1266|283|eq:newton-cardioid-modular-value|-|eq1266|The actual Newtonian ratio and phase at h=a select the specified complex displacement.
+theorem eq1266 (K a : ℝ) (hK : 0<K) (ha : 0<a) :
+    obsN K a a - 1/4 = (3+4*Complex.I)/25 := by
+  have ht : thetaN a a = apex := by
+    unfold thetaN apex
+    have he : a/(2*a)=(1/2:ℝ) := by field_simp <;> ring
+    rw [he]
+  have hr : ratioN K a a = 1/5 := by rw [eq1263 K a a hK ha ha.ne']; field_simp <;> ring
+  unfold obsN
+  rw [ht,hr,← eq1265.2]
+  push_cast
+  ring
+
+/-! Exact functional-law part of Corollary 15.4. -/
+def functionalN (F : ℝ → ℝ) (a : ℝ) : Prop :=
+  ∀ h : ℝ, h≠0 → (4*a^2+h^2)*F (Real.sqrt (4*a^2+h^2)) = h^2*F |h|
+
+-- M15v4|eq|1268|284|eq:newton-cardioid-functional-law|-|eq1268|Equivalence with the required inverse-square radial factor for positive F and nonzero h.
+theorem eq1268 (F : ℝ → ℝ) (hF : ∀ r>0, 0<F r) (a h : ℝ) (ha : 0<a) (hh : h≠0) :
+    F (Real.sqrt (4*a^2+h^2))/F |h| = h^2/(4*a^2+h^2) ↔
+    (4*a^2+h^2)*F (Real.sqrt (4*a^2+h^2)) = h^2*F |h| := by
+  have hp : 0<4*a^2+h^2 := by positivity
+  rw [div_eq_div_iff (hF |h| (abs_pos.mpr hh)).ne' hp.ne']
+  rw [mul_comm (F (Real.sqrt (4*a^2+h^2)))]
+
+private theorem stepN (H : ℝ → ℝ) (d : ℝ) (hd : 0<d)
+    (hper : ∀ x>0,H (x+d)=H x) (x : ℝ) (hx : 0<x) (n : ℕ) : H (x+(n:ℝ)*d)=H x := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.cast_succ,show x+((n:ℝ)+1)*d=(x+(n:ℝ)*d)+d by ring,hper _ (by positivity),ih]
+
+private theorem periodicN_const (H : ℝ → ℝ) (d : ℝ) (hd : 0<d)
+    (hper : ∀ x>0,H (x+d)=H x)
+    (hmono : ∀ x y,0<x → x≤y → H y/y≤H x/x) :
+    ∀ x y,0<x → 0<y → H x=H y := by
+  have anti : ∀ x y,0<x → x≤y → H y≤H x := by
+    intro x y hx hxy
+    have hy : 0<y := lt_of_lt_of_le hx hxy
+    by_contra! hlt
+    have hdif : 0<(H y-H x)*d := by positivity
+    obtain ⟨n,hn⟩ := exists_nat_gt ((H x*y-H y*x)/((H y-H x)*d))
+    have hn' := (div_lt_iff₀ hdif).mp hn
+    have hv := hmono (x+(n:ℝ)*d) (y+(n:ℝ)*d) (by positivity) (add_le_add_right hxy _)
+    rw [stepN H d hd hper x hx n,stepN H d hd hper y hy n] at hv
+    have hv' := (div_le_div_iff₀ (by positivity : 0<y+(n:ℝ)*d) (by positivity : 0<x+(n:ℝ)*d)).mp hv
+    nlinarith only [hn',hv']
+  have hordered : ∀ x y,0<x → x≤y → H x=H y := by
+    intro x y hx hxy
+    have hy : 0<y := lt_of_lt_of_le hx hxy
+    obtain ⟨n,hn⟩ := exists_nat_gt ((y-x)/d)
+    have hn' := (div_lt_iff₀ hd).mp hn
+    have hle : y≤x+(n:ℝ)*d := by linarith
+    have hb := anti y (x+(n:ℝ)*d) hy hle
+    rw [stepN H d hd hper x hx n] at hb
+    exact le_antisymm hb (anti x y hx hxy)
+  intro x y hx hy
+  rcases le_total x y with h|h
+  · exact hordered x y hx h
+  · exact (hordered y x hy h).symm
+
+-- M15v4|eq|1269|285|eq:newton-cardioid-monotone|-|eq1269|Both exact inequalities for the positive-domain periodic H with H(x)/x nonincreasing, for each nonnegative integer shift.
+theorem eq1269 (H : ℝ → ℝ) (d x y : ℝ) (hd : 0<d) (hx : 0<x) (hxy : x≤y) (hyx : y≤x+d)
+    (hper : ∀ t>0,H (t+d)=H t) (hmono : ∀ u v,0<u → u≤v → H v/v≤H u/u) (n : ℕ) :
+    H y/(y+(n:ℝ)*d)≤H x/(x+(n:ℝ)*d) ∧
+    H x/(x+((n:ℝ)+1)*d)≤H y/(y+(n:ℝ)*d) := by
+  have hy : 0<y := lt_of_lt_of_le hx hxy
+  constructor
+  · have hv := hmono (x+(n:ℝ)*d) (y+(n:ℝ)*d) (by positivity) (add_le_add_right hxy _)
+    rwa [stepN H d hd hper x hx n,stepN H d hd hper y hy n] at hv
+  · have hle : y+(n:ℝ)*d≤x+((n:ℝ)+1)*d := by linarith
+    have hv := hmono (y+(n:ℝ)*d) (x+((n:ℝ)+1)*d) (by positivity) hle
+    rw [stepN H d hd hper y hy n, ← Nat.cast_succ,stepN H d hd hper x hx (n+1)] at hv
+    simpa only [Nat.cast_succ] using hv
+
+/-- The fixed-separation rigidity, with precisely the positive-domain monotonicity assumption. -/
+theorem fixed_inverse_square (F : ℝ → ℝ) (hF : ∀ r>0,0<F r) (a : ℝ) (ha : 0<a)
+    (hanti : ∀ x y,0<x → x≤y → F y≤F x) (h : functionalN F a) :
+    ∃ K>0,∀ r>0,F r=K/r^2 := by
+  let H : ℝ → ℝ := fun x => x*F (Real.sqrt x)
+  let d : ℝ := 4*a^2
+  have hd : 0<d := by dsimp [d]; positivity
+  have hper : ∀ x>0,H (x+d)=H x := by
+    intro x hx
+    have hx' : 0<Real.sqrt x := Real.sqrt_pos.2 hx
+    have he := h (Real.sqrt x) hx'.ne'
+    rw [Real.sq_sqrt hx.le,abs_of_pos hx'] at he
+    dsimp [H,d]
+    rwa [add_comm x (4*a^2)]
+  have hmono : ∀ x y,0<x → x≤y → H y/y≤H x/x := by
+    intro x y hx hxy
+    have hy : 0<y := lt_of_lt_of_le hx hxy
+    have he := hanti (Real.sqrt x) (Real.sqrt y) (Real.sqrt_pos.2 hx) (Real.sqrt_le_sqrt hxy)
+    dsimp [H]
+    rw [mul_div_cancel_left₀ _ hy.ne',mul_div_cancel_left₀ _ hx.ne']
+    exact he
+  have hc := periodicN_const H d hd hper hmono
+  refine ⟨F 1,hF 1 (by norm_num),?_⟩
+  intro r hr
+  have hh := hc (r^2) 1 (by positivity) (by norm_num)
+  dsimp [H] at hh
+  rw [Real.sqrt_sq_eq_abs,abs_of_pos hr,Real.sqrt_one,one_mul] at hh
+  apply (eq_div_iff (pow_ne_zero 2 hr.ne')).2
+  nlinarith only [hh]
+
+/-- For all positive separations monotonicity is not necessary. -/
+theorem all_inverse_square (F : ℝ → ℝ) (hF : ∀ r>0,0<F r) (hlaw : ∀ a>0,functionalN F a) :
+    ∃ K>0,∀ r>0,F r=K/r^2 := by
+  have hpair : ∀ r R,0<r → r<R → R^2*F R = r^2*F r := by
+    intro r R hr hlt
+    have hR : 0<R := lt_trans hr hlt
+    have hp : 0<R^2-r^2 := by nlinarith [mul_pos (sub_pos.mpr hlt) (add_pos hR hr)]
+    let a := Real.sqrt (R^2-r^2)/2
+    have ha : 0<a := by dsimp [a]; positivity
+    have he : 4*a^2+r^2=R^2 := by
+      dsimp [a]
+      have hs := Real.sq_sqrt hp.le
+      nlinarith only [hs]
+    have hh := hlaw a ha r hr.ne'
+    rwa [he,Real.sqrt_sq_eq_abs,abs_of_pos hR,abs_of_pos hr] at hh
+  refine ⟨F 1,hF 1 (by norm_num),?_⟩
+  intro r hr
+  have he : r^2*F r=F 1 := by
+    rcases lt_trichotomy r 1 with h|h|h
+    · have hh := hpair r 1 hr h
+      norm_num at hh
+      exact hh.symm
+    · rw [h]; ring
+    · have hh := hpair 1 r (by norm_num) h
+      norm_num at hh
+      exact hh
+  apply (eq_div_iff (pow_ne_zero 2 hr.ne')).2
+  nlinarith only [he]
+
+theorem inverse_square_functional (F : ℝ → ℝ) (K : ℝ) (hF : ∀ r>0,F r=K/r^2) (a : ℝ) (ha : 0<a) : functionalN F a := by
+  intro h hh
+  have hp : 0<4*a^2+h^2 := by positivity
+  rw [hF _ (Real.sqrt_pos.2 hp),hF _ (abs_pos.mpr hh),Real.sq_sqrt hp.le,sq_abs]
+  field_simp <;> ring
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.eq1249
+#print axioms Manuscript15.ReviewV4.eq1246
+#print axioms Manuscript15.ReviewV4.eq1247
+#print axioms Manuscript15.ReviewV4.eq1248
+#print axioms Manuscript15.ReviewV4.prop15_1
+#print axioms Manuscript15.ReviewV4.eq1250
+#print axioms Manuscript15.ReviewV4.eq1252
+#print axioms Manuscript15.ReviewV4.eq1253
+#print axioms Manuscript15.ReviewV4.eq1254
+#print axioms Manuscript15.ReviewV4.eq1255
+#print axioms Manuscript15.ReviewV4.eq1256
+#print axioms Manuscript15.ReviewV4.eq1257
+#print axioms Manuscript15.ReviewV4.eq1263
+#print axioms Manuscript15.ReviewV4.eq1259
+#print axioms Manuscript15.ReviewV4.eq1261
+#print axioms Manuscript15.ReviewV4.eq1265
+#print axioms Manuscript15.ReviewV4.eq1266
+#print axioms Manuscript15.ReviewV4.eq1268
+#print axioms Manuscript15.ReviewV4.eq1269
+#print axioms Manuscript15.ReviewV4.fixed_inverse_square
+#print axioms Manuscript15.ReviewV4.all_inverse_square
+#print axioms Manuscript15.ReviewV4.inverse_square_functional
