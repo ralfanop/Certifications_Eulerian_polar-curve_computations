@@ -1309,6 +1309,265 @@ theorem inverse_square_functional (F : ℝ → ℝ) (K : ℝ) (hF : ∀ r>0,F r=
   rw [hF _ (Real.sqrt_pos.2 hp),hF _ (abs_pos.mpr hh),Real.sq_sqrt hp.le,sq_abs]
   field_simp <;> ring
 
+/-! Further review of pp. 282–287. The user-supplied page-415 v3(2) source
+has SHA-256 ca4748c86d82851fc2b032d4da920acffc68d3c133584c277bd497e30ba1305d.
+Compared with the v4 source above, only citation/bibliography text differs;
+the mathematical statements and labels in this section are identical.
+The topological and probability assertions of Theorem 15.3 are not marked
+complete merely from the algebraic reconstruction. -/
+
+private theorem phaseN_den (a h : ℝ) (ha : 0<a) :
+    2*(a:ℂ)-Complex.I*(h:ℂ) ≠ 0 := by
+  intro he
+  have hr := congrArg Complex.re he
+  norm_num [Complex.mul_re] at hr
+  linarith
+
+private theorem phaseN_frac (a h : ℝ) (ha : 0<a) :
+    unitPhase (thetaN a h) = (2*(a:ℂ)+Complex.I*(h:ℂ))/(2*(a:ℂ)-Complex.I*(h:ℂ)) := by
+  apply (eq_div_iff (phaseN_den a h ha)).2
+  rw [phase_parts,(thetaParts a h ha).1,(thetaParts a h ha).2]
+  apply Complex.ext <;> norm_num [Complex.mul_re,Complex.mul_im,Complex.sub_re,Complex.sub_im,Complex.add_re,Complex.add_im] <;>
+    field_simp <;> ring
+
+-- M15v4|eq|1264|283|eq:newton-cardioid-circle|-|eq1264|The exact complex quotient lies on the circle of radius one half centred at i/2.
+theorem eq1264 (a h : ℝ) (ha : 0<a) :
+    ‖(h:ℂ)/(2*(a:ℂ)-Complex.I*(h:ℂ))-Complex.I/2‖ = 1/2 := by
+  have he : (h:ℂ)/(2*(a:ℂ)-Complex.I*(h:ℂ))-Complex.I/2 =
+      (-Complex.I/2)*unitPhase (thetaN a h) := by
+    rw [phaseN_frac a h ha]
+    field_simp [phaseN_den a h ha]
+    ring_nf
+    simp [Complex.I_sq] <;> ring
+  rw [he,norm_mul,show ‖unitPhase (thetaN a h)‖=1 from Complex.norm_exp_ofReal_mul_I _,mul_one,norm_div,norm_neg,Complex.norm_I]
+  norm_num
+
+-- The positive radial law and its observable are defined on noncollision points.
+def radObsN (F : ℝ → ℝ) (a h : ℝ) : ℂ :=
+    1/4 + ((F (Real.sqrt (4*a^2+h^2))/F |h| : ℝ):ℂ)*unitPhase (thetaN a h)
+
+def powLawN (K nu r : ℝ) : ℝ := K/r^nu
+
+private theorem absSinN (a h : ℝ) (ha : 0<a) :
+    |Real.sin (thetaN a h/2)| = |h|/Real.sqrt (4*a^2+h^2) := by
+  have hp : 0<4*a^2+h^2 := by positivity
+  have hs : Real.sqrt (4*a^2+h^2) ≠ 0 := (Real.sqrt_pos.2 hp).ne'
+  have he : |Real.sin (thetaN a h/2)|^2 = (|h|/Real.sqrt (4*a^2+h^2))^2 := by
+    rw [sq_abs,div_pow,sq_abs,Real.sq_sqrt hp.le,ratioSin a h ha]
+  have h1 : 0≤|Real.sin (thetaN a h/2)| := abs_nonneg _
+  have h2 : 0≤|h|/Real.sqrt (4*a^2+h^2) := by positivity
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp he with h|h
+  · exact h
+  · linarith
+
+-- M15v4|eq|1267|284|eq:newton-cardioid-power|-|eq1267|The complete real-power identity for positive strength and exponent and all noncollision points.
+theorem eq1267 (K nu a h : ℝ) (hK : 0<K) (_hnu : 0<nu) (ha : 0<a) (hh : h≠0) :
+    powLawN K nu (Real.sqrt (4*a^2+h^2))/powLawN K nu |h| = |Real.sin (thetaN a h/2)|^nu := by
+  have hp : 0<4*a^2+h^2 := by positivity
+  have hs := Real.sqrt_pos.2 hp
+  have hf := Real.rpow_pos_of_pos hs nu
+  have hg := Real.rpow_pos_of_pos (abs_pos.mpr hh) nu
+  rw [absSinN a h ha, Real.div_rpow (abs_nonneg h) hs.le]
+  unfold powLawN
+  field_simp [hK.ne',hf.ne',hg.ne'] <;> ring
+
+private theorem phase_normN (x : ℝ) : ‖unitPhase x‖ = 1 := Complex.norm_exp_ofReal_mul_I x
+
+/-- A positive ray has at most one cardioid radius. Compare norms first,
+then cancel that radius to identify the unit multiplier. -/
+theorem cardioid_ray_unique (x y r : ℝ) (hr : 0<r)
+    (h : mand y=1/4+(r:ℂ)*unitPhase x) : r=Real.sin (x/2)^2 := by
+  have he : ((Real.sin (y/2)^2:ℝ):ℂ)*unitPhase y=(r:ℂ)*unitPhase x := by
+    rw [←displacement y,h]; ring
+  have hn := congrArg (fun z : ℂ => ‖z‖) he
+  simp only [norm_mul,phase_normN,mul_one,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _),abs_of_pos hr] at hn
+  have hc : ((r:ℂ)) ≠ 0 := by exact_mod_cast hr.ne'
+  have hphase : unitPhase y=unitPhase x := by
+    rw [hn] at he
+    exact mul_left_cancel₀ hc he
+  have hre := congrArg Complex.re hphase
+  have hcos : Real.cos y = Real.cos x := by
+    simpa [phase_parts,Complex.mul_re,Complex.add_re] using hre
+  nlinarith only [hn,cycloid_one_sub_cos x,cycloid_one_sub_cos y,hcos]
+
+/-- Every point of the reference boundary is either an endpoint or a finite
+noncollision point. The inverse chart is h=2a sin(x)/(1+cos(x)). -/
+theorem cardioid_chart_cover (a x : ℝ) (ha : 0<a) :
+    mand x=1/4 ∨ mand x= -3/4 ∨ ∃ h : ℝ, h≠0 ∧ mand x=mand (thetaN a h) := by
+  by_cases hs : Real.sin x=0
+  · have hc : Real.cos x^2=(1:ℝ)^2 := by nlinarith [Real.sin_sq_add_cos_sq x]
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hc with hc|hc
+    · left; norm_num [mand,phase_parts,hs,hc]
+    · right; left; norm_num [mand,phase_parts,hs,hc]
+  · have hc : 0<1+Real.cos x := by
+      have hle := Real.neg_one_le_cos x
+      by_contra! hv
+      have hm : Real.cos x = -1 := by linarith
+      have hz : Real.sin x^2=0 := by nlinarith [Real.sin_sq_add_cos_sq x]
+      exact (pow_ne_zero 2 hs) hz
+    let h : ℝ := 2*a*Real.sin x/(1+Real.cos x)
+    have hh : h≠0 := by
+      dsimp [h]
+      exact div_ne_zero (mul_ne_zero (by positivity) hs) hc.ne'
+    have htrig : Real.sin x^2=(1-Real.cos x)*(1+Real.cos x) := by
+      nlinarith [Real.sin_sq_add_cos_sq x]
+    have hh2 : h^2=4*a^2*(1-Real.cos x)/(1+Real.cos x) := by
+      calc
+        h^2=4*a^2*Real.sin x^2/(1+Real.cos x)^2 := by dsimp [h]; rw [div_pow]; congr 1 <;> ring
+        _=4*a^2*(1-Real.cos x)/(1+Real.cos x) := by rw [htrig]; field_simp <;> ring
+    have hD : 4*a^2+h^2=8*a^2/(1+Real.cos x) := by rw [hh2]; field_simp <;> ring
+    have hcos : Real.cos (thetaN a h)=Real.cos x := by
+      rw [(thetaParts a h ha).1,hh2,hD]
+      field_simp [hc.ne',ha.ne'] <;> ring
+    have hsin : Real.sin (thetaN a h)=Real.sin x := by
+      rw [(thetaParts a h ha).2,hD]
+      dsimp [h]
+      field_simp [hc.ne',ha.ne'] <;> ring
+    have hphase : unitPhase (thetaN a h)=unitPhase x := by rw [phase_parts,phase_parts x,hcos,hsin]
+    right; right; refine ⟨h,hh,?_⟩
+    unfold mand
+    rw [hphase]
+
+/-- The positive-radius observable lies on the reference boundary precisely
+when its radial factor agrees with the Newtonian one. -/
+theorem radObsN_on_iff (F : ℝ → ℝ) (hF : ∀ r>0,0<F r) (a h : ℝ) (ha : 0<a) (hh : h≠0) :
+    radObsN F a h ∈ Set.range mand ↔ radObsN F a h=mand (thetaN a h) := by
+  constructor
+  · rintro ⟨y,hy⟩
+    have hr : 0<F (Real.sqrt (4*a^2+h^2))/F |h| := div_pos (hF _ (by positivity)) (hF _ (abs_pos.mpr hh))
+    have he := cardioid_ray_unique (thetaN a h) y _ hr hy
+    unfold radObsN
+    rw [he,←displacement]; ring
+  · intro he; exact ⟨thetaN a h,he.symm⟩
+
+theorem radObsN_match (F : ℝ → ℝ) (hF : ∀ r>0,0<F r) (a h : ℝ) (ha : 0<a) (hh : h≠0) :
+    radObsN F a h=mand (thetaN a h) ↔
+      (4*a^2+h^2)*F (Real.sqrt (4*a^2+h^2))=h^2*F |h| := by
+  constructor
+  · intro he
+    have hr : 0<F (Real.sqrt (4*a^2+h^2))/F |h| := div_pos (hF _ (by positivity)) (hF _ (abs_pos.mpr hh))
+    have hv := cardioid_ray_unique (thetaN a h) (thetaN a h) _ hr he.symm
+    rw [ratioSin a h ha] at hv
+    exact (eq1268 F hF a h ha hh).mp hv
+  · intro he
+    have hv := (eq1268 F hF a h ha hh).mpr he
+    rw [←ratioSin a h ha] at hv
+    unfold radObsN
+    rw [hv,←displacement]; ring
+
+/-- The curve includes the stipulated cusp and infinity endpoint, not a finite
+acceleration at a collision. -/
+def completedTraceN (F : ℝ → ℝ) (a : ℝ) : Set ℂ :=
+    {z | z=1/4 ∨ z= -3/4 ∨ ∃ h : ℝ, h≠0 ∧ z=radObsN F a h}
+
+theorem completedTraceN_iff (F : ℝ → ℝ) (hF : ∀ r>0,0<F r) (a : ℝ) (ha : 0<a) :
+    completedTraceN F a=Set.range mand ↔ functionalN F a := by
+  constructor
+  · intro he h hh
+    have hm : radObsN F a h∈completedTraceN F a := Or.inr (Or.inr ⟨h,hh,rfl⟩)
+    rw [he] at hm
+    exact (radObsN_match F hF a h ha hh).mp ((radObsN_on_iff F hF a h ha hh).mp hm)
+  · intro he
+    ext z
+    constructor
+    · intro hz
+      change z=1/4 ∨ z= -3/4 ∨ ∃ h : ℝ, h≠0 ∧ z=radObsN F a h at hz
+      rcases hz with hz|hz|⟨h,hh,rfl⟩
+      · exact ⟨0,cardioid_endpoints.1.trans hz.symm⟩
+      · exact ⟨Real.pi,cardioid_endpoints.2.1.trans hz.symm⟩
+      · exact ⟨thetaN a h,((radObsN_match F hF a h ha hh).mpr (he h hh)).symm⟩
+    · rintro ⟨x,rfl⟩
+      rcases cardioid_chart_cover a x ha with hx|hx|⟨h,hh,hx⟩
+      · exact Or.inl hx
+      · exact Or.inr (Or.inl hx)
+      · exact Or.inr (Or.inr ⟨h,hh,hx.trans ((radObsN_match F hF a h ha hh).mpr (he h hh)).symm⟩)
+
+private theorem powLawN_pos (K nu : ℝ) (hK : 0<K) : ∀ r>0,0<powLawN K nu r := by
+  intro r hr
+  exact div_pos hK (Real.rpow_pos_of_pos hr _)
+
+/-- Uniqueness of the exponent follows from h=a and real-log injectivity on
+powers of a positive base strictly below one. -/
+theorem inverse_square_power (K nu a : ℝ) (hK : 0<K) (hnu : 0<nu) (ha : 0<a) :
+    completedTraceN (powLawN K nu) a=Set.range mand ↔ nu=2 := by
+  constructor
+  · intro he
+    have hl := (completedTraceN_iff _ (powLawN_pos K nu hK) a ha).mp he
+    have hr := (eq1268 _ (powLawN_pos K nu hK) a a ha ha.ne').mpr (hl a ha.ne')
+    rw [eq1267 K nu a a hK hnu ha ha.ne'] at hr
+    have hb2 : |Real.sin (thetaN a a/2)|^2=(1/5:ℝ) := by
+      rw [sq_abs,ratioSin a a ha]; field_simp <;> ring
+    let b := |Real.sin (thetaN a a/2)|
+    have hb : b^2=(1/5:ℝ) := hb2
+    have hnonneg : 0≤b := abs_nonneg _
+    have hpos : 0<b := by
+      by_contra! hz
+      have hb0 : b=0 := le_antisymm hz hnonneg
+      rw [hb0] at hb
+      norm_num at hb
+    have hlt : b<1 := by nlinarith [sq_nonneg (b-1)]
+    have hv : a^2/(4*a^2+a^2)=(1/5:ℝ) := by field_simp <;> ring
+    rw [hv] at hr
+    have hpow : b^nu=b^(2:ℝ) := by rw [Real.rpow_two,hb]; exact hr
+    have hlog := congrArg Real.log hpow
+    rw [Real.log_rpow hpos,Real.log_rpow hpos] at hlog
+    have hzero : (nu-2)*Real.log b=0 := by linarith
+    rcases mul_eq_zero.mp hzero with h|h
+    · linarith
+    · exact False.elim ((Real.log_neg hpos hlt).ne h)
+  · rintro rfl
+    apply (completedTraceN_iff _ (powLawN_pos K 2 hK) a ha).mpr
+    exact inverse_square_functional _ K (by intro r hr; simp [powLawN,Real.rpow_two]) a ha
+
+-- M15v4|result|15.4|284|cor:newton-cardioid-exponent|-|cor15_4|Power-law equality of the completed traces iff nu=2; exact pointwise equality at all positive separations and at a fixed separation for positive nonincreasing laws.
+theorem cor15_4 (F : ℝ → ℝ) (hF : ∀ r>0,0<F r) (K nu a : ℝ)
+    (hK : 0<K) (hnu : 0<nu) (ha : 0<a) :
+    (completedTraceN (powLawN K nu) a=Set.range mand ↔ nu=2) ∧
+    ((∀ b>0,∀ h : ℝ,h≠0 → radObsN F b h=mand (thetaN b h)) ↔ ∃ C>0,∀ r>0,F r=C/r^2) ∧
+    ((∀ x y,0<x → x≤y → F y≤F x) →
+      ((∀ h : ℝ,h≠0 → radObsN F a h=mand (thetaN a h)) ↔ ∃ C>0,∀ r>0,F r=C/r^2)) := by
+  refine ⟨inverse_square_power K nu a hK hnu ha,?_,?_⟩
+  · constructor
+    · intro h
+      exact all_inverse_square F hF (fun b hb t ht => (radObsN_match F hF b t hb ht).mp (h b hb t ht))
+    · rintro ⟨C,hC,h⟩ b hb t ht
+      exact (radObsN_match F hF b t hb ht).mpr (inverse_square_functional F C h b hb t ht)
+  · intro anti
+    constructor
+    · intro h
+      exact fixed_inverse_square F hF a ha anti (fun t ht => (radObsN_match F hF a t ha ht).mp (h t ht))
+    · rintro ⟨C,hC,h⟩ t ht
+      exact (radObsN_match F hF a t ha ht).mpr (inverse_square_functional F C h a ha t ht)
+
+-- M15v4|eq|1270|286|eq:newton-cardioid-transverse|-|eq1270|The actual horizontal contribution of the distant source is strictly negative; the near source contributes zero horizontally.
+theorem eq1270 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
+    -K*(2*a)/(Real.sqrt (4*a^2+h^2))^3 + (-K*0)/|h|^3 = -2*a*K/(4*a^2+h^2)^(3/2:ℝ) ∧
+    -2*a*K/(4*a^2+h^2)^(3/2:ℝ) < 0 := by
+  have hp : 0<4*a^2+h^2 := by positivity
+  have hr : 0<(4*a^2+h^2)^(3/2:ℝ) := Real.rpow_pos_of_pos hp _
+  constructor
+  · have he : (4*a^2+h^2)^(3/2:ℝ)=(Real.sqrt (4*a^2+h^2))^3 := by
+      rw [show (3/2:ℝ)=(1/2:ℝ)*3 by norm_num,Real.rpow_mul hp.le,←Real.sqrt_eq_rpow]
+      norm_num [Real.rpow_natCast]
+    rw [he]
+    ring
+  · exact div_neg_of_neg_of_pos (by nlinarith [mul_pos ha hK]) hr
+
+-- M15v4|eq|1271|287|eq:newton-cardioid-doubling|-|eq1271|Exact multiplier-doubling identity on the finite chart away from its poles. The topological extension is not claimed by this equation.
+theorem eq1271 (a h : ℝ) (ha : 0<a) (hh : 4*a^2-h^2≠0) :
+    unitPhase (thetaN a (8*a^2*h/(4*a^2-h^2)))=unitPhase (thetaN a h)^2 := by
+  rw [phaseN_frac a _ ha,phaseN_frac a h ha]
+  have hD : ((4*a^2-h^2:ℝ):ℂ) ≠ 0 := by exact_mod_cast hh
+  push_cast at hD ⊢
+  have hn : 2*(a:ℂ)-Complex.I*(8*(a:ℂ)^2*(h:ℂ)/(4*(a:ℂ)^2-(h:ℂ)^2))≠0 := by
+    have hv := phaseN_den a (8*a^2*h/(4*a^2-h^2)) ha
+    push_cast at hv
+    exact hv
+  have haC : (a:ℂ)≠0 := by exact_mod_cast ha.ne'
+  field_simp [hD,hn,phaseN_den a h ha,haC]
+  ring_nf
+  simp [Complex.I_sq, pow_succ] <;> ring
+
 end Manuscript15.ReviewV4
 end
 #print axioms Manuscript15.ReviewV4.eq1249
@@ -1334,3 +1593,14 @@ end
 #print axioms Manuscript15.ReviewV4.all_inverse_square
 #print axioms Manuscript15.ReviewV4.inverse_square_functional
 #print axioms Manuscript15.ReviewV4.prop15_2
+#print axioms Manuscript15.ReviewV4.eq1264
+#print axioms Manuscript15.ReviewV4.eq1267
+#print axioms Manuscript15.ReviewV4.cardioid_ray_unique
+#print axioms Manuscript15.ReviewV4.cardioid_chart_cover
+#print axioms Manuscript15.ReviewV4.radObsN_on_iff
+#print axioms Manuscript15.ReviewV4.radObsN_match
+#print axioms Manuscript15.ReviewV4.completedTraceN_iff
+#print axioms Manuscript15.ReviewV4.inverse_square_power
+#print axioms Manuscript15.ReviewV4.cor15_4
+#print axioms Manuscript15.ReviewV4.eq1270
+#print axioms Manuscript15.ReviewV4.eq1271
