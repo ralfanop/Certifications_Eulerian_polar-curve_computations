@@ -1596,8 +1596,12 @@ theorem eq1271 (a h : ℝ) (ha : 0<a) (hh : 4*a^2-h^2≠0) :
       _ = 4*(a:ℂ)^2+Complex.I^2*(h:ℂ)^2-4*(a:ℂ)*(h:ℂ)*Complex.I := by ring
       _ = _ := by rw [Complex.I_sq]; ring
   rw [hsqP,hsqM]
-  field_simp [hD]
-  ring
+  let D : ℂ := 4*(a:ℂ)^2-(h:ℂ)^2
+  let T : ℂ := 8*(a:ℂ)^2*(h:ℂ)/D
+  have ht : T*D=8*(a:ℂ)^2*(h:ℂ) := div_mul_cancel₀ _ hD
+  change (2*(a:ℂ)+Complex.I*T)*(D-4*(a:ℂ)*(h:ℂ)*Complex.I) =
+      (D+4*(a:ℂ)*(h:ℂ)*Complex.I)*(2*(a:ℂ)-Complex.I*T)
+  linear_combination 2*Complex.I*ht
 
 end Manuscript15.ReviewV4
 end
