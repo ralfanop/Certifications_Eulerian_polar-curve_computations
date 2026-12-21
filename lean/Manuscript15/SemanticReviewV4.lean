@@ -637,16 +637,53 @@ theorem eq378 : ‖mand Real.pi-1/4‖ = 1 ∧ ‖mand Real.pi+pointZero^2/2‖ 
     rw [(eq362 1 _ (by norm_num)).1]
     linarith [Real.neg_one_le_cos x]
 
+#print axioms Manuscript15.ReviewV4.eq1310
+#print axioms Manuscript15.ReviewV4.eq1312
+#print axioms Manuscript15.ReviewV4.eq1317
+#print axioms Manuscript15.ReviewV4.eq1318
+#print axioms Manuscript15.ReviewV4.eq1319
+#print axioms Manuscript15.ReviewV4.eq1320
+#print axioms Manuscript15.ReviewV4.prop15_7
+#print axioms Manuscript15.ReviewV4.eq361
+#print axioms Manuscript15.ReviewV4.eq362
+#print axioms Manuscript15.ReviewV4.eq367
+#print axioms Manuscript15.ReviewV4.unique_point
+#print axioms Manuscript15.ReviewV4.eq385
+#print axioms Manuscript15.ReviewV4.eq386
+#print axioms Manuscript15.ReviewV4.eq387
+#print axioms Manuscript15.ReviewV4.prop7_28
+#print axioms Manuscript15.ReviewV4.eq380
+#print axioms Manuscript15.ReviewV4.eq381
+#print axioms Manuscript15.ReviewV4.eq388
+#print axioms Manuscript15.ReviewV4.eq389
+#print axioms Manuscript15.ReviewV4.eq392
+#print axioms Manuscript15.ReviewV4.eq393
+#print axioms Manuscript15.ReviewV4.eq394
+#print axioms Manuscript15.ReviewV4.eq395
+#print axioms Manuscript15.ReviewV4.prop7_29
+#print axioms Manuscript15.ReviewV4.eq372
+#print axioms Manuscript15.ReviewV4.eq373
+#print axioms Manuscript15.ReviewV4.eq374
+#print axioms Manuscript15.ReviewV4.eq375
+#print axioms Manuscript15.ReviewV4.eq378
+
+private theorem phaseDeriv (x : ℝ) : HasDerivAt unitPhase (Complex.I*unitPhase x) x := by
+  have hc : HasDerivAt (fun y : ℝ => (y:ℂ)) 1 x := by
+    simpa using! Complex.ofRealCLM.hasDerivAt x
+  have he := (hc.mul_const Complex.I).cexp
+  rw [one_mul] at he
+  rw [mul_comm Complex.I]
+  exact he
 
 -- M15v4|eq|371|83|eq:cardioid-derivative|-|eq371|Real derivative into the complex plane. The exponential is nonzero at every real angle.
 theorem eq371 (x : ℝ) : HasDerivAt mand (Complex.I/2*unitPhase x*(1-unitPhase x)) x ∧
     Complex.I/2*unitPhase x*(1-unitPhase x) = Complex.I*pointZero^2*unitPhase x*(unitPhase x-1) ∧
     (deriv mand x = 0 ↔ unitPhase x = 1) := by
-  have h : HasDerivAt unitPhase (Complex.I*unitPhase x) x := by
-    have hc : HasDerivAt (fun y : ℝ => (y:ℂ)) 1 x := Complex.hasDerivAt_ofReal x
-    convert (hc.mul_const Complex.I).cexp using 1 <;> simp [unitPhase,mul_comm]
+  have h := phaseDeriv x
   have hd : HasDerivAt mand (Complex.I/2*unitPhase x*(1-unitPhase x)) x := by
-    convert (h.div_const 2).sub ((h.pow 2).div_const 4) using 1 <;> norm_num [mand] <;> ring
+    have hh := (h.div_const 2).sub ((h.pow 2).div_const 4)
+    norm_num at hh
+    convert hh using 1 <;> first | rfl | ring
   refine ⟨hd,?_,?_⟩
   · rw [z0_sq]; ring
   · have hne : unitPhase x ≠ 0 := Complex.exp_ne_zero _
@@ -654,7 +691,9 @@ theorem eq371 (x : ℝ) : HasDerivAt mand (Complex.I/2*unitPhase x*(1-unitPhase 
 
 def quadratic (c w : ℂ) := w^2+c
 private theorem quadratic_deriv (c w : ℂ) : HasDerivAt (quadratic c) (2*w) w := by
-  convert ((hasDerivAt_id' w).pow 2).add_const c using 1 <;> simp [quadratic]
+  have hh := ((hasDerivAt_id' w).pow 2).add_const c
+  norm_num at hh
+  exact hh
 
 -- M15v4|eq|376|84|eq:period-two-multiplier|-|eq376|For every root outside the collision parameter, exhibit its distinct companion and the derivative of the second iterate.
 theorem eq376 (c w : ℂ) (hc : c ≠ -3/4) (hw : w^2+w+c+1 = 0) :
@@ -677,8 +716,11 @@ theorem eq376 (c w : ℂ) (hc : c ≠ -3/4) (hw : w^2+w+c+1 = 0) :
 
 theorem cycle_roots (c : ℂ) (hc : c ≠ -3/4) :
     ∃ u v : ℂ, u ≠ v ∧ ∀ w : ℂ, w^2+w+c+1 = 0 ↔ w=u ∨ w=v := by
-  let r := Complex.sqrt (-3-4*c)
-  have hr : r^2 = -3-4*c := Complex.sq_sqrt _
+  let r := (-3-4*c)^((2:ℂ)⁻¹)
+  have hr : r^2 = -3-4*c := by
+    unfold r
+    rw [← Complex.cpow_mul_nat]
+    norm_num
   refine ⟨(-1+r)/2, (-1-r)/2, ?_, ?_⟩
   · intro h
     have hz : r = 0 := by linear_combination h
@@ -696,8 +738,8 @@ theorem eq377 : (∀ c : ℂ, ‖4*(c+1)‖ < 1 ↔ ‖c+1‖ < 1/4) ∧
     intro c; rw [norm_mul]; norm_num <;> constructor <;> intro h <;> linarith
   refine ⟨hh,?_⟩
   have hb : {c : ℂ | ‖4*(c+1)‖ < 1} = Metric.ball (-1) (1/4) := by
-    ext c; simp only [Set.mem_setOf_eq, hh, Metric.mem_ball,dist_eq_norm,sub_neg_eq_add]
-  rw [hb, frontier_ball _ (by norm_num : (0:ℝ) < 1/4)]
+    ext c; simp only [Set.mem_ofPred_eq, hh, Metric.mem_ball,dist_eq_norm,sub_neg_eq_add]
+  rw [hb, frontier_ball _ (by norm_num : (1/4:ℝ) ≠ 0)]
   ext c; simp [Metric.mem_sphere,dist_eq_norm]
 
 
@@ -721,9 +763,8 @@ theorem cardioid_tangent : (∀ x, ‖circleParam x+1‖ = 1/4) ∧
     unfold circleParam
     rw [show (-1:ℂ)+unitPhase x/4+1=unitPhase x/4 by ring,norm_div,hu]; norm_num
   · rw [cardioid_endpoints.2.1]; norm_num [circleParam,unitPhase_zero]
-  · have h : HasDerivAt unitPhase Complex.I 0 := by
-      have hc : HasDerivAt (fun y : ℝ => (y:ℂ)) 1 0 := Complex.hasDerivAt_ofReal 0
-      convert (hc.mul_const Complex.I).cexp using 1 <;> simp [unitPhase]
+  · have h := phaseDeriv 0
+    rw [unitPhase_zero,mul_one] at h
     exact (h.div_const 4).const_add (-1)
   · have h := (eq371 Real.pi).1
     rw [unitPhase_pi] at h
@@ -755,38 +796,68 @@ theorem prop7_26 :
     HasDerivAt mand (-Complex.I) Real.pi) :=
   ⟨eq371, eq372, eq373, eq374, eq375, cycle_roots, eq376, eq377, eq378, cardioid_endpoints, cardioid_tangent⟩
 
+
+/-! Two partial results. Neither is added to the count of complete propositions.
+For 5.6 we separate the moment arithmetic from the analytic remainder.
+For 15.6 we work on the affine chart, not the projective completion. -/
+def jetA (v w : ℝ) := 3*v/2-w/(3*v)
+def jetB (v w z : ℝ) := 3*v^2/2-5*w/8+2*z/(45*v)
+def jetC (v w z : ℝ) := 21*v^2/4-9*w/4+w^2/(9*v^2)+4*z/(45*v)
+
+theorem sixth_coefficients (v w z : ℝ) (hv : 0 < v) :
+    2*v*(jetA v w-3*v/2) = -2*w/3 ∧
+    2*v*(jetB v w z-3*v/2*jetA v w+3*v^2/4+w/8) = 4*z/45 ∧
+    (jetA v w)^2+2*jetB v w z = jetC v w z := by
+  unfold jetA jetB jetC
+  constructor
+  · field_simp <;> ring
+  constructor <;> field_simp <;> ring
+
+def cuspData (a v w z : ℝ) :=
+  (32*v^2/a,32*v^2/a*(2*jetA v w),32*v^2/a*jetC v w z)
+
+theorem recover_sixth (a v w z V W Z : ℝ) (ha : 0 < a) (hv : 0 < v) (hV : 0 < V)
+    (h : cuspData a v w z = cuspData a V W Z) : v = V ∧ w = W ∧ z = Z := by
+  simp only [cuspData,Prod.mk.injEq] at h
+  obtain ⟨hc,hq,hh⟩ := h
+  have hvv : v = V := by
+    field_simp at hc
+    nlinarith
+  subst V
+  have hn : 32*v^2/a ≠ 0 := by positivity
+  have he := mul_left_cancel₀ hn hq
+  have he' := mul_left_cancel₀ hn hh
+  unfold jetA at he
+  have hw : w = W := by field_simp at he; linarith
+  subst W
+  unfold jetC at he'
+  have hz : z = Z := by field_simp at he'; linarith
+  exact ⟨rfl,rfl,hz⟩
+
+theorem mordell_inverse (u v : ℝ) (h : v^2 = u^3-27) :
+    u ≠ 0 ∧ (2*(9+v)/u)^3 + (2*(9-v)/u)^3 = 432 ∧
+    36/(2*(9+v)/u+2*(9-v)/u) = u ∧
+    9*(2*(9+v)/u-2*(9-v)/u)/(2*(9+v)/u+2*(9-v)/u) = v := by
+  have hu : u ≠ 0 := by intro he; rw [he] at h; nlinarith [sq_nonneg v]
+  have hs : 2*(9+v)/u+2*(9-v)/u = 36/u := by ring
+  refine ⟨hu,?_,?_,?_⟩
+  · have he : (2*(9+v))^3+(2*(9-v))^3 = 432*u^3 := by linear_combination 432*h
+    rw [div_pow,div_pow,← add_div,he,mul_div_cancel_right₀ _ (pow_ne_zero 3 hu)]
+  · rw [hs]; field_simp
+  · rw [hs]; field_simp <;> ring
+
+theorem mordell_forward_inverse (x y : ℝ) (h : x^3+y^3=432) :
+    2*(9+9*(x-y)/(x+y))/(36/(x+y)) = x ∧ 2*(9-9*(x-y)/(x+y))/(36/(x+y)) = y := by
+  have hs : x+y ≠ 0 := by
+    intro hz
+    rw [show x = -y by linarith] at h
+    ring_nf at h
+    norm_num at h
+  constructor <;> field_simp <;> ring
+
 end Manuscript15.ReviewV4
 end
 
-#print axioms Manuscript15.ReviewV4.eq1310
-#print axioms Manuscript15.ReviewV4.eq1312
-#print axioms Manuscript15.ReviewV4.eq1317
-#print axioms Manuscript15.ReviewV4.eq1318
-#print axioms Manuscript15.ReviewV4.eq1319
-#print axioms Manuscript15.ReviewV4.eq1320
-#print axioms Manuscript15.ReviewV4.prop15_7
-#print axioms Manuscript15.ReviewV4.eq361
-#print axioms Manuscript15.ReviewV4.eq362
-#print axioms Manuscript15.ReviewV4.eq367
-#print axioms Manuscript15.ReviewV4.unique_point
-#print axioms Manuscript15.ReviewV4.eq385
-#print axioms Manuscript15.ReviewV4.eq386
-#print axioms Manuscript15.ReviewV4.eq387
-#print axioms Manuscript15.ReviewV4.prop7_28
-#print axioms Manuscript15.ReviewV4.eq380
-#print axioms Manuscript15.ReviewV4.eq381
-#print axioms Manuscript15.ReviewV4.eq388
-#print axioms Manuscript15.ReviewV4.eq389
-#print axioms Manuscript15.ReviewV4.eq392
-#print axioms Manuscript15.ReviewV4.eq393
-#print axioms Manuscript15.ReviewV4.eq394
-#print axioms Manuscript15.ReviewV4.eq395
-#print axioms Manuscript15.ReviewV4.prop7_29
-#print axioms Manuscript15.ReviewV4.eq372
-#print axioms Manuscript15.ReviewV4.eq373
-#print axioms Manuscript15.ReviewV4.eq374
-#print axioms Manuscript15.ReviewV4.eq375
-#print axioms Manuscript15.ReviewV4.eq378
 #print axioms Manuscript15.ReviewV4.eq371
 #print axioms Manuscript15.ReviewV4.eq376
 #print axioms Manuscript15.ReviewV4.cycle_roots
@@ -794,3 +865,7 @@ end
 #print axioms Manuscript15.ReviewV4.cardioid_endpoints
 #print axioms Manuscript15.ReviewV4.cardioid_tangent
 #print axioms Manuscript15.ReviewV4.prop7_26
+#print axioms Manuscript15.ReviewV4.sixth_coefficients
+#print axioms Manuscript15.ReviewV4.recover_sixth
+#print axioms Manuscript15.ReviewV4.mordell_inverse
+#print axioms Manuscript15.ReviewV4.mordell_forward_inverse
