@@ -53,7 +53,8 @@ private theorem dx (a : ℝ) : deriv (cx a) = fun t => a * (1 - cos t) := by
 private theorem dy (a : ℝ) : deriv (cy a) = fun t => a * sin t := by
   funext t
   have h := (((hasDerivAt_cos t).const_sub (1 : ℝ)).const_mul a).deriv
-  simpa only [neg_neg] using h
+  rw [neg_neg] at h
+  exact h
 
 private theorem curv_eq (a t : ℝ) : curvature a t = cycloidCurvature a t := by
   have hy : deriv (fun x => a * sin x) t = a * cos t := ((hasDerivAt_sin t).const_mul a).deriv
@@ -84,7 +85,7 @@ include ha ht hπ in
 theorem eq65 : eulerianSinc t = speed a t / (a*t) ∧ eulerianSinc t = (curvature a t)⁻¹ / (2*a*t) := by
   rw [eq62 a t ha ht hπ, eq64 a t ha ht hπ,
     show eulerianSinc t = 2 * sin (t/2) / t from EulerianCert.FourierModes.rE_of_ne_zero ht.ne']
-  constructor <;> (field_simp; ring)
+  constructor <;> field_simp <;> ring
 
 include ha ht hπ in
 -- M15v4|result|3.3|23|prop:curvature|-|prop3_3|All four displayed conclusions with Euclidean norm, unsigned curvature, reciprocal radius and both recoveries.
