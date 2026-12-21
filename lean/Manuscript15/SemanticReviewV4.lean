@@ -1026,7 +1026,7 @@ theorem eq1255 (k : ℝ) (hk : 0<k) :
   · simp [projN, Matrix.one_apply] <;> ring
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [tkR, projN, lambdaN, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;>
-      field_simp [hp.ne'] <;> first | ring | nlinarith only [hs, congrArg (fun x : ℝ => k*x) hs, congrArg (fun x : ℝ => ellN k*x) hs]
+      field_simp [hp.ne'] <;> ring_nf <;> rw [hs] <;> ring
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [tkR, projN, lambdaSmallN, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;>
       field_simp [hp.ne'] <;> ring_nf <;> rw [hs] <;> ring
