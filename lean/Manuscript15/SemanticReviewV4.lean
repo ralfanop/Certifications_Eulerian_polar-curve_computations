@@ -263,8 +263,8 @@ open GravitationalEllipticAlgebra20261201
 abbrev Prim := {p : ℕ × ℕ // 0 < p.1 ∧ 0 < p.2 ∧ Nat.Coprime p.1 p.2}
 def pm (p : Prim) : ℝ := p.val.1
 def pn (p : Prim) : ℝ := p.val.2
-private theorem pm_pos (p : Prim) : 0 < pm p := by exact_mod_cast p.property.1
-private theorem pn_pos (p : Prim) : 0 < pn p := by exact_mod_cast p.property.2.1
+private theorem pm_pos (p : Prim) : 0 < pm p := by unfold pm; exact_mod_cast p.property.1
+private theorem pn_pos (p : Prim) : 0 < pn p := by unfold pn; exact_mod_cast p.property.2.1
 
 def rootPair : Prim := ⟨(1,1), by decide⟩
 def leftP (p : Prim) : Prim := ⟨(p.val.1 + p.val.2, p.val.2),
@@ -320,19 +320,19 @@ theorem eq1310 : HasSum termP (1/3) := by
   have hl : HasSum l (∑' p, mass (leftP p)) := by
     apply (injL.hasSum_iff (f := l) (by
       intro p hp
-      exact if_neg (fun h => hp (parentL p h)))).mp
+      exact ite_eq_right (fun h => hp (parentL p h)))).mp
     have h : (l ∘ leftP) = mass ∘ leftP := by
       funext p
-      exact if_pos (show p.val.2 < p.val.1 + p.val.2 by have := p.property.1; omega)
+      exact ite_eq_left (show p.val.2 < p.val.1 + p.val.2 by have := p.property.1; omega)
     rw [h]
     exact (mass_sum.comp_injective injL).hasSum
   have hr : HasSum r (∑' p, mass (rightP p)) := by
     apply (injR.hasSum_iff (f := r) (by
       intro p hp
-      exact if_neg (fun h => hp (parentR p h)))).mp
+      exact ite_eq_right (fun h => hp (parentR p h)))).mp
     have h : (r ∘ rightP) = mass ∘ rightP := by
       funext p
-      exact if_pos (show p.val.1 < p.val.1 + p.val.2 by have := p.property.2.1; omega)
+      exact ite_eq_left (show p.val.1 < p.val.1 + p.val.2 by have := p.property.2.1; omega)
     rw [h]
     exact (mass_sum.comp_injective injR).hasSum
   have diag : HasSum (fun p => mass p - l p - r p) (1/3) := by
@@ -352,7 +352,184 @@ theorem eq1310 : HasSum termP (1/3) := by
   exact (mass_sum.hasSum.sub (mass_sum.comp_injective injL).hasSum).sub (mass_sum.comp_injective injR).hasSum
 
 
+
+open GravSectionsSixThirteen20261201 (S modular_parameter_range modular_parameter_product modular_reciprocal)
+
+def mtJ (m n : ℝ) := jInvariant (4*Q m n/3) (-4*U m n/27)
+def lambdaPlus : ℂ := (1 + Complex.I * (Real.sqrt 3 : ℝ)) / 2
+
+-- M15v4|eq|1312|295|eq:grav-mt-norm|686|eq1312|Complex norm with the positive imaginary root of the Eisenstein quadratic. Real inputs include the positive integers.
+theorem eq1312 (m n : ℝ) : Q m n = ‖(m:ℂ) + n*lambdaPlus‖^2 := by
+  rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+  simp [lambdaPlus, div_eq_mul_inv, Complex.mul_re, Complex.mul_im]
+  have h := GravSectionsSixThirteen20261201.eisenstein_norm m n
+  unfold GravSectionsSixThirteen20261201.Q at h
+  unfold Q
+  linear_combination -h
+
+-- M15v4|eq|1317|295|eq:grav-mt-s|691|eq1317|The centered cubic parameter has the indicated sign and lies strictly inside the physical interval. Both formulas for j agree.
+theorem eq1317 (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
+    S m n = 1/2*(1+U m n/(2*Real.sqrt ((Q m n)^3))) ∧
+    0 < S m n ∧ S m n < 1 ∧ mtJ m n = 432/(S m n*(1-S m n)) := by
+  obtain ⟨hs,ht⟩ := modular_parameter_range m n hm hn
+  refine ⟨?_, hs, ht, ?_⟩
+  · change 1/2 + U m n/(4*Real.sqrt ((Q m n)^3)) = _
+    ring
+  · have hd : 0 < D m n := by unfold D; positivity
+    have he : Q m n ^ 3 * S m n * (1-S m n) = 27*D m n/16 := modular_parameter_product m n hm hn
+    unfold mtJ
+    rw [eq1316 m n hm hn, div_eq_div_iff hd.ne' (mul_pos hs (sub_pos.mpr ht)).ne']
+    linear_combination 256*he
+
+-- M15v4|eq|1318|295|eq:grav-mt-area-j|692|eq1318|Area expressed by the cited numerical formula (1309). This checks the modular rewrite only, with no geometric tiling claim.
+theorem eq1318 (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
+    1/(2*m^2*n^2*(m+n)^2) = mtJ m n/(512*Q m n^3) := by
+  have hq : 0 < Q m n := by unfold Q; positivity
+  unfold mtJ
+  rw [eq1316 m n hm hn]
+  unfold D
+  field_simp <;> ring
+
+def jTerm (p : Prim) := mtJ (pm p) (pn p) / (Q (pm p) (pn p))^3
+def sTerm (p : Prim) := 1/((Q (pm p) (pn p))^3*S (pm p) (pn p)*(1-S (pm p) (pn p)))
+
+-- M15v4|eq|1319|296|eq:grav-mt-sum-j|693|eq1319|HasSum over ordered positive coprime pairs, obtained by scaling the proved primitive sum by 256.
+theorem eq1319 : HasSum jTerm (256/3) := by
+  have he : jTerm = fun p => 256*termP p := by
+    funext p
+    have hm := pm_pos p
+    have hn := pn_pos p
+    have hq : 0 < Q (pm p) (pn p) := by unfold Q; positivity
+    have hd : 0 < D (pm p) (pn p) := by unfold D; positivity
+    unfold jTerm mtJ termP
+    rw [eq1316 _ _ hm hn]
+    field_simp <;> ring
+  rw [he,show (256/3:ℝ) = 256*(1/3) by norm_num]
+  exact eq1310.mul_left 256
+
+-- M15v4|eq|1320|296|eq:grav-mt-sum-s|694|eq1320|The reciprocal parameter identity scales the same convergent series by 16/27.
+theorem eq1320 : HasSum sTerm (16/81) := by
+  have he : sTerm = fun p => 16/27*termP p := by
+    funext p
+    unfold sTerm termP
+    have h : 1/(Q (pm p) (pn p)^3*S (pm p) (pn p)*(1-S (pm p) (pn p))) =
+        16/(27*D (pm p) (pn p)) := modular_reciprocal _ _ (pm_pos p) (pn_pos p)
+    rw [h]
+    ring
+  rw [he, show (16/81:ℝ) = 16/27*(1/3) by norm_num]
+  exact eq1310.mul_left (16/27)
+
+-- M15v4|result|15.7|295|prop:grav-mt-modular|-|prop15_7|The area uses the explicit value from (1309). Both infinite sums are unconditional. All pointwise identities hold more generally for positive reals.
+theorem prop15_7 (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
+    Q m n = ‖(m:ℂ) + n*lambdaPlus‖^2 ∧ 4*Q m n^3-U m n^2 = 27*D m n ∧
+    mtJ m n = 256*Q m n^3/D m n ∧ 0 < S m n ∧ S m n < 1 ∧
+    mtJ m n = 432/(S m n*(1-S m n)) ∧
+    1/(2*m^2*n^2*(m+n)^2) = mtJ m n/(512*Q m n^3) ∧
+    HasSum jTerm (256/3) ∧ HasSum sTerm (16/81) := by
+  obtain ⟨_,hs,ht,hj⟩ := eq1317 m n hm hn
+  exact ⟨eq1312 m n, eq1315 m n, eq1316 m n hm hn, hs, ht, hj, eq1318 m n hm hn, eq1319, eq1320⟩
+
+
+/-! Cardioid reconstruction on the entire real line, including t = 0. -/
+def unitPhase (x : ℝ) := Complex.exp ((x:ℂ)*Complex.I)
+def mand (x : ℝ) := unitPhase x / 2 - unitPhase x ^ 2 / 4
+def pointZero := Complex.I / (Real.sqrt 2 : ℝ)
+def pointOne := Complex.I * (Real.sqrt 2 : ℝ)
+def family (z : ℂ) (x : ℝ) := 1/4 + z^2/2*(unitPhase x - 1)^2
+
+private theorem phase_parts (x : ℝ) : unitPhase x = (Real.cos x : ℂ) + (Real.sin x : ℂ)*Complex.I := by
+  rw [unitPhase, Complex.exp_mul_I, Complex.ofReal_cos, Complex.ofReal_sin]
+
+private theorem phase_square (x : ℝ) : (unitPhase x-1)^2 = -2*(1-(Real.cos x:ℂ))*unitPhase x := by
+  have h : (Real.sin x:ℂ)^2 + (Real.cos x:ℂ)^2 = 1 := by exact_mod_cast Real.sin_sq_add_cos_sq x
+  rw [phase_parts]
+  linear_combination -h + (Real.sin x : ℂ)^2 * Complex.I_sq
+
+private theorem real_radius (x : ℝ) : x^2 * eulerianSinc x^2 = 2*(1-Real.cos x) := by
+  have h := eulerian_Y_eq_cycloid 1 x
+  unfold Y at h
+  linarith
+
+-- M15v4|eq|361|80|eq:cardioid-eulerian|-|eq361|Both equalities follow from the real cycloid ordinate. No cancellation at the origin.
+theorem eq361 (x : ℝ) : mand x - 1/4 = -(unitPhase x-1)^2/4 ∧
+    mand x - 1/4 = (x:ℂ)^2/4*(eulerianSinc x : ℂ)^2*unitPhase x := by
+  have h : (x:ℂ)^2 * (eulerianSinc x:ℂ)^2 = 2*(1-(Real.cos x:ℂ)) := by exact_mod_cast real_radius x
+  have e : mand x - 1/4 = -(unitPhase x-1)^2/4 := by unfold mand; ring
+  refine ⟨e, ?_⟩
+  rw [e, phase_square]
+  linear_combination -(unitPhase x/4)*h
+
+-- M15v4|eq|362|80|eq:cardioid-cycloid-radius|-|eq362|Unit modulus and strictly positive diameter. Includes all real parameters.
+theorem eq362 (a x : ℝ) (ha : 0 < a) : ‖mand x - 1/4‖ = (1-Real.cos x)/2 ∧
+    (1-Real.cos x)/2 = Y a eulerianSinc x / (2*a) := by
+  constructor
+  · have he : mand x-1/4 = (((1-Real.cos x)/2 : ℝ):ℂ)*unitPhase x := by
+      rw [(eq361 x).1, phase_square]
+      push_cast
+      ring
+    have hu : ‖unitPhase x‖ = 1 := Complex.norm_exp_ofReal_mul_I x
+    rw [he, norm_mul, hu, mul_one, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (div_nonneg (sub_nonneg.mpr (Real.cos_le_one x)) (by norm_num))]
+  · rw [eulerian_Y_eq_cycloid]
+    field_simp
+
+private theorem root_two_sq : ((Real.sqrt 2:ℝ):ℂ)^2 = 2 := by
+  exact_mod_cast (Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2))
+private theorem z0_sq : pointZero^2 = -(1/2:ℂ) := by
+  rw [pointZero, div_pow, Complex.I_sq, root_two_sq]; ring
+private theorem z1_sq : pointOne^2 = -(2:ℂ) := by
+  rw [pointOne, mul_pow, Complex.I_sq, root_two_sq]; ring
+
+-- M15v4|eq|367|81|eq:cardioid-special-point|-|eq367|The distinguished point is I divided by the positive real square root of two.
+theorem eq367 (x : ℝ) : mand x-1/4 = pointZero^2/2*(unitPhase x-1)^2 := by
+  rw [(eq361 x).1, z0_sq]; ring
+
+theorem unique_point (x : ℝ) (z : ℂ) (hx : unitPhase x ≠ 1)
+    (hz : mand x-1/4 = z^2/2*(unitPhase x-1)^2) : z = pointZero ∨ z = -pointZero := by
+  have he := mul_right_cancel₀ (pow_ne_zero 2 (sub_ne_zero.mpr hx)) (hz.symm.trans (eq367 x))
+  have hh : z^2 = pointZero^2 := by linear_combination 2*he
+  exact sq_eq_sq_iff_eq_or_eq_neg.mp hh
+
+-- M15v4|eq|385|86|eq:mm-eulerian-cardioid|-|eq385|Stronger identity for any complex parameter z including both modular points.
+theorem eq385 (z : ℂ) (x : ℝ) : family z x - 1/4 = -z^2/2*unitPhase x*(x:ℂ)^2*(eulerianSinc x:ℂ)^2 := by
+  have h := (eq361 x).1.symm.trans (eq361 x).2
+  unfold family
+  linear_combination -2*z^2*h
+
+-- M15v4|eq|386|86|eq:mm-homothety|-|eq386|Displacements are measured about the common cusp 1/4 for every real angle.
+theorem eq386 (x : ℝ) : family pointOne x - 1/4 = 4*(family pointZero x - 1/4) := by
+  unfold family
+  rw [z0_sq,z1_sq]; ring
+
+-- M15v4|eq|387|87|eq:mm-second-cardioid|-|eq387|Second parameter squared equals negative two.
+theorem eq387 (x : ℝ) : family pointOne x = 1/4-(unitPhase x-1)^2 := by
+  unfold family
+  rw [z1_sq]; ring
+
+-- M15v4|result|7.28|85|prop:mm-homothety|-|prop7_28|First curve equality as functions, ratio four and Eulerian representation simultaneously for all complex choices of the family point.
+theorem prop7_28 : family pointZero = mand ∧
+    (∀ x, family pointOne x - 1/4 = 4*(family pointZero x - 1/4)) ∧
+    ∀ (z : ℂ) (x : ℝ), family z x - 1/4 = -z^2/2*unitPhase x*(x:ℂ)^2*(eulerianSinc x:ℂ)^2 := by
+  refine ⟨?_, eq386, eq385⟩
+  funext x
+  unfold family
+  rw [← eq367]; ring
+
 end Manuscript15.ReviewV4
 end
 
 #print axioms Manuscript15.ReviewV4.eq1310
+#print axioms Manuscript15.ReviewV4.eq1312
+#print axioms Manuscript15.ReviewV4.eq1317
+#print axioms Manuscript15.ReviewV4.eq1318
+#print axioms Manuscript15.ReviewV4.eq1319
+#print axioms Manuscript15.ReviewV4.eq1320
+#print axioms Manuscript15.ReviewV4.prop15_7
+#print axioms Manuscript15.ReviewV4.eq361
+#print axioms Manuscript15.ReviewV4.eq362
+#print axioms Manuscript15.ReviewV4.eq367
+#print axioms Manuscript15.ReviewV4.unique_point
+#print axioms Manuscript15.ReviewV4.eq385
+#print axioms Manuscript15.ReviewV4.eq386
+#print axioms Manuscript15.ReviewV4.eq387
+#print axioms Manuscript15.ReviewV4.prop7_28
