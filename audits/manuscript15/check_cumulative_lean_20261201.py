@@ -148,7 +148,7 @@ def review_v4():
     module = 'Manuscript15.SemanticReviewV4'
     rec = next(r for r in records if r['module'] == module)
     if rec['status'] != 'ok':
-        print((out / (module + '.log')).read_text()[-6000:] if (out / (module + '.log')).exists() else bad)
+        print((out / (module + '.log')).read_text() if (out / (module + '.log')).exists() else bad)
         raise RuntimeError('Reviewed module did not compile cleanly. No v4 rows certified.')
     src = review.read_text()
     if sha not in src:
