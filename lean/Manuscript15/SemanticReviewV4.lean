@@ -1325,18 +1325,38 @@ private theorem phaseN_den (a h : ℝ) (ha : 0<a) :
 
 private theorem phaseN_frac (a h : ℝ) (ha : 0<a) :
     unitPhase (thetaN a h) = (2*(a:ℂ)+Complex.I*(h:ℂ))/(2*(a:ℂ)-Complex.I*(h:ℂ)) := by
-  apply (eq_div_iff (phaseN_den a h ha)).2
-  rw [phase_parts,(thetaParts a h ha).1,(thetaParts a h ha).2]
-  apply Complex.ext <;> norm_num [Complex.mul_re,Complex.mul_im,Complex.sub_re,Complex.sub_im,Complex.add_re,Complex.add_im] <;>
-    field_simp <;> ring
+  have hp : (4*a^2+h^2:ℝ) ≠ 0 := by positivity
+  have hpC : ((4*a^2+h^2:ℝ):ℂ) ≠ 0 := by exact_mod_cast hp
+  have he : unitPhase (thetaN a h) = ((4*a^2-h^2:ℝ):ℂ)/((4*a^2+h^2:ℝ):ℂ) +
+      ((4*a*h:ℝ):ℂ)/((4*a^2+h^2:ℝ):ℂ)*Complex.I := by
+    rw [phase_parts,(thetaParts a h ha).1,(thetaParts a h ha).2]
+    push_cast <;> rfl
+  have hpC' : 4*(a:ℂ)^2+(h:ℂ)^2 ≠ 0 := by push_cast at hpC; exact hpC
+  have hprod : (2*(a:ℂ)-Complex.I*(h:ℂ))*(2*(a:ℂ)+Complex.I*(h:ℂ)) = 4*(a:ℂ)^2+(h:ℂ)^2 := by
+    calc
+      _ = 4*(a:ℂ)^2-Complex.I^2*(h:ℂ)^2 := by ring
+      _ = _ := by rw [Complex.I_sq]; ring
+  have hsq : (2*(a:ℂ)+Complex.I*(h:ℂ))^2 = 4*(a:ℂ)^2-(h:ℂ)^2+4*(a:ℂ)*(h:ℂ)*Complex.I := by
+    calc
+      _ = 4*(a:ℂ)^2+Complex.I^2*(h:ℂ)^2+4*(a:ℂ)*(h:ℂ)*Complex.I := by ring
+      _ = _ := by rw [Complex.I_sq]; ring
+  have hphase : unitPhase (thetaN a h) = (2*(a:ℂ)+Complex.I*(h:ℂ))^2/(4*(a:ℂ)^2+(h:ℂ)^2) := by
+    rw [he,hsq]
+    push_cast
+    ring
+  rw [hphase]
+  apply (div_eq_div_iff hpC' (phaseN_den a h ha)).2
+  rw [←hprod]
+  ring
 
 -- M15v4|eq|1264|283|eq:newton-cardioid-circle|-|eq1264|The exact complex quotient lies on the circle of radius one half centred at i/2.
 theorem eq1264 (a h : ℝ) (ha : 0<a) :
     ‖(h:ℂ)/(2*(a:ℂ)-Complex.I*(h:ℂ))-Complex.I/2‖ = 1/2 := by
   have he : (h:ℂ)/(2*(a:ℂ)-Complex.I*(h:ℂ))-Complex.I/2 =
       (-Complex.I/2)*unitPhase (thetaN a h) := by
-    rw [phaseN_frac a h ha]
-    field_simp [phaseN_den a h ha]
+    rw [phaseN_frac a h ha,←mul_div_assoc]
+    apply (eq_div_iff (phaseN_den a h ha)).2
+    rw [sub_mul,div_mul_cancel₀ _ (phaseN_den a h ha)]
     ring_nf
     simp [Complex.I_sq] <;> ring
   rw [he,norm_mul,show ‖unitPhase (thetaN a h)‖=1 from Complex.norm_exp_ofReal_mul_I _,mul_one,norm_div,norm_neg,Complex.norm_I]
@@ -1380,14 +1400,15 @@ theorem cardioid_ray_unique (x y r : ℝ) (hr : 0<r)
   have he : ((Real.sin (y/2)^2:ℝ):ℂ)*unitPhase y=(r:ℂ)*unitPhase x := by
     rw [←displacement y,h]; ring
   have hn := congrArg (fun z : ℂ => ‖z‖) he
-  simp only [norm_mul,phase_normN,mul_one,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _),abs_of_pos hr] at hn
+  simp only [norm_mul,phase_normN,mul_one,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (sq_nonneg (Real.sin (y/2))),abs_of_pos hr] at hn
   have hc : ((r:ℂ)) ≠ 0 := by exact_mod_cast hr.ne'
   have hphase : unitPhase y=unitPhase x := by
     rw [hn] at he
     exact mul_left_cancel₀ hc he
   have hre := congrArg Complex.re hphase
   have hcos : Real.cos y = Real.cos x := by
-    simpa [phase_parts,Complex.mul_re,Complex.add_re] using hre
+    rw [phase_parts y,phase_parts x] at hre
+    simpa only [Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,zero_mul,mul_zero,mul_one,sub_zero,add_zero,zero_add] using hre
   nlinarith only [hn,cycloid_one_sub_cos x,cycloid_one_sub_cos y,hcos]
 
 /-- Every point of the reference boundary is either an endpoint or a finite
@@ -1417,7 +1438,7 @@ theorem cardioid_chart_cover (a x : ℝ) (ha : 0<a) :
         _=4*a^2*(1-Real.cos x)/(1+Real.cos x) := by rw [htrig]; field_simp <;> ring
     have hD : 4*a^2+h^2=8*a^2/(1+Real.cos x) := by rw [hh2]; field_simp <;> ring
     have hcos : Real.cos (thetaN a h)=Real.cos x := by
-      rw [(thetaParts a h ha).1,hh2,hD]
+      rw [(thetaParts a h ha).1,hD,hh2]
       field_simp [hc.ne',ha.ne'] <;> ring
     have hsin : Real.sin (thetaN a h)=Real.sin x := by
       rw [(thetaParts a h ha).2,hD]
@@ -1564,9 +1585,19 @@ theorem eq1271 (a h : ℝ) (ha : 0<a) (hh : 4*a^2-h^2≠0) :
     push_cast at hv
     exact hv
   have haC : (a:ℂ)≠0 := by exact_mod_cast ha.ne'
-  field_simp [hD,hn,phaseN_den a h ha,haC]
-  ring_nf
-  simp [Complex.I_sq, pow_succ] <;> ring
+  rw [div_pow]
+  apply (div_eq_div_iff hn (pow_ne_zero 2 (phaseN_den a h ha))).2
+  have hsqP : (2*(a:ℂ)+Complex.I*(h:ℂ))^2=4*(a:ℂ)^2-(h:ℂ)^2+4*(a:ℂ)*(h:ℂ)*Complex.I := by
+    calc
+      _ = 4*(a:ℂ)^2+Complex.I^2*(h:ℂ)^2+4*(a:ℂ)*(h:ℂ)*Complex.I := by ring
+      _ = _ := by rw [Complex.I_sq]; ring
+  have hsqM : (2*(a:ℂ)-Complex.I*(h:ℂ))^2=4*(a:ℂ)^2-(h:ℂ)^2-4*(a:ℂ)*(h:ℂ)*Complex.I := by
+    calc
+      _ = 4*(a:ℂ)^2+Complex.I^2*(h:ℂ)^2-4*(a:ℂ)*(h:ℂ)*Complex.I := by ring
+      _ = _ := by rw [Complex.I_sq]; ring
+  rw [hsqP,hsqM]
+  field_simp [hD]
+  ring
 
 end Manuscript15.ReviewV4
 end
