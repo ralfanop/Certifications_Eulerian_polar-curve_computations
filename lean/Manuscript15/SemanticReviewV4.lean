@@ -1029,7 +1029,7 @@ theorem eq1255 (k : ℝ) (hk : 0<k) :
       field_simp [hp.ne'] <;> first | ring | nlinarith only [hs, congrArg (fun x : ℝ => k*x) hs, congrArg (fun x : ℝ => ellN k*x) hs]
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [tkR, projN, lambdaSmallN, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;>
-      field_simp [hp.ne'] <;> first | ring | nlinarith only [hs, congrArg (fun x : ℝ => k*x) hs, congrArg (fun x : ℝ => ellN k*x) hs]
+      field_simp [hp.ne'] <;> ring_nf <;> rw [hs] <;> ring
   · unfold lambdaN
     nlinarith [mul_pos hk hp]
   · unfold lambdaSmallN
@@ -1052,6 +1052,21 @@ theorem eq1257 : (2*projN 1 0 1,projN 1 0 0-projN 1 1 1) =
     (2/Real.sqrt 5,1/Real.sqrt 5) := by
   have h1 : ellN 1 = Real.sqrt 5 := by unfold ellN; norm_num
   apply Prod.ext <;> simp [projN,Matrix.one_apply,h1] <;> ring
+
+
+-- M15v4|result|15.2|280|prop:agnesi-newton-projectors|-|prop15_2|The displayed projector is symmetric and idempotent with trace one, projects onto the larger eigenvalue and has the specified field and direction entries at k=1,2.
+theorem prop15_2 (K a : ℝ) (ha : 0<a) :
+    (∀ k : ℝ, (k=1 ∨ k=2) →
+      projN k * projN k = projN k ∧ (projN k).transpose = projN k ∧
+      (projN k) 0 0 + (projN k) 1 1 = 1 ∧
+      tkR k * projN k = lambdaN k • projN k ∧
+      tkR k * (1-projN k) = lambdaSmallN k • (1-projN k) ∧
+      1 < lambdaN k ∧ lambdaSmallN k < 1) ∧
+    fieldN K a = (-K/a^2*(projN 1 0 1/cmN^2), -K/a^2*(1+projN 2 0 1/cmN^3)) ∧
+    (2*projN 1 0 1,projN 1 0 0-projN 1 1 1) = (2/Real.sqrt 5,1/Real.sqrt 5) := by
+  refine ⟨?_,eq1256 K a ha,eq1257⟩
+  intro k hk
+  rcases hk with rfl|rfl <;> exact eq1255 _ (by norm_num)
 
 /-! Exact pointwise Newtonian cardioid formulas. These do not yet certify
 homeomorphism on the compactification or the convolution expectation. -/
@@ -1318,3 +1333,4 @@ end
 #print axioms Manuscript15.ReviewV4.fixed_inverse_square
 #print axioms Manuscript15.ReviewV4.all_inverse_square
 #print axioms Manuscript15.ReviewV4.inverse_square_functional
+#print axioms Manuscript15.ReviewV4.prop15_2
