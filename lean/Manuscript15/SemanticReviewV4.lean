@@ -669,7 +669,7 @@ theorem eq378 : ‖mand Real.pi-1/4‖ = 1 ∧ ‖mand Real.pi+pointZero^2/2‖ 
 
 private theorem phaseDeriv (x : ℝ) : HasDerivAt unitPhase (Complex.I*unitPhase x) x := by
   have hc : HasDerivAt (fun y : ℝ => (y:ℂ)) 1 x := by
-    simpa using! Complex.ofRealCLM.hasDerivAt x
+    convert (Complex.ofRealCLM.hasDerivAt : HasDerivAt (fun y : ℝ => Complex.ofRealCLM y) (Complex.ofRealCLM 1) x) using 1 <;> simp
   have he := (hc.mul_const Complex.I).cexp
   rw [one_mul] at he
   rw [mul_comm Complex.I]
@@ -687,13 +687,14 @@ theorem eq371 (x : ℝ) : HasDerivAt mand (Complex.I/2*unitPhase x*(1-unitPhase 
   refine ⟨hd,?_,?_⟩
   · rw [z0_sq]; ring
   · have hne : unitPhase x ≠ 0 := Complex.exp_ne_zero _
-    rw [hd.deriv]; simp [hne,Complex.I_ne_zero,sub_eq_zero,eq_comm]
+    have hi : Complex.I / 2 ≠ 0 := div_ne_zero Complex.I_ne_zero (by norm_num)
+    rw [hd.deriv]
+    simp only [mul_eq_zero, hi, hne, false_or, sub_eq_zero, eq_comm]
 
 def quadratic (c w : ℂ) := w^2+c
 private theorem quadratic_deriv (c w : ℂ) : HasDerivAt (quadratic c) (2*w) w := by
-  have hh := ((hasDerivAt_id' w).pow 2).add_const c
-  norm_num at hh
-  exact hh
+  change HasDerivAt (fun x : ℂ => x^2+c) (2*w) w
+  convert ((hasDerivAt_id' w).pow 2).add_const c using 1 <;> ring
 
 -- M15v4|eq|376|84|eq:period-two-multiplier|-|eq376|For every root outside the collision parameter, exhibit its distinct companion and the derivative of the second iterate.
 theorem eq376 (c w : ℂ) (hc : c ≠ -3/4) (hw : w^2+w+c+1 = 0) :
@@ -831,7 +832,10 @@ theorem recover_sixth (a v w z V W Z : ℝ) (ha : 0 < a) (hv : 0 < v) (hV : 0 < 
   have hw : w = W := by field_simp at he; linarith
   subst W
   unfold jetC at he'
-  have hz : z = Z := by field_simp at he'; linarith
+  have hz : z = Z := by
+    field_simp at he'
+    have hp : v * (z-Z) = 0 := by linear_combination he' / 144
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hp).resolve_left hv.ne')
   exact ⟨rfl,rfl,hz⟩
 
 theorem mordell_inverse (u v : ℝ) (h : v^2 = u^3-27) :
