@@ -593,11 +593,11 @@ private theorem displacement (x : ℝ) : mand x - 1/4 = ((Real.sin (x/2)^2:ℝ):
 
 -- M15v4|eq|372|83|eq:cardioid-real-part|-|eq372|Real component of the displacement for every real angle.
 theorem eq372 (x : ℝ) : (mand x - 1/4).re = Real.sin (x/2)^2 * Real.cos x := by
-  rw [displacement,phase_parts]; simp [Complex.mul_re]
+  rw [displacement,phase_parts]; simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, zero_mul, mul_zero, mul_one, sub_zero, add_zero, zero_add]
 
 -- M15v4|eq|373|83|eq:cardioid-imaginary-part|-|eq373|Imaginary component with the positive Fourier convention.
 theorem eq373 (x : ℝ) : (mand x - 1/4).im = Real.sin (x/2)^2 * Real.sin x := by
-  rw [displacement,phase_parts]; simp [Complex.mul_im]
+  rw [displacement,phase_parts]; simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, zero_mul, mul_zero, mul_one, sub_zero, add_zero, zero_add]
 
 open Filter Topology
 -- M15v4|eq|374|84|eq:cardioid-cusp-quotient|-|eq374|Two-sided punctured limit. A local sine nonvanishing proof justifies cancellation.
@@ -637,6 +637,124 @@ theorem eq378 : ‖mand Real.pi-1/4‖ = 1 ∧ ‖mand Real.pi+pointZero^2/2‖ 
     rw [(eq362 1 _ (by norm_num)).1]
     linarith [Real.neg_one_le_cos x]
 
+
+-- M15v4|eq|371|83|eq:cardioid-derivative|-|eq371|Real derivative into the complex plane. The exponential is nonzero at every real angle.
+theorem eq371 (x : ℝ) : HasDerivAt mand (Complex.I/2*unitPhase x*(1-unitPhase x)) x ∧
+    Complex.I/2*unitPhase x*(1-unitPhase x) = Complex.I*pointZero^2*unitPhase x*(unitPhase x-1) ∧
+    (deriv mand x = 0 ↔ unitPhase x = 1) := by
+  have h : HasDerivAt unitPhase (Complex.I*unitPhase x) x := by
+    have hc : HasDerivAt (fun y : ℝ => (y:ℂ)) 1 x := Complex.hasDerivAt_ofReal x
+    convert (hc.mul_const Complex.I).cexp using 1 <;> simp [unitPhase,mul_comm]
+  have hd : HasDerivAt mand (Complex.I/2*unitPhase x*(1-unitPhase x)) x := by
+    convert (h.div_const 2).sub ((h.pow 2).div_const 4) using 1 <;> norm_num [mand] <;> ring
+  refine ⟨hd,?_,?_⟩
+  · rw [z0_sq]; ring
+  · have hne : unitPhase x ≠ 0 := Complex.exp_ne_zero _
+    rw [hd.deriv]; simp [hne,Complex.I_ne_zero,sub_eq_zero,eq_comm]
+
+def quadratic (c w : ℂ) := w^2+c
+private theorem quadratic_deriv (c w : ℂ) : HasDerivAt (quadratic c) (2*w) w := by
+  convert ((hasDerivAt_id' w).pow 2).add_const c using 1 <;> simp [quadratic]
+
+-- M15v4|eq|376|84|eq:period-two-multiplier|-|eq376|For every root outside the collision parameter, exhibit its distinct companion and the derivative of the second iterate.
+theorem eq376 (c w : ℂ) (hc : c ≠ -3/4) (hw : w^2+w+c+1 = 0) :
+    ∃ v : ℂ, v ≠ w ∧ v^2+v+c+1 = 0 ∧ quadratic c w = v ∧ quadratic c v = w ∧
+      HasDerivAt (quadratic c ∘ quadratic c) (4*w*v) w ∧ 4*w*v = 4*(c+1) := by
+  let v := -1-w
+  have he : quadratic c w = v := by unfold quadratic v; linear_combination hw
+  refine ⟨v,?_,?_,he,?_,?_,?_⟩
+  · intro h
+    have hh : w = -1/2 := by unfold v at h; linear_combination -h/2
+    apply hc
+    rw [hh] at hw
+    linear_combination hw
+  · unfold v; linear_combination hw
+  · unfold quadratic v; linear_combination hw
+  · have hh := (quadratic_deriv c (quadratic c w)).comp w (quadratic_deriv c w)
+    rw [he] at hh
+    convert hh using 1 <;> ring
+  · unfold v; linear_combination -4*hw
+
+theorem cycle_roots (c : ℂ) (hc : c ≠ -3/4) :
+    ∃ u v : ℂ, u ≠ v ∧ ∀ w : ℂ, w^2+w+c+1 = 0 ↔ w=u ∨ w=v := by
+  let r := Complex.sqrt (-3-4*c)
+  have hr : r^2 = -3-4*c := Complex.sq_sqrt _
+  refine ⟨(-1+r)/2, (-1-r)/2, ?_, ?_⟩
+  · intro h
+    have hz : r = 0 := by linear_combination h
+    apply hc
+    rw [hz] at hr
+    linear_combination hr/4
+  · intro w
+    have he : w^2+w+c+1 = (w-(-1+r)/2)*(w-(-1-r)/2) := by linear_combination hr/4
+    rw [he,mul_eq_zero,sub_eq_zero,sub_eq_zero]
+
+-- M15v4|eq|377|84|eq:period-two-circle|-|eq377|Attracting and neutral multiplier loci, with the boundary as a metric frontier in the complex plane.
+theorem eq377 : (∀ c : ℂ, ‖4*(c+1)‖ < 1 ↔ ‖c+1‖ < 1/4) ∧
+    frontier {c : ℂ | ‖4*(c+1)‖ < 1} = {c : ℂ | ‖c+1‖ = 1/4} := by
+  have hh : ∀ c : ℂ, ‖4*(c+1)‖ < 1 ↔ ‖c+1‖ < 1/4 := by
+    intro c; rw [norm_mul]; norm_num <;> constructor <;> intro h <;> linarith
+  refine ⟨hh,?_⟩
+  have hb : {c : ℂ | ‖4*(c+1)‖ < 1} = Metric.ball (-1) (1/4) := by
+    ext c; simp only [Set.mem_setOf_eq, hh, Metric.mem_ball,dist_eq_norm,sub_neg_eq_add]
+  rw [hb, frontier_ball _ (by norm_num : (0:ℝ) < 1/4)]
+  ext c; simp [Metric.mem_sphere,dist_eq_norm]
+
+
+private theorem unitPhase_zero : unitPhase 0 = 1 := by simp [unitPhase]
+private theorem unitPhase_pi : unitPhase Real.pi = -1 := by simp [phase_parts]
+def circleParam (x : ℝ) := -1 + unitPhase x / 4
+
+theorem cardioid_endpoints : mand 0 = 1/4 ∧ mand Real.pi = -3/4 ∧
+    quadratic (mand 0) (1/2) = 1/2 ∧ deriv (quadratic (mand 0)) (1/2) = 1 ∧
+    quadratic (mand Real.pi) (-1/2) = -1/2 ∧ deriv (quadratic (mand Real.pi)) (-1/2) = -1 ∧
+    ∀ w : ℂ, w^2+w+mand Real.pi+1 = (w+1/2)^2 := by
+  rw [(quadratic_deriv _ _).deriv,(quadratic_deriv _ _).deriv]
+  norm_num [mand,unitPhase_zero,unitPhase_pi,quadratic] <;> intros <;> ring
+
+theorem cardioid_tangent : (∀ x, ‖circleParam x+1‖ = 1/4) ∧
+    circleParam 0 = mand Real.pi ∧ HasDerivAt circleParam (Complex.I/4) 0 ∧
+    HasDerivAt mand (-Complex.I) Real.pi := by
+  refine ⟨?_,?_,?_,?_⟩
+  · intro x
+    have hu : ‖unitPhase x‖ = 1 := Complex.norm_exp_ofReal_mul_I x
+    unfold circleParam
+    rw [show (-1:ℂ)+unitPhase x/4+1=unitPhase x/4 by ring,norm_div,hu]; norm_num
+  · rw [cardioid_endpoints.2.1]; norm_num [circleParam,unitPhase_zero]
+  · have h : HasDerivAt unitPhase Complex.I 0 := by
+      have hc : HasDerivAt (fun y : ℝ => (y:ℂ)) 1 0 := Complex.hasDerivAt_ofReal 0
+      convert (hc.mul_const Complex.I).cexp using 1 <;> simp [unitPhase]
+    exact (h.div_const 4).const_add (-1)
+  · have h := (eq371 Real.pi).1
+    rw [unitPhase_pi] at h
+    convert h using 1 <;> ring
+
+
+-- M15v4|result|7.26|83|prop:cardioid-special-values|-|prop7_26|All angle identities and the punctured cusp limit, fixed points, two-cycle roots and multipliers, disc boundary, tangency and maximum.
+theorem prop7_26 :
+    (∀ (x : ℝ), HasDerivAt mand (Complex.I/2*unitPhase x*(1-unitPhase x)) x ∧
+    Complex.I/2*unitPhase x*(1-unitPhase x) = Complex.I*pointZero^2*unitPhase x*(unitPhase x-1) ∧
+    (deriv mand x = 0 ↔ unitPhase x = 1)) ∧
+    (∀ (x : ℝ), (mand x - 1/4).re = Real.sin (x/2)^2 * Real.cos x) ∧
+    (∀ (x : ℝ), (mand x - 1/4).im = Real.sin (x/2)^2 * Real.sin x) ∧
+    (Tendsto (fun x : ℝ => (mand x-1/4).im^2/(mand x-1/4).re^3) (𝓝[≠] (0:ℝ)) (𝓝 4)) ∧
+    (∀ (w c : ℂ), (w^2+c)^2+c-w = (w^2-w+c)*(w^2+w+c+1)) ∧
+    (∀ (c : ℂ) (hc : c ≠ -3/4), ∃ u v : ℂ, u ≠ v ∧ ∀ w : ℂ, w^2+w+c+1 = 0 ↔ w=u ∨ w=v) ∧
+    (∀ (c w : ℂ) (hc : c ≠ -3/4) (hw : w^2+w+c+1 = 0), ∃ v : ℂ, v ≠ w ∧ v^2+v+c+1 = 0 ∧ quadratic c w = v ∧ quadratic c v = w ∧
+      HasDerivAt (quadratic c ∘ quadratic c) (4*w*v) w ∧ 4*w*v = 4*(c+1)) ∧
+    ((∀ c : ℂ, ‖4*(c+1)‖ < 1 ↔ ‖c+1‖ < 1/4) ∧
+    frontier {c : ℂ | ‖4*(c+1)‖ < 1} = {c : ℂ | ‖c+1‖ = 1/4}) ∧
+    (‖mand Real.pi-1/4‖ = 1 ∧ ‖mand Real.pi+pointZero^2/2‖ = 1 ∧
+    (Real.pi/2*eulerianSinc Real.pi)^2 = 1 ∧ ∀ x, ‖mand x-1/4‖ ≤ 1) ∧
+    (mand 0 = 1/4 ∧ mand Real.pi = -3/4 ∧
+    quadratic (mand 0) (1/2) = 1/2 ∧ deriv (quadratic (mand 0)) (1/2) = 1 ∧
+    quadratic (mand Real.pi) (-1/2) = -1/2 ∧ deriv (quadratic (mand Real.pi)) (-1/2) = -1 ∧
+    ∀ w : ℂ, w^2+w+mand Real.pi+1 = (w+1/2)^2) ∧
+    ((∀ x, ‖circleParam x+1‖ = 1/4) ∧
+    circleParam 0 = mand Real.pi ∧ HasDerivAt circleParam (Complex.I/4) 0 ∧
+    HasDerivAt mand (-Complex.I) Real.pi) :=
+  ⟨eq371, eq372, eq373, eq374, eq375, cycle_roots, eq376, eq377, eq378, cardioid_endpoints, cardioid_tangent⟩
+
 end Manuscript15.ReviewV4
 end
 
@@ -669,3 +787,10 @@ end
 #print axioms Manuscript15.ReviewV4.eq374
 #print axioms Manuscript15.ReviewV4.eq375
 #print axioms Manuscript15.ReviewV4.eq378
+#print axioms Manuscript15.ReviewV4.eq371
+#print axioms Manuscript15.ReviewV4.eq376
+#print axioms Manuscript15.ReviewV4.cycle_roots
+#print axioms Manuscript15.ReviewV4.eq377
+#print axioms Manuscript15.ReviewV4.cardioid_endpoints
+#print axioms Manuscript15.ReviewV4.cardioid_tangent
+#print axioms Manuscript15.ReviewV4.prop7_26
