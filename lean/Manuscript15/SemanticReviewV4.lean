@@ -515,6 +515,128 @@ theorem prop7_28 : family pointZero = mand ∧
   unfold family
   rw [← eq367]; ring
 
+
+-- M15v4|eq|380|85|eq:mm-inversion|-|eq380|Both equalities for the ordered imaginary pair with positive real square root.
+theorem eq380 : pointOne = 2*pointZero ∧ pointOne = -1/pointZero := by
+  have hr : ((Real.sqrt 2:ℝ):ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0:ℝ)<2)).ne'
+  have h : pointOne = 2*pointZero := by
+    unfold pointOne pointZero
+    field_simp
+    <;> rw [root_two_sq] <;> ring
+  refine ⟨h, ?_⟩
+  have hz : pointZero ≠ 0 := div_ne_zero Complex.I_ne_zero hr
+  apply (eq_div_iff hz).2
+  rw [h, mul_assoc, ← sq, z0_sq]; norm_num
+
+-- M15v4|eq|381|85|eq:mm-product|-|eq381|The product sign comes from I squared.
+theorem eq381 : pointZero * pointOne = -1 := by
+  rw [eq380.1, mul_left_comm, ← sq, z0_sq]; norm_num
+
+-- M15v4|eq|388|87|eq:mm-radial-0|-|eq388|Radius from the common cusp, first parameter.
+theorem eq388 (x : ℝ) : ‖family pointZero x - 1/4‖ = Real.sin (x/2)^2 := by
+  rw [prop7_28.1, (eq362 1 x (by norm_num)).1, cycloid_one_sub_cos]; ring
+
+-- M15v4|eq|389|87|eq:mm-radial-1|-|eq389|The second displacement has four times the first norm.
+theorem eq389 (x : ℝ) : ‖family pointOne x - 1/4‖ = 4*Real.sin (x/2)^2 := by
+  rw [eq386,norm_mul,eq388]; norm_num
+
+-- M15v4|eq|392|87|eq:modular-pythagorean-squares|-|eq392|Sum of squares, without complex conjugation.
+theorem eq392 : pointZero^2 + pointOne^2 = -(5:ℂ)/2 := by rw [z0_sq,z1_sq]; norm_num
+
+-- M15v4|eq|393|87|eq:modular-pythagorean-triple|-|eq393|The ordered complex coordinates equal the positive integral triple. Check the integer identity and gcd separately.
+theorem eq393 : (2*(pointZero^2-pointOne^2),-4*pointZero*pointOne,-2*(pointZero^2+pointOne^2)) =
+    ((3:ℂ),(4:ℂ),(5:ℂ)) ∧ (3:ℕ)^2+4^2=5^2 ∧ Nat.gcd (Nat.gcd 3 4) 5=1 := by
+  refine ⟨?_,by decide⟩
+  rw [mul_assoc (-4:ℂ),eq381,z0_sq,z1_sq]; norm_num
+
+def apex := 2 * Real.arctan (1/2)
+private theorem apex_trig : Real.cos apex = 3/5 ∧ Real.sin apex = 4/5 := by
+  have h : Real.sqrt (1+(1/2:ℝ)^2)^2 = 1+(1/2:ℝ)^2 := Real.sq_sqrt (by positivity)
+  unfold apex
+  rw [Real.cos_two_mul,Real.sin_two_mul,Real.sin_arctan,Real.cos_arctan]
+  constructor <;> field_simp <;> nlinarith
+
+-- M15v4|eq|394|88|eq:modular-pythagorean-angle|-|eq394|Omega is twice arctan. The first-quadrant bound fixes both inverse-function branches.
+theorem eq394 : apex = Real.arctan (4/3) ∧ apex = Real.arccos (3/5) := by
+  have h0 : 0 < Real.arctan (1/2) := Real.arctan_pos.mpr (by norm_num)
+  have h1 : Real.arctan (1/2) < Real.pi/4 := by
+    rw [← Real.arctan_one]; exact Real.arctan_strictMono (by norm_num)
+  have ha : 0 < apex := by unfold apex; linarith
+  have hb : apex < Real.pi/2 := by unfold apex; linarith
+  have ht : Real.tan apex = 4/3 := by rw [Real.tan_eq_sin_div_cos,apex_trig.1,apex_trig.2]; norm_num
+  constructor
+  · rw [← ht,Real.arctan_tan (by linarith) hb]
+  · rw [← apex_trig.1,Real.arccos_cos ha.le (by linarith)]
+
+-- M15v4|eq|395|88|eq:modular-pythagorean-phase|-|eq395|Both the exponential and the quotient give the same complex unit with positive imaginary part.
+theorem eq395 : unitPhase apex = (pointOne+Complex.I*pointZero)^2/(pointOne^2+pointZero^2) ∧
+    (pointOne+Complex.I*pointZero)^2/(pointOne^2+pointZero^2) = (3+4*Complex.I)/5 := by
+  have h : (pointOne+Complex.I*pointZero)^2 = pointOne^2 + 2*Complex.I*(pointZero*pointOne) + Complex.I^2*pointZero^2 := by ring
+  have e : (pointOne+Complex.I*pointZero)^2/(pointOne^2+pointZero^2) = (3+4*Complex.I)/5 := by
+    rw [h,eq381,Complex.I_sq,z0_sq,z1_sq]; ring
+  refine ⟨?_,e⟩
+  rw [e,phase_parts,apex_trig.1,apex_trig.2]; push_cast; ring
+
+-- M15v4|result|7.29|87|prop:modular-pythagorean|-|prop7_29|Full ordered triple, primitivity, acute angle and phase in the manuscript convention.
+theorem prop7_29 : pointZero^2 + pointOne^2 = -(5:ℂ)/2 ∧
+    (2*(pointZero^2-pointOne^2),-4*pointZero*pointOne,-2*(pointZero^2+pointOne^2)) = ((3:ℂ),(4:ℂ),(5:ℂ)) ∧
+    (3:ℕ)^2+4^2=5^2 ∧ Nat.gcd (Nat.gcd 3 4) 5=1 ∧ apex = Real.arctan (4/3) ∧
+    apex = Real.arccos (3/5) ∧ unitPhase apex = (pointOne+Complex.I*pointZero)^2/(pointOne^2+pointZero^2) ∧
+    (pointOne+Complex.I*pointZero)^2/(pointOne^2+pointZero^2) = (3+4*Complex.I)/5 :=
+  ⟨eq392,eq393.1,eq393.2.1,eq393.2.2,eq394.1,eq394.2,eq395⟩
+
+
+private theorem displacement (x : ℝ) : mand x - 1/4 = ((Real.sin (x/2)^2:ℝ):ℂ)*unitPhase x := by
+  rw [(eq361 x).1, phase_square]
+  have h : 1-(Real.cos x:ℂ) = 2*((Real.sin (x/2)^2:ℝ):ℂ) := by exact_mod_cast cycloid_one_sub_cos x
+  rw [h]; ring
+
+-- M15v4|eq|372|83|eq:cardioid-real-part|-|eq372|Real component of the displacement for every real angle.
+theorem eq372 (x : ℝ) : (mand x - 1/4).re = Real.sin (x/2)^2 * Real.cos x := by
+  rw [displacement,phase_parts]; simp [Complex.mul_re]
+
+-- M15v4|eq|373|83|eq:cardioid-imaginary-part|-|eq373|Imaginary component with the positive Fourier convention.
+theorem eq373 (x : ℝ) : (mand x - 1/4).im = Real.sin (x/2)^2 * Real.sin x := by
+  rw [displacement,phase_parts]; simp [Complex.mul_im]
+
+open Filter Topology
+-- M15v4|eq|374|84|eq:cardioid-cusp-quotient|-|eq374|Two-sided punctured limit. A local sine nonvanishing proof justifies cancellation.
+theorem eq374 : Tendsto (fun x : ℝ => (mand x-1/4).im^2/(mand x-1/4).re^3) (𝓝[≠] (0:ℝ)) (𝓝 4) := by
+  have hc : Tendsto (fun x : ℝ => 2*(1+Real.cos x)/Real.cos x^3) (𝓝[≠] (0:ℝ)) (𝓝 4) := by
+    have h : ContinuousAt (fun x : ℝ => 2*(1+Real.cos x)/Real.cos x^3) 0 := by fun_prop (disch := norm_num)
+    have hh := h.tendsto.mono_left (nhdsWithin_le_nhds (s := ({0}ᶜ : Set ℝ)))
+    norm_num at hh
+    exact hh
+  apply hc.congr'
+  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds (neg_lt_zero.mpr Real.pi_pos) Real.pi_pos)] with x hx hi
+  change x ≠ 0 at hx
+  obtain ⟨hl,hr⟩ := hi
+  have hs : Real.sin (x/2) ≠ 0 := by
+    rcases lt_or_gt_of_ne hx with h | h
+    · have he := Real.sin_pos_of_pos_of_lt_pi (show 0 < -(x/2) by linarith) (by linarith)
+      rw [Real.sin_neg] at he; linarith
+    · exact (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)).ne'
+  have he : Real.sin x ^ 2 = 2*Real.sin (x/2)^2*(1+Real.cos x) := by
+    rw [← cycloid_one_sub_cos]; nlinarith [Real.sin_sq_add_cos_sq x]
+  rw [eq372,eq373,mul_pow,he, mul_pow (Real.sin (x/2)^2) (Real.cos x)]
+  by_cases hz : Real.cos x = 0
+  · simp [hz]
+  · field_simp <;> ring
+
+-- M15v4|eq|375|84|eq:period-two-factorisation|-|eq375|All complex parameters and points, including the double root.
+theorem eq375 (w c : ℂ) : (w^2+c)^2+c-w = (w^2-w+c)*(w^2+w+c+1) := by ring
+
+-- M15v4|eq|378|84|eq:cardioid-bifurcation-distance|-|eq378|All three expressions for the displacement are one and the distance is maximal.
+theorem eq378 : ‖mand Real.pi-1/4‖ = 1 ∧ ‖mand Real.pi+pointZero^2/2‖ = 1 ∧
+    (Real.pi/2*eulerianSinc Real.pi)^2 = 1 ∧ ∀ x, ‖mand x-1/4‖ ≤ 1 := by
+  have h : ‖mand Real.pi-1/4‖ = 1 := by rw [(eq362 1 _ (by norm_num)).1,Real.cos_pi]; norm_num
+  refine ⟨h,?_,?_,?_⟩
+  · rw [z0_sq,show -(1/2:ℂ)/2 = -(1/4:ℂ) by ring,← sub_eq_add_neg,h]
+  · rw [atPi]; field_simp [Real.pi_ne_zero] <;> ring
+  · intro x
+    rw [(eq362 1 _ (by norm_num)).1]
+    linarith [Real.neg_one_le_cos x]
+
 end Manuscript15.ReviewV4
 end
 
@@ -533,3 +655,17 @@ end
 #print axioms Manuscript15.ReviewV4.eq386
 #print axioms Manuscript15.ReviewV4.eq387
 #print axioms Manuscript15.ReviewV4.prop7_28
+#print axioms Manuscript15.ReviewV4.eq380
+#print axioms Manuscript15.ReviewV4.eq381
+#print axioms Manuscript15.ReviewV4.eq388
+#print axioms Manuscript15.ReviewV4.eq389
+#print axioms Manuscript15.ReviewV4.eq392
+#print axioms Manuscript15.ReviewV4.eq393
+#print axioms Manuscript15.ReviewV4.eq394
+#print axioms Manuscript15.ReviewV4.eq395
+#print axioms Manuscript15.ReviewV4.prop7_29
+#print axioms Manuscript15.ReviewV4.eq372
+#print axioms Manuscript15.ReviewV4.eq373
+#print axioms Manuscript15.ReviewV4.eq374
+#print axioms Manuscript15.ReviewV4.eq375
+#print axioms Manuscript15.ReviewV4.eq378
