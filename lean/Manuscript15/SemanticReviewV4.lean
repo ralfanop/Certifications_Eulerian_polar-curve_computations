@@ -53,7 +53,7 @@ private theorem dx (a : ℝ) : deriv (cx a) = fun t => a * (1 - cos t) := by
 private theorem dy (a : ℝ) : deriv (cy a) = fun t => a * sin t := by
   funext t
   have h := (((hasDerivAt_cos t).const_sub (1 : ℝ)).const_mul a).deriv
-  simpa [cy] using h
+  simpa only [neg_neg] using h
 
 private theorem curv_eq (a t : ℝ) : curvature a t = cycloidCurvature a t := by
   have hy : deriv (fun x => a * sin x) t = a * cos t := ((hasDerivAt_sin t).const_mul a).deriv
@@ -84,7 +84,7 @@ include ha ht hπ in
 theorem eq65 : eulerianSinc t = speed a t / (a*t) ∧ eulerianSinc t = (curvature a t)⁻¹ / (2*a*t) := by
   rw [eq62 a t ha ht hπ, eq64 a t ha ht hπ,
     show eulerianSinc t = 2 * sin (t/2) / t from EulerianCert.FourierModes.rE_of_ne_zero ht.ne']
-  constructor <;> field_simp <;> ring
+  constructor <;> (field_simp; ring)
 
 include ha ht hπ in
 -- M15v4|result|3.3|23|prop:curvature|-|prop3_3|All four displayed conclusions with Euclidean norm, unsigned curvature, reciprocal radius and both recoveries.
@@ -100,7 +100,8 @@ theorem eq66 : curvature a t = a^2*(1-cos t)/(8*a^3*sin (t/2)^3) ∧
   have hs := Real.sin_pos_of_pos_of_lt_pi (show 0 < t/2 by linarith) (show t/2 < π by linarith)
   have h : a^2*(1-cos t)/(8*a^3*sin (t/2)^3) = 1/(4*a*sin (t/2)) := by
     rw [cycloid_one_sub_cos]
-    field_simp <;> ring
+    field_simp
+    ring
   exact ⟨(eq63 a t ha ht hπ).trans h.symm, h⟩
 
 -- M15v4|eq|67|24|eq:cycloid-vertex|-|eq67|X_1 denotes the Eulerian profile at scale a. Evaluate the first coordinate at pi.
@@ -116,7 +117,7 @@ theorem eq69 (a : ℝ) (ha : 0 < a) :
   refine ⟨?_, atPi.symm⟩
   rw [eq67, eq68]
   have hp := Real.pi_pos
-  field_simp <;> ring
+  field_simp
 
 -- M15v4|eq|70|24|eq:cycloidal-determinant-vertex|-|eq70|Use exactly the parametrised determinant of (5) and the two vertex values.
 theorem eq70 (a : ℝ) (ha : 0 < a) :
@@ -169,7 +170,7 @@ theorem eq106 (a : ℝ) (ha : 0 < a) (f : ℝ → ℝ) (hf : ContinuousAt f 0) (
   change t ≠ 0 at ht
   change cuspQ a f t = _
   rw [cusp_quotient_factorization a t f ha.ne' ht hft]
-  field_simp <;> ring
+  field_simp
 
 open GravitationalEllipticAlgebra20261201
 
@@ -196,7 +197,8 @@ theorem eq1299 (x y : ℝ) (h : x^3+y^3=432) :
   apply mordell_affine x y h
   intro hz
   rw [show x = -y by linarith] at h
-  ring_nf at h <;> norm_num at h
+  ring_nf at h
+  norm_num at h
 
 -- M15v4|eq|1303|293|eq:grav-contact-jet|677|eq1303|Substitute u = (1+t)/2 and dilation 24 in both coordinates. Identity holds for all real t.
 theorem eq1303 (t : ℝ) : (24*((1+t)/2)^2)^3+(24*((1-t)/2)^2)^3-432 =
