@@ -1,3 +1,4 @@
+import Manuscript15.GravSectionsSixThirteen20261201
 import Manuscript15.CycloidalReconstruction
 import Manuscript15.CycloidSpeedCurvature
 import Manuscript15.CharacteristicMeasureUniqueness
@@ -252,3 +253,106 @@ end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.eq1306
 #print axioms Manuscript15.ReviewV4.eq1315
 #print axioms Manuscript15.ReviewV4.eq1316
+
+/-! The primitive-pair sum by splitting at the two Stern–Brocot children.
+The weight is absolutely summable. The root contributes exactly 1/3. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+open GravitationalEllipticAlgebra20261201
+
+abbrev Prim := {p : ℕ × ℕ // 0 < p.1 ∧ 0 < p.2 ∧ Nat.Coprime p.1 p.2}
+def pm (p : Prim) : ℝ := p.val.1
+def pn (p : Prim) : ℝ := p.val.2
+private theorem pm_pos (p : Prim) : 0 < pm p := by exact_mod_cast p.property.1
+private theorem pn_pos (p : Prim) : 0 < pn p := by exact_mod_cast p.property.2.1
+
+def rootPair : Prim := ⟨(1,1), by decide⟩
+def leftP (p : Prim) : Prim := ⟨(p.val.1 + p.val.2, p.val.2),
+  Nat.add_pos_left p.property.1 _, p.property.2.1, by simpa using p.property.2.2⟩
+def rightP (p : Prim) : Prim := ⟨(p.val.1, p.val.1 + p.val.2),
+  p.property.1, Nat.add_pos_left p.property.1 _, by simpa using p.property.2.2⟩
+private theorem injL : Function.Injective leftP := by
+  intro p q h
+  have e := congrArg Subtype.val h
+  simp only [leftP, Prod.mk.injEq] at e
+  apply Subtype.ext
+  exact Prod.ext (by omega) e.2
+private theorem injR : Function.Injective rightP := by
+  intro p q h
+  have e := congrArg Subtype.val h
+  simp only [rightP, Prod.mk.injEq] at e
+  apply Subtype.ext
+  exact Prod.ext e.1 (by omega)
+
+private theorem parentL (p : Prim) (h : p.val.2 < p.val.1) : p ∈ Set.range leftP := by
+  have he := Nat.sub_add_cancel h.le
+  have hc : Nat.Coprime (p.val.1-p.val.2+p.val.2) p.val.2 := by rw [he]; exact p.property.2.2
+  refine ⟨⟨(p.val.1-p.val.2,p.val.2), Nat.sub_pos_of_lt h, p.property.2.1, by simpa using hc⟩, ?_⟩
+  exact Subtype.ext (Prod.ext he rfl)
+private theorem parentR (p : Prim) (h : p.val.1 < p.val.2) : p ∈ Set.range rightP := by
+  have he := Nat.add_sub_of_le h.le
+  have hc : Nat.Coprime p.val.1 (p.val.1+(p.val.2-p.val.1)) := by rw [he]; exact p.property.2.2
+  refine ⟨⟨(p.val.1,p.val.2-p.val.1), p.property.1, Nat.sub_pos_of_lt h, by simpa using hc⟩, ?_⟩
+  exact Subtype.ext (Prod.ext rfl he)
+
+def mass (p : Prim) := (1/(pm p)^3) * (1/(pn p)^3) / 3
+def termP (p : Prim) := 1/D (pm p) (pn p)
+private theorem mass_sum : Summable mass := by
+  have hs : Summable (fun n : ℕ => 1/(n:ℝ)^3) := Real.summable_one_div_nat_pow.mpr (by norm_num)
+  have h := hs.mul_of_nonneg hs (fun n => by positivity) (fun n => by positivity)
+  exact (h.comp_injective (Subtype.val_injective : Function.Injective (@Subtype.val _ (fun p : ℕ × ℕ => 0 < p.1 ∧ 0 < p.2 ∧ Nat.Coprime p.1 p.2)))).div_const 3
+
+private theorem split_mass (p : Prim) : termP p = mass p - mass (leftP p) - mass (rightP p) := by
+  have hl : pm (leftP p) = pm p + pn p := by simp [pm,pn,leftP]
+  have hr : pn (rightP p) = pm p + pn p := by simp [pm,pn,rightP]
+  have h1 := pm_pos p
+  have h2 := pn_pos p
+  unfold termP mass D
+  rw [hl,hr,show pn (leftP p) = pn p from rfl,show pm (rightP p) = pm p from rfl]
+  field_simp
+  ring
+
+-- M15v4|eq|1310|295|eq:grav-mt-primitive|684|eq1310|Both ordered children counted once. Coprimality leaves the single root (1,1) on the diagonal. Absolute summability justifies subtraction.
+theorem eq1310 : HasSum termP (1/3) := by
+  classical
+  let l := fun p : Prim => if p.val.2 < p.val.1 then mass p else 0
+  let r := fun p : Prim => if p.val.1 < p.val.2 then mass p else 0
+  have hl : HasSum l (∑' p, mass (leftP p)) := by
+    apply (injL.hasSum_iff (f := l) (by
+      intro p hp
+      exact if_neg (fun h => hp (parentL p h)))).mp
+    have h : (l ∘ leftP) = mass ∘ leftP := by
+      funext p
+      exact if_pos (show p.val.2 < p.val.1 + p.val.2 by have := p.property.1; omega)
+    rw [h]
+    exact (mass_sum.comp_injective injL).hasSum
+  have hr : HasSum r (∑' p, mass (rightP p)) := by
+    apply (injR.hasSum_iff (f := r) (by
+      intro p hp
+      exact if_neg (fun h => hp (parentR p h)))).mp
+    have h : (r ∘ rightP) = mass ∘ rightP := by
+      funext p
+      exact if_pos (show p.val.1 < p.val.1 + p.val.2 by have := p.property.2.1; omega)
+    rw [h]
+    exact (mass_sum.comp_injective injR).hasSum
+  have diag : HasSum (fun p => mass p - l p - r p) (1/3) := by
+    have he : (fun p => mass p - l p - r p) rootPair = 1/3 := by norm_num [l,r,rootPair,mass,pm,pn]
+    rw [← he]
+    apply hasSum_single rootPair
+    intro p hp
+    rcases lt_trichotomy p.val.1 p.val.2 with h|h|h
+    · simp [l,r,h,not_lt_of_ge h.le]
+    · have hc := p.property.2.2
+      rw [h, Nat.coprime_iff_gcd_eq_one, Nat.gcd_self] at hc
+      exact (hp (Subtype.ext (Prod.ext (h.trans hc) hc))).elim
+    · simp [l,r,h,not_lt_of_ge h.le]
+  have hh := (mass_sum.hasSum.sub hl).sub hr
+  have hsum := hh.unique diag
+  rw [← hsum,show termP = fun p => mass p - mass (leftP p) - mass (rightP p) from funext split_mass]
+  exact (mass_sum.hasSum.sub (mass_sum.comp_injective injL).hasSum).sub (mass_sum.comp_injective injR).hasSum
+
+
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.eq1310
