@@ -669,7 +669,10 @@ theorem eq378 : ‖mand Real.pi-1/4‖ = 1 ∧ ‖mand Real.pi+pointZero^2/2‖ 
 
 private theorem phaseDeriv (x : ℝ) : HasDerivAt unitPhase (Complex.I*unitPhase x) x := by
   have hc : HasDerivAt (fun y : ℝ => (y:ℂ)) 1 x := by
-    convert (Complex.ofRealCLM.hasDerivAt : HasDerivAt (fun y : ℝ => Complex.ofRealCLM y) (Complex.ofRealCLM 1) x) using 1 <;> simp
+    first
+    | exact Complex.ofRealCLM.hasDerivAt
+    | simpa [Complex.ofRealCLM] using (Complex.ofRealCLM.hasDerivAt (x := x))
+    | convert (Complex.ofRealCLM.hasDerivAt : HasDerivAt (fun y : ℝ => Complex.ofRealCLM y) (Complex.ofRealCLM 1) x) using 1 <;> first | rfl | simp [Complex.ofRealCLM] | norm_num
   have he := (hc.mul_const Complex.I).cexp
   rw [one_mul] at he
   rw [mul_comm Complex.I]
@@ -689,7 +692,11 @@ theorem eq371 (x : ℝ) : HasDerivAt mand (Complex.I/2*unitPhase x*(1-unitPhase 
   · have hne : unitPhase x ≠ 0 := Complex.exp_ne_zero _
     have hi : Complex.I / 2 ≠ 0 := div_ne_zero Complex.I_ne_zero (by norm_num)
     rw [hd.deriv]
-    simp only [mul_eq_zero, hi, hne, false_or, sub_eq_zero, eq_comm]
+    constructor
+    · intro hz
+      exact (sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left (mul_ne_zero hi hne))).symm
+    · intro hz
+      rw [hz, sub_self, mul_zero]
 
 def quadratic (c w : ℂ) := w^2+c
 private theorem quadratic_deriv (c w : ℂ) : HasDerivAt (quadratic c) (2*w) w := by
