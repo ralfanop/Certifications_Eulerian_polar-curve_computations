@@ -128,6 +128,14 @@ import M15Bilateral
 #print axioms EulerianBilateral.operator254
 #print axioms EulerianBilateral.spectrum254
 #print axioms EulerianBilateral.entry254
+#print axioms EulerianBilateral.Lzero
+#print axioms EulerianBilateral.slope_zero
+#print axioms EulerianBilateral.invL_left
+#print axioms EulerianBilateral.invL_zero
+#print axioms EulerianBilateral.Rzero
+#print axioms EulerianBilateral.rad0
+#print axioms EulerianBilateral.rad1
+#print axioms EulerianBilateral.phi_zero
 
 #check EulerianBilateral.parameter_exists
 #check EulerianBilateral.amplitude_spec
