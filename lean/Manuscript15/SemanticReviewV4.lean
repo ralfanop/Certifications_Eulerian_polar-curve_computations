@@ -263,8 +263,9 @@ theorem pfAbelDerivative (f g : ℝ → ℝ) (s : ℝ)
   have h := hasDerivAt_id' s
   have hd := (h.mul (h.const_sub 1)).mul ((hg.hasDerivAt.mul hf'.hasDerivAt).sub
     (hf.hasDerivAt.mul hg'.hasDerivAt))
-  convert hd using 1 <;> try dsimp only
-  all_goals linear_combination f s * eg - g s * ef
+  convert hd using 1
+  simp only [Pi.mul_apply,Pi.sub_apply]
+  linear_combination f s * eg - g s * ef
 
 
 #print axioms Manuscript15.ReviewV4.eq1325
