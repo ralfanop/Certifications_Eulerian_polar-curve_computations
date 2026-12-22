@@ -11,6 +11,7 @@ import Manuscript15.EulerianCharacteristicIntegral
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -221,6 +222,59 @@ theorem eq1305 (w : ℂ) : 3*w^4-3*0*w^2/2-3*1*w-0^2/16 = 3*w*(w^3-1) := by ring
 -- M15v4|eq|1306|294|eq:grav-division3-marked|680|eq1306|Unscaled marked coordinate with gravitational g2 and g3 for all real c. No separate torsion claim.
 theorem eq1306 (c : ℝ) : psi3 (4/3) (8/27-4*c) (-1/3) = -4*c := marked_division_polynomial c
 
+
+/-! Picard–Fuchs reduction, M15 v4 p. 297. -/
+def pfR (x c : ℝ) := (15*x^4-20*x^3+3*x^2+6*c*x+2*x-2*c)/54
+
+def pfRx (x c : ℝ) := (60*x^3-60*x^2+6*x+6*c+2)/54
+
+-- M15v4|eq|1325|297|eq:grav-pf-polynomial|-|eq1325|The displayed primitive numerator together with its actual derivative for fixed c.
+theorem eq1325 (x c : ℝ) :
+    pfR x c = (15*x^4-20*x^3+3*x^2+6*c*x+2*x-2*c)/54 ∧
+    HasDerivAt (fun u => pfR u c) (pfRx x c) x := by
+  refine ⟨rfl,?_⟩
+  have h := hasDerivAt_id' x
+  have hd := ((((((((h.pow 4).const_mul 15).sub ((h.pow 3).const_mul 20)).add
+    ((h.pow 2).const_mul 3)).add (h.const_mul (6*c))).add (h.const_mul 2)).sub_const (2*c)).div_const 54)
+  convert hd using 1 <;> simp [pfR,pfRx] <;> ring
+
+theorem pfCubicDerivative (x c : ℝ) : HasDerivAt (fun u => P u c) (3*x^2-2*x) x := by
+  have h := hasDerivAt_id' x
+  convert (((h.pow 3).sub (h.pow 2)).add_const c) using 1 <;> simp [P] <;> ring
+
+-- M15v4|eq|1326|297|eq:grav-pf-exact|-|eq1326|Both partial derivatives are computed in Lean. The polynomial identity holds even at the branch points.
+theorem eq1326 (x c : ℝ) :
+    P x c * deriv (fun u => pfR u c) x - 3/2 * pfR x c * deriv (fun u => P u c) x =
+      3*c*(4/27-c)/4 - (4/27-2*c)*P x c/2 - 5*(P x c)^2/36 := by
+  rw [(eq1325 x c).2.deriv,(pfCubicDerivative x c).deriv]
+  unfold P pfR pfRx
+  ring
+
+theorem pfComplementaryCubic (x c : ℝ) : P (2/3-x) (4/27-c) = -P x c := by
+  unfold P
+  ring
+
+/-- Abel identity for a pair of genuine solutions. The normalization requires independent boundary data. -/
+theorem pfAbelDerivative (f g : ℝ → ℝ) (s : ℝ)
+    (hf : DifferentiableAt ℝ f s) (hg : DifferentiableAt ℝ g s)
+    (hf' : DifferentiableAt ℝ (deriv f) s) (hg' : DifferentiableAt ℝ (deriv g) s)
+    (ef : s*(1-s)*deriv (deriv f) s+(1-2*s)*deriv f s-5/36*f s=0)
+    (eg : s*(1-s)*deriv (deriv g) s+(1-2*s)*deriv g s-5/36*g s=0) :
+    HasDerivAt (fun u => u*(1-u)*(g u*deriv f u-f u*deriv g u)) 0 s := by
+  have h := hasDerivAt_id' s
+  have hd := (h.mul (h.const_sub 1)).mul ((hg.hasDerivAt.mul hf'.hasDerivAt).sub
+    (hf.hasDerivAt.mul hg'.hasDerivAt))
+  convert hd using 1
+  simp only [Pi.mul_apply,Pi.sub_apply]
+  linear_combination f s * eg - g s * ef
+
+
+#print axioms Manuscript15.ReviewV4.eq1325
+#print axioms Manuscript15.ReviewV4.pfCubicDerivative
+#print axioms Manuscript15.ReviewV4.eq1326
+#print axioms Manuscript15.ReviewV4.pfComplementaryCubic
+#print axioms Manuscript15.ReviewV4.pfAbelDerivative
+
 -- M15v4|eq|1315|295|eq:grav-mt-identity|689|eq1315|The real polynomial identity specializes to all positive integers. The three factors of U are ordered as in (1313).
 theorem eq1315 (m n : ℝ) : 4*(m^2+m*n+n^2)^3-((2*m+n)*(m-n)*(m+2*n))^2 =
     27*(m^2*n^2*(m+n)^2) := mordell_tornheim_discriminant m n
@@ -375,6 +429,92 @@ theorem eq1312 (m n : ℝ) : Q m n = ‖(m:ℂ) + n*lambdaPlus‖^2 := by
   unfold GravSectionsSixThirteen20261201.Q at h
   unfold Q
   linear_combination -h
+
+
+section KramerGeometry
+open MeasureTheory
+
+private theorem kramerUnitIntegral : (∫ x in (0:ℝ)..1, (1-Real.sqrt x)^2) = 1/6 := by
+  let f := fun u : ℝ => u^2
+  let g := fun x : ℝ => (1-Real.sqrt x)^2
+  let s := Set.Ioc (0:ℝ) 1
+  have hm : MeasurableSet s := measurableSet_Ioc
+  have him : f '' s = s := by
+    ext x
+    constructor
+    · rintro ⟨u,hu,rfl⟩
+      change 0<u ∧ u≤1 at hu
+      change 0<u^2 ∧ u^2≤1
+      constructor <;> nlinarith [hu.1,hu.2]
+    · intro hx
+      change 0<x ∧ x≤1 at hx
+      have hr := Real.sqrt_pos.mpr hx.1
+      have he := Real.sq_sqrt hx.1.le
+      exact ⟨Real.sqrt x,⟨hr,by nlinarith [hx.2]⟩,he⟩
+  have hi : Set.InjOn f s := by
+    intro u hu v hv he
+    change u^2=v^2 at he
+    have he' : (u-v)*(u+v)=0 := by nlinarith only [he]
+    exact sub_eq_zero.mp ((mul_eq_zero.mp he').resolve_right (add_pos hu.1 hv.1).ne')
+  have hd : ∀ u ∈ s, HasDerivWithinAt f (2*u) s u := by
+    intro u hu
+    apply HasDerivAt.hasDerivWithinAt
+    convert (hasDerivAt_id' u).pow 2 using 1 <;> simp [f] <;> ring
+  have hc : Set.EqOn (fun u : ℝ => |2*u| • g (f u)) (fun u => 2*u*(1-u)^2) s := by
+    intro u hu
+    have hp : 0<u := hu.1
+    change |2*u| * (1-Real.sqrt (u^2))^2=2*u*(1-u)^2
+    rw [Real.sqrt_sq hp.le,abs_of_pos (by positivity : 0<2*u)]
+  have hj := integral_image_eq_integral_abs_deriv_smul hm hd hi g
+  rw [him,setIntegral_congr_fun hm hc] at hj
+  let F := fun u : ℝ => u^2-4*u^3/3+u^4/2
+  have hdF : ∀ u : ℝ, HasDerivAt F (2*u*(1-u)^2) u := by
+    intro u
+    have h := hasDerivAt_id' u
+    have h' := ((h.pow 2).sub (((h.pow 3).const_mul 4).div_const 3)).add ((h.pow 4).div_const 2)
+    convert h' using 1 <;> simp [F] <;> ring
+  have hft : (∫ u in (0:ℝ)..1, 2*u*(1-u)^2) = F 1-F 0 := by
+    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
+    · exact fun u _ => hdF u
+    · exact (by fun_prop : Continuous (fun u : ℝ => 2*u*(1-u)^2)).intervalIntegrable _ _
+  rw [intervalIntegral.integral_of_le (by norm_num : (0:ℝ)≤1)] at hft ⊢
+  exact hj.trans (hft.trans (by norm_num [F]))
+
+-- M15v4|eq|1300|291|eq:grav-kramer-area|-|eq1300|Area by the explicit normalized integral in the proof. The square substitution and the polynomial antiderivative are verified.
+theorem eq1300 : (24:ℝ)^2*(∫ x in (0:ℝ)..1, (1-Real.sqrt x)^2)=96 := by
+  rw [kramerUnitIntegral]
+  norm_num
+
+/-- The contact jet has its only real zero at the central value. -/
+theorem kramerUniqueContact (t : ℝ) :
+    (24*((1+t)/2)^2)^3+(24*((1-t)/2)^2)^3=432 ↔ t=0 := by
+  rw [← sub_eq_zero,eq1303]
+  have hp : 0<t^4+15*t^2+15 := by positivity
+  simp [hp.ne']
+
+-- M15v4|eq|1313|295|eq:grav-mt-U|-|eq1313|Ordered factors of U and actual factorization of the centered cubic with the specified signs.
+theorem eq1313 (m n x : ℝ) : U m n=(2*m+n)*(m-n)*(m+2*n) ∧
+    x^3-Q m n*x/3+U m n/27 = (x+(2*m+n)/3)*(x-(m-n)/3)*(x-(m+2*n)/3) := by
+  unfold Q U
+  constructor <;> ring
+
+-- M15v4|eq|1314|295|eq:grav-mt-disc|-|eq1314|The discriminant is the squared product of all differences of the three displayed roots, positive on the stated domain.
+theorem eq1314 (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
+    let a := -(2*m+n)/3
+    let b := (m-n)/3
+    let c := (m+2*n)/3
+    a < b ∧ b < c ∧ ((b-a)*(c-b)*(c-a))^2=D m n ∧ D m n=m^2*n^2*(m+n)^2 ∧ 0 < D m n := by
+  dsimp only
+  unfold D
+  refine ⟨by linarith,by linarith,?_,?_,by positivity⟩ <;> ring
+
+end KramerGeometry
+
+#print axioms Manuscript15.ReviewV4.kramerUnitIntegral
+#print axioms Manuscript15.ReviewV4.eq1300
+#print axioms Manuscript15.ReviewV4.kramerUniqueContact
+#print axioms Manuscript15.ReviewV4.eq1313
+#print axioms Manuscript15.ReviewV4.eq1314
 
 -- M15v4|eq|1317|295|eq:grav-mt-s|691|eq1317|The centered cubic parameter has the indicated sign and lies strictly inside the physical interval. Both formulas for j agree.
 theorem eq1317 (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
@@ -1177,6 +1317,141 @@ private theorem apexHalf : Real.cos (apex/2) = 2/Real.sqrt 5 ∧
   rw [hv, Real.cos_arctan, Real.sin_arctan, h]
   constructor <;> field_simp <;> ring
 
+-- The two real components are the real and imaginary parts of a mode.
+-- M15v4|eq|1363|303|eq:grav-scalar-Lenergy-d|-|eq1363|Differentiate the scalar energy at a positive scale factor using 1357 for both components.
+theorem eq1363 (a x y u v : ℝ → ℝ) (t H k L : ℝ) (ha : 0 < a t)
+    (h : HasDerivAt a (H*a t) t) (hx : HasDerivAt x (u t) t) (hy : HasDerivAt y (v t) t)
+    (hu : HasDerivAt u (-7*H*u t-((k-8)/a t^2+6/L^2)*x t) t)
+    (hv : HasDerivAt v (-7*H*v t-((k-8)/a t^2+6/L^2)*y t) t) :
+    HasDerivAt (fun s => (u s^2+v s^2)+((k-8)/a s^2+6/L^2)*(x s^2+y s^2))
+      (-14*H*(u t^2+v t^2)-2*H*(k-8)/a t^2*(x t^2+y t^2)) t := by
+  have hw : HasDerivAt (fun s => (k-8)/a s^2+6/L^2) (-2*H*(k-8)/a t^2) t := by
+    convert (((hasDerivAt_const t (k-8)).div (h.pow 2) (pow_ne_zero 2 ha.ne')).add_const (6/L^2)) using 1 <;> simp only [Pi.pow_apply, Pi.add_apply] <;> field_simp <;> ring
+  convert ((hu.pow 2).add (hv.pow 2)).add (hw.mul ((hx.pow 2).add (hy.pow 2))) using 1 <;> simp only [Pi.pow_apply, Pi.add_apply] <;> ring
+
+-- M15v4|eq|1364|303|eq:grav-tensor-Lenergy-d|-|eq1364|Differentiate the tensor energy along both components of 1358 including the derivative of the kinetic weight.
+theorem eq1364 (a x y u v : ℝ → ℝ) (t H k : ℝ) (ha : 0 < a t)
+    (h : HasDerivAt a (H*a t) t) (hx : HasDerivAt x (u t) t) (hy : HasDerivAt y (v t) t)
+    (hu : HasDerivAt u (-3*H*u t-k/a t^2*x t) t)
+    (hv : HasDerivAt v (-3*H*v t-k/a t^2*y t) t) :
+    HasDerivAt (fun s => a s^2*(u s^2+v s^2)+k*(x s^2+y s^2))
+      (-4*H*a t^2*(u t^2+v t^2)) t := by
+  convert ((h.pow 2).mul ((hu.pow 2).add (hv.pow 2))).add
+    (((hx.pow 2).add (hy.pow 2)).const_mul k) using 1 <;> simp only [Pi.pow_apply, Pi.add_apply] <;> field_simp <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1363
+#print axioms Manuscript15.ReviewV4.eq1364
+
+structure BounceModeV4 where
+  a : ℝ → ℝ
+  H : ℝ → ℝ
+  k : ℝ
+  L : ℝ
+  ha : ∀ t, 0 < a t
+  hk : 8 ≤ k
+  hL : 0 < L
+  da : ∀ t, HasDerivAt a (H t*a t) t
+  past : ∀ t, t ≤ 0 → H t ≤ 0
+  future : ∀ t, 0 ≤ t → 0 ≤ H t
+
+structure ModePairV4 (B : BounceModeV4) (γ : ℝ) (q : ℝ → ℝ) where
+  x : ℝ → ℝ
+  y : ℝ → ℝ
+  u : ℝ → ℝ
+  v : ℝ → ℝ
+  dx : ∀ t, HasDerivAt x (u t) t
+  dy : ∀ t, HasDerivAt y (v t) t
+  du : ∀ t, HasDerivAt u (-γ*B.H t*u t-q t*x t) t
+  dv : ∀ t, HasDerivAt v (-γ*B.H t*v t-q t*y t) t
+
+def modePeakV4 (E : ℝ → ℝ) := MonotoneOn E (Set.Iic 0) ∧ AntitoneOn E (Set.Ici 0)
+
+theorem modePeakV4_bound {E : ℝ → ℝ} (h : modePeakV4 E) (t : ℝ) : E t ≤ E 0 := by
+  rcases le_total t 0 with ht | ht
+  · exact h.1 (Set.mem_Iic.mpr ht) (Set.mem_Iic.mpr le_rfl) ht
+  · exact h.2 (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
+
+theorem modePeakV4_of_loss (B : BounceModeV4) (E D : ℝ → ℝ) (hd : ∀ t, 0 ≤ D t)
+    (he : ∀ t, HasDerivAt E (-(B.H t)*D t) t) : modePeakV4 E := by
+  have h : Differentiable ℝ E := fun t => (he t).differentiableAt
+  constructor
+  · apply monotoneOn_of_deriv_nonneg (convex_Iic _) h.continuous.continuousOn h.differentiableOn
+    intro t ht
+    rw [(he t).deriv]
+    exact mul_nonneg (neg_nonneg.mpr (B.past t (Set.mem_Iic.mp (interior_subset ht)))) (hd t)
+  · apply antitoneOn_of_deriv_nonpos (convex_Ici _) h.continuous.continuousOn h.differentiableOn
+    intro t ht
+    rw [(he t).deriv]
+    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (B.future t (Set.mem_Ici.mp (interior_subset ht)))) (hd t)
+
+abbrev ScalarBounceV4 (B : BounceModeV4) := ModePairV4 B 7 (fun t => (B.k-8)/B.a t^2+6/B.L^2)
+abbrev TensorBounceV4 (B : BounceModeV4) := ModePairV4 B 3 (fun t => B.k/B.a t^2)
+
+def scalarEV4 (B : BounceModeV4) (f : ScalarBounceV4 B) (t : ℝ) :=
+  (f.u t^2+f.v t^2)+((B.k-8)/B.a t^2+6/B.L^2)*(f.x t^2+f.y t^2)
+def tensorEV4 (B : BounceModeV4) (f : TensorBounceV4 B) (t : ℝ) :=
+  B.a t^2*(f.u t^2+f.v t^2)+B.k*(f.x t^2+f.y t^2)
+
+-- M15v4|eq|1359|302|eq:grav-scalar-Lenergy|-|eq1359|Nonnegative scalar energy monotone on each time branch from the mode equation.
+theorem eq1359 (B : BounceModeV4) (f : ScalarBounceV4 B) :
+    (∀ t, 0 ≤ scalarEV4 B f t) ∧ modePeakV4 (scalarEV4 B f) := by
+  have hk := sub_nonneg.mpr B.hk
+  constructor
+  · intro t; unfold scalarEV4; positivity
+  apply modePeakV4_of_loss B _ (fun t => 14*(f.u t^2+f.v t^2)+2*(B.k-8)/B.a t^2*(f.x t^2+f.y t^2))
+  · intro t; positivity
+  intro t
+  convert eq1363 B.a f.x f.y f.u f.v t (B.H t) B.k B.L (B.ha t) (B.da t) (f.dx t) (f.dy t) (f.du t) (f.dv t) using 1 <;> first | rfl | ring
+
+-- M15v4|eq|1360|302|eq:grav-tensor-Lenergy|-|eq1360|Nonnegative tensor energy monotone on each time branch from the mode equation.
+theorem eq1360 (B : BounceModeV4) (f : TensorBounceV4 B) :
+    (∀ t, 0 ≤ tensorEV4 B f t) ∧ modePeakV4 (tensorEV4 B f) := by
+  have hk : 0 < B.k := lt_of_lt_of_le (by norm_num) B.hk
+  constructor
+  · intro t; unfold tensorEV4; positivity
+  apply modePeakV4_of_loss B _ (fun t => 4*B.a t^2*(f.u t^2+f.v t^2))
+  · intro t; positivity
+  intro t
+  convert eq1364 B.a f.x f.y f.u f.v t (B.H t) B.k (B.ha t) (B.da t) (f.dx t) (f.dy t) (f.du t) (f.dv t) using 1 <;> first | rfl | ring
+
+-- M15v4|eq|1361|302|eq:grav-scalar-bound|-|eq1361|Control the complex scalar amplitude by the bounce energy for every real time.
+theorem eq1361 (B : BounceModeV4) (f : ScalarBounceV4 B) (t : ℝ) :
+    f.x t^2+f.y t^2 ≤ B.L^2/6*scalarEV4 B f 0 := by
+  have hk := sub_nonneg.mpr B.hk
+  have hL := B.hL
+  have h := modePeakV4_bound (eq1359 B f).2 t
+  have hs : 6/B.L^2*(f.x t^2+f.y t^2) ≤ scalarEV4 B f t := by
+    unfold scalarEV4
+    linarith only [sq_nonneg (f.u t),sq_nonneg (f.v t),show 0 ≤ (B.k-8)/B.a t^2*(f.x t^2+f.y t^2) by positivity]
+  calc
+    _ = B.L^2/6*(6/B.L^2*(f.x t^2+f.y t^2)) := by field_simp
+    _ ≤ _ := mul_le_mul_of_nonneg_left (hs.trans h) (by positivity)
+
+-- M15v4|eq|1362|303|eq:grav-tensor-bound|-|eq1362|Control the complex tensor amplitude by the bounce energy for every real time.
+theorem eq1362 (B : BounceModeV4) (f : TensorBounceV4 B) (t : ℝ) :
+    f.x t^2+f.y t^2 ≤ tensorEV4 B f 0/B.k := by
+  have hk : 0 < B.k := lt_of_lt_of_le (by norm_num) B.hk
+  apply (le_div_iff₀ hk).2
+  apply le_trans _ (modePeakV4_bound (eq1360 B f).2 t)
+  unfold tensorEV4
+  rw [mul_comm _ B.k]
+  exact le_add_of_nonneg_left (by positivity)
+
+-- M15v4|result|15.10|302|prop:grav-linear-mode-bounds|-|prop15_10|Two-sided monotonicity, positivity and both global amplitude bounds for every k squared at least eight under the bounce and linear mode hypotheses.
+theorem prop15_10 (B : BounceModeV4) (f : ScalarBounceV4 B) (g : TensorBounceV4 B) :
+    ((∀ t, 0 ≤ scalarEV4 B f t) ∧ modePeakV4 (scalarEV4 B f)) ∧
+    ((∀ t, 0 ≤ tensorEV4 B g t) ∧ modePeakV4 (tensorEV4 B g)) ∧
+    ∀ t, f.x t^2+f.y t^2 ≤ B.L^2/6*scalarEV4 B f 0 ∧ g.x t^2+g.y t^2 ≤ tensorEV4 B g 0/B.k :=
+  ⟨eq1359 B f,eq1360 B g,fun t => ⟨eq1361 B f t,eq1362 B g t⟩⟩
+
+#print axioms Manuscript15.ReviewV4.modePeakV4_bound
+#print axioms Manuscript15.ReviewV4.modePeakV4_of_loss
+#print axioms Manuscript15.ReviewV4.eq1359
+#print axioms Manuscript15.ReviewV4.eq1360
+#print axioms Manuscript15.ReviewV4.eq1361
+#print axioms Manuscript15.ReviewV4.eq1362
+#print axioms Manuscript15.ReviewV4.prop15_10
+
 -- M15v4|eq|1249|279|eq:agnesi-newton-superposition|-|eq1249|Newtonian force vectors evaluated using the two actual displacement lengths.
 theorem eq1249 (K a : ℝ) (ha : 0<a) : fieldN K a =
     (-K/a^2*(2/(5*Real.sqrt 5)), -K/a^2*(1+1/(5*Real.sqrt 5))) := by
@@ -1237,6 +1512,68 @@ theorem eq1252 : cmN = 2*(Real.sqrt 5/Real.sqrt 8) := by
   rw [h8, ← cmTwo]
   field_simp <;> ring
 
+def chartAV4 (a m d z : ℝ) := -(m*a^2*(d+9*z))/(2*d)
+def chartBV4 (H m d z : ℝ) := 3*z*m/(d*H)
+def chartCV4 (a H m d x : ℝ) := m/(2*a^2*d)-3*(1-x)/(2*a^2*d*H^2)
+def chartQV4 (a H d z : ℝ) := (-3*z)/(2*a^2*H*(d+9*z))
+
+-- M15v4|eq|1372|304|eq:grav-antipodal-K|-|eq1372|Invert the first-order kinetic coefficient and prove positivity of the regular weight.
+theorem eq1372 (a m d z : ℝ) (ha : 0 < a) (hm : 8 ≤ m) (hd : d=m-3) (hz : 0 ≤ z) :
+    -1/(4*chartAV4 a m d z)=d/(2*m*a^2*(d+9*z)) ∧ 0 < d/(2*m*a^2*(d+9*z)) := by
+  have hp : 0 < m := by linarith
+  have h : 0 < d := by linarith
+  unfold chartAV4
+  constructor
+  · field_simp <;> ring
+  · positivity
+
+theorem chartRatioV4 (a H m d z : ℝ) (ha : 0 < a) (hh : H ≠ 0) (hm : 0 < m)
+    (hd : 0 < d) (hz : 0 ≤ z) : chartBV4 H m d z/(4*chartAV4 a m d z)=chartQV4 a H d z := by
+  unfold chartBV4 chartAV4 chartQV4
+  field_simp <;> ring
+
+def chartSlopeV4 (a H d z x : ℝ) :=
+  ((-3*(-4*H*z))*(2*a^2*H*(d+9*z))-(-3*z)*
+    ((2*(2*a*(H*a))*H+2*a^2*(-x+2*z))*(d+9*z)+2*a^2*H*(9*(-4*H*z)))) /
+    (2*a^2*H*(d+9*z))^2
+
+theorem chartDerivativeV4 (a H z : ℝ → ℝ) (t d x : ℝ) (ha : 0 < a t) (hh : H t ≠ 0)
+    (hd : 0 < d) (hz : 0 ≤ z t) (da : HasDerivAt a (H t*a t) t)
+    (dh : HasDerivAt H (-x+2*z t) t) (dz : HasDerivAt z (-4*H t*z t) t) :
+    HasDerivAt (fun s => chartQV4 (a s) (H s) d (z s)) (chartSlopeV4 (a t) (H t) d (z t) x) t := by
+  have hn : 2*a t^2*H t*(d+9*z t) ≠ 0 := by positivity
+  convert (dz.const_mul (-3)).div ((((da.pow 2).const_mul 2).mul dh).mul
+    ((hasDerivAt_const t d).add (dz.const_mul 9))) hn using 1
+  all_goals try rfl
+  all_goals simp only [chartSlopeV4,chartQV4,Pi.pow_apply,Pi.add_apply,Pi.mul_apply,Pi.div_apply] <;> ring
+
+set_option maxHeartbeats 1200000 in
+-- M15v4|eq|1374|304|eq:grav-antipodal-cancellation|-|eq1374|Compute the entire off-constraint residual before imposing the Euclidean Friedmann relation.
+theorem eq1374 (a H m d z x : ℝ) (ha : 0 < a) (hh : H ≠ 0) (hm : 8 ≤ m)
+    (hd : d=m-3) (hz : 0 ≤ z) :
+    chartCV4 a H m d x - chartBV4 H m d z^2/(4*chartAV4 a m d z) - chartSlopeV4 a H d z x -
+    d*(d-3*z)/(2*a^2*(d+9*z)^2) = 3*(d*z+d+9*z)*(H^2+x+z-1)/(2*a^2*d*H^2*(d+9*z)) := by
+  have hp : 0 < m := by linarith
+  have h : 0 < d := by linarith
+  unfold chartCV4 chartBV4 chartAV4 chartSlopeV4
+  field_simp <;> rw [show m=d+3 by linarith] <;> ring
+
+-- M15v4|eq|1373|304|eq:grav-antipodal-V|-|eq1373|Evaluate the potential along a background solution away from a turning point.
+theorem eq1373 (a H z : ℝ → ℝ) (t m d x : ℝ) (ha : 0 < a t) (hh : H t ≠ 0)
+    (hm : 8 ≤ m) (hd : d=m-3) (hz : 0 ≤ z t) (hb : H t^2=1-x-z t)
+    (da : HasDerivAt a (H t*a t) t) (dh : HasDerivAt H (-x+2*z t) t) (dz : HasDerivAt z (-4*H t*z t) t) :
+    chartCV4 (a t) (H t) m d x-chartBV4 (H t) m d (z t)^2/(4*chartAV4 (a t) m d (z t))-
+    deriv (fun s => chartQV4 (a s) (H s) d (z s)) t=d*(d-3*z t)/(2*a t^2*(d+9*z t)^2) := by
+  rw [(chartDerivativeV4 a H z t d x ha hh (by linarith) hz da dh dz).deriv]
+  apply sub_eq_zero.mp
+  rw [eq1374 _ _ _ _ _ _ ha hh hm hd hz,show H t^2+x+z t-1=0 by linarith,mul_zero,zero_div]
+
+#print axioms Manuscript15.ReviewV4.eq1372
+#print axioms Manuscript15.ReviewV4.chartRatioV4
+#print axioms Manuscript15.ReviewV4.chartDerivativeV4
+#print axioms Manuscript15.ReviewV4.eq1374
+#print axioms Manuscript15.ReviewV4.eq1373
+
 -- M15v4|eq|1253|280|eq:agnesi-newton-lagrange-field|-|eq1253|Lagrange-spectrum representation with the first two specified values.
 theorem eq1253 (K a : ℝ) (ha : 0<a) : fieldN K a =
     (-K/a^2*(1/(Real.sqrt 5*cmN^2)), -K/a^2*(1+1/(Real.sqrt 8*cmN^3))) := eq1246 K a ha
@@ -1295,6 +1632,42 @@ theorem eq1255 (k : ℝ) (hk : 0<k) :
 private theorem projOff (k : ℝ) : projN k 0 1 = 1/ellN k := by
   simp [projN,Matrix.one_apply] <;> ring
 
+def euclideanChargeV4 (h : ℝ) := 4*(1-h^2)^2/(3+h^2)^3
+
+-- M15v4|eq|1347|300|eq:grav-E-distance-c|-|eq1347|Recover the charge and the shape parameter range from the two distinct positive roots of the cubic.
+theorem eq1347 (u v c : ℝ) (hu : 0 < u) (hv : u < v) (hc : 0 ≤ c)
+    (h₁ : u^3-u+Real.sqrt c=0) (h₂ : v^3-v+Real.sqrt c=0) :
+    (v-u)/(v+u) ∈ Set.Ioo (0:ℝ) 1 ∧ c=euclideanChargeV4 ((v-u)/(v+u)) := by
+  have hs : 0 < v+u := by linarith
+  have hq : v^2+v*u+u^2=1 := by
+    apply mul_left_cancel₀ (sub_pos.mpr hv).ne'
+    linear_combination h₂ - h₁
+  have hr : Real.sqrt c=u*v*(v+u) := by linear_combination h₁ - u*hq
+  have hA : 1-((v-u)/(v+u))^2=4*u*v/(v+u)^2 := by field_simp <;> ring
+  have hB : 3+((v-u)/(v+u))^2=4/(v+u)^2 := by
+    field_simp <;> nlinarith only [hq]
+  refine ⟨⟨div_pos (sub_pos.mpr hv) hs,(div_lt_one hs).2 (by linarith)⟩,?_⟩
+  unfold euclideanChargeV4
+  rw [hA,hB,← Real.sq_sqrt hc,hr]
+  field_simp <;> ring
+
+theorem euclideanChargeV4_strict : StrictAntiOn euclideanChargeV4 (Set.Ioo (0:ℝ) 1) := by
+  intro x hx y hy hxy
+  have h : x^2 < y^2 := by nlinarith [hx.1,mul_pos (sub_pos.mpr hxy) (show 0 < y+x by linarith [hx.1])]
+  have hy' : 0 < 1-y^2 := by nlinarith [hy.1,hy.2,mul_pos (sub_pos.mpr hy.2) (show 0 < 1+y by linarith [hy.1])]
+  have hn : 4*(1-y^2)^2 < 4*(1-x^2)^2 := by
+    nlinarith [mul_pos (sub_pos.mpr h) (show 0 < 1-x^2+(1-y^2) by linarith)]
+  have hd : (3+x^2)^3 < (3+y^2)^3 := by
+    have hx0 := hx.1
+    gcongr <;> linarith
+  unfold euclideanChargeV4
+  exact (div_lt_div_iff₀ (by positivity) (by positivity)).2
+    (lt_trans (mul_lt_mul_of_pos_right hn (by positivity))
+      (mul_lt_mul_of_pos_left hd (by linarith [show 0 ≤ 4*(1-y^2)^2 by positivity])))
+
+#print axioms Manuscript15.ReviewV4.eq1347
+#print axioms Manuscript15.ReviewV4.euclideanChargeV4_strict
+
 -- M15v4|eq|1256|280|eq:agnesi-newton-projector-field|-|eq1256|Evaluate the off-diagonal entries at the first two constant continued-fraction digits.
 theorem eq1256 (K a : ℝ) (ha : 0<a) : fieldN K a =
     (-K/a^2*(projN 1 0 1/cmN^2), -K/a^2*(1+projN 2 0 1/cmN^3)) := by
@@ -1331,6 +1704,45 @@ def thetaN (a h : ℝ) := 2*Real.arctan (h/(2*a))
 def intensityN (K r : ℝ) := K/r^2
 def ratioN (K a h : ℝ) := intensityN K (Real.sqrt (4*a^2+h^2))/intensityN K |h|
 def obsN (K a h : ℝ) : ℂ := 1/4+(ratioN K a h:ℂ)*unitPhase (thetaN a h)
+
+-- M15v4|eq|1356|302|eq:grav-bardeen-eta|-|eq1356|Eliminate the common source in 1354 and 1355 with both background identities, including H = 0.
+theorem eq1356 (p v w H Hp k a L C S : ℝ)
+    (he : -(k-3)*p-3*H*(v+H*p)=S)
+    (hp : w+3*H*v+(2*Hp+H^2-1)*p=S)
+    (hb : H^2 = -1+a^2/L^2+C/a^4) (hd : Hp=a^2/L^2-2*C/a^4) :
+    w+6*H*v+(k-8+6*a^2/L^2)*p=0 := by
+  linear_combination hp - he - 4*p*hb - 2*p*hd
+
+-- M15v4|eq|1357|302|eq:grav-bardeen-time|-|eq1357|The proper time equation is equivalent to 1356 after substituting the conformal first and second jets.
+theorem eq1357 (p v w H k a L : ℝ) (ha : 0 < a) :
+    (a^2*(w+H*v)+6*(a*H)*(a*v)+(k-8+6*a^2/L^2)*p=0) ↔
+    w+7*H*v+((k-8)/a^2+6/L^2)*p=0 := by
+  have h : a^2*(w+H*v)+6*(a*H)*(a*v)+(k-8+6*a^2/L^2)*p =
+      a^2*(w+7*H*v+((k-8)/a^2+6/L^2)*p) := by
+    rw [show (k-8)/a^2=(k-8)*(a^2)⁻¹ by rw [div_eq_mul_inv]]
+    simp only [div_eq_mul_inv]
+    linear_combination -p*(k-8)*(mul_inv_cancel₀ (pow_ne_zero 2 ha.ne'))
+  rw [h,mul_eq_zero,or_iff_right (pow_ne_zero 2 ha.ne')]
+
+-- M15v4|eq|1365|303|eq:grav-static-scalar-freq|-|eq1365|Static scalar coefficient from the conformal equation at a squared over L squared equal to two thirds.
+theorem eq1365 (l a L : ℝ) (hl : 2 ≤ l) (hr : a^2/L^2=2/3) :
+    l*(l+2)-8+6*a^2/L^2=l*(l+2)-4 ∧ 0 < l*(l+2)-4 := by
+  constructor
+  · linear_combination 6*hr
+  · nlinarith [sq_nonneg (l-2)]
+
+-- M15v4|eq|1366|303|eq:grav-static-tensor-freq|-|eq1366|Convert the proper time tensor coefficient to conformal units at constant positive radius.
+theorem eq1366 (l a : ℝ) (hl : 2 ≤ l) (ha : 0 < a) :
+    a^2*(l*(l+2)/a^2)=l*(l+2) ∧ 0 < l*(l+2) := by
+  constructor
+  · field_simp
+  · have : 0 < l := by linarith
+    positivity
+
+#print axioms Manuscript15.ReviewV4.eq1356
+#print axioms Manuscript15.ReviewV4.eq1357
+#print axioms Manuscript15.ReviewV4.eq1365
+#print axioms Manuscript15.ReviewV4.eq1366
 
 -- M15v4|eq|1263|283|eq:newton-cardioid-distance-ratio|-|eq1263|The ratio uses the two exact source distances and a common positive inverse-square source strength.
 theorem eq1263 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
@@ -1442,6 +1854,69 @@ theorem eq1266 (K a : ℝ) (hK : 0<K) (ha : 0<a) :
 /-! Exact functional-law part of Corollary 15.4. -/
 def functionalN (F : ℝ → ℝ) (a : ℝ) : Prop :=
   ∀ h : ℝ, h≠0 → (4*a^2+h^2)*F (Real.sqrt (4*a^2+h^2)) = h^2*F |h|
+
+section ParityDomainV4
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+def parityCutV4 (s : ℝ) (f : ℕ → E) (n : ℕ) : E :=
+  if (-1:ℝ)^n = s then f n else 0
+
+-- M15v4|eq|1383|306|eq:grav-antipodal-J|-|eq1383|The spectral multiplier of the antipodal action for D eigenvalue n+1.
+theorem eq1383 (n : ℕ) : Real.cos (Real.pi*((n:ℝ)+1-1))=(-1:ℝ)^n := by
+  rw [add_sub_cancel_right,mul_comm,Real.cos_nat_mul_pi]
+
+-- M15v4|eq|1384|306|eq:grav-antipodal-projectors|-|eq1384|The two block selectors equal the half sum and half difference with antipodal pullback.
+theorem eq1384 (f : ℕ → E) (n : ℕ) :
+    parityCutV4 1 f n = ((1+(-1:ℝ)^n)/2) • f n ∧
+    parityCutV4 (-1) f n = ((1-(-1:ℝ)^n)/2) • f n := by
+  have hp : (-1:ℝ)^n = 1 ∨ (-1:ℝ)^n = -1 := by
+    clear f
+    induction n with
+    | zero => simp
+    | succ n ih => rcases ih with h | h <;> simp [pow_succ,h]
+  rcases hp with h | h <;> norm_num [parityCutV4,h]
+
+-- M15v4|eq|1385|306|eq:grav-antipodal-euler-projectors|-|eq1385|On the coefficient space theta acts by n, giving the two cosine multipliers.
+theorem eq1385 (f : ℕ → E) (n : ℕ) :
+    parityCutV4 1 f n = ((1+Real.cos (Real.pi*n))/2) • f n ∧
+    parityCutV4 (-1) f n = ((1-Real.cos (Real.pi*n))/2) • f n := by
+  rw [mul_comm Real.pi,Real.cos_nat_mul_pi]
+  exact eq1384 f n
+
+theorem paritySummableV4 (s : ℝ) (f : ℕ → E) (hf : Summable (fun n => ‖f n‖^2)) :
+    Summable (fun n => ‖parityCutV4 s f n‖^2) := by
+  apply Summable.of_nonneg_of_le (fun n => sq_nonneg _) _ hf
+  intro n
+  unfold parityCutV4
+  split <;> simp [sq_nonneg]
+
+-- M15v4|eq|1409|310|eq:grav-antipodal-commute|-|eq1409|Any block operator preserving zero on its domain commutes with each parity cut on the square summable graph domain.
+theorem eq1409 (s : ℝ) (D : ℕ → Set E) (S : ℕ → E → E) (f : ℕ → E)
+    (hz : ∀ n, (0:E) ∈ D n) (hS : ∀ n, S n 0=0) (hd : ∀ n, f n ∈ D n)
+    (hf : Summable (fun n => ‖f n‖^2)) (hg : Summable (fun n => ‖S n (f n)‖^2)) :
+    (∀ n, parityCutV4 s f n ∈ D n) ∧ Summable (fun n => ‖parityCutV4 s f n‖^2) ∧
+    Summable (fun n => ‖S n (parityCutV4 s f n)‖^2) ∧
+    (fun n => S n (parityCutV4 s f n)) = parityCutV4 s (fun n => S n (f n)) := by
+  have h : ∀ n, S n (parityCutV4 s f n) = parityCutV4 s (fun i => S i (f i)) n := by
+    intro n
+    unfold parityCutV4
+    split <;> simp [hS]
+  refine ⟨?_,paritySummableV4 s f hf,?_,funext h⟩
+  · intro n
+    unfold parityCutV4
+    split
+    · exact hd n
+    · exact hz n
+  · simp_rw [h]
+    exact paritySummableV4 s (fun n => S n (f n)) hg
+
+end ParityDomainV4
+
+#print axioms Manuscript15.ReviewV4.eq1383
+#print axioms Manuscript15.ReviewV4.eq1384
+#print axioms Manuscript15.ReviewV4.eq1385
+#print axioms Manuscript15.ReviewV4.paritySummableV4
+#print axioms Manuscript15.ReviewV4.eq1409
 
 -- M15v4|eq|1268|284|eq:newton-cardioid-functional-law|-|eq1268|Equivalence with the required inverse-square radial factor for positive F and nonzero h.
 theorem eq1268 (F : ℝ → ℝ) (hF : ∀ r>0, 0<F r) (a h : ℝ) (ha : 0<a) (hh : h≠0) :
@@ -2124,6 +2599,117 @@ theorem eq1272 (R t r : ℝ) (hR : 0<R) :
     rw [radial_null_metric R t r dt dr hR.ne']
     ring
 
+def reducedRatioV4 (m z : ℝ) := m*(m-3-3*z)/(m-3+9*z)
+
+-- M15v4|eq|1377|305|eq:grav-antipodal-R|-|eq1377|Divide the regular potential by the kinetic weight and bound the ratio uniformly up to z = 1.
+theorem eq1377 (a m z : ℝ) (ha : 0 < a) (hm : 8 ≤ m) (hz : 0 ≤ z) (hu : z ≤ 1) :
+    ((m-3)*(m-3-3*z)/(2*a^2*(m-3+9*z)^2)) / ((m-3)/(2*m*a^2*(m-3+9*z))) =
+      reducedRatioV4 m z ∧ 8/7 ≤ reducedRatioV4 m z := by
+  have hd : 0 < m-3 := by linarith
+  have ht : 0 < m-3+9*z := by linarith
+  have hp : 0 < m := by linarith
+  unfold reducedRatioV4
+  constructor
+  · field_simp [hd.ne',ht.ne'] <;> ring
+  · apply (le_div_iff₀ ht).2
+    linarith only [mul_nonneg (sub_nonneg.mpr hm) (show 0 ≤ 7*m+6 by linarith),
+      mul_nonneg (sub_nonneg.mpr hu) (show 0 ≤ 21*m+72 by linarith)]
+
+-- M15v4|eq|1378|305|eq:grav-antipodal-Rz|-|eq1378|Differentiate at fixed m with d equal to m minus three.
+theorem eq1378 (m z : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) :
+    HasDerivAt (fun x => reducedRatioV4 m x) (-12*m*(m-3)/(m-3+9*z)^2) z := by
+  have ht : m-3+9*z ≠ 0 := by linarith
+  have h := hasDerivAt_id' z
+  convert (((hasDerivAt_const z (m-3)).sub (h.const_mul 3)).const_mul m).div
+    ((hasDerivAt_const z (m-3)).add (h.const_mul 9)) ht using 1
+  all_goals try rfl
+  all_goals simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.div_apply, reducedRatioV4] <;> ring
+
+-- M15v4|eq|1379|306|eq:grav-antipodal-Rm|-|eq1379|Differentiate in the continuous mode parameter including the dependence of d, and prove strict positivity.
+theorem eq1379 (m z : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) (hu : z ≤ 1) :
+    HasDerivAt (fun x => reducedRatioV4 x z)
+      ((m-3-3*z)/(m-3+9*z)+12*m*z/(m-3+9*z)^2) m ∧
+    0 < (m-3-3*z)/(m-3+9*z)+12*m*z/(m-3+9*z)^2 := by
+  have ht : 0 < m-3+9*z := by linarith
+  have hn : 0 < m-3-3*z := by linarith
+  have hp : 0 < m := by linarith
+  constructor
+  · have h := hasDerivAt_id' m
+    convert (h.mul ((h.sub_const 3).sub_const (3*z))).div
+      ((h.sub_const 3).add_const (9*z)) ht.ne' using 1
+    all_goals try rfl
+    all_goals simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.div_apply, reducedRatioV4, sub_zero, add_zero] <;> field_simp [ht.ne'] <;> ring
+  · exact add_pos_of_pos_of_nonneg (div_pos hn ht) (by positivity)
+
+#print axioms Manuscript15.ReviewV4.eq1377
+#print axioms Manuscript15.ReviewV4.eq1378
+#print axioms Manuscript15.ReviewV4.eq1379
+
+-- M15v4|eq|1406|309|eq:grav-antipodal-Kop|-|eq1406|The kinetic spectral multiplier on every physical block with D eigenvalue l+1 equals the regular weight.
+theorem eq1406 (l a z : ℝ) (hl : 2 ≤ l) (ha : 0 < a) (hz : 0 ≤ z) :
+    ((l+1)^2-4)/(2*a^2*((l+1)^2-1)*((l+1)^2-4+9*z)) =
+    (l*(l+2)-3)/(2*(l*(l+2))*a^2*(l*(l+2)-3+9*z)) ∧
+    0 < (l*(l+2)-3)/(2*(l*(l+2))*a^2*(l*(l+2)-3+9*z)) := by
+  have h : 0 < l*(l+2)-3 := by nlinarith [sq_nonneg (l-2)]
+  have hp : 0 < l := by linarith
+  constructor
+  · ring
+  · positivity
+
+-- M15v4|eq|1407|309|eq:grav-antipodal-Rop|-|eq1407|The potential multiplier agrees with the scalar reduced ratio on each physical block.
+theorem eq1407 (l z : ℝ) :
+    ((l+1)^2-1)*((l+1)^2-4-3*z)/((l+1)^2-4+9*z)=reducedRatioV4 (l*(l+2)) z := by
+  unfold reducedRatioV4
+  ring
+
+theorem ratioOrderV4 (m n z w : ℝ) (hn : 8 ≤ n) (hm : n ≤ m) (hz : 0 ≤ z) (hw : z ≤ w) (hu : w ≤ 1) :
+    reducedRatioV4 n w ≤ reducedRatioV4 m z := by
+  have hd : 0 < n-3+9*w := by linarith
+  have he : 0 < m-3+9*z := by linarith
+  unfold reducedRatioV4
+  rw [mul_div_assoc,mul_div_assoc]
+  apply mul_le_mul hm _ (div_nonneg (by linarith) hd.le) (by linarith)
+  apply (div_le_div_iff₀ hd he).2
+  linarith only [mul_nonneg (sub_nonneg.mpr hm) hz,
+    mul_nonneg (show 0 ≤ m-3 by linarith) (sub_nonneg.mpr hw)]
+
+-- Pointwise inputs for (1410) and (1411). No spectral infimum assumed.
+theorem evenRatioV4 (m z x : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) (hx : 0 < x) (hu : z ≤ 1-x) :
+    8/7 < 8*(2+3*x)/(14-9*x) ∧ 8*(2+3*x)/(14-9*x) ≤ reducedRatioV4 m z := by
+  constructor
+  · apply (lt_div_iff₀ (by linarith : 0 < 14-9*x)).2; linarith
+  · rw [show 8*(2+3*x)/(14-9*x)=reducedRatioV4 8 (1-x) by unfold reducedRatioV4; ring]
+    exact ratioOrderV4 _ _ _ _ le_rfl hm hz hu (by linarith)
+
+theorem oddRatioV4 (m z x : ℝ) (hm : 15 ≤ m) (hz : 0 ≤ z) (hx : 0 < x) (hu : z ≤ 1-x) :
+    45/7 < 15*(3+x)/(7-3*x) ∧ 15*(3+x)/(7-3*x) ≤ reducedRatioV4 m z := by
+  constructor
+  · apply (lt_div_iff₀ (by linarith : 0 < 7-3*x)).2; linarith
+  · rw [show 15*(3+x)/(7-3*x)=reducedRatioV4 15 (1-x) by
+      unfold reducedRatioV4
+      apply (div_eq_div_iff (by linarith : (7-3*x) ≠ 0) (by linarith : (15:ℝ)-3+9*(1-x) ≠ 0)).2
+      ring]
+    exact ratioOrderV4 _ _ _ _ (by norm_num) hm hz hu (by linarith)
+
+-- M15v4|eq|1412|310|eq:grav-antipodal-staticop|-|eq1412|Static differential expression on each twice differentiable block with constant positive kinetic weight.
+theorem eq1412 (l K t : ℝ) (hl : 2 ≤ l) (hK : 0 < K) (f : ℝ → ℝ) (hf : DifferentiableAt ℝ (deriv f) t) :
+    -(1/K)*deriv (fun u => K*deriv f u) t + reducedRatioV4 (l*(l+2)) (1/3)*f t =
+    -deriv (deriv f) t+((l+1)^2-5)*f t := by
+  have hm : 0 < l*(l+2) := by nlinarith [sq_nonneg (l-2)]
+  have h : reducedRatioV4 (l*(l+2)) (1/3)=(l+1)^2-5 := by
+    unfold reducedRatioV4
+    rw [show l*(l+2)-3+9*(1/3)=l*(l+2) by ring]
+    field_simp <;> ring
+  rw [h,(hf.hasDerivAt.const_mul K).deriv]
+  field_simp <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1406
+#print axioms Manuscript15.ReviewV4.eq1407
+#print axioms Manuscript15.ReviewV4.ratioOrderV4
+#print axioms Manuscript15.ReviewV4.evenRatioV4
+#print axioms Manuscript15.ReviewV4.oddRatioV4
+#print axioms Manuscript15.ReviewV4.eq1412
+
 -- M15v4|eq|1275|288|eq:grav-charge|-|eq1275|On any connected open time interval the scalar conservation ODE implies one constant charge, with kinetic density at all positive-scale points.
 theorem eq1275 (a phi : ℝ → ℝ) (J : Set ℝ) (hJ : IsOpen J) (hconn : IsPreconnected J)
     (hscalar : ∀ t ∈ J, HasDerivAt (fun u => a u^3*deriv phi u) 0 t) :
@@ -2162,6 +2748,94 @@ theorem eq1279 (a : ℝ → ℝ) (t L Q M v : ℝ) (ha : 0<a t) (hL : 0<L) (hM :
   rw [scalar_energy_density (a t) v Q ha.ne' hflux] at hf
   have h := friedmann_constraint_reduction (a t) L Q M ha.ne' hM.ne'
   linarith only [hf,h]
+
+
+section ConnectionConstants
+open Real
+
+def connOneV4 : ℝ := π*Real.Gamma (2/3)/Real.Gamma (5/6)^2
+def connTwoV4 : ℝ := π*Real.Gamma (-2/3)/Real.Gamma (1/6)^2
+
+private theorem connThirdV4 : Real.Gamma (2/3) = 2*π/(Real.sqrt 3*Real.Gamma (1/3)) := by
+  have h := Real.Gamma_mul_Gamma_one_sub (1/3)
+  rw [show (1:ℝ)-1/3=2/3 by norm_num,show π*(1/3)=π/3 by ring,Real.sin_pi_div_three] at h
+  have hp := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/3)
+  have hs : 0<Real.sqrt 3 := by positivity
+  apply (eq_div_iff (mul_pos hs hp).ne').2
+  calc
+    _ = Real.sqrt 3*(Real.Gamma (1/3)*Real.Gamma (2/3)) := by ring
+    _ = _ := by rw [h]; field_simp [hs.ne'] <;> ring
+
+private theorem connSixthV4 : Real.Gamma (5/6) = 2*π/Real.Gamma (1/6) := by
+  have h := Real.Gamma_mul_Gamma_one_sub (1/6)
+  rw [show (1:ℝ)-1/6=5/6 by norm_num,show π*(1/6)=π/6 by ring,Real.sin_pi_div_six] at h
+  apply (eq_div_iff (Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/6)).ne').2
+  linarith only [h]
+
+private theorem connNegativeV4 : Real.Gamma (-2/3) = -3/2*Real.Gamma (1/3) := by
+  have h := Real.Gamma_add_one (by norm_num : (-2/3:ℝ)≠0)
+  rw [show (-2/3:ℝ)+1=1/3 by norm_num] at h
+  linarith only [h]
+
+private theorem connDuplicationV4 : Real.Gamma (1/6)^2 =
+    3*(2:ℝ)^(1/3:ℝ)*Real.Gamma (1/3)^4/(2*π) := by
+  have h := Real.Gamma_mul_Gamma_add_half (1/6)
+  rw [show (1/6:ℝ)+1/2=2/3 by norm_num,show (2:ℝ)*(1/6)=1/3 by norm_num,
+    show (1:ℝ)-1/3=2/3 by norm_num,connThirdV4] at h
+  have h2 := congrArg (fun x : ℝ => x^2) h
+  simp only [mul_pow,div_pow,Real.sq_sqrt Real.pi_pos.le,Real.sq_sqrt (by norm_num : (0:ℝ)≤3)] at h2
+  have ht : ((2:ℝ)^(2/3:ℝ))^2=2*(2:ℝ)^(1/3:ℝ) := by
+    rw [← Real.rpow_mul_natCast (by norm_num : (0:ℝ)≤2),show (2/3:ℝ)*(↑(2:ℕ):ℝ)=1+1/3 by norm_num,
+      Real.rpow_add (by norm_num : (0:ℝ)<2),Real.rpow_one]
+  rw [ht] at h2
+  have hp := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/3)
+  have hπ := Real.pi_pos
+  field_simp [hp.ne',hπ.ne'] at h2 ⊢
+  first | nlinarith only [h2] | apply mul_left_cancel₀ hπ.ne'; nlinarith only [h2]
+
+-- M15v4|eq|1332|298|eq:grav-conn-A2|-|eq1332|Gamma recurrence, reflection and duplication give the negative connection coefficient.
+theorem eq1332 : connTwoV4 = -π^2/((2:ℝ)^(1/3:ℝ)*Real.Gamma (1/3)^3) := by
+  have hp := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/3)
+  have hπ := Real.pi_pos
+  unfold connTwoV4
+  rw [connNegativeV4,connDuplicationV4]
+  field_simp [hp.ne', hπ.ne'] <;> ring
+
+-- M15v4|eq|1333|298|eq:grav-conn-product|-|eq1333|The product is evaluated directly from the two original Gamma quotients.
+theorem eq1333 : connOneV4*connTwoV4 = -π*Real.sqrt 3/4 := by
+  have hp := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/3)
+  have hv := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/6)
+  have hπ := Real.pi_pos
+  have hs : 0<Real.sqrt 3 := by positivity
+  unfold connOneV4 connTwoV4
+  rw [connNegativeV4,connThirdV4,connSixthV4]
+  field_simp [hp.ne',hv.ne',hπ.ne',hs.ne'] <;> rw [Real.sq_sqrt (by norm_num : (0:ℝ)≤3)] <;> ring
+
+-- M15v4|eq|1331|298|eq:grav-conn-A1|-|eq1331|Positive Gamma quotient with the exact real cube root of 32, from the product and the nonzero second coefficient.
+theorem eq1331 : connOneV4 = Real.sqrt 3/((32:ℝ)^(1/3:ℝ)*π)*Real.Gamma (1/3)^3 := by
+  have hp := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/3)
+  have hπ := Real.pi_pos
+  have ht : (32:ℝ)^(1/3:ℝ)*(2:ℝ)^(1/3:ℝ)=4 := by
+    rw [← Real.mul_rpow (by norm_num : (0:ℝ)≤32) (by norm_num : (0:ℝ)≤2),
+      show (32:ℝ)*2=4^3 by norm_num,←Real.rpow_natCast_mul (by norm_num : (0:ℝ)≤4)]
+    norm_num
+  have hn : connTwoV4≠0 := by
+    rw [eq1332]
+    exact div_ne_zero (neg_ne_zero.mpr (pow_ne_zero 2 hπ.ne')) (by positivity)
+  apply mul_right_cancel₀ hn
+  rw [eq1333,eq1332]
+  rw [show (32:ℝ)^(1/3:ℝ)=4/(2:ℝ)^(1/3:ℝ) from (eq_div_iff (by positivity)).2 ht]
+  field_simp [hp.ne',hπ.ne'] <;> ring
+
+end ConnectionConstants
+
+#print axioms Manuscript15.ReviewV4.connThirdV4
+#print axioms Manuscript15.ReviewV4.connSixthV4
+#print axioms Manuscript15.ReviewV4.connNegativeV4
+#print axioms Manuscript15.ReviewV4.connDuplicationV4
+#print axioms Manuscript15.ReviewV4.eq1332
+#print axioms Manuscript15.ReviewV4.eq1333
+#print axioms Manuscript15.ReviewV4.eq1331
 
 /-- At a matched point, the Wick rotation of velocity, not a real
 positive-kinetic scalar, gives the same sign reversal of the constraint. -/
@@ -2249,6 +2923,60 @@ theorem eq1281 (L C : ℝ) (a clock : ℝ → ℝ) (η : ℝ)
     rw [mul_pow,hh]
     unfold gravX GravitationalEllipticAlgebra20261201.P
     convert euclidean_constraint_polynomial (a (clock η)) L C ha.ne' hL.ne' using 1 <;> ring
+
+-- M15v4|eq|1350|301|eq:grav-static-radius|-|eq1350|Solve the simultaneous zero velocity and acceleration equations at positive radius, recovering the critical charge as well.
+theorem eq1350 (a L C : ℝ) (ha : 0 < a) (hL : 0 < L) :
+    (-1+a^2/L^2+C/a^4=0 ∧ a/L^2-2*C/a^5=0) ↔
+    (a=L*Real.sqrt (2/3) ∧ C=4*L^4/27) := by
+  have hs := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2/3)
+  have hr : a=L*Real.sqrt (2/3) ↔ a^2=L^2*(2/3) := by
+    rw [show L^2*(2/3)=(L*Real.sqrt (2/3))^2 by rw [mul_pow,hs]]
+    have hn : 0 < L*Real.sqrt (2/3) := by positivity
+    constructor
+    · intro h; rw [h]
+    · intro h; nlinarith [sq_nonneg (a-L*Real.sqrt (2/3))]
+  rw [hr]
+  have he : -1+a^2/L^2+C/a^4=0 ↔ -L^2*a^4+a^6+C*L^2=0 := by
+    have h : L^2*a^4*(-1+a^2/L^2+C/a^4)=-L^2*a^4+a^6+C*L^2 := by field_simp <;> ring
+    rw [← h,mul_eq_zero,or_iff_right (show L^2*a^4 ≠ 0 by positivity)]
+  have hf : a/L^2-2*C/a^5=0 ↔ a^6-2*C*L^2=0 := by
+    have h : L^2*a^5*(a/L^2-2*C/a^5)=a^6-2*C*L^2 := by field_simp <;> ring
+    rw [← h,mul_eq_zero,or_iff_right (show L^2*a^5 ≠ 0 by positivity)]
+  rw [he,hf]
+  constructor
+  · rintro ⟨e,f⟩
+    have h : a^2=L^2*(2/3) := by
+      apply mul_left_cancel₀ (pow_ne_zero 4 ha.ne')
+      linear_combination 2/3*e + 1/3*f
+    refine ⟨h,?_⟩
+    apply mul_left_cancel₀ (pow_ne_zero 2 hL.ne')
+    rw [show a^6=(a^2)^3 by ring,h] at f
+    linear_combination -1/2*f
+  · rintro ⟨h,rfl⟩
+    rw [show a^6=(a^2)^3 by ring,show a^4=(a^2)^2 by ring,h]
+    constructor <;> ring
+
+-- M15v4|eq|1352|301|eq:grav-static-linear|-|eq1352|The derivative at fixed charge applied to an arbitrary perturbation, using the static acceleration condition.
+theorem eq1352 (a L C δ : ℝ) (ha : 0 < a) (hL : 0 < L) (hf : a/L^2-2*C/a^5=0) :
+    HasDerivAt (fun s : ℝ => (a+s*δ)/L^2-2*C/(a+s*δ)^5) (6/L^2*δ) 0 := by
+  have h := (hasDerivAt_const (0:ℝ) a).add ((hasDerivAt_id' (0:ℝ)).mul_const δ)
+  have hn : (a+(0:ℝ)*δ)^5 ≠ 0 := by simpa using pow_ne_zero 5 ha.ne'
+  convert (h.div_const (L^2)).sub ((hasDerivAt_const (0:ℝ) (2*C)).div (h.pow 5) hn) using 1
+  simp only [Pi.pow_apply,Pi.add_apply,zero_mul,zero_add,add_zero,one_mul]
+  have hh : a^6=2*C*L^2 := by field_simp at hf <;> nlinarith
+  have hc : C=a^6/(2*L^2) := by field_simp <;> nlinarith
+  rw [hc]
+  field_simp <;> ring
+
+-- M15v4|eq|1353|301|eq:grav-static-linear-eta|-|eq1353|At constant scale the conformal second derivative is a squared times the proper time acceleration.
+theorem eq1353 (a L δ w : ℝ) (hL : 0 < L) (hr : a=L*Real.sqrt (2/3)) (hw : w=6/L^2*δ) :
+    a^2*w=4*δ := by
+  rw [hr,hw,mul_pow,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2/3)]
+  field_simp <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1350
+#print axioms Manuscript15.ReviewV4.eq1352
+#print axioms Manuscript15.ReviewV4.eq1353
 
 -- M15v4|eq|1282|289|eq:grav-weierstrass|-|eq1282|The actual derivative survives the shift w=x-1/3, with the exact Weierstrass cubic and both invariants.
 theorem eq1282 (x : ℝ → ℝ) (η c : ℝ) (hd : DifferentiableAt ℝ x η)
@@ -2523,6 +3251,186 @@ theorem eq_exterior_period_limit (q : ℝ → ℝ) (q0 : ℝ) (hq0 : 1/2≤q0)
   apply (eq_smooth_period_limit q q0 hq0 hq hl).congr'
   filter_upwards [hq] with r hr
   exact (eq_period_square (q r) hr).2.symm
+
+
+section ExteriorScaling
+open GravitationalEllipticAlgebra20261201 (P)
+
+def gravScale (r : ℝ) : ℝ := (8*(1+2*r)/27 : ℝ)^(1/6:ℝ)
+def gravAlpha (r : ℝ) : ℝ := 4/(3*gravScale r^4)
+def gravEqEnd : ℝ := 1/(4:ℝ)^(1/3:ℝ)
+
+theorem gravEqEnd_spec : 1/2≤gravEqEnd ∧ 4*gravEqEnd^3=1 := by
+  have hc : ((4:ℝ)^(1/3:ℝ))^3=4 := by
+    rw [← Real.rpow_mul_natCast (by norm_num : (0:ℝ)≤4)]
+    norm_num
+  have hp : 0<(4:ℝ)^(1/3:ℝ) := by positivity
+  unfold gravEqEnd
+  constructor
+  · apply (le_div_iff₀ hp).2
+    by_contra! hh
+    let d := (4:ℝ)^(1/3:ℝ)
+    have hd : 2<d := by unfold d; linarith
+    have hn : 0<(d-2)*(d^2+2*d+4) := mul_pos (sub_pos.mpr hd) (by positivity)
+    unfold d at hn
+    nlinarith only [hc,hn]
+  · rw [div_pow,hc]; norm_num
+
+theorem gravScale_spec (r : ℝ) (hr : 0<r) :
+    0<gravScale r ∧ gravScale r^6=8*(1+2*r)/27 := by
+  unfold gravScale
+  refine ⟨by positivity,?_⟩
+  rw [←Real.rpow_mul_natCast (by positivity : (0:ℝ)≤8*(1+2*r)/27)]
+  norm_num
+
+theorem gravAlpha_zero : Tendsto gravAlpha atTop (nhds 0) := by
+  have hG : Tendsto (fun r : ℝ => 8*(1+2*r)/27) atTop atTop := by
+    refine tendsto_atTop.2 ?_
+    intro y
+    filter_upwards [eventually_ge_atTop (27*y/16)] with r hr
+    linarith
+  have hb : Tendsto gravScale atTop atTop := (tendsto_rpow_atTop (by norm_num : (0:ℝ)<1/6)).comp hG
+  have hd : Tendsto (fun r => 3*gravScale r^4) atTop atTop := by
+    refine tendsto_atTop.2 ?_
+    intro y
+    filter_upwards [hb.eventually (eventually_ge_atTop (max 1 y))] with r hr
+    have h1 : 1≤gravScale r := (le_max_left _ _).trans hr
+    have h2 : y≤gravScale r := (le_max_right _ _).trans hr
+    have h3 : gravScale r≤gravScale r^2 := by nlinarith
+    nlinarith [sq_nonneg (gravScale r^2-1)]
+  change Tendsto (fun r => 4/(3*gravScale r^4)) atTop (nhds 0)
+  simpa only [Pi.inv_apply,div_eq_mul_inv,mul_zero] using (hd.inv_tendsto_atTop.const_mul (4:ℝ))
+
+/-- The exterior branch in the original dimensionless coordinate x. -/
+theorem gravExteriorExists (r : ℝ) (hr : 0<r) : ∃! x : ℝ, 1<x ∧ P x (-4*r/27)=0 := by
+  let f := fun x : ℝ => P x (-4*r/27)
+  have hc : Continuous f := by unfold f P; fun_prop
+  have lo : f 1<0 := by unfold f P; linarith
+  have hi : 0<f (r+2) := by
+    unfold f P
+    nlinarith [sq_nonneg r,show 0<r^3 by positivity]
+  obtain ⟨x,hx,he⟩ := intermediate_value_Icc (show (1:ℝ)≤r+2 by linarith) hc.continuousOn
+    (show (0:ℝ) ∈ Set.Icc (f 1) (f (r+2)) from ⟨lo.le,hi.le⟩)
+  have hx1 : 1<x := lt_of_le_of_ne hx.1 (by intro h; rw [←h] at he; linarith)
+  refine ⟨x,⟨hx1,he⟩,?_⟩
+  rintro y ⟨hy,hy'⟩
+  have hp : 0<y^2+y*x+x^2-y-x := by nlinarith [mul_pos (show 0<y by linarith) (show 0<x by linarith)]
+  unfold f P at he
+  unfold P at hy'
+  have hv : (y-x)*(y^2+y*x+x^2-y-x)=0 := by linear_combination hy'-he
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hv).resolve_right hp.ne')
+
+def gravExterior (r : ℝ) := if h : 0<r then (gravExteriorExists r h).exists.choose else 1
+
+theorem gravExterior_spec (r : ℝ) (hr : 0<r) :
+    1<gravExterior r ∧ P (gravExterior r) (-4*r/27)=0 := by
+  rw [gravExterior,dif_pos hr]
+  exact (gravExteriorExists r hr).exists.choose_spec
+
+def gravQroot (r : ℝ) := (gravExterior r-1/3)/gravScale r^2
+
+theorem gravScaledPolynomial (r z : ℝ) (hr : 0<r) :
+    P (1/3+gravScale r^2*z) (-4*r/27) = (gravScale r^3/2)^2*eqCubic (gravAlpha r) z := by
+  obtain ⟨hb,h6⟩ := gravScale_spec r hr
+  unfold P eqCubic gravAlpha
+  rw [show (gravScale r^3/2)^2*(4*z^3-4/(3*gravScale r^4)*z-1) =
+    gravScale r^6*z^3-gravScale r^2*z/3-gravScale r^6/4 by field_simp [hb.ne'] <;> ring]
+  linear_combination h6/4
+
+theorem gravQbounds (r : ℝ) (hr : 0<r) : gravEqEnd≤gravQroot r ∧
+    gravQroot r-gravEqEnd≤gravAlpha r/2 ∧ gravAlpha r=eqRootCoeff (gravQroot r) := by
+  have hb := (gravScale_spec r hr).1
+  obtain ⟨hx,he⟩ := gravExterior_spec r hr
+  have hq : 0<gravQroot r := div_pos (by linarith : 0<gravExterior r-1/3) (by positivity)
+  have ha : 0≤gravAlpha r := by unfold gravAlpha; positivity
+  have hh := gravScaledPolynomial r (gravQroot r) hr
+  rw [show 1/3+gravScale r^2*gravQroot r=gravExterior r by unfold gravQroot; field_simp [hb.ne'] <;> ring,he] at hh
+  have hz := (mul_eq_zero.mp hh.symm).resolve_left (by positivity)
+  have h := eq_positive_root_bound _ _ _ ha hq gravEqEnd_spec.1 gravEqEnd_spec.2 hz
+  exact ⟨h.1,h.2,eq_root_coeff _ _ hq hz⟩
+
+/-- Scaled integral in the same x-coordinate as (1289). -/
+def gravTLnegative (r : ℝ) := ∫ x in Set.Ioi (gravExterior r), (Real.sqrt (P x (-4*r/27)))⁻¹
+
+theorem gravPeriodChange (r : ℝ) (hr : 0<r) :
+    IntegrableOn (fun x => (Real.sqrt (P x (-4*r/27)))⁻¹) (Set.Ioi (gravExterior r)) ∧
+    gravScale r*gravTLnegative r = 2*(∫ z in Set.Ioi (gravQroot r),
+      (Real.sqrt (eqCubic (eqRootCoeff (gravQroot r)) z))⁻¹) := by
+  have hb := (gravScale_spec r hr).1
+  have hb2 : 0<gravScale r^2 := by positivity
+  have hq := gravQbounds r hr
+  let f := fun z : ℝ => 1/3+gravScale r^2*z
+  let g := fun x : ℝ => (Real.sqrt (P x (-4*r/27)))⁻¹
+  let k := fun z : ℝ => (Real.sqrt (eqCubic (eqRootCoeff (gravQroot r)) z))⁻¹
+  let s := Set.Ioi (gravQroot r)
+  have hm : MeasurableSet s := measurableSet_Ioi
+  have him : f '' s=Set.Ioi (gravExterior r) := by
+    ext x
+    constructor
+    · rintro ⟨z,hz,rfl⟩
+      change (gravExterior r-1/3)/gravScale r^2<z at hz
+      change gravExterior r<1/3+gravScale r^2*z
+      nlinarith only [(div_lt_iff₀ hb2).mp hz]
+    · intro hx
+      refine ⟨(x-1/3)/gravScale r^2,?_,?_⟩
+      · exact div_lt_div_of_pos_right (sub_lt_sub_right (show gravExterior r<x from hx) _) hb2
+      · unfold f; field_simp [hb.ne'] <;> ring
+  have hi : Set.InjOn f s := by
+    intro z hz w hw h
+    exact mul_left_cancel₀ hb2.ne' (add_left_cancel h)
+  have hd : ∀ z ∈ s, HasDerivWithinAt f (gravScale r^2) s z := by
+    intro z hz
+    apply HasDerivAt.hasDerivWithinAt
+    simpa only [mul_one] using (((hasDerivAt_id' z).const_mul (gravScale r^2)).const_add (1/3:ℝ))
+  have he : Set.EqOn (fun z => |gravScale r^2| • g (f z)) (fun z => (2/gravScale r)*k z) s := by
+    intro z hz
+    change |gravScale r^2| * (Real.sqrt (P (1/3+gravScale r^2*z) (-4*r/27)))⁻¹ = _
+    rw [abs_of_pos hb2,gravScaledPolynomial r z hr,hq.2.2,Real.sqrt_mul (sq_nonneg _),
+      Real.sqrt_sq (by positivity : 0≤gravScale r^3/2),mul_inv_rev]
+    unfold k
+    rw [show (gravScale r^3/2)⁻¹=2/gravScale r^3 by rw [inv_div]]
+    field_simp [hb.ne'] <;> ring
+  have hk : IntegrableOn k s := (eq_period_square _ (gravEqEnd_spec.1.trans hq.1)).1
+  constructor
+  · change IntegrableOn g (Set.Ioi (gravExterior r))
+    rw [←him,integrableOn_image_iff_integrableOn_abs_deriv_smul hm hd hi g]
+    exact (integrableOn_congr_fun he hm).2 (hk.const_mul (2/gravScale r))
+  · change gravScale r*(∫ x in Set.Ioi (gravExterior r), g x)=2*(∫ z in s, k z)
+    rw [←him,integral_image_eq_integral_abs_deriv_smul hm hd hi g,setIntegral_congr_fun hm he,integral_const_mul]
+    field_simp [hb.ne'] <;> ring
+
+theorem gravQroot_limit : Tendsto gravQroot atTop (nhds gravEqEnd) := by
+  have hu : Tendsto (fun r => gravEqEnd+gravAlpha r/2) atTop (nhds gravEqEnd) := by
+    simpa using (gravAlpha_zero.div_const 2).const_add gravEqEnd
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu
+  · filter_upwards [eventually_gt_atTop (0:ℝ)] with r hr
+    exact (gravQbounds r hr).1
+  · filter_upwards [eventually_gt_atTop (0:ℝ)] with r hr
+    linarith only [(gravQbounds r hr).2.1]
+
+-- M15v4|eq|1295|291|eq:grav-eq-limit|-|eq1295|Actual exterior integral at c=-4r/27, from its unique root above one. The limiting half-period is the integral in (1294), with no Gamma evaluation assumed.
+theorem eq1295 : Tendsto (fun r : ℝ => gravScale r*gravTLnegative r) atTop
+    (nhds (2*(∫ z in Set.Ioi gravEqEnd, (Real.sqrt (4*z^3-1))⁻¹))) := by
+  have hq : ∀ᶠ r in atTop, 1/2≤gravQroot r := by
+    filter_upwards [eventually_gt_atTop (0:ℝ)] with r hr
+    exact gravEqEnd_spec.1.trans (gravQbounds r hr).1
+  have h := eq_exterior_period_limit gravQroot gravEqEnd gravEqEnd_spec.1 gravEqEnd_spec.2 hq gravQroot_limit
+  apply (h.const_mul (2:ℝ)).congr'
+  filter_upwards [eventually_gt_atTop (0:ℝ)] with r hr
+  exact (gravPeriodChange r hr).2.symm
+
+end ExteriorScaling
+
+#print axioms Manuscript15.ReviewV4.gravEqEnd_spec
+#print axioms Manuscript15.ReviewV4.gravScale_spec
+#print axioms Manuscript15.ReviewV4.gravAlpha_zero
+#print axioms Manuscript15.ReviewV4.gravExteriorExists
+#print axioms Manuscript15.ReviewV4.gravExterior_spec
+#print axioms Manuscript15.ReviewV4.gravScaledPolynomial
+#print axioms Manuscript15.ReviewV4.gravQbounds
+#print axioms Manuscript15.ReviewV4.gravPeriodChange
+#print axioms Manuscript15.ReviewV4.gravQroot_limit
+#print axioms Manuscript15.ReviewV4.eq1295
 
 /-! Exact affine Mordell map, contact jet, division polynomials and rational
 isogeny chart. These are not claims about the global algebraic group law. -/
