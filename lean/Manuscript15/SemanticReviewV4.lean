@@ -2170,6 +2170,68 @@ theorem eq1379 (m z : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) (hu : z ≤ 1) :
 #print axioms Manuscript15.ReviewV4.eq1378
 #print axioms Manuscript15.ReviewV4.eq1379
 
+-- M15v4|eq|1406|309|eq:grav-antipodal-Kop|-|eq1406|The kinetic spectral multiplier on every physical block with D eigenvalue l+1 equals the regular weight.
+theorem eq1406 (l a z : ℝ) (hl : 2 ≤ l) (ha : 0 < a) (hz : 0 ≤ z) :
+    ((l+1)^2-4)/(2*a^2*((l+1)^2-1)*((l+1)^2-4+9*z)) =
+    (l*(l+2)-3)/(2*(l*(l+2))*a^2*(l*(l+2)-3+9*z)) ∧
+    0 < (l*(l+2)-3)/(2*(l*(l+2))*a^2*(l*(l+2)-3+9*z)) := by
+  have h : 0 < l*(l+2)-3 := by nlinarith [sq_nonneg (l-2)]
+  have hp : 0 < l := by linarith
+  constructor
+  · ring
+  · positivity
+
+-- M15v4|eq|1407|309|eq:grav-antipodal-Rop|-|eq1407|The potential multiplier agrees with the scalar reduced ratio on each physical block.
+theorem eq1407 (l z : ℝ) :
+    ((l+1)^2-1)*((l+1)^2-4-3*z)/((l+1)^2-4+9*z)=reducedRatioV4 (l*(l+2)) z := by
+  unfold reducedRatioV4
+  ring
+
+theorem ratioOrderV4 (m n z w : ℝ) (hn : 8 ≤ n) (hm : n ≤ m) (hz : 0 ≤ z) (hw : z ≤ w) (hu : w ≤ 1) :
+    reducedRatioV4 n w ≤ reducedRatioV4 m z := by
+  have hd : 0 < n-3+9*w := by linarith
+  have he : 0 < m-3+9*z := by linarith
+  unfold reducedRatioV4
+  rw [mul_div_assoc,mul_div_assoc]
+  apply mul_le_mul hm _ (div_nonneg (by linarith) hd.le) (by linarith)
+  apply (div_le_div_iff₀ hd he).2
+  linarith only [mul_nonneg (sub_nonneg.mpr hm) hz,
+    mul_nonneg (show 0 ≤ m-3 by linarith) (sub_nonneg.mpr hw)]
+
+-- Pointwise inputs for (1410) and (1411). No spectral infimum assumed.
+theorem evenRatioV4 (m z x : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) (hx : 0 < x) (hu : z ≤ 1-x) :
+    8/7 < 8*(2+3*x)/(14-9*x) ∧ 8*(2+3*x)/(14-9*x) ≤ reducedRatioV4 m z := by
+  constructor
+  · apply (lt_div_iff₀ (by linarith : 0 < 14-9*x)).2; linarith
+  · rw [show 8*(2+3*x)/(14-9*x)=reducedRatioV4 8 (1-x) by unfold reducedRatioV4; ring]
+    exact ratioOrderV4 _ _ _ _ le_rfl hm hz hu (by linarith)
+
+theorem oddRatioV4 (m z x : ℝ) (hm : 15 ≤ m) (hz : 0 ≤ z) (hx : 0 < x) (hu : z ≤ 1-x) :
+    45/7 < 15*(3+x)/(7-3*x) ∧ 15*(3+x)/(7-3*x) ≤ reducedRatioV4 m z := by
+  constructor
+  · apply (lt_div_iff₀ (by linarith : 0 < 7-3*x)).2; linarith
+  · rw [show 15*(3+x)/(7-3*x)=reducedRatioV4 15 (1-x) by unfold reducedRatioV4; ring]
+    exact ratioOrderV4 _ _ _ _ (by norm_num) hm hz hu (by linarith)
+
+-- M15v4|eq|1412|310|eq:grav-antipodal-staticop|-|eq1412|Static differential expression on each twice differentiable block with constant positive kinetic weight.
+theorem eq1412 (l K t : ℝ) (hl : 2 ≤ l) (hK : 0 < K) (f : ℝ → ℝ) (hf : DifferentiableAt ℝ (deriv f) t) :
+    -(1/K)*deriv (fun u => K*deriv f u) t + reducedRatioV4 (l*(l+2)) (1/3)*f t =
+    -deriv (deriv f) t+((l+1)^2-5)*f t := by
+  have hm : 0 < l*(l+2) := by nlinarith [sq_nonneg (l-2)]
+  have h : reducedRatioV4 (l*(l+2)) (1/3)=(l+1)^2-5 := by
+    unfold reducedRatioV4
+    rw [show l*(l+2)-3+9*(1/3)=l*(l+2) by ring]
+    field_simp <;> ring
+  rw [h,(hf.hasDerivAt.const_mul K).deriv]
+  field_simp <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1406
+#print axioms Manuscript15.ReviewV4.eq1407
+#print axioms Manuscript15.ReviewV4.ratioOrderV4
+#print axioms Manuscript15.ReviewV4.evenRatioV4
+#print axioms Manuscript15.ReviewV4.oddRatioV4
+#print axioms Manuscript15.ReviewV4.eq1412
+
 -- M15v4|eq|1275|288|eq:grav-charge|-|eq1275|On any connected open time interval the scalar conservation ODE implies one constant charge, with kinetic density at all positive-scale points.
 theorem eq1275 (a phi : ℝ → ℝ) (J : Set ℝ) (hJ : IsOpen J) (hconn : IsPreconnected J)
     (hscalar : ∀ t ∈ J, HasDerivAt (fun u => a u^3*deriv phi u) 0 t) :
