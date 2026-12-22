@@ -11,6 +11,7 @@ import Manuscript15.EulerianCharacteristicIntegral
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -2162,6 +2163,94 @@ theorem eq1279 (a : ℝ → ℝ) (t L Q M v : ℝ) (ha : 0<a t) (hL : 0<L) (hM :
   rw [scalar_energy_density (a t) v Q ha.ne' hflux] at hf
   have h := friedmann_constraint_reduction (a t) L Q M ha.ne' hM.ne'
   linarith only [hf,h]
+
+
+section ConnectionConstants
+open Real
+
+def connOneV4 : ℝ := π*Real.Gamma (2/3)/Real.Gamma (5/6)^2
+def connTwoV4 : ℝ := π*Real.Gamma (-2/3)/Real.Gamma (1/6)^2
+
+private theorem connThirdV4 : Real.Gamma (2/3) = 2*π/(Real.sqrt 3*Real.Gamma (1/3)) := by
+  have h := Real.Gamma_mul_Gamma_one_sub (1/3)
+  rw [show (1:ℝ)-1/3=2/3 by norm_num,show π*(1/3)=π/3 by ring,Real.sin_pi_div_three] at h
+  have hp := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/3)
+  have hs : 0<Real.sqrt 3 := by positivity
+  apply (eq_div_iff (mul_pos hs hp).ne').2
+  calc
+    _ = Real.sqrt 3*(Real.Gamma (1/3)*Real.Gamma (2/3)) := by ring
+    _ = _ := by rw [h]; field_simp [hs.ne'] <;> ring
+
+private theorem connSixthV4 : Real.Gamma (5/6) = 2*π/Real.Gamma (1/6) := by
+  have h := Real.Gamma_mul_Gamma_one_sub (1/6)
+  rw [show (1:ℝ)-1/6=5/6 by norm_num,show π*(1/6)=π/6 by ring,Real.sin_pi_div_six] at h
+  apply (eq_div_iff (Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/6)).ne').2
+  linarith only [h]
+
+private theorem connNegativeV4 : Real.Gamma (-2/3) = -3/2*Real.Gamma (1/3) := by
+  have h := Real.Gamma_add_one (by norm_num : (-2/3:ℝ)≠0)
+  rw [show (-2/3:ℝ)+1=1/3 by norm_num] at h
+  linarith only [h]
+
+private theorem connDuplicationV4 : Real.Gamma (1/6)^2 =
+    3*(2:ℝ)^(1/3:ℝ)*Real.Gamma (1/3)^4/(2*π) := by
+  have h := Real.Gamma_mul_Gamma_add_half (1/6)
+  rw [show (1/6:ℝ)+1/2=2/3 by norm_num,show (2:ℝ)*(1/6)=1/3 by norm_num,
+    show (1:ℝ)-1/3=2/3 by norm_num,connThirdV4] at h
+  have h2 := congrArg (fun x : ℝ => x^2) h
+  simp only [mul_pow,div_pow,Real.sq_sqrt Real.pi_pos.le,Real.sq_sqrt (by norm_num : (0:ℝ)≤3)] at h2
+  have ht : ((2:ℝ)^(2/3:ℝ))^2=2*(2:ℝ)^(1/3:ℝ) := by
+    rw [← Real.rpow_mul_natCast (by norm_num : (0:ℝ)≤2),show (2/3:ℝ)*(↑(2:ℕ):ℝ)=1+1/3 by norm_num,
+      Real.rpow_add (by norm_num : (0:ℝ)<2),Real.rpow_one]
+  rw [ht] at h2
+  have hp := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/3)
+  have hπ := Real.pi_pos
+  field_simp [hp.ne',hπ.ne'] at h2 ⊢
+  first | nlinarith only [h2] | apply mul_left_cancel₀ hπ.ne'; nlinarith only [h2]
+
+-- M15v4|eq|1332|298|eq:grav-conn-A2|-|eq1332|Gamma recurrence, reflection and duplication give the negative connection coefficient.
+theorem eq1332 : connTwoV4 = -π^2/((2:ℝ)^(1/3:ℝ)*Real.Gamma (1/3)^3) := by
+  have hp := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/3)
+  have hπ := Real.pi_pos
+  unfold connTwoV4
+  rw [connNegativeV4,connDuplicationV4]
+  field_simp [hp.ne', hπ.ne'] <;> ring
+
+-- M15v4|eq|1333|298|eq:grav-conn-product|-|eq1333|The product is evaluated directly from the two original Gamma quotients.
+theorem eq1333 : connOneV4*connTwoV4 = -π*Real.sqrt 3/4 := by
+  have hp := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/3)
+  have hv := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/6)
+  have hπ := Real.pi_pos
+  have hs : 0<Real.sqrt 3 := by positivity
+  unfold connOneV4 connTwoV4
+  rw [connNegativeV4,connThirdV4,connSixthV4]
+  field_simp [hp.ne',hv.ne',hπ.ne',hs.ne'] <;> rw [Real.sq_sqrt (by norm_num : (0:ℝ)≤3)] <;> ring
+
+-- M15v4|eq|1331|298|eq:grav-conn-A1|-|eq1331|Positive Gamma quotient with the exact real cube root of 32, from the product and the nonzero second coefficient.
+theorem eq1331 : connOneV4 = Real.sqrt 3/((32:ℝ)^(1/3:ℝ)*π)*Real.Gamma (1/3)^3 := by
+  have hp := Real.Gamma_pos_of_pos (by norm_num : (0:ℝ)<1/3)
+  have hπ := Real.pi_pos
+  have ht : (32:ℝ)^(1/3:ℝ)*(2:ℝ)^(1/3:ℝ)=4 := by
+    rw [← Real.mul_rpow (by norm_num : (0:ℝ)≤32) (by norm_num : (0:ℝ)≤2),
+      show (32:ℝ)*2=4^3 by norm_num,←Real.rpow_natCast_mul (by norm_num : (0:ℝ)≤4)]
+    norm_num
+  have hn : connTwoV4≠0 := by
+    rw [eq1332]
+    exact div_ne_zero (neg_ne_zero.mpr (pow_ne_zero 2 hπ.ne')) (by positivity)
+  apply mul_right_cancel₀ hn
+  rw [eq1333,eq1332]
+  rw [show (32:ℝ)^(1/3:ℝ)=4/(2:ℝ)^(1/3:ℝ) from (eq_div_iff (by positivity)).2 ht]
+  field_simp [hp.ne',hπ.ne'] <;> ring
+
+end ConnectionConstants
+
+#print axioms Manuscript15.ReviewV4.connThirdV4
+#print axioms Manuscript15.ReviewV4.connSixthV4
+#print axioms Manuscript15.ReviewV4.connNegativeV4
+#print axioms Manuscript15.ReviewV4.connDuplicationV4
+#print axioms Manuscript15.ReviewV4.eq1332
+#print axioms Manuscript15.ReviewV4.eq1333
+#print axioms Manuscript15.ReviewV4.eq1331
 
 /-- At a matched point, the Wick rotation of velocity, not a real
 positive-kinetic scalar, gives the same sign reversal of the constraint. -/
