@@ -2524,6 +2524,185 @@ theorem eq_exterior_period_limit (q : ℝ → ℝ) (q0 : ℝ) (hq0 : 1/2≤q0)
   filter_upwards [hq] with r hr
   exact (eq_period_square (q r) hr).2.symm
 
+
+section ExteriorScaling
+open GravitationalEllipticAlgebra20261201 (P)
+
+def gravScale (r : ℝ) : ℝ := (8*(1+2*r)/27 : ℝ)^(1/6:ℝ)
+def gravAlpha (r : ℝ) : ℝ := 4/(3*gravScale r^4)
+def gravEqEnd : ℝ := 1/(4:ℝ)^(1/3:ℝ)
+
+theorem gravEqEnd_spec : 1/2≤gravEqEnd ∧ 4*gravEqEnd^3=1 := by
+  have hc : ((4:ℝ)^(1/3:ℝ))^3=4 := by
+    rw [← Real.rpow_mul_natCast (by norm_num : (0:ℝ)≤4)]
+    norm_num
+  have hp : 0<(4:ℝ)^(1/3:ℝ) := by positivity
+  unfold gravEqEnd
+  constructor
+  · apply (le_div_iff₀ hp).2
+    by_contra! hh
+    let d := (4:ℝ)^(1/3:ℝ)
+    have hd : 2<d := by unfold d; linarith
+    have hn : 0<(d-2)*(d^2+2*d+4) := mul_pos (sub_pos.mpr hd) (by positivity)
+    unfold d at hn
+    nlinarith only [hc,hn]
+  · rw [div_pow,hc]; norm_num
+
+theorem gravScale_spec (r : ℝ) (hr : 0<r) :
+    0<gravScale r ∧ gravScale r^6=8*(1+2*r)/27 := by
+  unfold gravScale
+  refine ⟨by positivity,?_⟩
+  rw [←Real.rpow_mul_natCast (by positivity : (0:ℝ)≤8*(1+2*r)/27)]
+  norm_num
+
+theorem gravAlpha_zero : Tendsto gravAlpha atTop (nhds 0) := by
+  have hG : Tendsto (fun r : ℝ => 8*(1+2*r)/27) atTop atTop := by
+    refine tendsto_atTop.2 ?_
+    intro y
+    filter_upwards [eventually_ge_atTop (27*y/16)] with r hr
+    linarith
+  have hb : Tendsto gravScale atTop atTop := (tendsto_rpow_atTop (by norm_num : (0:ℝ)<1/6)).comp hG
+  have hd : Tendsto (fun r => 3*gravScale r^4) atTop atTop := by
+    refine tendsto_atTop.2 ?_
+    intro y
+    filter_upwards [hb.eventually (eventually_ge_atTop (max 1 y))] with r hr
+    have h1 : 1≤gravScale r := (le_max_left _ _).trans hr
+    have h2 : y≤gravScale r := (le_max_right _ _).trans hr
+    have h3 : gravScale r≤gravScale r^2 := by nlinarith
+    nlinarith [sq_nonneg (gravScale r^2-1)]
+  simpa only [gravAlpha,div_eq_mul_inv,mul_zero] using (hd.inv_tendsto_atTop.const_mul (4:ℝ))
+
+/-- The exterior branch in the original dimensionless coordinate x. -/
+theorem gravExteriorExists (r : ℝ) (hr : 0<r) : ∃! x : ℝ, 1<x ∧ P x (-4*r/27)=0 := by
+  let f := fun x : ℝ => P x (-4*r/27)
+  have hc : Continuous f := by unfold f P; fun_prop
+  have lo : f 1<0 := by unfold f P; linarith
+  have hi : 0<f (r+2) := by
+    unfold f P
+    nlinarith [sq_nonneg r,show 0<r^3 by positivity]
+  obtain ⟨x,hx,he⟩ := intermediate_value_Icc (show (1:ℝ)≤r+2 by linarith) hc.continuousOn
+    (show (0:ℝ) ∈ Set.Icc (f 1) (f (r+2)) from ⟨lo.le,hi.le⟩)
+  have hx1 : 1<x := lt_of_le_of_ne hx.1 (by intro h; rw [←h] at he; linarith)
+  refine ⟨x,⟨hx1,he⟩,?_⟩
+  rintro y ⟨hy,hy'⟩
+  have hp : 0<y^2+y*x+x^2-y-x := by nlinarith [mul_pos (show 0<y by linarith) (show 0<x by linarith)]
+  unfold f P at he
+  unfold P at hy'
+  have hv : (y-x)*(y^2+y*x+x^2-y-x)=0 := by linear_combination hy'-he
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hv).resolve_right hp.ne')
+
+def gravExterior (r : ℝ) := if h : 0<r then (gravExteriorExists r h).exists.choose else 1
+
+theorem gravExterior_spec (r : ℝ) (hr : 0<r) :
+    1<gravExterior r ∧ P (gravExterior r) (-4*r/27)=0 := by
+  rw [gravExterior,dif_pos hr]
+  exact (gravExteriorExists r hr).exists.choose_spec
+
+def gravQroot (r : ℝ) := (gravExterior r-1/3)/gravScale r^2
+
+theorem gravScaledPolynomial (r z : ℝ) (hr : 0<r) :
+    P (1/3+gravScale r^2*z) (-4*r/27) = (gravScale r^3/2)^2*eqCubic (gravAlpha r) z := by
+  obtain ⟨hb,h6⟩ := gravScale_spec r hr
+  unfold P eqCubic gravAlpha
+  rw [show (gravScale r^3/2)^2*(4*z^3-4/(3*gravScale r^4)*z-1) =
+    gravScale r^6*z^3-gravScale r^2*z/3-gravScale r^6/4 by field_simp [hb.ne'] <;> ring]
+  linear_combination h6/4
+
+theorem gravQbounds (r : ℝ) (hr : 0<r) : gravEqEnd≤gravQroot r ∧
+    gravQroot r-gravEqEnd≤gravAlpha r/2 ∧ gravAlpha r=eqRootCoeff (gravQroot r) := by
+  have hb := (gravScale_spec r hr).1
+  obtain ⟨hx,he⟩ := gravExterior_spec r hr
+  have hq : 0<gravQroot r := div_pos (by linarith : 0<gravExterior r-1/3) (by positivity)
+  have ha : 0≤gravAlpha r := by unfold gravAlpha; positivity
+  have hh := gravScaledPolynomial r (gravQroot r) hr
+  rw [show 1/3+gravScale r^2*gravQroot r=gravExterior r by unfold gravQroot; field_simp [hb.ne'] <;> ring,he] at hh
+  have hz := (mul_eq_zero.mp hh.symm).resolve_left (by positivity)
+  have h := eq_positive_root_bound _ _ _ ha hq gravEqEnd_spec.1 gravEqEnd_spec.2 hz
+  exact ⟨h.1,h.2,eq_root_coeff _ _ hq hz⟩
+
+/-- Scaled integral in the same x-coordinate as (1289). -/
+def gravTLnegative (r : ℝ) := ∫ x in Set.Ioi (gravExterior r), (Real.sqrt (P x (-4*r/27)))⁻¹
+
+theorem gravPeriodChange (r : ℝ) (hr : 0<r) :
+    IntegrableOn (fun x => (Real.sqrt (P x (-4*r/27)))⁻¹) (Set.Ioi (gravExterior r)) ∧
+    gravScale r*gravTLnegative r = 2*(∫ z in Set.Ioi (gravQroot r),
+      (Real.sqrt (eqCubic (eqRootCoeff (gravQroot r)) z))⁻¹) := by
+  have hb := (gravScale_spec r hr).1
+  have hb2 : 0<gravScale r^2 := by positivity
+  have hq := gravQbounds r hr
+  let f := fun z : ℝ => 1/3+gravScale r^2*z
+  let g := fun x : ℝ => (Real.sqrt (P x (-4*r/27)))⁻¹
+  let k := fun z : ℝ => (Real.sqrt (eqCubic (eqRootCoeff (gravQroot r)) z))⁻¹
+  let s := Set.Ioi (gravQroot r)
+  have hm : MeasurableSet s := measurableSet_Ioi
+  have him : f '' s=Set.Ioi (gravExterior r) := by
+    ext x
+    constructor
+    · rintro ⟨z,hz,rfl⟩
+      change (gravExterior r-1/3)/gravScale r^2<z at hz
+      change gravExterior r<1/3+gravScale r^2*z
+      nlinarith only [(div_lt_iff₀ hb2).mp hz]
+    · intro hx
+      refine ⟨(x-1/3)/gravScale r^2,?_,?_⟩
+      · exact div_lt_div_of_pos_right (sub_lt_sub_right (show gravExterior r<x from hx) _) hb2
+      · unfold f; field_simp [hb.ne'] <;> ring
+  have hi : Set.InjOn f s := by
+    intro z hz w hw h
+    exact mul_left_cancel₀ hb2.ne' (add_left_cancel h)
+  have hd : ∀ z ∈ s, HasDerivWithinAt f (gravScale r^2) s z := by
+    intro z hz
+    apply HasDerivAt.hasDerivWithinAt
+    simpa only [mul_one] using (((hasDerivAt_id' z).const_mul (gravScale r^2)).const_add (1/3:ℝ))
+  have he : Set.EqOn (fun z => |gravScale r^2| • g (f z)) (fun z => (2/gravScale r)*k z) s := by
+    intro z hz
+    change |gravScale r^2|*(Real.sqrt (P (1/3+gravScale r^2*z) (-4*r/27)))⁻¹ = _
+    rw [abs_of_pos hb2,gravScaledPolynomial r z hr,hq.2.2,Real.sqrt_mul (sq_nonneg _),
+      Real.sqrt_sq (by positivity : 0≤gravScale r^3/2),mul_inv_rev]
+    unfold k
+    rw [show (gravScale r^3/2)⁻¹=2/gravScale r^3 by rw [inv_div]]
+    field_simp [hb.ne'] <;> ring
+  have hk : IntegrableOn k s := (eq_period_square _ (gravEqEnd_spec.1.trans hq.1)).1
+  constructor
+  · change IntegrableOn g (Set.Ioi (gravExterior r))
+    rw [←him,integrableOn_image_iff_integrableOn_abs_deriv_smul hm hd hi g]
+    exact (integrableOn_congr_fun he hm).2 (hk.const_mul (2/gravScale r))
+  · change gravScale r*(∫ x in Set.Ioi (gravExterior r), g x)=2*(∫ z in s, k z)
+    rw [←him,integral_image_eq_integral_abs_deriv_smul hm hd hi g,setIntegral_congr_fun hm he,integral_const_mul]
+    field_simp [hb.ne'] <;> ring
+
+theorem gravQroot_limit : Tendsto gravQroot atTop (nhds gravEqEnd) := by
+  have hu : Tendsto (fun r => gravEqEnd+gravAlpha r/2) atTop (nhds gravEqEnd) := by
+    simpa using (gravAlpha_zero.div_const 2).const_add gravEqEnd
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu
+  · filter_upwards [eventually_gt_atTop (0:ℝ)] with r hr
+    exact (gravQbounds r hr).1
+  · filter_upwards [eventually_gt_atTop (0:ℝ)] with r hr
+    linarith only [(gravQbounds r hr).2.1]
+
+-- M15v4|eq|1295|291|eq:grav-eq-limit|-|eq1295|Actual exterior integral at c=-4r/27, from its unique root above one. The limiting half-period is the integral in (1294), with no Gamma evaluation assumed.
+theorem eq1295 : Tendsto (fun r : ℝ => gravScale r*gravTLnegative r) atTop
+    (nhds (2*(∫ z in Set.Ioi gravEqEnd, (Real.sqrt (4*z^3-1))⁻¹))) := by
+  have hq : ∀ᶠ r in atTop, 1/2≤gravQroot r := by
+    filter_upwards [eventually_gt_atTop (0:ℝ)] with r hr
+    exact gravEqEnd_spec.1.trans (gravQbounds r hr).1
+  have h := eq_exterior_period_limit gravQroot gravEqEnd gravEqEnd_spec.1 gravEqEnd_spec.2 hq gravQroot_limit
+  apply (h.const_mul (2:ℝ)).congr'
+  filter_upwards [eventually_gt_atTop (0:ℝ)] with r hr
+  exact (gravPeriodChange r hr).2.symm
+
+end ExteriorScaling
+
+#print axioms Manuscript15.ReviewV4.gravEqEnd_spec
+#print axioms Manuscript15.ReviewV4.gravScale_spec
+#print axioms Manuscript15.ReviewV4.gravAlpha_zero
+#print axioms Manuscript15.ReviewV4.gravExteriorExists
+#print axioms Manuscript15.ReviewV4.gravExterior_spec
+#print axioms Manuscript15.ReviewV4.gravScaledPolynomial
+#print axioms Manuscript15.ReviewV4.gravQbounds
+#print axioms Manuscript15.ReviewV4.gravPeriodChange
+#print axioms Manuscript15.ReviewV4.gravQroot_limit
+#print axioms Manuscript15.ReviewV4.eq1295
+
 /-! Exact affine Mordell map, contact jet, division polynomials and rational
 isogeny chart. These are not claims about the global algebraic group law. -/
 def mordellChartV4 (x y : ℝ) : ℝ × ℝ := (36/(x+y),9*(x-y)/(x+y))
