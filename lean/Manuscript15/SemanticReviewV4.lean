@@ -1332,6 +1332,45 @@ def intensityN (K r : ℝ) := K/r^2
 def ratioN (K a h : ℝ) := intensityN K (Real.sqrt (4*a^2+h^2))/intensityN K |h|
 def obsN (K a h : ℝ) : ℂ := 1/4+(ratioN K a h:ℂ)*unitPhase (thetaN a h)
 
+-- M15v4|eq|1356|302|eq:grav-bardeen-eta|-|eq1356|Eliminate the common source in 1354 and 1355 with both background identities, including H = 0.
+theorem eq1356 (p v w H Hp k a L C S : ℝ)
+    (he : -(k-3)*p-3*H*(v+H*p)=S)
+    (hp : w+3*H*v+(2*Hp+H^2-1)*p=S)
+    (hb : H^2 = -1+a^2/L^2+C/a^4) (hd : Hp=a^2/L^2-2*C/a^4) :
+    w+6*H*v+(k-8+6*a^2/L^2)*p=0 := by
+  linear_combination hp - he - 4*p*hb - 2*p*hd
+
+-- M15v4|eq|1357|302|eq:grav-bardeen-time|-|eq1357|The proper time equation is equivalent to 1356 after substituting the conformal first and second jets.
+theorem eq1357 (p v w H k a L : ℝ) (ha : 0 < a) :
+    (a^2*(w+H*v)+6*(a*H)*(a*v)+(k-8+6*a^2/L^2)*p=0) ↔
+    w+7*H*v+((k-8)/a^2+6/L^2)*p=0 := by
+  have h : a^2*(w+H*v)+6*(a*H)*(a*v)+(k-8+6*a^2/L^2)*p =
+      a^2*(w+7*H*v+((k-8)/a^2+6/L^2)*p) := by
+    rw [show (k-8)/a^2=(k-8)*(a^2)⁻¹ by rw [div_eq_mul_inv]]
+    simp only [div_eq_mul_inv]
+    linear_combination -p*(k-8)*(mul_inv_cancel₀ (pow_ne_zero 2 ha.ne'))
+  rw [h,mul_eq_zero,or_iff_right (pow_ne_zero 2 ha.ne')]
+
+-- M15v4|eq|1365|303|eq:grav-static-scalar-freq|-|eq1365|Static scalar coefficient from the conformal equation at a squared over L squared equal to two thirds.
+theorem eq1365 (l a L : ℝ) (hl : 2 ≤ l) (hr : a^2/L^2=2/3) :
+    l*(l+2)-8+6*a^2/L^2=l*(l+2)-4 ∧ 0 < l*(l+2)-4 := by
+  constructor
+  · linear_combination 6*hr
+  · nlinarith [sq_nonneg (l-2)]
+
+-- M15v4|eq|1366|303|eq:grav-static-tensor-freq|-|eq1366|Convert the proper time tensor coefficient to conformal units at constant positive radius.
+theorem eq1366 (l a : ℝ) (hl : 2 ≤ l) (ha : 0 < a) :
+    a^2*(l*(l+2)/a^2)=l*(l+2) ∧ 0 < l*(l+2) := by
+  constructor
+  · field_simp
+  · have : 0 < l := by linarith
+    positivity
+
+#print axioms Manuscript15.ReviewV4.eq1356
+#print axioms Manuscript15.ReviewV4.eq1357
+#print axioms Manuscript15.ReviewV4.eq1365
+#print axioms Manuscript15.ReviewV4.eq1366
+
 -- M15v4|eq|1263|283|eq:newton-cardioid-distance-ratio|-|eq1263|The ratio uses the two exact source distances and a common positive inverse-square source strength.
 theorem eq1263 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
     ratioN K a h = h^2/(4*a^2+h^2) := by
