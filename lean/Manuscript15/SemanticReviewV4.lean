@@ -2250,6 +2250,60 @@ theorem eq1281 (L C : ℝ) (a clock : ℝ → ℝ) (η : ℝ)
     unfold gravX GravitationalEllipticAlgebra20261201.P
     convert euclidean_constraint_polynomial (a (clock η)) L C ha.ne' hL.ne' using 1 <;> ring
 
+-- M15v4|eq|1350|301|eq:grav-static-radius|-|eq1350|Solve the simultaneous zero velocity and acceleration equations at positive radius, recovering the critical charge as well.
+theorem eq1350 (a L C : ℝ) (ha : 0 < a) (hL : 0 < L) :
+    (-1+a^2/L^2+C/a^4=0 ∧ a/L^2-2*C/a^5=0) ↔
+    (a=L*Real.sqrt (2/3) ∧ C=4*L^4/27) := by
+  have hs := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2/3)
+  have hr : a=L*Real.sqrt (2/3) ↔ a^2=L^2*(2/3) := by
+    rw [show L^2*(2/3)=(L*Real.sqrt (2/3))^2 by rw [mul_pow,hs]]
+    have hn : 0 < L*Real.sqrt (2/3) := by positivity
+    constructor
+    · intro h; rw [h]
+    · intro h; nlinarith [sq_nonneg (a-L*Real.sqrt (2/3))]
+  rw [hr]
+  have he : -1+a^2/L^2+C/a^4=0 ↔ -L^2*a^4+a^6+C*L^2=0 := by
+    have h : L^2*a^4*(-1+a^2/L^2+C/a^4)=-L^2*a^4+a^6+C*L^2 := by field_simp <;> ring
+    rw [← h,mul_eq_zero,or_iff_right (show L^2*a^4 ≠ 0 by positivity)]
+  have hf : a/L^2-2*C/a^5=0 ↔ a^6-2*C*L^2=0 := by
+    have h : L^2*a^5*(a/L^2-2*C/a^5)=a^6-2*C*L^2 := by field_simp <;> ring
+    rw [← h,mul_eq_zero,or_iff_right (show L^2*a^5 ≠ 0 by positivity)]
+  rw [he,hf]
+  constructor
+  · rintro ⟨e,f⟩
+    have h : a^2=L^2*(2/3) := by
+      apply mul_left_cancel₀ (pow_ne_zero 4 ha.ne')
+      linear_combination 2/3*e + 1/3*f
+    refine ⟨h,?_⟩
+    apply mul_left_cancel₀ (pow_ne_zero 2 hL.ne')
+    rw [show a^6=(a^2)^3 by ring,h] at f
+    linear_combination -1/2*f
+  · rintro ⟨h,rfl⟩
+    rw [show a^6=(a^2)^3 by ring,show a^4=(a^2)^2 by ring,h]
+    constructor <;> ring
+
+-- M15v4|eq|1352|301|eq:grav-static-linear|-|eq1352|The derivative at fixed charge applied to an arbitrary perturbation, using the static acceleration condition.
+theorem eq1352 (a L C δ : ℝ) (ha : 0 < a) (hL : 0 < L) (hf : a/L^2-2*C/a^5=0) :
+    HasDerivAt (fun s : ℝ => (a+s*δ)/L^2-2*C/(a+s*δ)^5) (6/L^2*δ) 0 := by
+  have h := (hasDerivAt_const (0:ℝ) a).add ((hasDerivAt_id' (0:ℝ)).mul_const δ)
+  have hn : (a+(0:ℝ)*δ)^5 ≠ 0 := by simpa using pow_ne_zero 5 ha.ne'
+  convert (h.div_const (L^2)).sub ((hasDerivAt_const (0:ℝ) (2*C)).div (h.pow 5) hn) using 1
+  simp only [Pi.pow_apply,Pi.add_apply,zero_mul,zero_add,add_zero,one_mul]
+  have hh : a^6=2*C*L^2 := by field_simp at hf <;> nlinarith
+  have hc : C=a^6/(2*L^2) := by field_simp <;> nlinarith
+  rw [hc]
+  field_simp <;> ring
+
+-- M15v4|eq|1353|301|eq:grav-static-linear-eta|-|eq1353|At constant scale the conformal second derivative is a squared times the proper time acceleration.
+theorem eq1353 (a L δ w : ℝ) (hL : 0 < L) (hr : a=L*Real.sqrt (2/3)) (hw : w=6/L^2*δ) :
+    a^2*w=4*δ := by
+  rw [hr,hw,mul_pow,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2/3)]
+  field_simp <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1350
+#print axioms Manuscript15.ReviewV4.eq1352
+#print axioms Manuscript15.ReviewV4.eq1353
+
 -- M15v4|eq|1282|289|eq:grav-weierstrass|-|eq1282|The actual derivative survives the shift w=x-1/3, with the exact Weierstrass cubic and both invariants.
 theorem eq1282 (x : ℝ → ℝ) (η c : ℝ) (hd : DifferentiableAt ℝ x η)
     (h : (deriv x η)^2=4*GravitationalEllipticAlgebra20261201.P (x η) c) :
