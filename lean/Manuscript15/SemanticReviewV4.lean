@@ -1186,8 +1186,8 @@ theorem eq1363 (a x y u v : ℝ → ℝ) (t H k L : ℝ) (ha : 0 < a t)
     HasDerivAt (fun s => (u s^2+v s^2)+((k-8)/a s^2+6/L^2)*(x s^2+y s^2))
       (-14*H*(u t^2+v t^2)-2*H*(k-8)/a t^2*(x t^2+y t^2)) t := by
   have hw : HasDerivAt (fun s => (k-8)/a s^2+6/L^2) (-2*H*(k-8)/a t^2) t := by
-    convert (((hasDerivAt_const t (k-8)).div (h.pow 2) (pow_ne_zero 2 ha.ne')).add_const (6/L^2)) using 1 <;> field_simp <;> ring
-  convert ((hu.pow 2).add (hv.pow 2)).add (hw.mul ((hx.pow 2).add (hy.pow 2))) using 1 <;> ring
+    convert (((hasDerivAt_const t (k-8)).div (h.pow 2) (pow_ne_zero 2 ha.ne')).add_const (6/L^2)) using 1 <;> simp only [Pi.pow_apply, Pi.add_apply] <;> field_simp <;> ring
+  convert ((hu.pow 2).add (hv.pow 2)).add (hw.mul ((hx.pow 2).add (hy.pow 2))) using 1 <;> simp only [Pi.pow_apply, Pi.add_apply] <;> ring
 
 -- M15v4|eq|1364|303|eq:grav-tensor-Lenergy-d|-|eq1364|Differentiate the tensor energy along both components of 1358 including the derivative of the kinetic weight.
 theorem eq1364 (a x y u v : ℝ → ℝ) (t H k : ℝ) (ha : 0 < a t)
@@ -1197,7 +1197,7 @@ theorem eq1364 (a x y u v : ℝ → ℝ) (t H k : ℝ) (ha : 0 < a t)
     HasDerivAt (fun s => a s^2*(u s^2+v s^2)+k*(x s^2+y s^2))
       (-4*H*a t^2*(u t^2+v t^2)) t := by
   convert ((h.pow 2).mul ((hu.pow 2).add (hv.pow 2))).add
-    (((hx.pow 2).add (hy.pow 2)).const_mul k) using 1 <;> field_simp <;> ring
+    (((hx.pow 2).add (hy.pow 2)).const_mul k) using 1 <;> simp only [Pi.pow_apply, Pi.add_apply] <;> field_simp <;> ring
 
 #print axioms Manuscript15.ReviewV4.eq1363
 #print axioms Manuscript15.ReviewV4.eq1364
