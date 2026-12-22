@@ -1177,6 +1177,31 @@ private theorem apexHalf : Real.cos (apex/2) = 2/Real.sqrt 5 ∧
   rw [hv, Real.cos_arctan, Real.sin_arctan, h]
   constructor <;> field_simp <;> ring
 
+-- The two real components are the real and imaginary parts of a mode.
+-- M15v4|eq|1363|303|eq:grav-scalar-Lenergy-d|-|eq1363|Differentiate the scalar energy at a positive scale factor using 1357 for both components.
+theorem eq1363 (a x y u v : ℝ → ℝ) (t H k L : ℝ) (ha : 0 < a t)
+    (h : HasDerivAt a (H*a t) t) (hx : HasDerivAt x (u t) t) (hy : HasDerivAt y (v t) t)
+    (hu : HasDerivAt u (-7*H*u t-((k-8)/a t^2+6/L^2)*x t) t)
+    (hv : HasDerivAt v (-7*H*v t-((k-8)/a t^2+6/L^2)*y t) t) :
+    HasDerivAt (fun s => (u s^2+v s^2)+((k-8)/a s^2+6/L^2)*(x s^2+y s^2))
+      (-14*H*(u t^2+v t^2)-2*H*(k-8)/a t^2*(x t^2+y t^2)) t := by
+  have hw : HasDerivAt (fun s => (k-8)/a s^2+6/L^2) (-2*H*(k-8)/a t^2) t := by
+    convert (((hasDerivAt_const t (k-8)).div (h.pow 2) (pow_ne_zero 2 ha.ne')).add_const (6/L^2)) using 1 <;> field_simp <;> ring
+  convert ((hu.pow 2).add (hv.pow 2)).add (hw.mul ((hx.pow 2).add (hy.pow 2))) using 1 <;> ring
+
+-- M15v4|eq|1364|303|eq:grav-tensor-Lenergy-d|-|eq1364|Differentiate the tensor energy along both components of 1358 including the derivative of the kinetic weight.
+theorem eq1364 (a x y u v : ℝ → ℝ) (t H k : ℝ) (ha : 0 < a t)
+    (h : HasDerivAt a (H*a t) t) (hx : HasDerivAt x (u t) t) (hy : HasDerivAt y (v t) t)
+    (hu : HasDerivAt u (-3*H*u t-k/a t^2*x t) t)
+    (hv : HasDerivAt v (-3*H*v t-k/a t^2*y t) t) :
+    HasDerivAt (fun s => a s^2*(u s^2+v s^2)+k*(x s^2+y s^2))
+      (-4*H*a t^2*(u t^2+v t^2)) t := by
+  convert ((h.pow 2).mul ((hu.pow 2).add (hv.pow 2))).add
+    (((hx.pow 2).add (hy.pow 2)).const_mul k) using 1 <;> field_simp <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1363
+#print axioms Manuscript15.ReviewV4.eq1364
+
 -- M15v4|eq|1249|279|eq:agnesi-newton-superposition|-|eq1249|Newtonian force vectors evaluated using the two actual displacement lengths.
 theorem eq1249 (K a : ℝ) (ha : 0<a) : fieldN K a =
     (-K/a^2*(2/(5*Real.sqrt 5)), -K/a^2*(1+1/(5*Real.sqrt 5))) := by
