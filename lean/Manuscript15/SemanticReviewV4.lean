@@ -1228,8 +1228,8 @@ def modePeakV4 (E : ℝ → ℝ) := MonotoneOn E (Set.Iic 0) ∧ AntitoneOn E (S
 
 theorem modePeakV4_bound {E : ℝ → ℝ} (h : modePeakV4 E) (t : ℝ) : E t ≤ E 0 := by
   rcases le_total t 0 with ht | ht
-  · exact h.1 ht le_rfl ht
-  · exact h.2 le_rfl ht ht
+  · exact h.1 (Set.mem_Iic.mpr ht) (Set.mem_Iic.mpr le_rfl) ht
+  · exact h.2 (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
 
 theorem modePeakV4_of_loss (B : BounceModeV4) (E D : ℝ → ℝ) (hd : ∀ t, 0 ≤ D t)
     (he : ∀ t, HasDerivAt E (-(B.H t)*D t) t) : modePeakV4 E := by
@@ -1238,11 +1238,11 @@ theorem modePeakV4_of_loss (B : BounceModeV4) (E D : ℝ → ℝ) (hd : ∀ t, 0
   · apply monotoneOn_of_deriv_nonneg (convex_Iic _) h.continuous.continuousOn h.differentiableOn
     intro t ht
     rw [(he t).deriv]
-    exact mul_nonneg (neg_nonneg.mpr (B.past t (interior_subset ht))) (hd t)
+    exact mul_nonneg (neg_nonneg.mpr (B.past t (Set.mem_Iic.mp (interior_subset ht)))) (hd t)
   · apply antitoneOn_of_deriv_nonpos (convex_Ici _) h.continuous.continuousOn h.differentiableOn
     intro t ht
     rw [(he t).deriv]
-    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (B.future t (interior_subset ht))) (hd t)
+    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (B.future t (Set.mem_Ici.mp (interior_subset ht)))) (hd t)
 
 abbrev ScalarBounceV4 (B : BounceModeV4) := ModePairV4 B 7 (fun t => (B.k-8)/B.a t^2+6/B.L^2)
 abbrev TensorBounceV4 (B : BounceModeV4) := ModePairV4 B 3 (fun t => B.k/B.a t^2)
