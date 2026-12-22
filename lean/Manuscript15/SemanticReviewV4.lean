@@ -2234,7 +2234,9 @@ theorem eq1331 : connOneV4 = Real.sqrt 3/((32:ℝ)^(1/3:ℝ)*π)*Real.Gamma (1/3
     rw [← Real.mul_rpow (by norm_num : (0:ℝ)≤32) (by norm_num : (0:ℝ)≤2),
       show (32:ℝ)*2=4^3 by norm_num,←Real.rpow_natCast_mul (by norm_num : (0:ℝ)≤4)]
     norm_num
-  have hn : connTwoV4≠0 := by rw [eq1332]; positivity
+  have hn : connTwoV4≠0 := by
+    rw [eq1332]
+    exact div_ne_zero (neg_ne_zero.mpr (pow_ne_zero 2 hπ.ne')) (by positivity)
   apply mul_right_cancel₀ hn
   rw [eq1333,eq1332]
   rw [show (32:ℝ)^(1/3:ℝ)=4/(2:ℝ)^(1/3:ℝ) from (eq_div_iff (by positivity)).2 ht]
