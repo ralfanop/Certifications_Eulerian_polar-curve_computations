@@ -123,9 +123,10 @@ theorem eq1437 (P x : ℝ) (n : ℤ) (hp : 0 < P) :
   have h : deriv (fun t : ℝ => Real.cos (w*t)) = fun t => -Real.sin (w*t)*w := by
     funext t
     simpa only [mul_one, Function.comp_def] using ((Real.hasDerivAt_cos (w*t)).comp t ((hasDerivAt_id' t).const_mul w)).deriv
-  have g : HasDerivAt (fun t : ℝ => -Real.sin (w*t)*w) (-(Real.cos (w*x)*w)*w) x :=
-    by simpa only [mul_one, Function.comp_def] using (((Real.hasDerivAt_sin (w*x)).comp x ((hasDerivAt_id' x).const_mul w)).neg.mul_const w)
-  rw [h,g.deriv]
+  have g : deriv (fun t : ℝ => -Real.sin (w*t)*w) x = -(Real.cos (w*x)*w)*w := by
+    simpa only [mul_one, Function.comp_def, Pi.neg_apply] using
+      (((Real.hasDerivAt_sin (w*x)).comp x ((hasDerivAt_id' x).const_mul w)).neg.mul_const w).deriv
+  rw [h,g]
   dsimp [w]
   field_simp <;> ring
 
