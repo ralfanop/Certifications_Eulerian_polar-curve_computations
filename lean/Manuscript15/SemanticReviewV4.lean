@@ -1295,6 +1295,42 @@ theorem eq1255 (k : ℝ) (hk : 0<k) :
 private theorem projOff (k : ℝ) : projN k 0 1 = 1/ellN k := by
   simp [projN,Matrix.one_apply] <;> ring
 
+def euclideanChargeV4 (h : ℝ) := 4*(1-h^2)^2/(3+h^2)^3
+
+-- M15v4|eq|1347|300|eq:grav-E-distance-c|-|eq1347|Recover the charge and the shape parameter range from the two distinct positive roots of the cubic.
+theorem eq1347 (u v c : ℝ) (hu : 0 < u) (hv : u < v) (hc : 0 ≤ c)
+    (h₁ : u^3-u+Real.sqrt c=0) (h₂ : v^3-v+Real.sqrt c=0) :
+    (v-u)/(v+u) ∈ Set.Ioo (0:ℝ) 1 ∧ c=euclideanChargeV4 ((v-u)/(v+u)) := by
+  have hs : 0 < v+u := by linarith
+  have hq : v^2+v*u+u^2=1 := by
+    apply mul_left_cancel₀ (sub_pos.mpr hv).ne'
+    linear_combination h₂ - h₁
+  have hr : Real.sqrt c=u*v*(v+u) := by linear_combination h₁ - u*hq
+  have hA : 1-((v-u)/(v+u))^2=4*u*v/(v+u)^2 := by field_simp <;> ring
+  have hB : 3+((v-u)/(v+u))^2=4/(v+u)^2 := by
+    field_simp <;> nlinarith only [hq]
+  refine ⟨⟨div_pos (sub_pos.mpr hv) hs,(div_lt_one hs).2 (by linarith)⟩,?_⟩
+  unfold euclideanChargeV4
+  rw [hA,hB,← Real.sq_sqrt hc,hr]
+  field_simp <;> ring
+
+theorem euclideanChargeV4_strict : StrictAntiOn euclideanChargeV4 (Set.Ioo (0:ℝ) 1) := by
+  intro x hx y hy hxy
+  have h : x^2 < y^2 := by nlinarith [hx.1,mul_pos (sub_pos.mpr hxy) (show 0 < y+x by linarith [hx.1])]
+  have hy' : 0 < 1-y^2 := by nlinarith [hy.1,hy.2,mul_pos (sub_pos.mpr hy.2) (show 0 < 1+y by linarith [hy.1])]
+  have hn : 4*(1-y^2)^2 < 4*(1-x^2)^2 := by
+    nlinarith [mul_pos (sub_pos.mpr h) (show 0 < 1-x^2+(1-y^2) by linarith)]
+  have hd : (3+x^2)^3 < (3+y^2)^3 := by
+    have hx0 := hx.1
+    gcongr <;> linarith
+  unfold euclideanChargeV4
+  exact (div_lt_div_iff₀ (by positivity) (by positivity)).2
+    (lt_trans (mul_lt_mul_of_pos_right hn (by positivity))
+      (mul_lt_mul_of_pos_left hd (by linarith [show 0 ≤ 4*(1-y^2)^2 by positivity])))
+
+#print axioms Manuscript15.ReviewV4.eq1347
+#print axioms Manuscript15.ReviewV4.euclideanChargeV4_strict
+
 -- M15v4|eq|1256|280|eq:agnesi-newton-projector-field|-|eq1256|Evaluate the off-diagonal entries at the first two constant continued-fraction digits.
 theorem eq1256 (K a : ℝ) (ha : 0<a) : fieldN K a =
     (-K/a^2*(projN 1 0 1/cmN^2), -K/a^2*(1+projN 2 0 1/cmN^3)) := by
