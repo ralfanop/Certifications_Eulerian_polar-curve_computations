@@ -2288,7 +2288,7 @@ theorem eq1352 (a L C δ : ℝ) (ha : 0 < a) (hL : 0 < L) (hf : a/L^2-2*C/a^5=0)
   have h := (hasDerivAt_const (0:ℝ) a).add ((hasDerivAt_id' (0:ℝ)).mul_const δ)
   have hn : (a+(0:ℝ)*δ)^5 ≠ 0 := by simpa using pow_ne_zero 5 ha.ne'
   convert (h.div_const (L^2)).sub ((hasDerivAt_const (0:ℝ) (2*C)).div (h.pow 5) hn) using 1
-  simp only [zero_mul,zero_add,add_zero,one_mul]
+  simp only [Pi.pow_apply,Pi.add_apply,zero_mul,zero_add,add_zero,one_mul]
   have hh : a^6=2*C*L^2 := by field_simp at hf <;> nlinarith
   have hc : C=a^6/(2*L^2) := by field_simp <;> nlinarith
   rw [hc]
