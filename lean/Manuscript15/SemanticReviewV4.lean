@@ -1443,6 +1443,69 @@ theorem eq1266 (K a : ℝ) (hK : 0<K) (ha : 0<a) :
 def functionalN (F : ℝ → ℝ) (a : ℝ) : Prop :=
   ∀ h : ℝ, h≠0 → (4*a^2+h^2)*F (Real.sqrt (4*a^2+h^2)) = h^2*F |h|
 
+section ParityDomainV4
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+def parityCutV4 (s : ℝ) (f : ℕ → E) (n : ℕ) : E :=
+  if (-1:ℝ)^n = s then f n else 0
+
+-- M15v4|eq|1383|306|eq:grav-antipodal-J|-|eq1383|The spectral multiplier of the antipodal action for D eigenvalue n+1.
+theorem eq1383 (n : ℕ) : Real.cos (Real.pi*((n:ℝ)+1-1))=(-1:ℝ)^n := by
+  rw [add_sub_cancel_right,mul_comm,Real.cos_nat_mul_pi]
+
+-- M15v4|eq|1384|306|eq:grav-antipodal-projectors|-|eq1384|The two block selectors equal the half sum and half difference with antipodal pullback.
+theorem eq1384 (f : ℕ → E) (n : ℕ) :
+    parityCutV4 1 f n = ((1+(-1:ℝ)^n)/2) • f n ∧
+    parityCutV4 (-1) f n = ((1-(-1:ℝ)^n)/2) • f n := by
+  have hp : (-1:ℝ)^n = 1 ∨ (-1:ℝ)^n = -1 := by
+    clear f
+    induction n with
+    | zero => simp
+    | succ n ih => rcases ih with h | h <;> simp [pow_succ,h]
+  rcases hp with h | h <;> norm_num [parityCutV4,h]
+
+-- M15v4|eq|1385|306|eq:grav-antipodal-euler-projectors|-|eq1385|On the coefficient space theta acts by n, giving the two cosine multipliers.
+theorem eq1385 (f : ℕ → E) (n : ℕ) :
+    parityCutV4 1 f n = ((1+Real.cos (Real.pi*n))/2) • f n ∧
+    parityCutV4 (-1) f n = ((1-Real.cos (Real.pi*n))/2) • f n := by
+  rw [mul_comm Real.pi,Real.cos_nat_mul_pi]
+  exact eq1384 f n
+
+theorem paritySummableV4 (s : ℝ) (f : ℕ → E) (hf : Summable (fun n => ‖f n‖^2)) :
+    Summable (fun n => ‖parityCutV4 s f n‖^2) := by
+  apply Summable.of_nonneg_of_le (fun n => sq_nonneg _) _ hf
+  intro n
+  unfold parityCutV4
+  split <;> simp [sq_nonneg]
+
+-- M15v4|eq|1409|310|eq:grav-antipodal-commute|-|eq1409|Any block operator preserving zero on its domain commutes with each parity cut on the square summable graph domain.
+theorem eq1409 (s : ℝ) (D : ℕ → Set E) (S : ℕ → E → E) (f : ℕ → E)
+    (hz : ∀ n, (0:E) ∈ D n) (hS : ∀ n, S n 0=0) (hd : ∀ n, f n ∈ D n)
+    (hf : Summable (fun n => ‖f n‖^2)) (hg : Summable (fun n => ‖S n (f n)‖^2)) :
+    (∀ n, parityCutV4 s f n ∈ D n) ∧ Summable (fun n => ‖parityCutV4 s f n‖^2) ∧
+    Summable (fun n => ‖S n (parityCutV4 s f n)‖^2) ∧
+    (fun n => S n (parityCutV4 s f n)) = parityCutV4 s (fun n => S n (f n)) := by
+  have h : ∀ n, S n (parityCutV4 s f n) = parityCutV4 s (fun i => S i (f i)) n := by
+    intro n
+    unfold parityCutV4
+    split <;> simp [hS]
+  refine ⟨?_,paritySummableV4 s f hf,?_,funext h⟩
+  · intro n
+    unfold parityCutV4
+    split
+    · exact hd n
+    · exact hz n
+  · simp_rw [h]
+    exact paritySummableV4 s (fun n => S n (f n)) hg
+
+end ParityDomainV4
+
+#print axioms Manuscript15.ReviewV4.eq1383
+#print axioms Manuscript15.ReviewV4.eq1384
+#print axioms Manuscript15.ReviewV4.eq1385
+#print axioms Manuscript15.ReviewV4.paritySummableV4
+#print axioms Manuscript15.ReviewV4.eq1409
+
 -- M15v4|eq|1268|284|eq:newton-cardioid-functional-law|-|eq1268|Equivalence with the required inverse-square radial factor for positive F and nonzero h.
 theorem eq1268 (F : ℝ → ℝ) (hF : ∀ r>0, 0<F r) (a h : ℝ) (ha : 0<a) (hh : h≠0) :
     F (Real.sqrt (4*a^2+h^2))/F |h| = h^2/(4*a^2+h^2) ↔
