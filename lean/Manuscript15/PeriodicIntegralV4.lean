@@ -1583,7 +1583,7 @@ theorem period_second_boundary_x0_z1 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x0_z1 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-4:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x0_z1
 -- end-independent-proof
@@ -1614,7 +1614,7 @@ theorem period_second_boundary_x0_z2 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x0_z2 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-8:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x0_z2
 -- end-independent-proof
@@ -1645,7 +1645,7 @@ theorem period_second_boundary_x1_z1 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x1_z1 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-2:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x1_z1
 -- end-independent-proof
@@ -1676,7 +1676,7 @@ theorem period_second_boundary_x0_z3 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x0_z3 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-12:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x0_z3
 -- end-independent-proof
@@ -1707,7 +1707,7 @@ theorem period_second_boundary_x1_z2 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x1_z2 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-6:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x1_z2
 -- end-independent-proof
@@ -1738,7 +1738,7 @@ theorem period_second_boundary_x2_z1 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x2_z1 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (0:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x2_z1
 -- end-independent-proof
@@ -1769,7 +1769,7 @@ theorem period_second_boundary_x0_z4 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x0_z4 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-16:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x0_z4
 -- end-independent-proof
@@ -1800,7 +1800,7 @@ theorem period_second_boundary_x1_z3 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x1_z3 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-10:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x1_z3
 -- end-independent-proof
@@ -1831,7 +1831,7 @@ theorem period_second_boundary_x2_z2 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x2_z2 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-4:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x2_z2
 -- end-independent-proof
@@ -1862,7 +1862,7 @@ theorem period_second_boundary_x3_z1 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x3_z1 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (2:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x3_z1
 -- end-independent-proof
@@ -1893,7 +1893,7 @@ theorem period_second_boundary_x0_z5 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x0_z5 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-20:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x0_z5
 -- end-independent-proof
@@ -1924,7 +1924,7 @@ theorem period_second_boundary_x1_z4 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x1_z4 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-14:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x1_z4
 -- end-independent-proof
@@ -1955,7 +1955,7 @@ theorem period_second_boundary_x2_z3 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x2_z3 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-8:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x2_z3
 -- end-independent-proof
@@ -1986,7 +1986,7 @@ theorem period_second_boundary_x3_z2 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x3_z2 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-2:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x3_z2
 -- end-independent-proof
@@ -2017,7 +2017,7 @@ theorem period_second_boundary_x4_z1 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x4_z1 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (4:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x4_z1
 -- end-independent-proof
@@ -2048,7 +2048,7 @@ theorem period_second_boundary_x0_z6 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x0_z6 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-24:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x0_z6
 -- end-independent-proof
@@ -2079,7 +2079,7 @@ theorem period_second_boundary_x1_z5 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x1_z5 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-18:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x1_z5
 -- end-independent-proof
@@ -2110,7 +2110,7 @@ theorem period_second_boundary_x2_z4 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x2_z4 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-12:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x2_z4
 -- end-independent-proof
@@ -2141,7 +2141,7 @@ theorem period_second_boundary_x3_z3 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x3_z3 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-6:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x3_z3
 -- end-independent-proof
@@ -2172,7 +2172,7 @@ theorem period_second_boundary_x4_z2 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x4_z2 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (0:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x4_z2
 -- end-independent-proof
@@ -2203,7 +2203,7 @@ theorem period_second_boundary_x5_z1 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x5_z1 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (6:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x5_z1
 -- end-independent-proof
@@ -2234,7 +2234,7 @@ theorem period_second_boundary_x0_z7 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x0_z7 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-28:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x0_z7
 -- end-independent-proof
@@ -2265,7 +2265,7 @@ theorem period_second_boundary_x1_z6 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x1_z6 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-22:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x1_z6
 -- end-independent-proof
@@ -2296,7 +2296,7 @@ theorem period_second_boundary_x2_z5 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x2_z5 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-16:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x2_z5
 -- end-independent-proof
@@ -2327,7 +2327,7 @@ theorem period_second_boundary_x3_z4 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x3_z4 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-10:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x3_z4
 -- end-independent-proof
@@ -2358,7 +2358,7 @@ theorem period_second_boundary_x4_z3 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x4_z3 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-4:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x4_z3
 -- end-independent-proof
@@ -2389,7 +2389,7 @@ theorem period_second_boundary_x5_z2 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x5_z2 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (2:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x5_z2
 -- end-independent-proof
@@ -2420,7 +2420,7 @@ theorem period_second_boundary_x6_z1 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x6_z1 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (8:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x6_z1
 -- end-independent-proof
@@ -2451,7 +2451,7 @@ theorem period_second_boundary_x0_z8 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x0_z8 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-32:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x0_z8
 -- end-independent-proof
@@ -2482,7 +2482,7 @@ theorem period_second_boundary_x1_z7 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x1_z7 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-26:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x1_z7
 -- end-independent-proof
@@ -2513,7 +2513,7 @@ theorem period_second_boundary_x2_z6 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x2_z6 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-20:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x2_z6
 -- end-independent-proof
@@ -2544,7 +2544,7 @@ theorem period_second_boundary_x3_z5 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x3_z5 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-14:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x3_z5
 -- end-independent-proof
@@ -2575,7 +2575,7 @@ theorem period_second_boundary_x4_z4 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x4_z4 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-8:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x4_z4
 -- end-independent-proof
@@ -2606,7 +2606,7 @@ theorem period_second_boundary_x5_z3 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x5_z3 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-2:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x5_z3
 -- end-independent-proof
@@ -2637,7 +2637,7 @@ theorem period_second_boundary_x6_z2 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x6_z2 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (4:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x6_z2
 -- end-independent-proof
@@ -2668,7 +2668,7 @@ theorem period_second_boundary_x7_z1 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x7_z1 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (10:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x7_z1
 -- end-independent-proof
@@ -2699,7 +2699,7 @@ theorem period_second_boundary_x0_z9 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x0_z9 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-36:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x0_z9
 -- end-independent-proof
@@ -2730,7 +2730,7 @@ theorem period_second_boundary_x1_z8 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x1_z8 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-30:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x1_z8
 -- end-independent-proof
@@ -2761,7 +2761,7 @@ theorem period_second_boundary_x2_z7 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x2_z7 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-24:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x2_z7
 -- end-independent-proof
@@ -2792,7 +2792,7 @@ theorem period_second_boundary_x3_z6 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x3_z6 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-18:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x3_z6
 -- end-independent-proof
@@ -2823,7 +2823,7 @@ theorem period_second_boundary_x4_z5 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x4_z5 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-12:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x4_z5
 -- end-independent-proof
@@ -2854,7 +2854,7 @@ theorem period_second_boundary_x5_z4 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x5_z4 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (-6:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x5_z4
 -- end-independent-proof
@@ -2885,7 +2885,7 @@ theorem period_second_boundary_x6_z3 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x6_z3 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (0:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x6_z3
 -- end-independent-proof
@@ -2916,7 +2916,7 @@ theorem period_second_boundary_x7_z2 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x7_z2 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (6:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x7_z2
 -- end-independent-proof
@@ -2947,7 +2947,7 @@ theorem period_second_boundary_x8_z1 (o : Orbit) (t : ℝ) :
   rw [e]
   have hm := jet_flow_x8_z1 o.x o.z t (o.H t) (o.dx t) (o.dz t)
   have h := (((((hasDerivAt_const t (1:ℝ)).sub (o.dx t)).sub (o.dz t)).const_mul (12:ℝ)).sub (o.dx t)).add ((o.dz t).const_mul 2)
-  convert h.mul hm using 1 <;> first | rfl | ring
+  convert h.mul hm using 1 <;> first | rfl | (simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] <;> ring) | ring
 
 #print axioms Manuscript15.PeriodicIntegralV4.period_second_boundary_x8_z1
 -- end-independent-proof
