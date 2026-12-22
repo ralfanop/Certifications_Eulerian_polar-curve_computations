@@ -10,6 +10,7 @@ import Manuscript15.UniformProbabilityLaw
 import Manuscript15.EulerianCharacteristicIntegral
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 /-! Reviewed statements of M15 v4, 448 pages. 15.tex SHA-256
 8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05
@@ -871,6 +872,254 @@ theorem mordell_forward_inverse (x y : ℝ) (h : x^3+y^3=432) :
     ring_nf at h
     norm_num at h
   constructor <;> field_simp <;> ring
+
+
+/-! M15 v4 §15.4–15.5: improper elliptic period integrals. Endpoints have
+zero Lebesgue measure. Integrability is proved, not assumed. -/
+open Real MeasureTheory
+private def periodDomain : Set ℝ := Set.Ioo 0 (π/2)
+private def sqSin (t : ℝ) : ℝ := Real.sin t ^ 2
+private def periodK (k : ℝ) : ℝ := ∫ t in periodDomain, (Real.sqrt (1-k^2*sqSin t))⁻¹
+private def periodWeight (d b t : ℝ) : ℝ := 2 / Real.sqrt (d-b*sqSin t)
+
+private theorem period_bounds {t : ℝ} (ht : t ∈ periodDomain) :
+    0 < Real.sin t ∧ 0 < Real.cos t ∧ 0 < sqSin t ∧ sqSin t < 1 := by
+  have hpi := Real.pi_pos
+  have ht0 : 0<t := ht.1
+  have ht1 : t<π/2 := ht.2
+  have hs := Real.sin_pos_of_pos_of_lt_pi ht0 (by linarith)
+  have hc := Real.cos_pos_of_mem_Ioo (show t ∈ Set.Ioo (-(π/2)) (π/2) from ⟨by linarith,ht1⟩)
+  refine ⟨hs,hc,?_,?_⟩
+  · unfold sqSin; positivity
+  · unfold sqSin
+    have hc2 : 0 < Real.cos t ^ 2 := by positivity
+    nlinarith [Real.sin_sq_add_cos_sq t]
+
+private theorem sqSin_inj : Set.InjOn sqSin periodDomain := by
+  intro t ht u hu he
+  have h1 := (period_bounds ht).1
+  have h2 := (period_bounds hu).1
+  unfold sqSin at he
+  have hp : (Real.sin t-Real.sin u)*(Real.sin t+Real.sin u)=0 := by nlinarith only [he]
+  have heq := sub_eq_zero.mp ((mul_eq_zero.mp hp).resolve_right (by positivity))
+  exact Real.strictMonoOn_sin.injOn ⟨by linarith [ht.1,Real.pi_pos],ht.2.le⟩
+    ⟨by linarith [hu.1,Real.pi_pos],hu.2.le⟩ heq
+
+private theorem sqSin_surj {v : ℝ} (hv : 0<v) (hv' : v<1) :
+    ∃ t ∈ periodDomain, sqSin t=v := by
+  have hr := Real.sqrt_pos.2 hv
+  have hr' : Real.sqrt v < 1 := by nlinarith [Real.sq_sqrt hv.le]
+  refine ⟨Real.arcsin (Real.sqrt v),⟨Real.arcsin_pos.mpr hr,Real.arcsin_lt_pi_div_two.mpr hr'⟩,?_⟩
+  unfold sqSin
+  rw [Real.sin_arcsin (by linarith) hr'.le,Real.sq_sqrt hv.le]
+
+private theorem periodWeight_integrable (d b : ℝ) (hb : 0<b) (hbd : b<d) :
+    IntegrableOn (periodWeight d b) periodDomain := by
+  have hcont : ContinuousOn (periodWeight d b) (Set.Icc 0 (π/2)) := by
+    unfold periodWeight sqSin
+    apply continuousOn_const.div
+    · fun_prop
+    · intro t ht
+      apply (Real.sqrt_pos.2 _).ne'
+      have hs : Real.sin t ^ 2 ≤ 1 := by nlinarith [Real.sin_sq_add_cos_sq t,sq_nonneg (Real.cos t)]
+      nlinarith [mul_nonneg hb.le (sub_nonneg.mpr hs)]
+  exact hcont.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self
+
+private theorem periodWeight_K (d b : ℝ) (hb : 0<b) (hbd : b<d) :
+    (∫ t in periodDomain, periodWeight d b t) = 2/Real.sqrt d * periodK (Real.sqrt (b/d)) := by
+  have hd : 0<d := by linarith
+  unfold periodK
+  rw [← integral_const_mul]
+  apply setIntegral_congr_fun measurableSet_Ioo
+  intro t ht
+  have hm : 0<1-b/d*sqSin t := by
+    have hs := (period_bounds ht).2.2.2
+    have hb' : b/d<1 := (div_lt_iff₀ hd).2 (by simpa using hbd)
+    have hv : 0<sqSin t := (period_bounds ht).2.2.1
+    have hq : 0<b/d := div_pos hb hd
+    nlinarith [mul_pos hq (sub_pos.mpr hs)]
+  unfold periodWeight
+  rw [Real.sq_sqrt (div_nonneg hb.le hd.le)]
+  rw [show d-b*sqSin t=d*(1-b/d*sqSin t) by field_simp [hd.ne'] <;> ring, Real.sqrt_mul hd.le]
+  field_simp [(Real.sqrt_pos.2 hd).ne', (Real.sqrt_pos.2 hm).ne'] <;> ring
+
+private theorem periodChange (d b : ℝ) (hb : 0<b) (hbd : b<d)
+    (f f' g : ℝ → ℝ) (s : Set ℝ)
+    (himage : f '' periodDomain = s) (hinj : Set.InjOn f periodDomain)
+    (hder : ∀ t ∈ periodDomain, HasDerivAt f (f' t) t)
+    (hw : ∀ t ∈ periodDomain, |f' t| * g (f t) = periodWeight d b t) :
+    IntegrableOn g s ∧ (∫ x in s, g x) = 2/Real.sqrt d * periodK (Real.sqrt (b/d)) := by
+  have hder' : ∀ t ∈ periodDomain, HasDerivWithinAt f (f' t) periodDomain t :=
+    fun t ht => (hder t ht).hasDerivWithinAt
+  have hm : MeasurableSet periodDomain := measurableSet_Ioo
+  have hEq : Set.EqOn (fun t => |f' t| • g (f t)) (periodWeight d b) periodDomain := by
+    intro t ht; simpa only [smul_eq_mul] using hw t ht
+  constructor
+  · rw [← himage, integrableOn_image_iff_integrableOn_abs_deriv_smul hm hder' hinj g]
+    exact (integrableOn_congr_fun hEq hm).2 (periodWeight_integrable d b hb hbd)
+  · rw [← himage,integral_image_eq_integral_abs_deriv_smul hm hder' hinj g,
+      setIntegral_congr_fun hm hEq,periodWeight_K d b hb hbd]
+
+private def lorentzSub (x0 xp t : ℝ) := x0+(xp-x0)/sqSin t
+private def lorentzJac (x0 xp t : ℝ) := -2*(xp-x0)*Real.cos t/(Real.sin t)^3
+private def euclidSub (xm xp t : ℝ) := xp-(xp-xm)*sqSin t
+private def euclidJac (xm xp t : ℝ) := -2*(xp-xm)*Real.sin t*Real.cos t
+
+private theorem lorentzSub_image (x0 xp : ℝ) (h : x0<xp) :
+    lorentzSub x0 xp '' periodDomain = Set.Ioi xp := by
+  ext x; constructor
+  · rintro ⟨t,ht,rfl⟩
+    have ⟨_,_,hs,hs'⟩ := period_bounds ht
+    change xp < x0+(xp-x0)/sqSin t
+    have hh : xp-x0<(xp-x0)/sqSin t := (lt_div_iff₀ hs).2 (by nlinarith [mul_pos (sub_pos.mpr h) (sub_pos.mpr hs')])
+    linarith
+  · intro hx
+    have hx' : 0<x-x0 := by linarith [show xp<x from hx]
+    have hv : 0<(xp-x0)/(x-x0) := div_pos (sub_pos.mpr h) hx'
+    have hv' : (xp-x0)/(x-x0)<1 := (div_lt_iff₀ hx').2 (by linarith [show xp<x from hx])
+    obtain ⟨t,ht,he⟩ := sqSin_surj hv hv'
+    refine ⟨t,ht,?_⟩
+    unfold lorentzSub
+    rw [he]
+    field_simp [ne_of_gt hx',sub_ne_zero.mpr h.ne'] <;> ring
+
+private theorem lorentzSub_inj (x0 xp : ℝ) (h : x0<xp) :
+    Set.InjOn (lorentzSub x0 xp) periodDomain := by
+  intro t ht u hu he
+  have hs := (period_bounds ht).2.2.1
+  have hs' := (period_bounds hu).2.2.1
+  have hh : (xp-x0)/sqSin t=(xp-x0)/sqSin u := by unfold lorentzSub at he; linarith only [he]
+  apply sqSin_inj ht hu
+  field_simp [hs.ne',hs'.ne'] at hh
+  have hp : (xp-x0)*(sqSin t-sqSin u)=0 := by linear_combination -hh
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hp).resolve_left (sub_ne_zero.mpr h.ne'))
+
+private theorem euclidSub_image (xm xp : ℝ) (h : xm<xp) :
+    euclidSub xm xp '' periodDomain = Set.Ioo xm xp := by
+  ext x; constructor
+  · rintro ⟨t,ht,rfl⟩
+    have ⟨_,_,hs,hs'⟩ := period_bounds ht
+    change xm < xp-(xp-xm)*sqSin t ∧ xp-(xp-xm)*sqSin t < xp
+    constructor <;> nlinarith [mul_pos (sub_pos.mpr h) hs,mul_pos (sub_pos.mpr h) (sub_pos.mpr hs')]
+  · intro hx
+    have hv : 0<(xp-x)/(xp-xm) := div_pos (sub_pos.mpr hx.2) (sub_pos.mpr h)
+    have hv' : (xp-x)/(xp-xm)<1 := (div_lt_iff₀ (sub_pos.mpr h)).2 (by linarith [hx.1])
+    obtain ⟨t,ht,he⟩ := sqSin_surj hv hv'
+    refine ⟨t,ht,?_⟩
+    unfold euclidSub
+    rw [he]
+    field_simp [sub_ne_zero.mpr h.ne'] <;> ring
+
+private theorem euclidSub_inj (xm xp : ℝ) (h : xm<xp) :
+    Set.InjOn (euclidSub xm xp) periodDomain := by
+  intro t ht u hu he
+  apply sqSin_inj ht hu
+  unfold euclidSub at he
+  have hp : (xp-xm)*(sqSin t-sqSin u)=0 := by linear_combination -he
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hp).resolve_left (sub_ne_zero.mpr h.ne'))
+
+private theorem lorentzSub_der (x0 xp t : ℝ) (ht : t ∈ periodDomain) :
+    HasDerivAt (lorentzSub x0 xp) (lorentzJac x0 xp t) t := by
+  have hs := (period_bounds ht).1
+  have H := ((hasDerivAt_const t (xp-x0)).div ((Real.hasDerivAt_sin t).pow 2) (by positivity : Real.sin t ^ 2 ≠ 0)).const_add x0
+  change HasDerivAt (lorentzSub x0 xp) _ t at H
+  simp only [Pi.pow_apply] at H
+  convert H using 1 <;> unfold lorentzJac <;> field_simp [hs.ne'] <;> ring
+
+private theorem euclidSub_der (xm xp t : ℝ) : HasDerivAt (euclidSub xm xp) (euclidJac xm xp t) t := by
+  have H := (((Real.hasDerivAt_sin t).pow 2).const_mul (xp-xm)).const_sub xp
+  change HasDerivAt (euclidSub xm xp) _ t at H
+  convert H using 1 <;> unfold euclidJac <;> ring
+
+private theorem jacRatio (A H : ℝ) (hA : 0<A) (hH : 0<H) :
+    |-2*A| * (Real.sqrt (A^2*H))⁻¹ = 2/Real.sqrt H := by
+  rw [abs_of_neg (by linarith),Real.sqrt_mul (sq_nonneg A),Real.sqrt_sq hA.le]
+  field_simp [hA.ne', (Real.sqrt_pos.2 hH).ne'] <;> ring
+
+-- M15v4|eq|1289|290|eq:grav-KL|-|eq1289|Actual integrable exterior period via injective sin-squared substitution, with complete elliptic integral in the modulus convention.
+theorem eq1289 (c x0 xm xp : ℝ) (hm : x0<xm) (hp : xm<xp)
+    (hfac : ∀ x : ℝ, GravitationalEllipticAlgebra20261201.P x c=(x-x0)*(x-xm)*(x-xp)) :
+    IntegrableOn (fun x => (Real.sqrt (GravitationalEllipticAlgebra20261201.P x c))⁻¹) (Set.Ioi xp) ∧
+    (∫ x in Set.Ioi xp, (Real.sqrt (GravitationalEllipticAlgebra20261201.P x c))⁻¹) =
+      2/Real.sqrt (xp-x0) * periodK (Real.sqrt ((xm-x0)/(xp-x0))) := by
+  have hd : 0<xp-x0 := by linarith
+  apply periodChange (xp-x0) (xm-x0) (sub_pos.mpr hm) (by linarith)
+    (lorentzSub x0 xp) (lorentzJac x0 xp) _ _ (lorentzSub_image x0 xp (by linarith))
+    (lorentzSub_inj x0 xp (by linarith)) (fun t ht => lorentzSub_der x0 xp t ht)
+  intro t ht
+  have ⟨hs,hcos,hsq,hsq'⟩ := period_bounds ht
+  let A := (xp-x0)*Real.cos t/(Real.sin t)^3
+  let H := xp-x0-(xm-x0)*sqSin t
+  have hA : 0<A := by dsimp [A]; positivity
+  have hH : 0<H := by dsimp [H]; nlinarith [mul_pos (sub_pos.mpr hm) (sub_pos.mpr hsq')]
+  have he : GravitationalEllipticAlgebra20261201.P (lorentzSub x0 xp t) c=A^2*H := by
+    have h0 : lorentzSub x0 xp t-x0=(xp-x0)/Real.sin t^2 := by unfold lorentzSub sqSin; ring
+    have h1 : lorentzSub x0 xp t-xm=H/Real.sin t^2 := by
+      unfold lorentzSub H sqSin; field_simp [hs.ne'] <;> ring
+    have h2 : lorentzSub x0 xp t-xp=(xp-x0)*Real.cos t^2/Real.sin t^2 := by
+      rw [show Real.cos t^2=1-Real.sin t^2 by nlinarith [Real.sin_sq_add_cos_sq t]]
+      unfold lorentzSub sqSin; field_simp [hs.ne'] <;> ring
+    rw [hfac,h0,h1,h2]
+    unfold A
+    field_simp [hs.ne'] <;> ring
+  rw [he]
+  change |-2*(xp-x0)*Real.cos t/(Real.sin t)^3| * (Real.sqrt (A^2*H))⁻¹=2/Real.sqrt H
+  rw [show -2*(xp-x0)*Real.cos t/(Real.sin t)^3= -2*A by unfold A; ring]
+  exact jacRatio A H hA hH
+
+-- M15v4|eq|1290|290|eq:grav-KE|-|eq1290|Actual integrable bounded period via the complementary sin-squared substitution; complementary modulus is sqrt((xp-xm)/(xp-x0)).
+theorem eq1290 (c x0 xm xp : ℝ) (hm : x0<xm) (hp : xm<xp)
+    (hfac : ∀ x : ℝ, GravitationalEllipticAlgebra20261201.P x c=(x-x0)*(x-xm)*(x-xp)) :
+    IntegrableOn (fun x => (Real.sqrt (-GravitationalEllipticAlgebra20261201.P x c))⁻¹) (Set.Ioo xm xp) ∧
+    (∫ x in Set.Ioo xm xp, (Real.sqrt (-GravitationalEllipticAlgebra20261201.P x c))⁻¹) =
+      2/Real.sqrt (xp-x0) * periodK (Real.sqrt (1-(xm-x0)/(xp-x0))) := by
+  have hd : 0<xp-x0 := by linarith
+  rw [show 1-(xm-x0)/(xp-x0)=(xp-xm)/(xp-x0) by field_simp [hd.ne'] <;> ring]
+  apply periodChange (xp-x0) (xp-xm) (sub_pos.mpr hp) (by linarith)
+    (euclidSub xm xp) (euclidJac xm xp) _ _ (euclidSub_image xm xp hp)
+    (euclidSub_inj xm xp hp) (fun t _ => euclidSub_der xm xp t)
+  intro t ht
+  have ⟨hs,hcos,hsq,hsq'⟩ := period_bounds ht
+  let A := (xp-xm)*Real.sin t*Real.cos t
+  let H := xp-x0-(xp-xm)*sqSin t
+  have hA : 0<A := by dsimp [A]; positivity
+  have hH : 0<H := by dsimp [H]; nlinarith [mul_pos (sub_pos.mpr hp) (sub_pos.mpr hsq')]
+  have he : -GravitationalEllipticAlgebra20261201.P (euclidSub xm xp t) c=A^2*H := by
+    have h0 : euclidSub xm xp t-x0=H := by unfold euclidSub H; ring
+    have h1 : euclidSub xm xp t-xm=(xp-xm)*Real.cos t^2 := by
+      rw [show Real.cos t^2=1-Real.sin t^2 by nlinarith [Real.sin_sq_add_cos_sq t]]
+      unfold euclidSub sqSin; ring
+    have h2 : euclidSub xm xp t-xp= -(xp-xm)*Real.sin t^2 := by unfold euclidSub sqSin; ring
+    rw [hfac,h0,h1,h2]
+    unfold A
+    ring
+  rw [he]
+  change |-2*(xp-xm)*Real.sin t*Real.cos t| * (Real.sqrt (A^2*H))⁻¹=2/Real.sqrt H
+  rw [show -2*(xp-xm)*Real.sin t*Real.cos t= -2*A by unfold A; ring]
+  exact jacRatio A H hA hH
+
+-- M15v4|eq|1293|290|eq:grav-eq-scaled|-|eq1293|Actual rescaling of differentiated Weierstrass solution with positive real sixth root of G, on r>0.
+theorem eq1293 (r ζ : ℝ) (w : ℝ → ℝ) (hr : 0<r)
+    (G : ℝ) (hG : G=8*(1+2*r)/27) (b : ℝ) (hb : b=G^(1/6:ℝ))
+    (hd : DifferentiableAt ℝ w (ζ/b))
+    (hw : (deriv w (ζ/b))^2 = 4*w (ζ/b)^3-(4/3)*w (ζ/b)-G) :
+    (deriv (fun q : ℝ => w (q/b)/b^2) ζ)^2 =
+      4*(w (ζ/b)/b^2)^3-4*(w (ζ/b)/b^2)/(3*G^(2/3:ℝ))-1 := by
+  have hg : 0<G := by rw [hG]; positivity
+  have hbp : 0<b := by rw [hb]; positivity
+  have hb6 : b^6=G := by
+    rw [hb,←Real.rpow_mul_natCast hg.le]
+    norm_num
+  have hb4 : b^4=G^(2/3:ℝ) := by
+    rw [hb,←Real.rpow_mul_natCast hg.le]
+    norm_num
+  have ht : HasDerivAt (fun q : ℝ => q/b) (1/b) ζ := by simpa using (hasDerivAt_id ζ).div_const b
+  have H := (hd.hasDerivAt.comp ζ ht).div_const (b^2)
+  have he : deriv (fun q : ℝ => w (q/b)/b^2) ζ=deriv w (ζ/b)/b^3 := by
+    rw [show deriv (fun q : ℝ => w (q/b)/b^2) ζ=(deriv w (ζ/b)*(1/b))/(b^2) from H.deriv]
+    field_simp [hbp.ne'] <;> ring
+  rw [he,div_pow,hw,←hb4,←hb6]
+  field_simp [hbp.ne'] <;> ring
 
 end Manuscript15.ReviewV4
 end
@@ -2088,3 +2337,19 @@ end
 #print axioms Manuscript15.ReviewV4.eq1282
 #print axioms Manuscript15.ReviewV4.grav_shift_coefficients
 #print axioms Manuscript15.ReviewV4.eq1283
+#print axioms Manuscript15.ReviewV4.period_bounds
+#print axioms Manuscript15.ReviewV4.sqSin_inj
+#print axioms Manuscript15.ReviewV4.sqSin_surj
+#print axioms Manuscript15.ReviewV4.periodWeight_integrable
+#print axioms Manuscript15.ReviewV4.periodWeight_K
+#print axioms Manuscript15.ReviewV4.periodChange
+#print axioms Manuscript15.ReviewV4.lorentzSub_image
+#print axioms Manuscript15.ReviewV4.lorentzSub_inj
+#print axioms Manuscript15.ReviewV4.euclidSub_image
+#print axioms Manuscript15.ReviewV4.euclidSub_inj
+#print axioms Manuscript15.ReviewV4.lorentzSub_der
+#print axioms Manuscript15.ReviewV4.euclidSub_der
+#print axioms Manuscript15.ReviewV4.jacRatio
+#print axioms Manuscript15.ReviewV4.eq1289
+#print axioms Manuscript15.ReviewV4.eq1290
+#print axioms Manuscript15.ReviewV4.eq1293
