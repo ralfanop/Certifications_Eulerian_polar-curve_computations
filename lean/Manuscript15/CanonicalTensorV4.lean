@@ -116,7 +116,7 @@ theorem contourShiftV4 (K v R c : ℂ) (hk : K ≠ 0) :
 -- independent-proof fourier-second-derivative
 -- M15v4|eq|1437|317|eq:grav-homogeneous-spectrum|-|eq1437|Compute the shifted second derivative on each cosine mode. No completeness claim.
 theorem eq1437 (P x : ℝ) (n : ℤ) (hp : 0 < P) :
-    let w := 2*Real.pi*(n:ℝ)/P
+    let w := 2*Real.pi*(n:ℝ)/P;
     -deriv (deriv (fun t : ℝ => Real.cos (w*t))) x - 4*Real.cos (w*x) =
       4*(Real.pi^2*(n:ℝ)^2/P^2-1)*Real.cos (w*x) := by
   intro w
@@ -189,7 +189,7 @@ theorem eq1443 (a b c h v r k : ℝ) (ha : 0 < a) :
 -- M15v4|eq|1444|318|eq:grav-eucl-tensor-factor|-|eq1444|Expand the formal adjoint product with the logarithmic derivative of the scale factor.
 theorem eq1444 (a b c u v r k : ℝ) (ha : 0 < a) :
     let w := b/a
-    let D := (c*a-b^2)/a^2
+    let D := (c*a-b^2)/a^2;
     -(r-D*u-w*v)-w*(v-w*u)+k*u = -r+(k+c/a)*u := by
   dsimp only
   field_simp <;> ring
