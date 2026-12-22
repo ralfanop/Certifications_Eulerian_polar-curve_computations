@@ -2146,7 +2146,9 @@ theorem eq1378 (m z : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) :
   have ht : m-3+9*z ≠ 0 := by linarith
   have h := hasDerivAt_id' z
   convert (((hasDerivAt_const z (m-3)).sub (h.const_mul 3)).const_mul m).div
-    ((hasDerivAt_const z (m-3)).add (h.const_mul 9)) ht using 1 <;> ring
+    ((hasDerivAt_const z (m-3)).add (h.const_mul 9)) ht using 1
+  all_goals try rfl
+  all_goals simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.div_apply, reducedRatioV4] <;> ring
 
 -- M15v4|eq|1379|306|eq:grav-antipodal-Rm|-|eq1379|Differentiate in the continuous mode parameter including the dependence of d, and prove strict positivity.
 theorem eq1379 (m z : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) (hu : z ≤ 1) :
@@ -2159,7 +2161,9 @@ theorem eq1379 (m z : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) (hu : z ≤ 1) :
   constructor
   · have h := hasDerivAt_id' m
     convert (h.mul ((h.sub_const 3).sub_const (3*z))).div
-      ((h.sub_const 3).add_const (9*z)) ht.ne' using 1 <;> field_simp [ht.ne'] <;> ring
+      ((h.sub_const 3).add_const (9*z)) ht.ne' using 1
+    all_goals try rfl
+    all_goals simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.div_apply, reducedRatioV4, sub_zero, add_zero] <;> field_simp [ht.ne'] <;> ring
   · exact add_pos_of_pos_of_nonneg (div_pos hn ht) (by positivity)
 
 #print axioms Manuscript15.ReviewV4.eq1377
