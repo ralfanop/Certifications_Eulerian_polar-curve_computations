@@ -2570,7 +2570,8 @@ theorem gravAlpha_zero : Tendsto gravAlpha atTop (nhds 0) := by
     have h2 : y≤gravScale r := (le_max_right _ _).trans hr
     have h3 : gravScale r≤gravScale r^2 := by nlinarith
     nlinarith [sq_nonneg (gravScale r^2-1)]
-  simpa only [gravAlpha,div_eq_mul_inv,mul_zero] using (hd.inv_tendsto_atTop.const_mul (4:ℝ))
+  change Tendsto (fun r => 4/(3*gravScale r^4)) atTop (nhds 0)
+  simpa only [Pi.inv_apply,div_eq_mul_inv,mul_zero] using (hd.inv_tendsto_atTop.const_mul (4:ℝ))
 
 /-- The exterior branch in the original dimensionless coordinate x. -/
 theorem gravExteriorExists (r : ℝ) (hr : 0<r) : ∃! x : ℝ, 1<x ∧ P x (-4*r/27)=0 := by
@@ -2655,7 +2656,7 @@ theorem gravPeriodChange (r : ℝ) (hr : 0<r) :
     simpa only [mul_one] using (((hasDerivAt_id' z).const_mul (gravScale r^2)).const_add (1/3:ℝ))
   have he : Set.EqOn (fun z => |gravScale r^2| • g (f z)) (fun z => (2/gravScale r)*k z) s := by
     intro z hz
-    change |gravScale r^2|*(Real.sqrt (P (1/3+gravScale r^2*z) (-4*r/27)))⁻¹ = _
+    change |gravScale r^2| * (Real.sqrt (P (1/3+gravScale r^2*z) (-4*r/27)))⁻¹ = _
     rw [abs_of_pos hb2,gravScaledPolynomial r z hr,hq.2.2,Real.sqrt_mul (sq_nonneg _),
       Real.sqrt_sq (by positivity : 0≤gravScale r^3/2),mul_inv_rev]
     unfold k
