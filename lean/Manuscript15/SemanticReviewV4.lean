@@ -3506,7 +3506,7 @@ set_option maxHeartbeats 800000 in
 -- M15v4|eq|1415|311|eq:grav-antipodal-potential|-|eq1415|In unit four-vector coordinates the potential is even and its only minimizers are the two poles.
 theorem eq1415 (a b c d u v w r k : ℝ) (hk : 0 < k)
     (hp : a^2+b^2+c^2+d^2=1) (hq : u^2+v^2+w^2+r^2=1) :
-    let s := a*u+b*v+c*w+d*r
+    let s := a*u+b*v+c*w+d*r;
     -k ≤ -k*s^2 ∧ -k*(-s)^2 = -k*s^2 ∧
     (-k*s^2 = -k ↔ (a=u ∧ b=v ∧ c=w ∧ d=r) ∨ (a= -u ∧ b= -v ∧ c= -w ∧ d= -r)) := by
   let s := a*u+b*v+c*w+d*r
@@ -3559,7 +3559,7 @@ theorem eq1416 (s r u v w q : ℝ) (hr : r=1) (hq : u^2+v^2+w^2+q^2=1) :
 -- independent-proof zonal-laplacian
 -- M15v4|eq|1417|311|eq:grav-antipodal-Y2eig|-|eq1417|Use the zonal S3 Laplacian in the unit inner-product coordinate.
 theorem eq1417 (s : ℝ) :
-    let Y := fun x : ℝ => x^2-1/4
+    let Y := fun x : ℝ => x^2-1/4;
     -((1-s^2)*deriv (deriv Y) s-3*s*deriv Y s)=8*Y s := by
   have h : deriv (fun x : ℝ => x^2-1/4) = fun x => 2*x := by
     funext x
@@ -3574,9 +3574,9 @@ theorem eq1417 (s : ℝ) :
 -- independent-proof tidal-conjugacy
 -- M15v4|eq|1418|311|eq:grav-antipodal-tidal|-|eq1418|Curvature naturality implies conjugacy and transport of each real tidal eigenvector.
 theorem eq1418 {E : Type*} [AddCommGroup E] [Module ℝ E] (A : E ≃ₗ[ℝ] E)
-    (R : E → E → E → E) (h : ∀ x y z, R (A x) (A y) (A z)=A (R x y z)) (u v : E) (λ₀ : ℝ) :
+    (R : E → E → E → E) (h : ∀ x y z, R (A x) (A y) (A z)=A (R x y z)) (u v : E) (ev : ℝ) :
     -R (A v) (A u) (A u)=A (-R v u u) ∧
-    (-R v u u=λ₀ • v ↔ -R (A v) (A u) (A u)=λ₀ • A v) := by
+    (-R v u u=ev • v ↔ -R (A v) (A u) (A u)=ev • A v) := by
   constructor
   · rw [h,map_neg]
   · rw [h,← map_neg,← map_smul]
@@ -3599,7 +3599,8 @@ theorem eq1420 (r r₂ N t u B : ℝ) (hr : 0 < r) (h₂ : 0 < r₂) (hn : 0 < N
   constructor
   · rw [hnull]; ring
   · have hp : 0 < 2*r₂/r*u^2 := by positivity
-    linarith
+    rw [show -2*r₂/r*u^2= -(2*r₂/r*u^2) by ring]
+    exact neg_neg_of_pos hp
 
 #print axioms Manuscript15.ReviewV4.eq1420
 -- end-independent-proof
@@ -3609,7 +3610,8 @@ theorem scalarThroatObstructionV4 (r r₂ u κ v : ℝ) (hr : 0 < r) (h₂ : 0 <
     (hu : u ≠ 0) (hκ : 0 < κ) : -2*r₂/r*u^2 ≠ κ*v^2 := by
   have h : 0 < 2*r₂/r*u^2 := by positivity
   have g : 0 ≤ κ*v^2 := by positivity
-  linarith
+  rw [show -2*r₂/r*u^2= -(2*r₂/r*u^2) by ring]
+  exact ne_of_lt ((neg_neg_of_pos h).trans_le g)
 
 #print axioms Manuscript15.ReviewV4.scalarThroatObstructionV4
 -- end-independent-proof
@@ -3686,7 +3688,7 @@ theorem eq1426 (a m Q K w U y₁ z : ℝ) (ha : 0 < a) (hm : 8 ≤ m)
   rw [hw] at hu
   rw [show z=K*Q^2/a^4/6 by linarith only [hk]]
   apply mul_left_cancel₀ (show (2:ℝ)/a ≠ 0 by positivity)
-  rw [hu]
+  rw [show 2/a*U=2*U/a by ring,hu]
   field_simp <;> ring
 
 #print axioms Manuscript15.ReviewV4.eq1426
@@ -3716,12 +3718,13 @@ theorem eq1424 (m Q H z F V W : ℝ) (hm : 8 ≤ m) (hq : Q ≠ 0) (hz : 0 ≤ z
     let P := H^2-1+3*z
     let T := F+3*H/m*V
     let T₁ := V+3*P/m*V+3*H/m*W
-    let p₁ := (-3*Z*T-3*z*T₁)/(Q*b)+27*z*T*Z/(Q*b^2)
+    let p₁ := (-3*Z*T-3*z*T₁)/(Q*b)+27*z*T*Z/(Q*b^2);
     -3*z/m*(V/Q)-p₁=H*(-12*d*z*F/(Q*b^2)+27*z*H*(3*z-d)*V/(m*Q*b^2)+9*z*W/(m*Q*b)) := by
   have hp : 0 < m := by linarith
   have hb : 0 < m-3+9*z := by linarith
   dsimp only
-  field_simp [hb.ne'] <;> ring
+  generalize he : m-3+9*z = b at hb ⊢
+  field_simp <;> rw [← he] <;> ring
 
 #print axioms Manuscript15.ReviewV4.eq1424
 -- end-independent-proof
@@ -3734,7 +3737,9 @@ theorem turningConstraintV4 (m x z Q V : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) (hq 
   have he : 0 < m-3+9*z := by linarith
   constructor
   · linarith
-  · rw [show x=1-z by linarith]; field_simp [he.ne'] <;> ring
+  · rw [show x=1-z by linarith]
+    generalize hden : m-3+9*z = b at he ⊢
+    field_simp <;> rw [← hden] <;> ring
 
 #print axioms Manuscript15.ReviewV4.turningConstraintV4
 -- end-independent-proof
@@ -3772,7 +3777,7 @@ theorem eq1389 (L Z : ℝ) (hz : 0 < Z) (h : L=(1-1/2^3)*Z) :
   have hs : (Real.sqrt 2:ℂ)^2=2 := by
     rw [← Complex.ofReal_pow,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]; norm_num
   have hi : (Complex.I/(Real.sqrt 2:ℂ))^6=(-1:ℂ)/8 := by
-    rw [show (6:ℕ)=2*3 by decide,pow_mul,div_pow,Complex.I_sq,hs]; norm_num
+    rw [show (Complex.I/(Real.sqrt 2:ℂ))^6=((Complex.I/(Real.sqrt 2:ℂ))^2)^3 by ring,div_pow,Complex.I_sq,hs]; norm_num
   have hl : L/Z=7/8 := by rw [h]; field_simp <;> ring
   rw [hl,hi]; norm_num
 
@@ -3840,7 +3845,7 @@ theorem eq1404 (s : ℝ) :
 theorem eq1405 (G L Z : ℝ) (hg : G=Real.sqrt 2) (hz : 0 < Z) (hl : L=(1-1/2^3)*Z) :
     G^6/(G^6-1)=Z/L ∧ Z/L=8/7 := by
   have h : G^6=8 := by
-    rw [hg,show (6:ℕ)=2*3 by decide,pow_mul,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]; norm_num
+    rw [show G^6=(G^2)^3 by ring,hg,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]; norm_num
   have hq : Z/L=8/7 := by rw [hl]; norm_num; field_simp <;> ring
   rw [h,hq]; norm_num
 
