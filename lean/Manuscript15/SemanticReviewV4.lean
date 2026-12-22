@@ -2388,7 +2388,10 @@ theorem eq_positive_root_bound (a q q0 : ℝ) (ha : 0≤a) (hq : 0<q)
   have hsum : q/2≤q^2+q*q0+q0^2 := by
     nlinarith [mul_nonneg hq.le (sub_nonneg.mpr hqhalf),mul_nonneg hq.le hq0p.le,sq_nonneg q0]
   have hmul := mul_le_mul_of_nonneg_left hsum (show 0≤4*(q-q0) by positivity)
-  have hc : 2*(q-q0)≤a := (mul_le_mul_right₀ hq).mp (by nlinarith only [he,hmul])
+  have hc : 2*(q-q0)≤a := by
+    by_contra! hn
+    have hpos := mul_pos (sub_pos.mpr hn) hq
+    nlinarith only [he,hmul,hpos]
   linarith
 
 theorem eq_root_coeff (a q : ℝ) (hq : 0<q) (h : eqCubic a q=0) : a=eqRootCoeff q := by
@@ -2442,6 +2445,7 @@ private theorem eq_square_image (q : ℝ) : (fun u : ℝ => q+u^2) '' Set.Ioi 0=
   · intro hx
     have hx' : 0<x-q := sub_pos.mpr hx
     refine ⟨Real.sqrt (x-q),Real.sqrt_pos.2 hx',?_⟩
+    change q+(Real.sqrt (x-q))^2=x
     rw [Real.sq_sqrt hx'.le]
     ring
 
