@@ -1202,6 +1202,116 @@ theorem eq1364 (a x y u v : ℝ → ℝ) (t H k : ℝ) (ha : 0 < a t)
 #print axioms Manuscript15.ReviewV4.eq1363
 #print axioms Manuscript15.ReviewV4.eq1364
 
+structure BounceModeV4 where
+  a : ℝ → ℝ
+  H : ℝ → ℝ
+  k : ℝ
+  L : ℝ
+  ha : ∀ t, 0 < a t
+  hk : 8 ≤ k
+  hL : 0 < L
+  da : ∀ t, HasDerivAt a (H t*a t) t
+  past : ∀ t, t ≤ 0 → H t ≤ 0
+  future : ∀ t, 0 ≤ t → 0 ≤ H t
+
+structure ModePairV4 (B : BounceModeV4) (γ : ℝ) (q : ℝ → ℝ) where
+  x : ℝ → ℝ
+  y : ℝ → ℝ
+  u : ℝ → ℝ
+  v : ℝ → ℝ
+  dx : ∀ t, HasDerivAt x (u t) t
+  dy : ∀ t, HasDerivAt y (v t) t
+  du : ∀ t, HasDerivAt u (-γ*B.H t*u t-q t*x t) t
+  dv : ∀ t, HasDerivAt v (-γ*B.H t*v t-q t*y t) t
+
+def modePeakV4 (E : ℝ → ℝ) := MonotoneOn E (Set.Iic 0) ∧ AntitoneOn E (Set.Ici 0)
+
+theorem modePeakV4_bound {E : ℝ → ℝ} (h : modePeakV4 E) (t : ℝ) : E t ≤ E 0 := by
+  rcases le_total t 0 with ht | ht
+  · exact h.1 (Set.mem_Iic.mpr ht) (Set.mem_Iic.mpr le_rfl) ht
+  · exact h.2 (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
+
+theorem modePeakV4_of_loss (B : BounceModeV4) (E D : ℝ → ℝ) (hd : ∀ t, 0 ≤ D t)
+    (he : ∀ t, HasDerivAt E (-(B.H t)*D t) t) : modePeakV4 E := by
+  have h : Differentiable ℝ E := fun t => (he t).differentiableAt
+  constructor
+  · apply monotoneOn_of_deriv_nonneg (convex_Iic _) h.continuous.continuousOn h.differentiableOn
+    intro t ht
+    rw [(he t).deriv]
+    exact mul_nonneg (neg_nonneg.mpr (B.past t (Set.mem_Iic.mp (interior_subset ht)))) (hd t)
+  · apply antitoneOn_of_deriv_nonpos (convex_Ici _) h.continuous.continuousOn h.differentiableOn
+    intro t ht
+    rw [(he t).deriv]
+    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (B.future t (Set.mem_Ici.mp (interior_subset ht)))) (hd t)
+
+abbrev ScalarBounceV4 (B : BounceModeV4) := ModePairV4 B 7 (fun t => (B.k-8)/B.a t^2+6/B.L^2)
+abbrev TensorBounceV4 (B : BounceModeV4) := ModePairV4 B 3 (fun t => B.k/B.a t^2)
+
+def scalarEV4 (B : BounceModeV4) (f : ScalarBounceV4 B) (t : ℝ) :=
+  (f.u t^2+f.v t^2)+((B.k-8)/B.a t^2+6/B.L^2)*(f.x t^2+f.y t^2)
+def tensorEV4 (B : BounceModeV4) (f : TensorBounceV4 B) (t : ℝ) :=
+  B.a t^2*(f.u t^2+f.v t^2)+B.k*(f.x t^2+f.y t^2)
+
+-- M15v4|eq|1359|302|eq:grav-scalar-Lenergy|-|eq1359|Nonnegative scalar energy monotone on each time branch from the mode equation.
+theorem eq1359 (B : BounceModeV4) (f : ScalarBounceV4 B) :
+    (∀ t, 0 ≤ scalarEV4 B f t) ∧ modePeakV4 (scalarEV4 B f) := by
+  have hk := sub_nonneg.mpr B.hk
+  constructor
+  · intro t; unfold scalarEV4; positivity
+  apply modePeakV4_of_loss B _ (fun t => 14*(f.u t^2+f.v t^2)+2*(B.k-8)/B.a t^2*(f.x t^2+f.y t^2))
+  · intro t; positivity
+  intro t
+  convert eq1363 B.a f.x f.y f.u f.v t (B.H t) B.k B.L (B.ha t) (B.da t) (f.dx t) (f.dy t) (f.du t) (f.dv t) using 1 <;> first | rfl | ring
+
+-- M15v4|eq|1360|302|eq:grav-tensor-Lenergy|-|eq1360|Nonnegative tensor energy monotone on each time branch from the mode equation.
+theorem eq1360 (B : BounceModeV4) (f : TensorBounceV4 B) :
+    (∀ t, 0 ≤ tensorEV4 B f t) ∧ modePeakV4 (tensorEV4 B f) := by
+  have hk : 0 < B.k := lt_of_lt_of_le (by norm_num) B.hk
+  constructor
+  · intro t; unfold tensorEV4; positivity
+  apply modePeakV4_of_loss B _ (fun t => 4*B.a t^2*(f.u t^2+f.v t^2))
+  · intro t; positivity
+  intro t
+  convert eq1364 B.a f.x f.y f.u f.v t (B.H t) B.k (B.ha t) (B.da t) (f.dx t) (f.dy t) (f.du t) (f.dv t) using 1 <;> first | rfl | ring
+
+-- M15v4|eq|1361|302|eq:grav-scalar-bound|-|eq1361|Control the complex scalar amplitude by the bounce energy for every real time.
+theorem eq1361 (B : BounceModeV4) (f : ScalarBounceV4 B) (t : ℝ) :
+    f.x t^2+f.y t^2 ≤ B.L^2/6*scalarEV4 B f 0 := by
+  have hk := sub_nonneg.mpr B.hk
+  have hL := B.hL
+  have h := modePeakV4_bound (eq1359 B f).2 t
+  have hs : 6/B.L^2*(f.x t^2+f.y t^2) ≤ scalarEV4 B f t := by
+    unfold scalarEV4
+    linarith only [sq_nonneg (f.u t),sq_nonneg (f.v t),show 0 ≤ (B.k-8)/B.a t^2*(f.x t^2+f.y t^2) by positivity]
+  calc
+    _ = B.L^2/6*(6/B.L^2*(f.x t^2+f.y t^2)) := by field_simp
+    _ ≤ _ := mul_le_mul_of_nonneg_left (hs.trans h) (by positivity)
+
+-- M15v4|eq|1362|303|eq:grav-tensor-bound|-|eq1362|Control the complex tensor amplitude by the bounce energy for every real time.
+theorem eq1362 (B : BounceModeV4) (f : TensorBounceV4 B) (t : ℝ) :
+    f.x t^2+f.y t^2 ≤ tensorEV4 B f 0/B.k := by
+  have hk : 0 < B.k := lt_of_lt_of_le (by norm_num) B.hk
+  apply (le_div_iff₀ hk).2
+  apply le_trans _ (modePeakV4_bound (eq1360 B f).2 t)
+  unfold tensorEV4
+  rw [mul_comm _ B.k]
+  exact le_add_of_nonneg_left (by positivity)
+
+-- M15v4|result|15.10|302|prop:grav-linear-mode-bounds|-|prop15_10|Two-sided monotonicity, positivity and both global amplitude bounds for every k squared at least eight under the bounce and linear mode hypotheses.
+theorem prop15_10 (B : BounceModeV4) (f : ScalarBounceV4 B) (g : TensorBounceV4 B) :
+    ((∀ t, 0 ≤ scalarEV4 B f t) ∧ modePeakV4 (scalarEV4 B f)) ∧
+    ((∀ t, 0 ≤ tensorEV4 B g t) ∧ modePeakV4 (tensorEV4 B g)) ∧
+    ∀ t, f.x t^2+f.y t^2 ≤ B.L^2/6*scalarEV4 B f 0 ∧ g.x t^2+g.y t^2 ≤ tensorEV4 B g 0/B.k :=
+  ⟨eq1359 B f,eq1360 B g,fun t => ⟨eq1361 B f t,eq1362 B g t⟩⟩
+
+#print axioms Manuscript15.ReviewV4.modePeakV4_bound
+#print axioms Manuscript15.ReviewV4.modePeakV4_of_loss
+#print axioms Manuscript15.ReviewV4.eq1359
+#print axioms Manuscript15.ReviewV4.eq1360
+#print axioms Manuscript15.ReviewV4.eq1361
+#print axioms Manuscript15.ReviewV4.eq1362
+#print axioms Manuscript15.ReviewV4.prop15_10
+
 -- M15v4|eq|1249|279|eq:agnesi-newton-superposition|-|eq1249|Newtonian force vectors evaluated using the two actual displacement lengths.
 theorem eq1249 (K a : ℝ) (ha : 0<a) : fieldN K a =
     (-K/a^2*(2/(5*Real.sqrt 5)), -K/a^2*(1+1/(5*Real.sqrt 5))) := by
