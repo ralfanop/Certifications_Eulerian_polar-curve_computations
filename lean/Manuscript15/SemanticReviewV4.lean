@@ -1785,6 +1785,7 @@ private theorem uniform_integralN (t : ℝ) :
   change (∫ x in Set.Icc (-(1/2:ℝ)) (1/2), Complex.exp (((t*x:ℝ):ℂ)*Complex.I)) = _
   rw [integral_Icc_eq_integral_Ioc]
   rw [←intervalIntegral.integral_of_le (by norm_num : (-(1/2:ℝ))≤1/2)]
+  rw [show -(1/2:ℝ)=(-1:ℝ)/2 by ring]
   exact eulerian_sinc_eq_symmetric_interval_fourierIntegral t
 
 /-- Independent centred uniforms: the expectation is the integral over their product law. -/
@@ -1798,7 +1799,10 @@ theorem uniform_productN (t : ℝ) :
     rw [←Complex.exp_add,←Complex.exp_add]
     push_cast
     congr 1 <;> ring
-  simp only [he,integral_const_mul,integral_prod_mul,uniform_integralN,pow_two]
+  simp only [he,integral_const_mul,pow_two]
+  have hp := MeasureTheory.integral_prod_mul (μ := centredUniformLaw) (ν := centredUniformLaw)
+    (fun x : ℝ => unitPhase (t*x)) (fun y : ℝ => unitPhase (t*y))
+  rw [hp,uniform_integralN]
 
 -- M15v4|eq|1262|283|eq:newton-cardioid-convolution|-|eq1262|Actual expectation over the product of the two normalized uniform laws, with the specified independent coordinates.
 theorem eq1262 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
