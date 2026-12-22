@@ -1847,8 +1847,8 @@ theorem eq1272 (R t r : ℝ) (hR : 0<R) :
     omega R t r^2 = deriv (nullCoord R) (t-r)*deriv (nullCoord R) (t+r) ∧
     omega R t 0 = 1/(1+t^2/(4*R^2)) ∧
     ∀ dt dr s : ℝ,
-      let dU := deriv (nullCoord R) (t-r)*(dt-dr)
-      let dV := deriv (nullCoord R) (t+r)*(dt+dr)
+      let dU := deriv (nullCoord R) (t-r)*(dt-dr);
+      let dV := deriv (nullCoord R) (t+r)*(dt+dr);
       -((dU+dV)/2)^2+R^2*((dV-dU)/(2*R))^2+
         R^2*Real.sin ((nullCoord R (t+r)-nullCoord R (t-r))/(2*R))^2*s =
           omega R t r^2*(-dt^2+dr^2+r^2*s) := by
@@ -1963,8 +1963,11 @@ theorem eq1280 (a L C : ℝ) (ha : 0<a) (hL : 0<L) :
     let c := C/L^4
     (2*x)^2*(-1+a^2/L^2+C/a^4)=4*GravitationalEllipticAlgebra20261201.P x c ∧
     (2*x)^2*(1-a^2/L^2-C/a^4)= -4*GravitationalEllipticAlgebra20261201.P x c := by
-  exact ⟨lorentzian_constraint_polynomial a L C ha.ne' hL.ne',
-    euclidean_constraint_polynomial a L C ha.ne' hL.ne'⟩
+  dsimp only
+  unfold GravitationalEllipticAlgebra20261201.P
+  constructor
+  · convert lorentzian_constraint_polynomial a L C ha.ne' hL.ne' using 1 <;> ring
+  · convert euclidean_constraint_polynomial a L C ha.ne' hL.ne' using 1 <;> ring
 
 /-- Dimensionless scale in actual conformal time with inverse clock t(eta). -/
 def gravX (L : ℝ) (a clock : ℝ → ℝ) (η : ℝ) : ℝ := (a (clock η))^2/L^2
@@ -1973,7 +1976,9 @@ private theorem gravX_deriv (L : ℝ) (a clock : ℝ → ℝ) (η : ℝ)
     (hd : DifferentiableAt ℝ a (clock η)) (ht : HasDerivAt clock (a (clock η)) η) :
     HasDerivAt (gravX L a clock) (2*(a (clock η))^2/L^2*deriv a (clock η)) η := by
   have h := ((hd.hasDerivAt.comp η ht).pow 2).div_const (L^2)
-  convert h using 1 <;> simp only [gravX,Nat.cast_ofNat,pow_one] <;> ring
+  change HasDerivAt (gravX L a clock)
+    (2 * a (clock η) ^ 1 * (deriv a (clock η) * a (clock η)) / L^2) η at h
+  convert h using 1 <;> ring
 
 -- M15v4|eq|1281|289|eq:grav-conformal-ode|-|eq1281|Actual chain-rule derivative in conformal time, with inverse-clock derivative a(t). Both Lorentzian and Euclidean signs follow from their respective constraints.
 theorem eq1281 (L C : ℝ) (a clock : ℝ → ℝ) (η : ℝ)
@@ -1987,11 +1992,11 @@ theorem eq1281 (L C : ℝ) (a clock : ℝ → ℝ) (η : ℝ)
   constructor
   · intro hh
     rw [mul_pow,hh]
-    unfold gravX
+    unfold gravX GravitationalEllipticAlgebra20261201.P
     convert lorentzian_constraint_polynomial (a (clock η)) L C ha.ne' hL.ne' using 1 <;> ring
   · intro hh
     rw [mul_pow,hh]
-    unfold gravX
+    unfold gravX GravitationalEllipticAlgebra20261201.P
     convert euclidean_constraint_polynomial (a (clock η)) L C ha.ne' hL.ne' using 1 <;> ring
 
 -- M15v4|eq|1282|289|eq:grav-weierstrass|-|eq1282|The actual derivative survives the shift w=x-1/3, with the exact Weierstrass cubic and both invariants.
