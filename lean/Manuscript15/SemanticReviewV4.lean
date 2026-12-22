@@ -1608,6 +1608,7 @@ theorem eq1271 (a h : ℝ) (ha : 0<a) (hh : 4*a^2-h^2≠0) :
   linear_combination 2*Complex.I*ht
 
 /-! Theorem 15.3: topology and the actual uniform product expectation. -/
+open MeasureTheory
 private theorem phase_eq_of_mand_eq (x y : ℝ) (h : mand x = mand y) :
     unitPhase x = unitPhase y := by
   have hn := congrArg (fun z : ℂ => ‖z-1/4‖) h
@@ -1621,11 +1622,13 @@ private theorem phase_eq_of_mand_eq (x y : ℝ) (h : mand x = mand y) :
     have hsx : Real.sin x = 0 := by
       have hv := Real.sin_sq_add_cos_sq x
       rw [hx] at hv
-      exact pow_eq_zero (by linarith : Real.sin x^2=0)
+      by_contra hn
+      exact (pow_ne_zero 2 hn) (by linarith : Real.sin x^2=0)
     have hsy : Real.sin y = 0 := by
       have hv := Real.sin_sq_add_cos_sq y
       rw [hy] at hv
-      exact pow_eq_zero (by linarith : Real.sin y^2=0)
+      by_contra hn
+      exact (pow_ne_zero 2 hn) (by linarith : Real.sin y^2=0)
     rw [phase_parts x,phase_parts y,hx,hy,hsx,hsy]
   · have he := congrArg (fun z : ℂ => z-1/4) h
     rw [displacement x,displacement y,←hr] at he
@@ -1678,11 +1681,12 @@ private theorem chart_atTop (a : ℝ) (ha : 0<a) :
     filter_upwards [eventually_ge_atTop (b*(2*a))] with h hh
     exact (le_div_iff₀ hd).2 hh
   have hf : Tendsto Real.arctan atTop (𝓝 (Real.pi/2)) := by
-    first | exact Real.tendsto_arctan_atTop | exact?
+    exact Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds
   have hθ : Tendsto (thetaN a) atTop (𝓝 Real.pi) := by
     have hl : Tendsto (fun h : ℝ => 2*Real.arctan (h/(2*a))) atTop (𝓝 (2*(Real.pi/2))) :=
       tendsto_const_nhds.mul (hf.comp ht)
-    simpa only [thetaN,show 2*(Real.pi/2)=Real.pi by ring] using hl
+    change Tendsto (fun h : ℝ => 2*Real.arctan (h/(2*a))) atTop (𝓝 Real.pi)
+    simpa only [show 2*(Real.pi/2)=Real.pi by ring] using hl
   rw [←cardioid_endpoints.2.1]
   exact (mand_continuous.tendsto _).comp hθ
 
@@ -1695,11 +1699,12 @@ private theorem chart_atBot (a : ℝ) (ha : 0<a) :
     filter_upwards [eventually_le_atBot (b*(2*a))] with h hh
     exact (div_le_iff₀ hd).2 hh
   have hf : Tendsto Real.arctan atBot (𝓝 (-(Real.pi/2))) := by
-    first | exact Real.tendsto_arctan_atBot | exact?
+    exact Real.tendsto_arctan_atBot.mono_right nhdsWithin_le_nhds
   have hθ : Tendsto (thetaN a) atBot (𝓝 (-Real.pi)) := by
     have hl : Tendsto (fun h : ℝ => 2*Real.arctan (h/(2*a))) atBot (𝓝 (2*(-(Real.pi/2)))) :=
       tendsto_const_nhds.mul (hf.comp ht)
-    simpa only [thetaN,show 2*(-(Real.pi/2))= -Real.pi by ring] using hl
+    change Tendsto (fun h : ℝ => 2*Real.arctan (h/(2*a))) atBot (𝓝 (-Real.pi))
+    simpa only [show 2*(-(Real.pi/2))= -Real.pi by ring] using hl
   rw [←mand_neg_pi]
   exact (mand_continuous.tendsto _).comp hθ
 
@@ -1711,7 +1716,7 @@ theorem compactChartN_continuous (a : ℝ) (ha : 0<a) : Continuous (compactChart
   rw [OnePoint.continuous_iff]
   constructor
   · change Tendsto (fun h : ℝ => mand (thetaN a h)) (Filter.coclosedCompact ℝ) (𝓝 (-3/4 : ℂ))
-    rw [coclosedCompact_eq_cocompact,Real.cocompact_eq]
+    rw [coclosedCompact_eq_cocompact,cocompact_eq_atBot_atTop]
     exact tendsto_sup.2 ⟨chart_atBot a ha,chart_atTop a ha⟩
   · exact mand_continuous.comp (thetaN_continuous a)
 
@@ -1751,12 +1756,13 @@ def compactCardioidHomeo (a : ℝ) (ha : 0<a) : OnePoint ℝ ≃ₜ Set.range ma
     · intro p q h
       exact compactChartN_injective a ha (congrArg Subtype.val h)
     · intro z
-      have hz := z.property
-      rw [←compactChartN_range a ha] at hz
+      have hz : (z:ℂ) ∈ Set.range (compactChartN a) := by
+        rw [compactChartN_range a ha]
+        exact z.property
       obtain ⟨p,hp⟩ := hz
       exact ⟨p,Subtype.ext hp⟩
   have hc : Continuous f := (compactChartN_continuous a ha).subtype_mk _
-  exact hc.homeoOfEquivCompactToT2 (Equiv.ofBijective f hf)
+  exact Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f hf) hc
 
 theorem compactCardioidHomeo_spec (K a : ℝ) (hK : 0<K) (ha : 0<a) :
     (∀ h : ℝ, h≠0 → ((compactCardioidHomeo a ha (h:OnePoint ℝ) : Set.range mand):ℂ)=obsN K a h) ∧
@@ -1773,7 +1779,7 @@ theorem compactCardioidHomeo_spec (K a : ℝ) (hK : 0<K) (ha : 0<a) :
 
 private theorem uniform_integralN (t : ℝ) :
     (∫ x : ℝ, unitPhase (t*x) ∂centredUniformLaw) = (eulerianSinc t : ℂ) := by
-  have hμ : centredUniformLaw = volume.restrict unitCentredInterval := by
+  have hμ : centredUniformLaw = (volume : Measure ℝ).restrict unitCentredInterval := by
     simp [centredUniformLaw,ProbabilityTheory.cond,unitCentredInterval_volume]
   rw [hμ]
   change (∫ x in Set.Icc (-(1/2:ℝ)) (1/2), Complex.exp (((t*x:ℝ):ℂ)*Complex.I)) = _
@@ -1800,6 +1806,22 @@ theorem eq1262 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
       (∫ p : ℝ × ℝ, unitPhase (thetaN a h*(1+p.1+p.2)) ∂(centredUniformLaw.prod centredUniformLaw)) := by
   rw [(eq1261 K a h hK ha hh).2,uniform_productN,(eq361 (thetaN a h)).2]
   ring
+
+-- M15v4|result|15.3|282|thm:newton-cardioid|-|thm15_3|For positive common strength and separation: ratio, rational observable, actual compactified homeomorphism with its values, and independent uniform convolution expectation.
+theorem thm15_3 (K a : ℝ) (hK : 0<K) (ha : 0<a) :
+    (∀ h : ℝ, h≠0 →
+      (ratioN K a h = Real.sin (thetaN a h/2)^2 ∧
+       Real.sin (thetaN a h/2)^2 = thetaN a h^2/4*eulerianSinc (thetaN a h)^2) ∧
+      (obsN K a h = 1/4+((h:ℂ)/(2*(a:ℂ)-Complex.I*(h:ℂ)))^2 ∧
+       obsN K a h = mand (thetaN a h)) ∧
+      obsN K a h-1/4 = (thetaN a h:ℂ)^2/4 *
+        (∫ p : ℝ × ℝ, unitPhase (thetaN a h*(1+p.1+p.2)) ∂(centredUniformLaw.prod centredUniformLaw))) ∧
+    ∃ e : OnePoint ℝ ≃ₜ Set.range mand,
+      (∀ h : ℝ, h≠0 → (e (h:OnePoint ℝ):ℂ)=obsN K a h) ∧
+      (e ((0:ℝ):OnePoint ℝ):ℂ)=1/4 ∧ (e OnePoint.infty:ℂ)= -3/4 := by
+  refine ⟨?_,compactCardioidHomeo a ha,compactCardioidHomeo_spec K a hK ha⟩
+  intro h hh
+  exact ⟨eq1259 K a h hK ha hh,eq1261 K a h hK ha hh,eq1262 K a h hK ha hh⟩
 
 end Manuscript15.ReviewV4
 end
@@ -1851,3 +1873,4 @@ end
 #print axioms Manuscript15.ReviewV4.uniform_integralN
 #print axioms Manuscript15.ReviewV4.uniform_productN
 #print axioms Manuscript15.ReviewV4.eq1262
+#print axioms Manuscript15.ReviewV4.thm15_3
