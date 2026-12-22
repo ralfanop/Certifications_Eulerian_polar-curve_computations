@@ -4,6 +4,10 @@ import Manuscript15.CycloidSpeedCurvature
 import Manuscript15.CharacteristicMeasureUniqueness
 import Manuscript15.CuspQuotientLimit
 import Manuscript15.GravitationalEllipticAlgebra20261201
+import Manuscript15.UniformProbabilityLaw
+import Manuscript15.EulerianCharacteristicIntegral
+import Mathlib.Topology.Compactification.OnePoint.Basic
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-! Reviewed statements of M15 v4, 448 pages. 15.tex SHA-256
 8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05
@@ -1603,6 +1607,200 @@ theorem eq1271 (a h : ℝ) (ha : 0<a) (hh : 4*a^2-h^2≠0) :
       (D+4*(a:ℂ)*(h:ℂ)*Complex.I)*(2*(a:ℂ)-Complex.I*T)
   linear_combination 2*Complex.I*ht
 
+/-! Theorem 15.3: topology and the actual uniform product expectation. -/
+private theorem phase_eq_of_mand_eq (x y : ℝ) (h : mand x = mand y) :
+    unitPhase x = unitPhase y := by
+  have hn := congrArg (fun z : ℂ => ‖z-1/4‖) h
+  rw [(eq362 1 x (by norm_num)).1,(eq362 1 y (by norm_num)).1] at hn
+  have hc : Real.cos x = Real.cos y := by linarith
+  have hr : Real.sin (x/2)^2 = Real.sin (y/2)^2 := by
+    nlinarith only [cycloid_one_sub_cos x,cycloid_one_sub_cos y,hc]
+  by_cases hz : Real.sin (x/2)^2 = 0
+  · have hx : Real.cos x = 1 := by nlinarith only [cycloid_one_sub_cos x,hz]
+    have hy : Real.cos y = 1 := hc.symm.trans hx
+    have hsx : Real.sin x = 0 := by
+      have hv := Real.sin_sq_add_cos_sq x
+      rw [hx] at hv
+      exact pow_eq_zero (by linarith : Real.sin x^2=0)
+    have hsy : Real.sin y = 0 := by
+      have hv := Real.sin_sq_add_cos_sq y
+      rw [hy] at hv
+      exact pow_eq_zero (by linarith : Real.sin y^2=0)
+    rw [phase_parts x,phase_parts y,hx,hy,hsx,hsy]
+  · have he := congrArg (fun z : ℂ => z-1/4) h
+    rw [displacement x,displacement y,←hr] at he
+    exact mul_left_cancel₀ (by exact_mod_cast hz) he
+
+private theorem chart_recover (a h : ℝ) (ha : 0<a) :
+    2*a*Real.sin (thetaN a h)/(1+Real.cos (thetaN a h)) = h := by
+  have hp : 0<4*a^2+h^2 := by positivity
+  rw [(thetaParts a h ha).1,(thetaParts a h ha).2]
+  have hd : 1+(4*a^2-h^2)/(4*a^2+h^2)=8*a^2/(4*a^2+h^2) := by
+    field_simp <;> ring
+  rw [hd]
+  field_simp [ha.ne',hp.ne'] <;> ring
+
+private theorem chart_injective (a : ℝ) (ha : 0<a) : Function.Injective (fun h => mand (thetaN a h)) := by
+  intro h k he
+  have hp := phase_eq_of_mand_eq _ _ he
+  rw [phase_parts (thetaN a h),phase_parts (thetaN a k)] at hp
+  have hc := congrArg Complex.re hp
+  have hs := congrArg Complex.im hp
+  simp only [Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,zero_mul,mul_zero,mul_one,sub_zero,add_zero,zero_add] at hc hs
+  rw [←chart_recover a h ha,←chart_recover a k ha,hc,hs]
+
+private theorem chart_avoids_infty (a h : ℝ) (ha : 0<a) : mand (thetaN a h) ≠ -3/4 := by
+  intro he
+  have hp := phase_eq_of_mand_eq (thetaN a h) Real.pi (he.trans cardioid_endpoints.2.1.symm)
+  rw [unitPhase_pi,phaseN_frac a h ha] at hp
+  have hzero := (div_eq_iff (phaseN_den a h ha)).mp hp
+  have hreal := congrArg Complex.re hzero
+  norm_num [Complex.mul_re] at hreal
+  linarith
+
+private theorem mand_continuous : Continuous mand := by
+  unfold mand unitPhase
+  fun_prop
+
+private theorem thetaN_continuous (a : ℝ) : Continuous (thetaN a) := by
+  unfold thetaN
+  fun_prop
+
+private theorem mand_neg_pi : mand (-Real.pi) = -3/4 := by
+  norm_num [mand,phase_parts,Real.cos_neg,Real.sin_neg]
+
+private theorem chart_atTop (a : ℝ) (ha : 0<a) :
+    Tendsto (fun h : ℝ => mand (thetaN a h)) atTop (𝓝 (-3/4 : ℂ)) := by
+  have hd : 0<2*a := by positivity
+  have ht : Tendsto (fun h : ℝ => h/(2*a)) atTop atTop := by
+    refine tendsto_atTop.2 ?_
+    intro b
+    filter_upwards [eventually_ge_atTop (b*(2*a))] with h hh
+    exact (le_div_iff₀ hd).2 hh
+  have hf : Tendsto Real.arctan atTop (𝓝 (Real.pi/2)) := by
+    first | exact Real.tendsto_arctan_atTop | exact?
+  have hθ : Tendsto (thetaN a) atTop (𝓝 Real.pi) := by
+    have hl : Tendsto (fun h : ℝ => 2*Real.arctan (h/(2*a))) atTop (𝓝 (2*(Real.pi/2))) :=
+      tendsto_const_nhds.mul (hf.comp ht)
+    simpa only [thetaN,show 2*(Real.pi/2)=Real.pi by ring] using hl
+  rw [←cardioid_endpoints.2.1]
+  exact (mand_continuous.tendsto _).comp hθ
+
+private theorem chart_atBot (a : ℝ) (ha : 0<a) :
+    Tendsto (fun h : ℝ => mand (thetaN a h)) atBot (𝓝 (-3/4 : ℂ)) := by
+  have hd : 0<2*a := by positivity
+  have ht : Tendsto (fun h : ℝ => h/(2*a)) atBot atBot := by
+    refine tendsto_atBot.2 ?_
+    intro b
+    filter_upwards [eventually_le_atBot (b*(2*a))] with h hh
+    exact (div_le_iff₀ hd).2 hh
+  have hf : Tendsto Real.arctan atBot (𝓝 (-(Real.pi/2))) := by
+    first | exact Real.tendsto_arctan_atBot | exact?
+  have hθ : Tendsto (thetaN a) atBot (𝓝 (-Real.pi)) := by
+    have hl : Tendsto (fun h : ℝ => 2*Real.arctan (h/(2*a))) atBot (𝓝 (2*(-(Real.pi/2)))) :=
+      tendsto_const_nhds.mul (hf.comp ht)
+    simpa only [thetaN,show 2*(-(Real.pi/2))= -Real.pi by ring] using hl
+  rw [←mand_neg_pi]
+  exact (mand_continuous.tendsto _).comp hθ
+
+/-- Actual extension to the Alexandroff compactification, with no collision acceleration assigned. -/
+def compactChartN (a : ℝ) (p : OnePoint ℝ) : ℂ :=
+  p.elim (-3/4) (fun h => mand (thetaN a h))
+
+theorem compactChartN_continuous (a : ℝ) (ha : 0<a) : Continuous (compactChartN a) := by
+  rw [OnePoint.continuous_iff]
+  constructor
+  · change Tendsto (fun h : ℝ => mand (thetaN a h)) (Filter.coclosedCompact ℝ) (𝓝 (-3/4 : ℂ))
+    rw [coclosedCompact_eq_cocompact,Real.cocompact_eq]
+    exact tendsto_sup.2 ⟨chart_atBot a ha,chart_atTop a ha⟩
+  · exact mand_continuous.comp (thetaN_continuous a)
+
+theorem compactChartN_injective (a : ℝ) (ha : 0<a) : Function.Injective (compactChartN a) := by
+  intro p q hp
+  induction p using OnePoint.rec with
+  | infty =>
+    induction q using OnePoint.rec with
+    | infty => rfl
+    | coe h => exact (chart_avoids_infty a h ha hp.symm).elim
+  | coe h =>
+    induction q using OnePoint.rec with
+    | infty => exact (chart_avoids_infty a h ha hp).elim
+    | coe k => exact congrArg (fun x : ℝ => (x : OnePoint ℝ)) (chart_injective a ha hp)
+
+theorem compactChartN_range (a : ℝ) (ha : 0<a) : Set.range (compactChartN a) = Set.range mand := by
+  ext z
+  constructor
+  · rintro ⟨p,rfl⟩
+    induction p using OnePoint.rec with
+    | infty => exact ⟨Real.pi,cardioid_endpoints.2.1⟩
+    | coe h => exact ⟨thetaN a h,rfl⟩
+  · rintro ⟨x,rfl⟩
+    rcases cardioid_chart_cover a x ha with h|h|⟨t,ht,h⟩
+    · refine ⟨((0:ℝ):OnePoint ℝ),?_⟩
+      change mand (thetaN a 0) = mand x
+      rw [h,show thetaN a 0=0 by simp [thetaN],cardioid_endpoints.1]
+    · exact ⟨OnePoint.infty,h.symm⟩
+    · exact ⟨(t:OnePoint ℝ),h.symm⟩
+
+/-- Homeomorphism onto the actual parametrised cardioid boundary. -/
+def compactCardioidHomeo (a : ℝ) (ha : 0<a) : OnePoint ℝ ≃ₜ Set.range mand := by
+  let f : OnePoint ℝ → Set.range mand := fun p => ⟨compactChartN a p, by
+    rw [←compactChartN_range a ha]; exact ⟨p,rfl⟩⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro p q h
+      exact compactChartN_injective a ha (congrArg Subtype.val h)
+    · intro z
+      have hz := z.property
+      rw [←compactChartN_range a ha] at hz
+      obtain ⟨p,hp⟩ := hz
+      exact ⟨p,Subtype.ext hp⟩
+  have hc : Continuous f := (compactChartN_continuous a ha).subtype_mk _
+  exact hc.homeoOfEquivCompactToT2 (Equiv.ofBijective f hf)
+
+theorem compactCardioidHomeo_spec (K a : ℝ) (hK : 0<K) (ha : 0<a) :
+    (∀ h : ℝ, h≠0 → ((compactCardioidHomeo a ha (h:OnePoint ℝ) : Set.range mand):ℂ)=obsN K a h) ∧
+    ((compactCardioidHomeo a ha ((0:ℝ):OnePoint ℝ) : Set.range mand):ℂ)=1/4 ∧
+    ((compactCardioidHomeo a ha OnePoint.infty : Set.range mand):ℂ)= -3/4 := by
+  constructor
+  · intro h hh
+    change mand (thetaN a h)=obsN K a h
+    exact (eq1261 K a h hK ha hh).2.symm
+  constructor
+  · change mand (thetaN a 0)=1/4
+    rw [show thetaN a 0=0 by simp [thetaN],cardioid_endpoints.1]
+  · rfl
+
+private theorem uniform_integralN (t : ℝ) :
+    (∫ x : ℝ, unitPhase (t*x) ∂centredUniformLaw) = (eulerianSinc t : ℂ) := by
+  have hμ : centredUniformLaw = volume.restrict unitCentredInterval := by
+    simp [centredUniformLaw,ProbabilityTheory.cond,unitCentredInterval_volume]
+  rw [hμ]
+  change (∫ x in Set.Icc (-(1/2:ℝ)) (1/2), Complex.exp (((t*x:ℝ):ℂ)*Complex.I)) = _
+  rw [integral_Icc_eq_integral_Ioc]
+  rw [←intervalIntegral.integral_of_le (by norm_num : (-(1/2:ℝ))≤1/2)]
+  exact eulerian_sinc_eq_symmetric_interval_fourierIntegral t
+
+/-- Independent centred uniforms: the expectation is the integral over their product law. -/
+theorem uniform_productN (t : ℝ) :
+    (∫ p : ℝ × ℝ, unitPhase (t*(1+p.1+p.2)) ∂(centredUniformLaw.prod centredUniformLaw)) =
+      unitPhase t * (eulerianSinc t:ℂ)^2 := by
+  letI : IsProbabilityMeasure centredUniformLaw := centredUniformLaw_isProbability
+  have he : ∀ p : ℝ × ℝ, unitPhase (t*(1+p.1+p.2)) = unitPhase t * (unitPhase (t*p.1)*unitPhase (t*p.2)) := by
+    intro p
+    unfold unitPhase
+    rw [←Complex.exp_add,←Complex.exp_add]
+    push_cast
+    congr 1 <;> ring
+  simp only [he,integral_const_mul,integral_prod_mul,uniform_integralN,pow_two]
+
+-- M15v4|eq|1262|283|eq:newton-cardioid-convolution|-|eq1262|Actual expectation over the product of the two normalized uniform laws, with the specified independent coordinates.
+theorem eq1262 (K a h : ℝ) (hK : 0<K) (ha : 0<a) (hh : h≠0) :
+    obsN K a h-1/4 = (thetaN a h:ℂ)^2/4 *
+      (∫ p : ℝ × ℝ, unitPhase (thetaN a h*(1+p.1+p.2)) ∂(centredUniformLaw.prod centredUniformLaw)) := by
+  rw [(eq1261 K a h hK ha hh).2,uniform_productN,(eq361 (thetaN a h)).2]
+  ring
+
 end Manuscript15.ReviewV4
 end
 #print axioms Manuscript15.ReviewV4.eq1249
@@ -1639,3 +1837,17 @@ end
 #print axioms Manuscript15.ReviewV4.cor15_4
 #print axioms Manuscript15.ReviewV4.eq1270
 #print axioms Manuscript15.ReviewV4.eq1271
+#print axioms Manuscript15.ReviewV4.phase_eq_of_mand_eq
+#print axioms Manuscript15.ReviewV4.chart_recover
+#print axioms Manuscript15.ReviewV4.chart_injective
+#print axioms Manuscript15.ReviewV4.chart_avoids_infty
+#print axioms Manuscript15.ReviewV4.chart_atTop
+#print axioms Manuscript15.ReviewV4.chart_atBot
+#print axioms Manuscript15.ReviewV4.compactChartN_continuous
+#print axioms Manuscript15.ReviewV4.compactChartN_injective
+#print axioms Manuscript15.ReviewV4.compactChartN_range
+#print axioms Manuscript15.ReviewV4.compactCardioidHomeo
+#print axioms Manuscript15.ReviewV4.compactCardioidHomeo_spec
+#print axioms Manuscript15.ReviewV4.uniform_integralN
+#print axioms Manuscript15.ReviewV4.uniform_productN
+#print axioms Manuscript15.ReviewV4.eq1262
