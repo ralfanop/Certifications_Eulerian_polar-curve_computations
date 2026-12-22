@@ -2124,6 +2124,48 @@ theorem eq1272 (R t r : ℝ) (hR : 0<R) :
     rw [radial_null_metric R t r dt dr hR.ne']
     ring
 
+def reducedRatioV4 (m z : ℝ) := m*(m-3-3*z)/(m-3+9*z)
+
+-- M15v4|eq|1377|305|eq:grav-antipodal-R|-|eq1377|Divide the regular potential by the kinetic weight and bound the ratio uniformly up to z = 1.
+theorem eq1377 (a m z : ℝ) (ha : 0 < a) (hm : 8 ≤ m) (hz : 0 ≤ z) (hu : z ≤ 1) :
+    ((m-3)*(m-3-3*z)/(2*a^2*(m-3+9*z)^2)) / ((m-3)/(2*m*a^2*(m-3+9*z))) =
+      reducedRatioV4 m z ∧ 8/7 ≤ reducedRatioV4 m z := by
+  have hd : 0 < m-3 := by linarith
+  have ht : 0 < m-3+9*z := by linarith
+  have hp : 0 < m := by linarith
+  unfold reducedRatioV4
+  constructor
+  · field_simp [hd.ne',ht.ne'] <;> ring
+  · apply (le_div_iff₀ ht).2
+    linarith only [mul_nonneg (sub_nonneg.mpr hm) (show 0 ≤ 7*m+6 by linarith),
+      mul_nonneg (sub_nonneg.mpr hu) (show 0 ≤ 21*m+72 by linarith)]
+
+-- M15v4|eq|1378|305|eq:grav-antipodal-Rz|-|eq1378|Differentiate at fixed m with d equal to m minus three.
+theorem eq1378 (m z : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) :
+    HasDerivAt (fun x => reducedRatioV4 m x) (-12*m*(m-3)/(m-3+9*z)^2) z := by
+  have ht : m-3+9*z ≠ 0 := by linarith
+  have h := hasDerivAt_id' z
+  convert (((hasDerivAt_const z (m-3)).sub (h.const_mul 3)).const_mul m).div
+    ((hasDerivAt_const z (m-3)).add (h.const_mul 9)) ht using 1 <;> ring
+
+-- M15v4|eq|1379|306|eq:grav-antipodal-Rm|-|eq1379|Differentiate in the continuous mode parameter including the dependence of d, and prove strict positivity.
+theorem eq1379 (m z : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) (hu : z ≤ 1) :
+    HasDerivAt (fun x => reducedRatioV4 x z)
+      ((m-3-3*z)/(m-3+9*z)+12*m*z/(m-3+9*z)^2) m ∧
+    0 < (m-3-3*z)/(m-3+9*z)+12*m*z/(m-3+9*z)^2 := by
+  have ht : 0 < m-3+9*z := by linarith
+  have hn : 0 < m-3-3*z := by linarith
+  have hp : 0 < m := by linarith
+  constructor
+  · have h := hasDerivAt_id' m
+    convert (h.mul ((h.sub_const 3).sub_const (3*z))).div
+      ((h.sub_const 3).add_const (9*z)) ht.ne' using 1 <;> field_simp [ht.ne'] <;> ring
+  · exact add_pos_of_pos_of_nonneg (div_pos hn ht) (by positivity)
+
+#print axioms Manuscript15.ReviewV4.eq1377
+#print axioms Manuscript15.ReviewV4.eq1378
+#print axioms Manuscript15.ReviewV4.eq1379
+
 -- M15v4|eq|1275|288|eq:grav-charge|-|eq1275|On any connected open time interval the scalar conservation ODE implies one constant charge, with kinetic density at all positive-scale points.
 theorem eq1275 (a phi : ℝ → ℝ) (J : Set ℝ) (hJ : IsOpen J) (hconn : IsPreconnected J)
     (hscalar : ∀ t ∈ J, HasDerivAt (fun u => a u^3*deriv phi u) 0 t) :
