@@ -3498,3 +3498,353 @@ end
 #print axioms Manuscript15.ReviewV4.gravIsogenyV4_curve
 #print axioms Manuscript15.ReviewV4.eq1307
 #print axioms Manuscript15.ReviewV4.eq1308
+
+namespace Manuscript15.ReviewV4
+
+-- independent-proof potential-minima
+set_option maxHeartbeats 800000 in
+-- M15v4|eq|1415|311|eq:grav-antipodal-potential|-|eq1415|In unit four-vector coordinates the potential is even and its only minimizers are the two poles.
+theorem eq1415 (a b c d u v w r k : ℝ) (hk : 0 < k)
+    (hp : a^2+b^2+c^2+d^2=1) (hq : u^2+v^2+w^2+r^2=1) :
+    let s := a*u+b*v+c*w+d*r
+    -k ≤ -k*s^2 ∧ -k*(-s)^2 = -k*s^2 ∧
+    (-k*s^2 = -k ↔ (a=u ∧ b=v ∧ c=w ∧ d=r) ∨ (a= -u ∧ b= -v ∧ c= -w ∧ d= -r)) := by
+  let s := a*u+b*v+c*w+d*r
+  have h₁ : (a-u)^2+(b-v)^2+(c-w)^2+(d-r)^2 = 2-2*s := by unfold s; linarith
+  have h₂ : (a+u)^2+(b+v)^2+(c+w)^2+(d+r)^2 = 2+2*s := by unfold s; linarith
+  have lo : -1 ≤ s := by linarith [sq_nonneg (a+u),sq_nonneg (b+v),sq_nonneg (c+w),sq_nonneg (d+r)]
+  have hi : s ≤ 1 := by linarith [sq_nonneg (a-u),sq_nonneg (b-v),sq_nonneg (c-w),sq_nonneg (d-r)]
+  have hs : s^2 ≤ 1 := by nlinarith [mul_nonneg (sub_nonneg.mpr hi) (sub_nonneg.mpr lo)]
+  refine ⟨by change -k ≤ -k*s^2; nlinarith,by ring,?_⟩
+  change -k*s^2 = -k ↔ _
+  constructor
+  · intro h
+    have hx : (s-1)*(s+1)=0 := by
+      apply mul_left_cancel₀ hk.ne'
+      linarith only [h]
+    rcases mul_eq_zero.mp hx with h' | h'
+    · left
+      have hz : (a-u)^2+(b-v)^2+(c-w)^2+(d-r)^2=0 := by linarith
+      simp only [add_eq_zero_iff_of_nonneg (by positivity : 0 ≤ (a-u)^2+(b-v)^2+(c-w)^2) (sq_nonneg (d-r)),
+        add_eq_zero_iff_of_nonneg (by positivity : 0 ≤ (a-u)^2+(b-v)^2) (sq_nonneg (c-w)),
+        add_eq_zero_iff_of_nonneg (sq_nonneg (a-u)) (sq_nonneg (b-v)),sq_eq_zero_iff,sub_eq_zero] at hz
+      exact ⟨hz.1.1.1,hz.1.1.2,hz.1.2,hz.2⟩
+    · right
+      have hz : (a+u)^2+(b+v)^2+(c+w)^2+(d+r)^2=0 := by linarith
+      simp only [add_eq_zero_iff_of_nonneg (by positivity : 0 ≤ (a+u)^2+(b+v)^2+(c+w)^2) (sq_nonneg (d+r)),
+        add_eq_zero_iff_of_nonneg (by positivity : 0 ≤ (a+u)^2+(b+v)^2) (sq_nonneg (c+w)),
+        add_eq_zero_iff_of_nonneg (sq_nonneg (a+u)) (sq_nonneg (b+v)),sq_eq_zero_iff] at hz
+      rcases hz with ⟨⟨⟨h₃,h₄⟩,h₅⟩,h₆⟩
+      exact ⟨by linarith,by linarith,by linarith,by linarith⟩
+  · rintro (⟨a₁,b₁,c₁,d₁⟩ | ⟨a₁,b₁,c₁,d₁⟩)
+    · have h : s=1 := by unfold s; rw [a₁,b₁,c₁,d₁]; nlinarith only [hq]
+      rw [h]; ring
+    · have h : s= -1 := by unfold s; rw [a₁,b₁,c₁,d₁]; nlinarith only [hq]
+      rw [h]; ring
+
+#print axioms Manuscript15.ReviewV4.eq1415
+-- end-independent-proof
+
+-- independent-proof harmonic-extension
+-- M15v4|eq|1416|311|eq:grav-antipodal-Y2|-|eq1416|Unit sphere restriction and zero Euclidean Laplacian of the homogeneous extension in dimension four.
+theorem eq1416 (s r u v w q : ℝ) (hr : r=1) (hq : u^2+v^2+w^2+q^2=1) :
+    s^2-r^2/4=s^2-1/4 ∧ (2*u^2-1/2)+(2*v^2-1/2)+(2*w^2-1/2)+(2*q^2-1/2)=0 := by
+  constructor
+  · rw [hr]; ring
+  · linarith
+
+#print axioms Manuscript15.ReviewV4.eq1416
+-- end-independent-proof
+
+-- independent-proof zonal-laplacian
+-- M15v4|eq|1417|311|eq:grav-antipodal-Y2eig|-|eq1417|Use the zonal S3 Laplacian in the unit inner-product coordinate.
+theorem eq1417 (s : ℝ) :
+    let Y := fun x : ℝ => x^2-1/4
+    -((1-s^2)*deriv (deriv Y) s-3*s*deriv Y s)=8*Y s := by
+  have h : deriv (fun x : ℝ => x^2-1/4) = fun x => 2*x := by
+    funext x
+    simpa using (((hasDerivAt_id' x).pow 2).sub_const (1/4:ℝ)).deriv
+  change -((1-s^2)*deriv (deriv (fun x : ℝ => x^2-1/4)) s-3*s*deriv (fun x : ℝ => x^2-1/4) s)=8*(s^2-1/4)
+  rw [h,((hasDerivAt_id' s).const_mul (2:ℝ)).deriv]
+  ring
+
+#print axioms Manuscript15.ReviewV4.eq1417
+-- end-independent-proof
+
+-- independent-proof tidal-conjugacy
+-- M15v4|eq|1418|311|eq:grav-antipodal-tidal|-|eq1418|Curvature naturality implies conjugacy and transport of each real tidal eigenvector.
+theorem eq1418 {E : Type*} [AddCommGroup E] [Module ℝ E] (A : E ≃ₗ[ℝ] E)
+    (R : E → E → E → E) (h : ∀ x y z, R (A x) (A y) (A z)=A (R x y z)) (u v : E) (λ₀ : ℝ) :
+    -R (A v) (A u) (A u)=A (-R v u u) ∧
+    (-R v u u=λ₀ • v ↔ -R (A v) (A u) (A u)=λ₀ • A v) := by
+  constructor
+  · rw [h,map_neg]
+  · rw [h,← map_neg,← map_smul]
+    exact A.injective.eq_iff.symm
+
+#print axioms Manuscript15.ReviewV4.eq1418
+-- end-independent-proof
+
+-- independent-proof null-defocusing
+-- M15v4|eq|1420|311|eq:grav-antipodal-nullcurvature|-|eq1420|Contract the warped Ricci decomposition on a nonzero radial null ray at a nondegenerate minimum.
+theorem eq1420 (r r₂ N t u B : ℝ) (hr : 0 < r) (h₂ : 0 < r₂) (hn : 0 < N)
+    (hk : t ≠ 0 ∨ u ≠ 0) (hnull : -N^2*t^2+u^2=0) :
+    B*(-N^2*t^2+u^2)-2/r*(r₂*u^2) = -2*r₂/r*u^2 ∧ -2*r₂/r*u^2 < 0 := by
+  have hu : u ≠ 0 := by
+    intro e
+    have ht : t ≠ 0 := hk.resolve_right (not_not.mpr e)
+    have h : 0 < N^2*t^2 := by positivity
+    rw [e] at hnull
+    nlinarith
+  constructor
+  · rw [hnull]; ring
+  · have hp : 0 < 2*r₂/r*u^2 := by positivity
+    linarith
+
+#print axioms Manuscript15.ReviewV4.eq1420
+-- end-independent-proof
+
+-- independent-proof scalar-nec
+theorem scalarThroatObstructionV4 (r r₂ u κ v : ℝ) (hr : 0 < r) (h₂ : 0 < r₂)
+    (hu : u ≠ 0) (hκ : 0 < κ) : -2*r₂/r*u^2 ≠ κ*v^2 := by
+  have h : 0 < 2*r₂/r*u^2 := by positivity
+  have g : 0 ≤ κ*v^2 := by positivity
+  linarith
+
+#print axioms Manuscript15.ReviewV4.scalarThroatObstructionV4
+-- end-independent-proof
+
+-- independent-proof odd-source
+-- M15v4|eq|1421|312|eq:grav-antipodal-source|-|eq1421|Pairing the signed source against arbitrary test functions gives zero total mass, odd parity and invariance under odd projection.
+theorem eq1421 {X : Type*} (J : X → X) (hJ : Function.Involutive J) (p : X) (E : ℝ) (f : X → ℝ) :
+    let T := fun g : X → ℝ => E*(g p-g (J p))
+    T (fun _ => 1)=0 ∧ T (f ∘ J)= -T f ∧ (T f-T (f ∘ J))/2=T f := by
+  simp only [Function.comp_apply,hJ p]
+  constructor
+  · ring
+  · constructor <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1421
+-- end-independent-proof
+
+-- independent-proof odd-resolvent
+-- M15v4|eq|1422|312|eq:grav-antipodal-resolvent-bound|-|eq1422|For Hilbert data the coercive quadratic bound on a solution and Cauchy-Schwarz give the inverse norm estimate.
+theorem eq1422 {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (f u : E)
+    (h : 45/7*‖u‖^2 ≤ inner ℝ u f) : ‖u‖ ≤ 7/45*‖f‖ := by
+  have g := h.trans (real_inner_le_norm u f)
+  by_cases hu : ‖u‖=0
+  · rw [hu]; positivity
+  apply le_of_mul_le_mul_left _ (lt_of_le_of_ne (norm_nonneg u) (Ne.symm hu))
+  linarith only [g]
+
+#print axioms Manuscript15.ReviewV4.eq1422
+-- end-independent-proof
+
+-- independent-proof even-lapse
+theorem evenLapseV4 (F : ℝ → ℝ) (h : ∀ x, F (-x)=F x) (hd : Differentiable ℝ F) (t : ℝ) :
+    -deriv F (-t) = -(-deriv F t) ∧ (0 < t*deriv F t → t*(-deriv F t) < 0) := by
+  have g := (hd (-t)).hasDerivAt.comp t (hasDerivAt_id' t).neg
+  have e : (F ∘ fun x : ℝ => -x) = F := funext h
+  change HasDerivAt (F ∘ fun x : ℝ => -x) (deriv F (-t)*(-1)) t at g
+  rw [e] at g
+  constructor
+  · linarith only [g.deriv]
+  · intro ht; linarith
+
+#print axioms Manuscript15.ReviewV4.evenLapseV4
+-- end-independent-proof
+
+-- independent-proof radial-force
+theorem radialAttractionV4 (k r : ℝ) (hk : 0 < k) (hr : 0 < r) (hu : r < Real.pi/2) :
+    -deriv (fun x => -k*Real.cos x^2) r < 0 := by
+  have hs := Real.sin_pos_of_pos_of_lt_pi hr (by linarith)
+  have hc := Real.cos_pos_of_mem_Ioo (show r ∈ Set.Ioo (-(Real.pi/2)) (Real.pi/2) from ⟨by linarith,hu⟩)
+  have hd : HasDerivAt (fun x => -k*Real.cos x^2) (2*k*Real.cos r*Real.sin r) r := by
+    convert ((Real.hasDerivAt_cos r).pow 2).const_mul (-k) using 1 <;> ring
+  rw [hd.deriv]
+  exact neg_neg_of_pos (by positivity)
+
+#print axioms Manuscript15.ReviewV4.radialAttractionV4
+-- end-independent-proof
+
+-- independent-proof hamiltonian
+-- M15v4|eq|1425|313|eq:grav-regular-hamiltonian|-|eq1425|Collect the spatial, extrinsic and magnetic terms in the scaled normal constraint.
+theorem eq1425 (d z p y H U : ℝ) :
+    (-4*d*p+12*H*U=6*z*(2*y+6*p)) ↔ (d+9*z)*p+3*z*y=3*H*U := by
+  constructor <;> intro h <;> linarith only [h]
+
+#print axioms Manuscript15.ReviewV4.eq1425
+-- end-independent-proof
+
+-- independent-proof codazzi-flux
+-- M15v4|eq|1426|313|eq:grav-regular-momentum|-|eq1426|Insert flux closure and fixed charge into the mixed constraint.
+theorem eq1426 (a m Q K w U y₁ z : ℝ) (ha : 0 < a) (hm : 8 ≤ m)
+    (hc : m*w= -Q*y₁) (hk : K*Q^2/a^4=6*z) (hu : 2*U/a=K*Q*w/a^5) :
+    U= -3*z/m*y₁ := by
+  have hp : 0 < m := by linarith
+  have hw : w= -Q*y₁/m := by field_simp; linarith
+  rw [hw] at hu
+  rw [show z=K*Q^2/a^4/6 by linarith only [hk]]
+  apply mul_left_cancel₀ (show (2:ℝ)/a ≠ 0 by positivity)
+  rw [hu]
+  field_simp <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1426
+-- end-independent-proof
+
+-- independent-proof flux-psi
+-- M15v4|eq|1423|313|eq:grav-regular-psi|-|eq1423|Unique metric amplitude from the pair of regular constraints, including H zero.
+theorem eq1423 (d z m Q H F V p : ℝ) (hd : 5 ≤ d) (hz : 0 ≤ z) (hm : 8 ≤ m) (hq : Q ≠ 0) :
+    ((d+9*z)*p+3*z*(F/Q)=3*H*(-3*z/m*(V/Q))) ↔
+      p= -3*z/(Q*(d+9*z))*(F+3*H/m*V) := by
+  have he : 0 < d+9*z := by linarith
+  have hp : 0 < m := by linarith
+  rw [← eq_sub_iff_add_eq,mul_comm (d+9*z),← eq_div_iff he.ne']
+  have e : (3*H*(-3*z/m*(V/Q))-3*z*(F/Q))/(d+9*z) = -3*z/(Q*(d+9*z))*(F+3*H/m*V) := by field_simp <;> ring
+  rw [e]
+
+#print axioms Manuscript15.ReviewV4.eq1423
+-- end-independent-proof
+
+-- independent-proof flux-lapse
+set_option maxHeartbeats 1200000 in
+-- M15v4|eq|1424|313|eq:grav-regular-lapse|-|eq1424|Substitute the differentiated quotient and background evolution to obtain U minus psi prime without dividing by H.
+theorem eq1424 (m Q H z F V W : ℝ) (hm : 8 ≤ m) (hq : Q ≠ 0) (hz : 0 ≤ z) :
+    let d := m-3
+    let b := d+9*z
+    let Z := -4*H*z
+    let P := H^2-1+3*z
+    let T := F+3*H/m*V
+    let T₁ := V+3*P/m*V+3*H/m*W
+    let p₁ := (-3*Z*T-3*z*T₁)/(Q*b)+27*z*T*Z/(Q*b^2)
+    -3*z/m*(V/Q)-p₁=H*(-12*d*z*F/(Q*b^2)+27*z*H*(3*z-d)*V/(m*Q*b^2)+9*z*W/(m*Q*b)) := by
+  have hp : 0 < m := by linarith
+  have hb : 0 < m-3+9*z := by linarith
+  dsimp only
+  field_simp [hb.ne'] <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1424
+-- end-independent-proof
+
+-- independent-proof turning-point
+theorem turningConstraintV4 (m x z Q V : ℝ) (hm : 8 ≤ m) (hz : 0 ≤ z) (hq : Q ≠ 0)
+    (hb : 1-x-z=0) : m+3*(-x+2*z)=m-3+9*z ∧
+    -3*z/(Q*(m-3+9*z))*(V+3*(-x+2*z)/m*V)= -3*z/m*(V/Q) := by
+  have hp : 0 < m := by linarith
+  have he : 0 < m-3+9*z := by linarith
+  constructor
+  · linarith
+  · rw [show x=1-z by linarith]; field_simp [he.ne'] <;> ring
+
+#print axioms Manuscript15.ReviewV4.turningConstraintV4
+-- end-independent-proof
+
+-- independent-proof lapse-uniqueness
+theorem lapseUniqueV4 (A B H : ℝ → ℝ) (ha : Continuous A) (hb : Continuous B)
+    (hd : Dense {t | H t ≠ 0}) (h : ∀ t, H t*A t=H t*B t) : A=B := by
+  have hc : IsClosed {t | A t=B t} := isClosed_eq ha hb
+  have hs : {t | H t ≠ 0} ⊆ {t | A t=B t} := by
+    intro t ht
+    exact mul_left_cancel₀ (show H t ≠ 0 from ht) (h t)
+  funext t
+  exact (closure_minimal hs hc) (hd t)
+
+#print axioms Manuscript15.ReviewV4.lapseUniqueV4
+-- end-independent-proof
+
+-- independent-proof trace-quotient
+-- M15v4|eq|1388|307|eq:grav-antipodal-Zratio|-|eq1388|Cancel the common zeta value in the two trace formulas with t equal to two to the power p minus two.
+theorem eq1388 (Z t : ℝ) (hz : 0 < Z) (ht : 1 < t) :
+    (Z/t)/((1-1/t)*Z)=1/(t-1) := by
+  have hp : 0 < t := by linarith
+  have he : 0 < 1-1/t := sub_pos.mpr ((div_lt_one hp).2 ht)
+  have hd : 0 < t-1 := by linarith
+  apply (div_eq_div_iff (mul_pos he hz).ne' hd.ne').2
+  field_simp <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1388
+-- end-independent-proof
+
+-- independent-proof imaginary-sixth
+-- M15v4|eq|1389|307|eq:grav-antipodal-seven-eighths|-|eq1389|The omitted Euler factor at three equals one plus the sixth power of the imaginary point.
+theorem eq1389 (L Z : ℝ) (hz : 0 < Z) (h : L=(1-1/2^3)*Z) :
+    ((L/Z:ℝ):ℂ) = 1+(Complex.I/(Real.sqrt 2:ℂ))^6 ∧ 1+(Complex.I/(Real.sqrt 2:ℂ))^6=(7:ℂ)/8 := by
+  have hs : (Real.sqrt 2:ℂ)^2=2 := by
+    rw [← Complex.ofReal_pow,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]; norm_num
+  have hi : (Complex.I/(Real.sqrt 2:ℂ))^6=(-1:ℂ)/8 := by
+    rw [show (6:ℕ)=2*3 by decide,pow_mul,div_pow,Complex.I_sq,hs]; norm_num
+  have hl : L/Z=7/8 := by rw [h]; field_simp <;> ring
+  rw [hl,hi]; norm_num
+
+#print axioms Manuscript15.ReviewV4.eq1389
+-- end-independent-proof
+
+-- independent-proof quarter-polygamma
+-- M15v4|eq|1393|308|eq:grav-antipodal-poly|-|eq1393|Combine the stated residue decomposition, beta value and principal Euler factor.
+theorem eq1393 (Z L β P Q : ℝ) (hp : P= -2*Z) (hq : Q= -64*(L+β))
+    (hl : L=(1-1/2^3)*Z) (hb : β=Real.pi^3/32) : Q=28*P-2*Real.pi^3 := by
+  rw [hq,hl,hb,hp]; ring
+
+#print axioms Manuscript15.ReviewV4.eq1393
+-- end-independent-proof
+
+-- independent-proof poly-reciprocal
+-- M15v4|eq|1395|308|eq:grav-antipodal-eight-sevenths-poly|-|eq1395|Normalize the quarter argument identity with a nonzero value at one.
+theorem eq1395 (P Q : ℝ) (hp : P ≠ 0) (hq : Q=28*P-2*Real.pi^3) :
+    (8:ℝ)/7=32*P/(Q+2*Real.pi^3) := by
+  rw [hq,sub_add_cancel]; field_simp <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1395
+-- end-independent-proof
+
+-- independent-proof half-character
+-- M15v4|eq|1397|308|eq:grav-antipodal-half-L|-|eq1397|Use the Euler factor at three halves and the square of the positive radical.
+theorem eq1397 (L Z : ℝ) (h : L=(1-1/Real.sqrt 8)*Z) :
+    L*(1+1/Real.sqrt 8)=7/8*Z := by
+  rw [h]
+  have hs : (Real.sqrt 8)^2=8 := Real.sq_sqrt (by norm_num)
+  have he : (1-1/Real.sqrt 8)*(1+1/Real.sqrt 8)=7/8 := by
+    rw [show (1-1/Real.sqrt 8)*(1+1/Real.sqrt 8)=1-1/(Real.sqrt 8)^2 by ring,hs]; norm_num
+  linear_combination Z*he
+
+#print axioms Manuscript15.ReviewV4.eq1397
+-- end-independent-proof
+
+-- independent-proof logistic
+-- M15v4|eq|1398|308|eq:grav-antipodal-logistic|-|eq1398|Recover the logistic parameter directly from the omitted Euler factor.
+theorem eq1398 (L Z : ℝ) (hz : 0 < Z) (h : L=(1-1/Real.sqrt 8)*Z) :
+    1+Real.sqrt 8=7/Real.sqrt 8*(Z/L) := by
+  have hs : (Real.sqrt 8)^2=8 := Real.sq_sqrt (by norm_num)
+  have hp : 0 < Real.sqrt 8 := by positivity
+  have ht : 1 < Real.sqrt 8 := by nlinarith
+  have hl : 0 < L := by rw [h]; exact mul_pos (sub_pos.mpr ((div_lt_one hp).2 ht)) hz
+  rw [← mul_div_assoc,eq_div_iff hl.ne',h]
+  field_simp <;> nlinarith only [hs,congrArg (fun x : ℝ => x*Z) hs]
+
+#print axioms Manuscript15.ReviewV4.eq1398
+-- end-independent-proof
+
+-- independent-proof binomial-projection
+-- M15v4|eq|1404|309|eq:grav-antipodal-Gpm-special|-|eq1404|Evaluate the two projected generating functions at one eighth from their closed forms.
+theorem eq1404 (s : ℝ) :
+    (1/Real.sqrt (1-4*(1/8))+s/Real.sqrt (1+4*(1/8)))/2=Real.sqrt 2/2*(1+s/Real.sqrt 3) := by
+  rw [show (1:ℝ)-4*(1/8)=1/2 by norm_num,show (1:ℝ)+4*(1/8)=3/2 by norm_num,
+    Real.sqrt_div (by norm_num : (0:ℝ) ≤ 1),Real.sqrt_div (by norm_num : (0:ℝ) ≤ 3),Real.sqrt_one]
+  field_simp <;> ring
+
+#print axioms Manuscript15.ReviewV4.eq1404
+-- end-independent-proof
+
+-- independent-proof sixth-ratio
+-- M15v4|eq|1405|309|eq:grav-antipodal-G6ratio|-|eq1405|Combine the positive generating value with the Euler factor at three.
+theorem eq1405 (G L Z : ℝ) (hg : G=Real.sqrt 2) (hz : 0 < Z) (hl : L=(1-1/2^3)*Z) :
+    G^6/(G^6-1)=Z/L ∧ Z/L=8/7 := by
+  have h : G^6=8 := by
+    rw [hg,show (6:ℕ)=2*3 by decide,pow_mul,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]; norm_num
+  have hq : Z/L=8/7 := by rw [hl]; norm_num; field_simp <;> ring
+  rw [h,hq]; norm_num
+
+#print axioms Manuscript15.ReviewV4.eq1405
+-- end-independent-proof
+
+end Manuscript15.ReviewV4
