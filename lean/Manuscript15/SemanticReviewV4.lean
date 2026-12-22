@@ -2210,7 +2210,10 @@ theorem oddRatioV4 (m z x : ℝ) (hm : 15 ≤ m) (hz : 0 ≤ z) (hx : 0 < x) (hu
     45/7 < 15*(3+x)/(7-3*x) ∧ 15*(3+x)/(7-3*x) ≤ reducedRatioV4 m z := by
   constructor
   · apply (lt_div_iff₀ (by linarith : 0 < 7-3*x)).2; linarith
-  · rw [show 15*(3+x)/(7-3*x)=reducedRatioV4 15 (1-x) by unfold reducedRatioV4; ring]
+  · rw [show 15*(3+x)/(7-3*x)=reducedRatioV4 15 (1-x) by
+      unfold reducedRatioV4
+      apply (div_eq_div_iff (by linarith : (7-3*x) ≠ 0) (by linarith : (15:ℝ)-3+9*(1-x) ≠ 0)).2
+      ring]
     exact ratioOrderV4 _ _ _ _ (by norm_num) hm hz hu (by linarith)
 
 -- M15v4|eq|1412|310|eq:grav-antipodal-staticop|-|eq1412|Static differential expression on each twice differentiable block with constant positive kinetic weight.
