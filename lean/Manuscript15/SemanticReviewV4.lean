@@ -11,6 +11,8 @@ import Manuscript15.EulerianCharacteristicIntegral
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! Reviewed statements of M15 v4, 448 pages. 15.tex SHA-256
 8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05
@@ -2353,3 +2355,234 @@ end
 #print axioms Manuscript15.ReviewV4.eq1289
 #print axioms Manuscript15.ReviewV4.eq1290
 #print axioms Manuscript15.ReviewV4.eq1293
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real MeasureTheory Filter Topology
+
+/-! The equianharmonic endpoint with its moving positive root. The square
+substitution removes the endpoint singularity before dominated convergence.
+These are supporting analytic lemmas, not a Gamma evaluation. -/
+def eqCubic (a x : ℝ) : ℝ := 4*x^3-a*x-1
+
+def eqRootCoeff (q : ℝ) : ℝ := 4*q^2-1/q
+
+def eqSmoothDen (q u : ℝ) : ℝ := 4*u^4+12*q*u^2+8*q^2+1/q
+
+def eqSmoothWeight (q u : ℝ) : ℝ := 2/Real.sqrt (eqSmoothDen q u)
+
+theorem eq_positive_root_bound (a q q0 : ℝ) (ha : 0≤a) (hq : 0<q)
+    (hq0 : 1/2≤q0) (h0 : 4*q0^3=1) (hr : eqCubic a q=0) :
+    q0≤q ∧ q-q0≤a/2 := by
+  unfold eqCubic at hr
+  have he : 4*(q-q0)*(q^2+q*q0+q0^2)=a*q := by nlinarith only [hr,h0]
+  have hq0p : 0<q0 := by linarith
+  have hp : 0<q^2+q*q0+q0^2 := by positivity
+  have hle : q0≤q := by
+    by_contra! hh
+    have hn : 4*(q-q0)*(q^2+q*q0+q0^2)<0 := mul_neg_of_neg_of_pos (by linarith) hp
+    linarith [mul_nonneg ha hq.le]
+  refine ⟨hle,?_⟩
+  have hqhalf : 1/2≤q := hq0.trans hle
+  have hdiff : 0≤q-q0 := sub_nonneg.mpr hle
+  have hsum : q/2≤q^2+q*q0+q0^2 := by
+    nlinarith [mul_nonneg hq.le (sub_nonneg.mpr hqhalf),mul_nonneg hq.le hq0p.le,sq_nonneg q0]
+  have hmul := mul_le_mul_of_nonneg_left hsum (show 0≤4*(q-q0) by positivity)
+  have hc : 2*(q-q0)≤a := (mul_le_mul_right₀ hq).mp (by nlinarith only [he,hmul])
+  linarith
+
+theorem eq_root_coeff (a q : ℝ) (hq : 0<q) (h : eqCubic a q=0) : a=eqRootCoeff q := by
+  unfold eqCubic at h
+  unfold eqRootCoeff
+  field_simp [hq.ne']
+  nlinarith only [h]
+
+theorem eq_square_factor (q u : ℝ) (hq : 0<q) :
+    eqCubic (eqRootCoeff q) (q+u^2)=u^2*eqSmoothDen q u := by
+  unfold eqCubic eqRootCoeff eqSmoothDen
+  field_simp [hq.ne'] <;> ring
+
+theorem eq_smooth_den_lower (q u : ℝ) (hq : 1/2≤q) :
+    (1+u^2)^2≤eqSmoothDen q u := by
+  have hq' : 0<q := by linarith
+  have h1 := mul_nonneg (show 0≤q-1/2 by linarith) (show 0≤q+1/2 by linarith)
+  have h2 := mul_nonneg (show 0≤12*q-2 by linarith) (sq_nonneg u)
+  unfold eqSmoothDen
+  nlinarith only [h1,h2,sq_nonneg (u^2),show 0≤1/q by positivity]
+
+theorem eq_smooth_majorant (q u : ℝ) (hq : 1/2≤q) :
+    ‖eqSmoothWeight q u‖≤2*(1+u^2)⁻¹ := by
+  have hp : 0<1+u^2 := by positivity
+  have H := eq_smooth_den_lower q u hq
+  have hd : 0<eqSmoothDen q u := lt_of_lt_of_le (by positivity) H
+  have hs : 1+u^2≤Real.sqrt (eqSmoothDen q u) := by
+    have H' := Real.sqrt_le_sqrt H
+    rwa [Real.sqrt_sq hp.le] at H'
+  rw [Real.norm_eq_abs,abs_of_nonneg (show 0≤eqSmoothWeight q u by unfold eqSmoothWeight; positivity)]
+  unfold eqSmoothWeight
+  rw [← div_eq_mul_inv]
+  exact div_le_div_of_nonneg_left (by norm_num) hp hs
+
+private theorem eq_weight_meas (q : ℝ) : Measurable (eqSmoothWeight q) := by
+  unfold eqSmoothWeight eqSmoothDen
+  fun_prop
+
+theorem eq_weight_integrable (q : ℝ) (hq : 1/2≤q) :
+    IntegrableOn (eqSmoothWeight q) (Set.Ioi 0) := by
+  have hb : Integrable (fun u : ℝ => 2*(1+u^2)⁻¹) := integrable_inv_one_add_sq.const_mul 2
+  exact (hb.integrableOn (s := Set.Ioi (0:ℝ))).mono' (eq_weight_meas q).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun u => eq_smooth_majorant q u hq)
+
+private theorem eq_square_image (q : ℝ) : (fun u : ℝ => q+u^2) '' Set.Ioi 0=Set.Ioi q := by
+  ext x; constructor
+  · rintro ⟨u,hu,rfl⟩
+    change q<q+u^2
+    have hu' : 0<u := hu
+    nlinarith [mul_pos hu' hu']
+  · intro hx
+    have hx' : 0<x-q := sub_pos.mpr hx
+    refine ⟨Real.sqrt (x-q),Real.sqrt_pos.2 hx',?_⟩
+    rw [Real.sq_sqrt hx'.le]
+    ring
+
+private theorem eq_square_inj (q : ℝ) : Set.InjOn (fun u : ℝ => q+u^2) (Set.Ioi 0) := by
+  intro u hu v hv h
+  have hu' : 0<u := hu
+  have hv' : 0<v := hv
+  have he : (u-v)*(u+v)=0 := by nlinarith only [h]
+  exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_right (by positivity))
+
+/-- Actual improper integral after the square substitution, including integrability. -/
+theorem eq_period_square (q : ℝ) (hq : 1/2≤q) :
+    IntegrableOn (fun x => (Real.sqrt (eqCubic (eqRootCoeff q) x))⁻¹) (Set.Ioi q) ∧
+    (∫ x in Set.Ioi q, (Real.sqrt (eqCubic (eqRootCoeff q) x))⁻¹) =
+      ∫ u in Set.Ioi 0, eqSmoothWeight q u := by
+  have hq' : 0<q := by linarith
+  let f := fun u : ℝ => q+u^2
+  let g := fun x : ℝ => (Real.sqrt (eqCubic (eqRootCoeff q) x))⁻¹
+  have hd : ∀ u ∈ Set.Ioi (0:ℝ), HasDerivWithinAt f (2*u) (Set.Ioi 0) u := by
+    intro u hu
+    apply HasDerivAt.hasDerivWithinAt
+    have H := ((hasDerivAt_id u).pow 2).const_add q
+    convert H using 1 <;> simp [f] <;> ring
+  have he : Set.EqOn (fun u : ℝ => |2*u| • g (f u)) (eqSmoothWeight q) (Set.Ioi 0) := by
+    intro u hu
+    have hu' : 0<u := hu
+    have hp : 0<eqSmoothDen q u := lt_of_lt_of_le (by positivity : 0<(1+u^2)^2) (eq_smooth_den_lower q u hq)
+    change |2*u| * (Real.sqrt (eqCubic (eqRootCoeff q) (q+u^2)))⁻¹=2/Real.sqrt (eqSmoothDen q u)
+    rw [eq_square_factor q u hq',abs_of_pos (by positivity : 0<2*u),Real.sqrt_mul (sq_nonneg u),Real.sqrt_sq hu'.le]
+    field_simp [hu'.ne',(Real.sqrt_pos.2 hp).ne'] <;> ring
+  change IntegrableOn g (Set.Ioi q) ∧ (∫ x in Set.Ioi q, g x)=_
+  have him : f '' Set.Ioi 0=Set.Ioi q := eq_square_image q
+  have hi : Set.InjOn f (Set.Ioi 0) := eq_square_inj q
+  constructor
+  · rw [←him,integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi hd hi g]
+    exact (integrableOn_congr_fun he measurableSet_Ioi).2 (eq_weight_integrable q hq)
+  · rw [←him,integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hd hi g,setIntegral_congr_fun measurableSet_Ioi he]
+
+/-- Dominated convergence of the genuine regularized integrals. -/
+theorem eq_smooth_period_limit (q : ℝ → ℝ) (q0 : ℝ) (hq0 : 1/2≤q0)
+    (hq : ∀ᶠ r in atTop, 1/2≤q r) (hl : Tendsto q atTop (nhds q0)) :
+    Tendsto (fun r => ∫ u in Set.Ioi 0, eqSmoothWeight (q r) u) atTop
+      (nhds (∫ u in Set.Ioi 0, eqSmoothWeight q0 u)) := by
+  have hb : Integrable (fun u : ℝ => 2*(1+u^2)⁻¹) := integrable_inv_one_add_sq.const_mul 2
+  apply MeasureTheory.tendsto_integral_filter_of_dominated_convergence (fun u : ℝ => 2*(1+u^2)⁻¹)
+  · exact Filter.Eventually.of_forall fun r => (eq_weight_meas (q r)).aestronglyMeasurable
+  · filter_upwards [hq] with r hr
+    exact Filter.Eventually.of_forall fun u => eq_smooth_majorant (q r) u hr
+  · exact hb.integrableOn
+  · apply Filter.Eventually.of_forall
+    intro u
+    have hq0' : 0<q0 := by linarith
+    have h1 : ContinuousAt (fun z : ℝ => eqSmoothDen z u) q0 := by
+      unfold eqSmoothDen
+      fun_prop (disch := positivity)
+    have hp : 0<eqSmoothDen q0 u := lt_of_lt_of_le (by positivity : 0<(1+u^2)^2) (eq_smooth_den_lower q0 u hq0)
+    have hc : ContinuousAt (fun z : ℝ => eqSmoothWeight z u) q0 := by
+      unfold eqSmoothWeight
+      exact continuousAt_const.div (Real.continuous_sqrt.continuousAt.comp h1) (Real.sqrt_pos.2 hp).ne'
+    exact hc.tendsto.comp hl
+
+/-- Limit of the actual exterior integrals in the root-normalized family. -/
+theorem eq_exterior_period_limit (q : ℝ → ℝ) (q0 : ℝ) (hq0 : 1/2≤q0)
+    (h0 : 4*q0^3=1) (hq : ∀ᶠ r in atTop, 1/2≤q r) (hl : Tendsto q atTop (nhds q0)) :
+    Tendsto (fun r => ∫ x in Set.Ioi (q r), (Real.sqrt (eqCubic (eqRootCoeff (q r)) x))⁻¹) atTop
+      (nhds (∫ x in Set.Ioi q0, (Real.sqrt (4*x^3-1))⁻¹)) := by
+  have hq0' : 0<q0 := by linarith
+  have hz : eqRootCoeff q0=0 := by
+    unfold eqRootCoeff
+    field_simp [hq0'.ne']
+    nlinarith only [h0]
+  have he := (eq_period_square q0 hq0).2
+  simp only [hz,eqCubic,zero_mul,sub_zero] at he
+  rw [he]
+  apply (eq_smooth_period_limit q q0 hq0 hq hl).congr'
+  filter_upwards [hq] with r hr
+  exact (eq_period_square (q r) hr).2.symm
+
+/-! Exact affine Mordell map, contact jet, division polynomials and rational
+isogeny chart. These are not claims about the global algebraic group law. -/
+def mordellChartV4 (x y : ℝ) : ℝ × ℝ := (36/(x+y),9*(x-y)/(x+y))
+
+-- M15v4|eq|1297|291|eq:grav-mordell-mapX|-|eq1297|First coordinate on the actual affine Fermat chart with nonzero denominator.
+theorem eq1297 (x y : ℝ) (h : x^3+y^3=432) :
+    x+y≠0 ∧ (mordellChartV4 x y).1=36/(x+y) := by
+  refine ⟨?_,rfl⟩
+  intro hz
+  have hy : y= -x := by linarith
+  rw [hy] at h
+  nlinarith only [h]
+
+-- M15v4|eq|1298|291|eq:grav-mordell-mapY|-|eq1298|Second coordinate including exact inverse recovery on the nonzero affine chart.
+theorem eq1298 (x y : ℝ) (h : x^3+y^3=432) :
+    (mordellChartV4 x y).2=9*(x-y)/(x+y) ∧
+    2*(9+(mordellChartV4 x y).2)/(mordellChartV4 x y).1=x ∧
+    2*(9-(mordellChartV4 x y).2)/(mordellChartV4 x y).1=y := by
+  have hn := (eq1297 x y h).1
+  unfold mordellChartV4
+  refine ⟨rfl,?_,?_⟩ <;> dsimp <;> field_simp [hn] <;> ring
+
+/-- Both coordinates obey the already-reviewed equation (1299). -/
+theorem mordellChartV4_curve (x y : ℝ) (h : x^3+y^3=432) :
+    (mordellChartV4 x y).2^2=(mordellChartV4 x y).1^3-27 := eq1299 x y h
+
+def gravIsogenyV4 (u v : ℝ) : ℝ × ℝ := ((u^3+4)/u^2,v*(u^3-8)/u^3)
+
+theorem gravIsogenyV4_curve (u v : ℝ) (hu : u≠0) (hv : v^2=u^3+1) :
+    (gravIsogenyV4 u v).2^2=(gravIsogenyV4 u v).1^3-27 := by
+  unfold gravIsogenyV4
+  dsimp
+  simp only [div_pow,mul_pow,hv]
+  field_simp [hu] <;> ring
+
+-- M15v4|eq|1307|294|eq:grav-isogenyX|-|eq1307|First coordinate of the specified rational map and actual preservation of the target cubic.
+theorem eq1307 (u v : ℝ) (hu : u≠0) (hv : v^2=u^3+1) :
+    (gravIsogenyV4 u v).1=(u^3+4)/u^2 ∧
+    (gravIsogenyV4 u v).2^2=(gravIsogenyV4 u v).1^3-27 := ⟨rfl,gravIsogenyV4_curve u v hu hv⟩
+
+-- M15v4|eq|1308|294|eq:grav-isogenyY|-|eq1308|Second coordinate with the same curve identity, on the nonzero affine chart only.
+theorem eq1308 (u v : ℝ) (hu : u≠0) (hv : v^2=u^3+1) :
+    (gravIsogenyV4 u v).2=v*(u^3-8)/u^3 ∧
+    (gravIsogenyV4 u v).2^2=(gravIsogenyV4 u v).1^3-27 := ⟨rfl,gravIsogenyV4_curve u v hu hv⟩
+
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.eq_positive_root_bound
+#print axioms Manuscript15.ReviewV4.eq_root_coeff
+#print axioms Manuscript15.ReviewV4.eq_square_factor
+#print axioms Manuscript15.ReviewV4.eq_smooth_den_lower
+#print axioms Manuscript15.ReviewV4.eq_smooth_majorant
+#print axioms Manuscript15.ReviewV4.eq_weight_meas
+#print axioms Manuscript15.ReviewV4.eq_weight_integrable
+#print axioms Manuscript15.ReviewV4.eq_square_image
+#print axioms Manuscript15.ReviewV4.eq_square_inj
+#print axioms Manuscript15.ReviewV4.eq_period_square
+#print axioms Manuscript15.ReviewV4.eq_smooth_period_limit
+#print axioms Manuscript15.ReviewV4.eq_exterior_period_limit
+#print axioms Manuscript15.ReviewV4.eq1297
+#print axioms Manuscript15.ReviewV4.eq1298
+#print axioms Manuscript15.ReviewV4.mordellChartV4_curve
+#print axioms Manuscript15.ReviewV4.gravIsogenyV4_curve
+#print axioms Manuscript15.ReviewV4.eq1307
+#print axioms Manuscript15.ReviewV4.eq1308
