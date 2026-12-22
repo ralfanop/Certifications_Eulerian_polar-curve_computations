@@ -876,6 +876,7 @@ theorem mordell_forward_inverse (x y : ℝ) (h : x^3+y^3=432) :
 
 /-! M15 v4 §15.4–15.5: improper elliptic period integrals. Endpoints have
 zero Lebesgue measure. Integrability is proved, not assumed. -/
+open Real MeasureTheory
 private def periodDomain : Set ℝ := Set.Ioo 0 (π/2)
 private def sqSin (t : ℝ) : ℝ := Real.sin t ^ 2
 private def periodK (k : ℝ) : ℝ := ∫ t in periodDomain, (Real.sqrt (1-k^2*sqSin t))⁻¹
@@ -884,8 +885,10 @@ private def periodWeight (d b t : ℝ) : ℝ := 2 / Real.sqrt (d-b*sqSin t)
 private theorem period_bounds {t : ℝ} (ht : t ∈ periodDomain) :
     0 < Real.sin t ∧ 0 < Real.cos t ∧ 0 < sqSin t ∧ sqSin t < 1 := by
   have hpi := Real.pi_pos
-  have hs := Real.sin_pos_of_pos_of_lt_pi ht.1 (by linarith [ht.2])
-  have hc := Real.cos_pos_of_mem_Ioo (show t ∈ Set.Ioo (-(π/2)) (π/2) from ⟨by linarith [ht.1],ht.2⟩)
+  have ht0 : 0<t := ht.1
+  have ht1 : t<π/2 := ht.2
+  have hs := Real.sin_pos_of_pos_of_lt_pi ht0 (by linarith)
+  have hc := Real.cos_pos_of_mem_Ioo (show t ∈ Set.Ioo (-(π/2)) (π/2) from ⟨by linarith,ht1⟩)
   refine ⟨hs,hc,?_,?_⟩
   · unfold sqSin; positivity
   · unfold sqSin
@@ -1020,6 +1023,7 @@ private theorem lorentzSub_der (x0 xp t : ℝ) (ht : t ∈ periodDomain) :
   have hs := (period_bounds ht).1
   have H := ((hasDerivAt_const t (xp-x0)).div ((Real.hasDerivAt_sin t).pow 2) (by positivity : Real.sin t ^ 2 ≠ 0)).const_add x0
   change HasDerivAt (lorentzSub x0 xp) _ t at H
+  simp only [Pi.pow_apply] at H
   convert H using 1 <;> unfold lorentzJac <;> field_simp [hs.ne'] <;> ring
 
 private theorem euclidSub_der (xm xp t : ℝ) : HasDerivAt (euclidSub xm xp) (euclidJac xm xp t) t := by
@@ -1059,7 +1063,7 @@ theorem eq1289 (c x0 xm xp : ℝ) (hm : x0<xm) (hp : xm<xp)
     unfold A
     field_simp [hs.ne'] <;> ring
   rw [he]
-  change |-2*(xp-x0)*Real.cos t/(Real.sin t)^3|*(Real.sqrt (A^2*H))⁻¹=2/Real.sqrt H
+  change |-2*(xp-x0)*Real.cos t/(Real.sin t)^3| * (Real.sqrt (A^2*H))⁻¹=2/Real.sqrt H
   rw [show -2*(xp-x0)*Real.cos t/(Real.sin t)^3= -2*A by unfold A; ring]
   exact jacRatio A H hA hH
 
@@ -1090,7 +1094,7 @@ theorem eq1290 (c x0 xm xp : ℝ) (hm : x0<xm) (hp : xm<xp)
     unfold A
     ring
   rw [he]
-  change |-2*(xp-xm)*Real.sin t*Real.cos t|*(Real.sqrt (A^2*H))⁻¹=2/Real.sqrt H
+  change |-2*(xp-xm)*Real.sin t*Real.cos t| * (Real.sqrt (A^2*H))⁻¹=2/Real.sqrt H
   rw [show -2*(xp-xm)*Real.sin t*Real.cos t= -2*A by unfold A; ring]
   exact jacRatio A H hA hH
 
