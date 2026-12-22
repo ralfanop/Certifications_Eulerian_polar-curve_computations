@@ -1237,6 +1237,68 @@ theorem eq1252 : cmN = 2*(Real.sqrt 5/Real.sqrt 8) := by
   rw [h8, ← cmTwo]
   field_simp <;> ring
 
+def chartAV4 (a m d z : ℝ) := -(m*a^2*(d+9*z))/(2*d)
+def chartBV4 (H m d z : ℝ) := 3*z*m/(d*H)
+def chartCV4 (a H m d x : ℝ) := m/(2*a^2*d)-3*(1-x)/(2*a^2*d*H^2)
+def chartQV4 (a H d z : ℝ) := (-3*z)/(2*a^2*H*(d+9*z))
+
+-- M15v4|eq|1372|304|eq:grav-antipodal-K|-|eq1372|Invert the first-order kinetic coefficient and prove positivity of the regular weight.
+theorem eq1372 (a m d z : ℝ) (ha : 0 < a) (hm : 8 ≤ m) (hd : d=m-3) (hz : 0 ≤ z) :
+    -1/(4*chartAV4 a m d z)=d/(2*m*a^2*(d+9*z)) ∧ 0 < d/(2*m*a^2*(d+9*z)) := by
+  have hp : 0 < m := by linarith
+  have h : 0 < d := by linarith
+  unfold chartAV4
+  constructor
+  · field_simp <;> ring
+  · positivity
+
+theorem chartRatioV4 (a H m d z : ℝ) (ha : 0 < a) (hh : H ≠ 0) (hm : 0 < m)
+    (hd : 0 < d) (hz : 0 ≤ z) : chartBV4 H m d z/(4*chartAV4 a m d z)=chartQV4 a H d z := by
+  unfold chartBV4 chartAV4 chartQV4
+  field_simp <;> ring
+
+def chartSlopeV4 (a H d z x : ℝ) :=
+  ((-3*(-4*H*z))*(2*a^2*H*(d+9*z))-(-3*z)*
+    ((2*(2*a*(H*a))*H+2*a^2*(-x+2*z))*(d+9*z)+2*a^2*H*(9*(-4*H*z)))) /
+    (2*a^2*H*(d+9*z))^2
+
+theorem chartDerivativeV4 (a H z : ℝ → ℝ) (t d x : ℝ) (ha : 0 < a t) (hh : H t ≠ 0)
+    (hd : 0 < d) (hz : 0 ≤ z t) (da : HasDerivAt a (H t*a t) t)
+    (dh : HasDerivAt H (-x+2*z t) t) (dz : HasDerivAt z (-4*H t*z t) t) :
+    HasDerivAt (fun s => chartQV4 (a s) (H s) d (z s)) (chartSlopeV4 (a t) (H t) d (z t) x) t := by
+  have hn : 2*a t^2*H t*(d+9*z t) ≠ 0 := by positivity
+  convert (dz.const_mul (-3)).div ((((da.pow 2).const_mul 2).mul dh).mul
+    ((hasDerivAt_const t d).add (dz.const_mul 9))) hn using 1
+  all_goals try rfl
+  all_goals simp only [chartSlopeV4,chartQV4,Pi.pow_apply,Pi.add_apply,Pi.mul_apply,Pi.div_apply] <;> ring
+
+set_option maxHeartbeats 1200000 in
+-- M15v4|eq|1374|304|eq:grav-antipodal-cancellation|-|eq1374|Compute the entire off-constraint residual before imposing the Euclidean Friedmann relation.
+theorem eq1374 (a H m d z x : ℝ) (ha : 0 < a) (hh : H ≠ 0) (hm : 8 ≤ m)
+    (hd : d=m-3) (hz : 0 ≤ z) :
+    chartCV4 a H m d x - chartBV4 H m d z^2/(4*chartAV4 a m d z) - chartSlopeV4 a H d z x -
+    d*(d-3*z)/(2*a^2*(d+9*z)^2) = 3*(d*z+d+9*z)*(H^2+x+z-1)/(2*a^2*d*H^2*(d+9*z)) := by
+  have hp : 0 < m := by linarith
+  have h : 0 < d := by linarith
+  unfold chartCV4 chartBV4 chartAV4 chartSlopeV4
+  field_simp <;> rw [show m=d+3 by linarith] <;> ring
+
+-- M15v4|eq|1373|304|eq:grav-antipodal-V|-|eq1373|Evaluate the potential along a background solution away from a turning point.
+theorem eq1373 (a H z : ℝ → ℝ) (t m d x : ℝ) (ha : 0 < a t) (hh : H t ≠ 0)
+    (hm : 8 ≤ m) (hd : d=m-3) (hz : 0 ≤ z t) (hb : H t^2=1-x-z t)
+    (da : HasDerivAt a (H t*a t) t) (dh : HasDerivAt H (-x+2*z t) t) (dz : HasDerivAt z (-4*H t*z t) t) :
+    chartCV4 (a t) (H t) m d x-chartBV4 (H t) m d (z t)^2/(4*chartAV4 (a t) m d (z t))-
+    deriv (fun s => chartQV4 (a s) (H s) d (z s)) t=d*(d-3*z t)/(2*a t^2*(d+9*z t)^2) := by
+  rw [(chartDerivativeV4 a H z t d x ha hh (by linarith) hz da dh dz).deriv]
+  apply sub_eq_zero.mp
+  rw [eq1374 _ _ _ _ _ _ ha hh hm hd hz,show H t^2+x+z t-1=0 by linarith,mul_zero,zero_div]
+
+#print axioms Manuscript15.ReviewV4.eq1372
+#print axioms Manuscript15.ReviewV4.chartRatioV4
+#print axioms Manuscript15.ReviewV4.chartDerivativeV4
+#print axioms Manuscript15.ReviewV4.eq1374
+#print axioms Manuscript15.ReviewV4.eq1373
+
 -- M15v4|eq|1253|280|eq:agnesi-newton-lagrange-field|-|eq1253|Lagrange-spectrum representation with the first two specified values.
 theorem eq1253 (K a : ℝ) (ha : 0<a) : fieldN K a =
     (-K/a^2*(1/(Real.sqrt 5*cmN^2)), -K/a^2*(1+1/(Real.sqrt 8*cmN^3))) := eq1246 K a ha
