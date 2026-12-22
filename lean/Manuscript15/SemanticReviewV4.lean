@@ -409,7 +409,7 @@ private theorem kramerUnitIntegral : (∫ x in (0:ℝ)..1, (1-Real.sqrt x)^2) = 
   have hc : Set.EqOn (fun u : ℝ => |2*u| • g (f u)) (fun u => 2*u*(1-u)^2) s := by
     intro u hu
     have hp : 0<u := hu.1
-    change |2*u|*(1-Real.sqrt (u^2))^2=2*u*(1-u)^2
+    change |2*u| * (1-Real.sqrt (u^2))^2=2*u*(1-u)^2
     rw [Real.sqrt_sq hp.le,abs_of_pos (by positivity : 0<2*u)]
   have hj := integral_image_eq_integral_abs_deriv_smul hm hd hi g
   rw [him,setIntegral_congr_fun hm hc] at hj
@@ -445,11 +445,11 @@ theorem eq1313 (m n x : ℝ) : U m n=(2*m+n)*(m-n)*(m+2*n) ∧
   constructor <;> ring
 
 -- M15v4|eq|1314|295|eq:grav-mt-disc|-|eq1314|The discriminant is the squared product of all differences of the three displayed roots, positive on the stated domain.
-theorem eq1314 (m n : ℝ) (hm : 0<m) (hn : 0<n) :
+theorem eq1314 (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
     let a := -(2*m+n)/3
     let b := (m-n)/3
     let c := (m+2*n)/3
-    a<b ∧ b<c ∧ ((b-a)*(c-b)*(c-a))^2=D m n ∧ D m n=m^2*n^2*(m+n)^2 ∧ 0<D m n := by
+    a < b ∧ b < c ∧ ((b-a)*(c-b)*(c-a))^2=D m n ∧ D m n=m^2*n^2*(m+n)^2 ∧ 0 < D m n := by
   dsimp only
   unfold D
   refine ⟨by linarith,by linarith,?_,?_,by positivity⟩ <;> ring
