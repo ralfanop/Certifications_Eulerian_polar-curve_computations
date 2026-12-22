@@ -107,7 +107,10 @@ theorem remainderThroughV2 (A B q t : ℝ) (h : 1-q*t ≠ 0) :
     A*t/(1-q*t)+B*t^2/(1-q*t)^2 =
       A*t +
       t^2*(A*q^1*(1-q*t)+B*q^0*(1-0*q*t))/(1-q*t)^2 := by
-  field_simp <;> ring
+  apply mul_right_cancel₀ (pow_ne_zero 2 h)
+  rw [add_mul, add_mul, div_mul_cancel₀ _ (pow_ne_zero 2 h), div_mul_cancel₀ _ (pow_ne_zero 2 h)]
+  rw [show A*t/(1-q*t)*(1-q*t)^2 = A*t*(1-q*t) by rw [sq, ← mul_assoc, div_mul_cancel₀ _ h]]
+  ring
 
 #print axioms Manuscript15.ReviewV4.remainderThroughV2
 -- end-independent-proof
@@ -119,7 +122,10 @@ theorem remainderThroughV4 (A B q t : ℝ) (h : 1-q*t ≠ 0) :
       A*t +
       (A*q^1+1*B*q^0)*t^2 +
       t^3*(A*q^2*(1-q*t)+B*q^1*(2-1*q*t))/(1-q*t)^2 := by
-  field_simp <;> ring
+  apply mul_right_cancel₀ (pow_ne_zero 2 h)
+  rw [add_mul, add_mul, div_mul_cancel₀ _ (pow_ne_zero 2 h), div_mul_cancel₀ _ (pow_ne_zero 2 h)]
+  rw [show A*t/(1-q*t)*(1-q*t)^2 = A*t*(1-q*t) by rw [sq, ← mul_assoc, div_mul_cancel₀ _ h]]
+  ring
 
 #print axioms Manuscript15.ReviewV4.remainderThroughV4
 -- end-independent-proof
@@ -132,7 +138,10 @@ theorem remainderThroughV6 (A B q t : ℝ) (h : 1-q*t ≠ 0) :
       (A*q^1+1*B*q^0)*t^2 +
       (A*q^2+2*B*q^1)*t^3 +
       t^4*(A*q^3*(1-q*t)+B*q^2*(3-2*q*t))/(1-q*t)^2 := by
-  field_simp <;> ring
+  apply mul_right_cancel₀ (pow_ne_zero 2 h)
+  rw [add_mul, add_mul, div_mul_cancel₀ _ (pow_ne_zero 2 h), div_mul_cancel₀ _ (pow_ne_zero 2 h)]
+  rw [show A*t/(1-q*t)*(1-q*t)^2 = A*t*(1-q*t) by rw [sq, ← mul_assoc, div_mul_cancel₀ _ h]]
+  ring
 
 #print axioms Manuscript15.ReviewV4.remainderThroughV6
 -- end-independent-proof
@@ -146,7 +155,10 @@ theorem remainderThroughV8 (A B q t : ℝ) (h : 1-q*t ≠ 0) :
       (A*q^2+2*B*q^1)*t^3 +
       (A*q^3+3*B*q^2)*t^4 +
       t^5*(A*q^4*(1-q*t)+B*q^3*(4-3*q*t))/(1-q*t)^2 := by
-  field_simp <;> ring
+  apply mul_right_cancel₀ (pow_ne_zero 2 h)
+  rw [add_mul, add_mul, div_mul_cancel₀ _ (pow_ne_zero 2 h), div_mul_cancel₀ _ (pow_ne_zero 2 h)]
+  rw [show A*t/(1-q*t)*(1-q*t)^2 = A*t*(1-q*t) by rw [sq, ← mul_assoc, div_mul_cancel₀ _ h]]
+  ring
 
 #print axioms Manuscript15.ReviewV4.remainderThroughV8
 -- end-independent-proof
@@ -161,7 +173,10 @@ theorem remainderThroughV10 (A B q t : ℝ) (h : 1-q*t ≠ 0) :
       (A*q^3+3*B*q^2)*t^4 +
       (A*q^4+4*B*q^3)*t^5 +
       t^6*(A*q^5*(1-q*t)+B*q^4*(5-4*q*t))/(1-q*t)^2 := by
-  field_simp <;> ring
+  apply mul_right_cancel₀ (pow_ne_zero 2 h)
+  rw [add_mul, add_mul, div_mul_cancel₀ _ (pow_ne_zero 2 h), div_mul_cancel₀ _ (pow_ne_zero 2 h)]
+  rw [show A*t/(1-q*t)*(1-q*t)^2 = A*t*(1-q*t) by rw [sq, ← mul_assoc, div_mul_cancel₀ _ h]]
+  ring
 
 #print axioms Manuscript15.ReviewV4.remainderThroughV10
 -- end-independent-proof
@@ -177,7 +192,10 @@ theorem remainderThroughV12 (A B q t : ℝ) (h : 1-q*t ≠ 0) :
       (A*q^4+4*B*q^3)*t^5 +
       (A*q^5+5*B*q^4)*t^6 +
       t^7*(A*q^6*(1-q*t)+B*q^5*(6-5*q*t))/(1-q*t)^2 := by
-  field_simp <;> ring
+  apply mul_right_cancel₀ (pow_ne_zero 2 h)
+  rw [add_mul, add_mul, div_mul_cancel₀ _ (pow_ne_zero 2 h), div_mul_cancel₀ _ (pow_ne_zero 2 h)]
+  rw [show A*t/(1-q*t)*(1-q*t)^2 = A*t*(1-q*t) by rw [sq, ← mul_assoc, div_mul_cancel₀ _ h]]
+  ring
 
 #print axioms Manuscript15.ReviewV4.remainderThroughV12
 -- end-independent-proof
@@ -194,7 +212,10 @@ theorem remainderThroughV14 (A B q t : ℝ) (h : 1-q*t ≠ 0) :
       (A*q^5+5*B*q^4)*t^6 +
       (A*q^6+6*B*q^5)*t^7 +
       t^8*(A*q^7*(1-q*t)+B*q^6*(7-6*q*t))/(1-q*t)^2 := by
-  field_simp <;> ring
+  apply mul_right_cancel₀ (pow_ne_zero 2 h)
+  rw [add_mul, add_mul, div_mul_cancel₀ _ (pow_ne_zero 2 h), div_mul_cancel₀ _ (pow_ne_zero 2 h)]
+  rw [show A*t/(1-q*t)*(1-q*t)^2 = A*t*(1-q*t) by rw [sq, ← mul_assoc, div_mul_cancel₀ _ h]]
+  ring
 
 #print axioms Manuscript15.ReviewV4.remainderThroughV14
 -- end-independent-proof
@@ -212,7 +233,10 @@ theorem remainderThroughV16 (A B q t : ℝ) (h : 1-q*t ≠ 0) :
       (A*q^6+6*B*q^5)*t^7 +
       (A*q^7+7*B*q^6)*t^8 +
       t^9*(A*q^8*(1-q*t)+B*q^7*(8-7*q*t))/(1-q*t)^2 := by
-  field_simp <;> ring
+  apply mul_right_cancel₀ (pow_ne_zero 2 h)
+  rw [add_mul, add_mul, div_mul_cancel₀ _ (pow_ne_zero 2 h), div_mul_cancel₀ _ (pow_ne_zero 2 h)]
+  rw [show A*t/(1-q*t)*(1-q*t)^2 = A*t*(1-q*t) by rw [sq, ← mul_assoc, div_mul_cancel₀ _ h]]
+  ring
 
 #print axioms Manuscript15.ReviewV4.remainderThroughV16
 -- end-independent-proof
@@ -231,7 +255,10 @@ theorem remainderThroughV18 (A B q t : ℝ) (h : 1-q*t ≠ 0) :
       (A*q^7+7*B*q^6)*t^8 +
       (A*q^8+8*B*q^7)*t^9 +
       t^10*(A*q^9*(1-q*t)+B*q^8*(9-8*q*t))/(1-q*t)^2 := by
-  field_simp <;> ring
+  apply mul_right_cancel₀ (pow_ne_zero 2 h)
+  rw [add_mul, add_mul, div_mul_cancel₀ _ (pow_ne_zero 2 h), div_mul_cancel₀ _ (pow_ne_zero 2 h)]
+  rw [show A*t/(1-q*t)*(1-q*t)^2 = A*t*(1-q*t) by rw [sq, ← mul_assoc, div_mul_cancel₀ _ h]]
+  ring
 
 #print axioms Manuscript15.ReviewV4.remainderThroughV18
 -- end-independent-proof
@@ -419,7 +446,8 @@ theorem eq1467 (x z H N : ℝ) (hh : H^2=1-x-z) (hd : N-4+9*z ≠ 0) :
     Wp+W^2+(N-1)*(N-4-3*z)/D = N-15*z+(90*x*z+252*z^2-144*z)/D+972*z^2*(1-x-z)/D^2 := by
   dsimp only
   rw [show (-H+18*H*z/(N-4+9*z))^2 = H^2*(1-18*z/(N-4+9*z))^2 by ring, hh]
-  field_simp <;> ring
+  generalize he : N-4+9*z = d at hd ⊢
+  field_simp [hd] <;> rw [← he] <;> ring
 
 #print axioms Manuscript15.ReviewV4.eq1467
 -- end-independent-proof
