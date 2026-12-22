@@ -4,6 +4,8 @@ import Manuscript15.CycloidSpeedCurvature
 import Manuscript15.CharacteristicMeasureUniqueness
 import Manuscript15.CuspQuotientLimit
 import Manuscript15.GravitationalEllipticAlgebra20261201
+import Manuscript15.GravConformalFriedmann20261201
+import Manuscript15.GravRootsPeriodsContact20261201
 import Manuscript15.UniformProbabilityLaw
 import Manuscript15.EulerianCharacteristicIntegral
 import Mathlib.Topology.Compactification.OnePoint.Basic
@@ -1827,6 +1829,196 @@ theorem thm15_3 (K a : ℝ) (hK : 0<K) (ha : 0<a) :
   intro h hh
   exact ⟨eq1259 K a h hK ha hh,eq1261 K a h hK ha hh,eq1262 K a h hK ha hh⟩
 
+/-! M15 v4 §§15.2–15.4: actual derivatives, local conformal metric, scalar flux,
+Friedmann reductions and elliptic differential equations. No claim of an
+independent four-dimensional variation of the Einstein action. -/
+open GravConformalFriedmann20261201
+
+private theorem radial_chart_angle (R t r : ℝ) (hR : 0<R) :
+    (nullCoord R (t+r)-nullCoord R (t-r))/(2*R) =
+      Real.arctan ((t+r)/(2*R))-Real.arctan ((t-r)/(2*R)) := by
+  unfold nullCoord
+  field_simp [hR.ne'] <;> ring
+
+-- M15v4|eq|1272|287|eq:grav-chronometric-factor|-|eq1272|Positive square-root factor derived from the two actual null derivatives; includes radial and angular tangent quadratic forms and the origin limit.
+theorem eq1272 (R t r : ℝ) (hR : 0<R) :
+    0 < omega R t r ∧
+    omega R t r = 1/Real.sqrt ((1+(t-r)^2/(4*R^2))*(1+(t+r)^2/(4*R^2))) ∧
+    omega R t r^2 = deriv (nullCoord R) (t-r)*deriv (nullCoord R) (t+r) ∧
+    omega R t 0 = 1/(1+t^2/(4*R^2)) ∧
+    ∀ dt dr s : ℝ,
+      let dU := deriv (nullCoord R) (t-r)*(dt-dr)
+      let dV := deriv (nullCoord R) (t+r)*(dt+dr)
+      -((dU+dV)/2)^2+R^2*((dV-dU)/(2*R))^2+
+        R^2*Real.sin ((nullCoord R (t+r)-nullCoord R (t-r))/(2*R))^2*s =
+          omega R t r^2*(-dt^2+dr^2+r^2*s) := by
+  have h1 := (nullCoord_derivative R (t-r) hR.ne').deriv
+  have h2 := (nullCoord_derivative R (t+r) hR.ne').deriv
+  refine ⟨?_,rfl,?_,omega_origin R t hR.ne',?_⟩
+  · unfold omega
+    positivity
+  · rw [h1,h2]
+    exact omega_square R t r hR.ne'
+  · intro dt dr s
+    dsimp only
+    rw [h1,h2,radial_chart_angle R t r hR]
+    let u := nullFactor R (t-r)*(dt-dr)
+    let v := nullFactor R (t+r)*(dt+dr)
+    have hrad : -((u+v)/2)^2+R^2*((v-u)/(2*R))^2 = -u*v := by
+      field_simp [hR.ne'] <;> ring
+    change -((u+v)/2)^2+R^2*((v-u)/(2*R))^2+
+      R^2*Real.sin (Real.arctan ((t+r)/(2*R))-Real.arctan ((t-r)/(2*R)))^2*s = _
+    rw [hrad,angular_metric R t r hR.ne']
+    dsimp [u,v]
+    rw [radial_null_metric R t r dt dr hR.ne']
+    ring
+
+-- M15v4|eq|1275|288|eq:grav-charge|-|eq1275|On any connected open time interval the scalar conservation ODE implies one constant charge, with kinetic density at all positive-scale points.
+theorem eq1275 (a phi : ℝ → ℝ) (J : Set ℝ) (hJ : IsOpen J) (hconn : IsPreconnected J)
+    (hscalar : ∀ t ∈ J, HasDerivAt (fun u => a u^3*deriv phi u) 0 t) :
+    ∃ Q : ℝ, (∀ t ∈ J, a t^3*deriv phi t=Q) ∧
+      ∀ t ∈ J, 0<a t → (deriv phi t)^2/2=Q^2/(2*a t^6) := by
+  have hd : DifferentiableOn ℝ (fun u => a u^3*deriv phi u) J :=
+    fun t ht => (hscalar t ht).differentiableAt.differentiableWithinAt
+  have hz : Set.EqOn (deriv (fun u => a u^3*deriv phi u)) 0 J :=
+    fun t ht => (hscalar t ht).deriv
+  obtain ⟨Q,hQ⟩ := hJ.exists_is_const_of_deriv_eq_zero hconn hd hz
+  refine ⟨Q,hQ,?_⟩
+  intro t ht ha
+  exact scalar_energy_density (a t) (deriv phi t) Q ha.ne' (hQ t ht)
+
+-- M15v4|eq|1276|288|eq:grav-lorentz-constraint|-|eq1276|Substitution of the actual scalar charge into the standard closed Friedmann constraint with Lambda=3/L^2. Not a variation of the action.
+theorem eq1276 (a phi : ℝ → ℝ) (t L Q M : ℝ) (ha : 0<a t) (hL : 0<L) (hM : 0<M)
+    (hQ : a t^3*deriv phi t=Q)
+    (hf : (deriv a t)^2 = -1+a t^2/L^2+a t^2*((deriv phi t)^2/2)/(3*M^2)) :
+    (deriv a t)^2 = -1+a t^2/L^2+chargeConstant Q M/a t^4 := by
+  rw [scalar_energy_density (a t) (deriv phi t) Q ha.ne' hQ] at hf
+  exact hf.trans (friedmann_constraint_reduction (a t) L Q M ha.ne' hM.ne')
+
+-- M15v4|eq|1277|288|eq:grav-lorentz-evolution|-|eq1277|Substitution into the independent acceleration equation with pressure equal to density. No nonzero-velocity hypothesis; includes turning points.
+theorem eq1277 (a phi : ℝ → ℝ) (t L Q M : ℝ) (ha : 0<a t) (hL : 0<L) (hM : 0<M)
+    (hQ : a t^3*deriv phi t=Q)
+    (hf : deriv (deriv a) t = a t/L^2-a t*((deriv phi t)^2/2+3*((deriv phi t)^2/2))/(6*M^2)) :
+    deriv (deriv a) t = a t/L^2-2*chargeConstant Q M/a t^5 := by
+  rw [scalar_energy_density (a t) (deriv phi t) Q ha.ne' hQ] at hf
+  exact hf.trans (friedmann_acceleration_reduction (a t) L Q M ha.ne' hM.ne')
+
+-- M15v4|eq|1279|288|eq:grav-euclid-constraint|-|eq1279|Reduction of the Euclidean homogeneous constraint with the specified negative fixed-flux contribution. No real positive-kinetic scalar or global analytic continuation assumed.
+theorem eq1279 (a : ℝ → ℝ) (t L Q M v : ℝ) (ha : 0<a t) (hL : 0<L) (hM : 0<M)
+    (hflux : a t^3*v=Q)
+    (hf : (deriv a t)^2=1-a t^2/L^2-a t^2*(v^2/2)/(3*M^2)) :
+    (deriv a t)^2=1-a t^2/L^2-chargeConstant Q M/a t^4 := by
+  rw [scalar_energy_density (a t) v Q ha.ne' hflux] at hf
+  have h := friedmann_constraint_reduction (a t) L Q M ha.ne' hM.ne'
+  linarith only [hf,h]
+
+/-- At a matched point, the Wick rotation of velocity, not a real
+positive-kinetic scalar, gives the same sign reversal of the constraint. -/
+theorem wick_velocity_constraint (a L C v : ℝ)
+    (h : (Complex.I*(v:ℂ))^2 = ((-1+a^2/L^2+C/a^4:ℝ):ℂ)) :
+    v^2 = 1-a^2/L^2-C/a^4 := by
+  have he : (Complex.I*(v:ℂ))^2 = ((-v^2:ℝ):ℂ) := by
+    push_cast
+    rw [mul_pow,Complex.I_sq]
+    ring
+  rw [he] at h
+  have hr : (-v^2:ℝ) = -1+a^2/L^2+C/a^4 := by exact_mod_cast h
+  linarith
+
+/-- Cubic factorization with three actual distinct ordered real roots. -/
+theorem physical_cubic_factor (c : ℝ) (hc : 0<c) (hC : c<4/27) :
+    ∃ x0 xm xp : ℝ, x0<0 ∧ 0<xm ∧ xm<2/3 ∧ 2/3<xp ∧ xp<1 ∧
+      GravitationalEllipticAlgebra20261201.P x0 c=0 ∧
+      GravitationalEllipticAlgebra20261201.P xm c=0 ∧
+      GravitationalEllipticAlgebra20261201.P xp c=0 ∧
+      ∀ x : ℝ, GravitationalEllipticAlgebra20261201.P x c=(x-x0)*(x-xm)*(x-xp) := by
+  obtain ⟨x0,xm,xp,h0,hm,hmb,hpb,hp,e0,em,ep⟩ :=
+    GravRootsPeriodsContact20261201.three_distinct_physical_roots c hc hC
+  have e0' : x0^3-x0^2+c=0 := e0
+  have em' : xm^3-xm^2+c=0 := em
+  have ep' : xp^3-xp^2+c=0 := ep
+  have hm0 : xm-x0 ≠ 0 := by linarith
+  have hp0 : xp-x0 ≠ 0 := by linarith
+  have hpm : xp-xm ≠ 0 := by linarith
+  have h1 : (xm-x0)*(xm^2+xm*x0+x0^2-xm-x0)=0 := by
+    linear_combination em'-e0'
+  have h2 : (xp-x0)*(xp^2+xp*x0+x0^2-xp-x0)=0 := by
+    linear_combination ep'-e0'
+  have h1' := (mul_eq_zero.mp h1).resolve_left hm0
+  have h2' := (mul_eq_zero.mp h2).resolve_left hp0
+  have h3 : (xp-xm)*(x0+xm+xp-1)=0 := by linear_combination h2'-h1'
+  have hs : x0+xm+xp=1 := by linarith only [(mul_eq_zero.mp h3).resolve_left hpm]
+  have hpair : x0*xm+x0*xp+xm*xp=0 := by
+    linear_combination -h1'+(x0+xm)*hs
+  have hp' : x0*xm*xp= -c := by
+    linear_combination e0'-x0^2*hs+x0*hpair
+  refine ⟨x0,xm,xp,h0,hm,hmb,hpb,hp,e0,em,ep,?_⟩
+  intro x
+  unfold GravitationalEllipticAlgebra20261201.P
+  linear_combination x^2*hs-x*hpair+hp'
+
+-- M15v4|eq|1280|289|eq:grav-polynomial|-|eq1280|The normalized Lorentzian and Euclidean polynomial expressions follow from the two constraints, with physical_cubic_factor separately proving the three ordered real roots and exact factorization.
+theorem eq1280 (a L C : ℝ) (ha : 0<a) (hL : 0<L) :
+    let x := a^2/L^2
+    let c := C/L^4
+    (2*x)^2*(-1+a^2/L^2+C/a^4)=4*GravitationalEllipticAlgebra20261201.P x c ∧
+    (2*x)^2*(1-a^2/L^2-C/a^4)= -4*GravitationalEllipticAlgebra20261201.P x c := by
+  exact ⟨lorentzian_constraint_polynomial a L C ha.ne' hL.ne',
+    euclidean_constraint_polynomial a L C ha.ne' hL.ne'⟩
+
+/-- Dimensionless scale in actual conformal time with inverse clock t(eta). -/
+def gravX (L : ℝ) (a clock : ℝ → ℝ) (η : ℝ) : ℝ := (a (clock η))^2/L^2
+
+private theorem gravX_deriv (L : ℝ) (a clock : ℝ → ℝ) (η : ℝ)
+    (hd : DifferentiableAt ℝ a (clock η)) (ht : HasDerivAt clock (a (clock η)) η) :
+    HasDerivAt (gravX L a clock) (2*(a (clock η))^2/L^2*deriv a (clock η)) η := by
+  have h := ((hd.hasDerivAt.comp η ht).pow 2).div_const (L^2)
+  convert h using 1 <;> simp only [gravX,Nat.cast_ofNat,pow_one] <;> ring
+
+-- M15v4|eq|1281|289|eq:grav-conformal-ode|-|eq1281|Actual chain-rule derivative in conformal time, with inverse-clock derivative a(t). Both Lorentzian and Euclidean signs follow from their respective constraints.
+theorem eq1281 (L C : ℝ) (a clock : ℝ → ℝ) (η : ℝ)
+    (hL : 0<L) (ha : 0<a (clock η))
+    (hd : DifferentiableAt ℝ a (clock η)) (ht : HasDerivAt clock (a (clock η)) η) :
+    ((deriv a (clock η))^2 = -1+(a (clock η))^2/L^2+C/(a (clock η))^4 →
+      (deriv (gravX L a clock) η)^2=4*GravitationalEllipticAlgebra20261201.P (gravX L a clock η) (C/L^4)) ∧
+    ((deriv a (clock η))^2 = 1-(a (clock η))^2/L^2-C/(a (clock η))^4 →
+      (deriv (gravX L a clock) η)^2= -4*GravitationalEllipticAlgebra20261201.P (gravX L a clock η) (C/L^4)) := by
+  rw [(gravX_deriv L a clock η hd ht).deriv]
+  constructor
+  · intro hh
+    rw [mul_pow,hh]
+    unfold gravX
+    convert lorentzian_constraint_polynomial (a (clock η)) L C ha.ne' hL.ne' using 1 <;> ring
+  · intro hh
+    rw [mul_pow,hh]
+    unfold gravX
+    convert euclidean_constraint_polynomial (a (clock η)) L C ha.ne' hL.ne' using 1 <;> ring
+
+-- M15v4|eq|1282|289|eq:grav-weierstrass|-|eq1282|The actual derivative survives the shift w=x-1/3, with the exact Weierstrass cubic and both invariants.
+theorem eq1282 (x : ℝ → ℝ) (η c : ℝ) (hd : DifferentiableAt ℝ x η)
+    (h : (deriv x η)^2=4*GravitationalEllipticAlgebra20261201.P (x η) c) :
+    (deriv (fun u => x u-1/3) η)^2=
+      4*(x η-1/3)^3-(4/3)*(x η-1/3)-(8/27-4*c) := by
+  rw [(hd.hasDerivAt.sub_const (1/3)).deriv,h]
+  have he := GravitationalEllipticAlgebra20261201.weierstrass_shift (x η-1/3) c
+  rw [show x η-1/3+1/3=x η by ring] at he
+  exact he
+
+/-- The invariant g2 follows from the exact shifted coefficient identity, not a new definition alone. -/
+theorem grav_shift_coefficients (w c : ℝ) :
+    4*GravitationalEllipticAlgebra20261201.P (w+1/3) c=
+      4*w^3-(4/3)*w-(8/27-4*c) := GravitationalEllipticAlgebra20261201.weierstrass_shift w c
+
+
+-- M15v4|eq|1283|289|eq:grav-g2|-|eq1283|The linear Weierstrass coefficient is uniquely forced to be 4/3 by the shifted polynomial identity; the constant coefficient is determined simultaneously.
+theorem eq1283 (c A B : ℝ)
+    (h : ∀ w : ℝ, 4*GravitationalEllipticAlgebra20261201.P (w+1/3) c=4*w^3-A*w-B) :
+    A=4/3 ∧ B=8/27-4*c := by
+  have h0 := (h 0).symm.trans (grav_shift_coefficients 0 c)
+  have h1 := (h 1).symm.trans (grav_shift_coefficients 1 c)
+  norm_num at h0 h1
+  constructor <;> linarith
+
 end Manuscript15.ReviewV4
 end
 #print axioms Manuscript15.ReviewV4.eq1249
@@ -1878,3 +2070,16 @@ end
 #print axioms Manuscript15.ReviewV4.uniform_productN
 #print axioms Manuscript15.ReviewV4.eq1262
 #print axioms Manuscript15.ReviewV4.thm15_3
+#print axioms Manuscript15.ReviewV4.eq1272
+#print axioms Manuscript15.ReviewV4.eq1275
+#print axioms Manuscript15.ReviewV4.eq1276
+#print axioms Manuscript15.ReviewV4.eq1277
+#print axioms Manuscript15.ReviewV4.eq1279
+#print axioms Manuscript15.ReviewV4.wick_velocity_constraint
+#print axioms Manuscript15.ReviewV4.physical_cubic_factor
+#print axioms Manuscript15.ReviewV4.eq1280
+#print axioms Manuscript15.ReviewV4.gravX_deriv
+#print axioms Manuscript15.ReviewV4.eq1281
+#print axioms Manuscript15.ReviewV4.eq1282
+#print axioms Manuscript15.ReviewV4.grav_shift_coefficients
+#print axioms Manuscript15.ReviewV4.eq1283
