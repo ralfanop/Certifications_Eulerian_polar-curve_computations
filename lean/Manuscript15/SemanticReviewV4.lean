@@ -376,6 +376,92 @@ theorem eq1312 (m n : ℝ) : Q m n = ‖(m:ℂ) + n*lambdaPlus‖^2 := by
   unfold Q
   linear_combination -h
 
+
+section KramerGeometry
+open MeasureTheory
+
+private theorem kramerUnitIntegral : (∫ x in (0:ℝ)..1, (1-Real.sqrt x)^2) = 1/6 := by
+  let f := fun u : ℝ => u^2
+  let g := fun x : ℝ => (1-Real.sqrt x)^2
+  let s := Set.Ioc (0:ℝ) 1
+  have hm : MeasurableSet s := measurableSet_Ioc
+  have him : f '' s = s := by
+    ext x
+    constructor
+    · rintro ⟨u,hu,rfl⟩
+      change 0<u ∧ u≤1 at hu
+      change 0<u^2 ∧ u^2≤1
+      constructor <;> nlinarith [hu.1,hu.2]
+    · intro hx
+      change 0<x ∧ x≤1 at hx
+      have hr := Real.sqrt_pos.mpr hx.1
+      have he := Real.sq_sqrt hx.1.le
+      exact ⟨Real.sqrt x,⟨hr,by nlinarith [hx.2]⟩,he⟩
+  have hi : Set.InjOn f s := by
+    intro u hu v hv he
+    change u^2=v^2 at he
+    have he' : (u-v)*(u+v)=0 := by nlinarith only [he]
+    exact sub_eq_zero.mp ((mul_eq_zero.mp he').resolve_right (add_pos hu.1 hv.1).ne')
+  have hd : ∀ u ∈ s, HasDerivWithinAt f (2*u) s u := by
+    intro u hu
+    apply HasDerivAt.hasDerivWithinAt
+    convert (hasDerivAt_id' u).pow 2 using 1 <;> simp [f] <;> ring
+  have hc : Set.EqOn (fun u : ℝ => |2*u| • g (f u)) (fun u => 2*u*(1-u)^2) s := by
+    intro u hu
+    have hp : 0<u := hu.1
+    change |2*u|*(1-Real.sqrt (u^2))^2=2*u*(1-u)^2
+    rw [Real.sqrt_sq hp.le,abs_of_pos (by positivity : 0<2*u)]
+  have hj := integral_image_eq_integral_abs_deriv_smul hm hd hi g
+  rw [him,setIntegral_congr_fun hm hc] at hj
+  let F := fun u : ℝ => u^2-4*u^3/3+u^4/2
+  have hdF : ∀ u : ℝ, HasDerivAt F (2*u*(1-u)^2) u := by
+    intro u
+    have h := hasDerivAt_id' u
+    have h' := ((h.pow 2).sub (((h.pow 3).const_mul 4).div_const 3)).add ((h.pow 4).div_const 2)
+    convert h' using 1 <;> simp [F] <;> ring
+  have hft : (∫ u in (0:ℝ)..1, 2*u*(1-u)^2) = F 1-F 0 := by
+    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
+    · exact fun u _ => hdF u
+    · exact (by fun_prop : Continuous (fun u : ℝ => 2*u*(1-u)^2)).intervalIntegrable _ _
+  rw [intervalIntegral.integral_of_le (by norm_num : (0:ℝ)≤1)] at hft ⊢
+  exact hj.trans (hft.trans (by norm_num [F]))
+
+-- M15v4|eq|1300|291|eq:grav-kramer-area|-|eq1300|Area by the explicit normalized integral in the proof. The square substitution and the polynomial antiderivative are verified.
+theorem eq1300 : (24:ℝ)^2*(∫ x in (0:ℝ)..1, (1-Real.sqrt x)^2)=96 := by
+  rw [kramerUnitIntegral]
+  norm_num
+
+/-- The contact jet has its only real zero at the central value. -/
+theorem kramerUniqueContact (t : ℝ) :
+    (24*((1+t)/2)^2)^3+(24*((1-t)/2)^2)^3=432 ↔ t=0 := by
+  rw [← sub_eq_zero,eq1303]
+  have hp : 0<t^4+15*t^2+15 := by positivity
+  simp [hp.ne']
+
+-- M15v4|eq|1313|295|eq:grav-mt-U|-|eq1313|Ordered factors of U and actual factorization of the centered cubic with the specified signs.
+theorem eq1313 (m n x : ℝ) : U m n=(2*m+n)*(m-n)*(m+2*n) ∧
+    x^3-Q m n*x/3+U m n/27 = (x+(2*m+n)/3)*(x-(m-n)/3)*(x-(m+2*n)/3) := by
+  unfold Q U
+  constructor <;> ring
+
+-- M15v4|eq|1314|295|eq:grav-mt-disc|-|eq1314|The discriminant is the squared product of all differences of the three displayed roots, positive on the stated domain.
+theorem eq1314 (m n : ℝ) (hm : 0<m) (hn : 0<n) :
+    let a := -(2*m+n)/3
+    let b := (m-n)/3
+    let c := (m+2*n)/3
+    a<b ∧ b<c ∧ ((b-a)*(c-b)*(c-a))^2=D m n ∧ D m n=m^2*n^2*(m+n)^2 ∧ 0<D m n := by
+  dsimp only
+  unfold D
+  refine ⟨by linarith,by linarith,?_,?_,by positivity⟩ <;> ring
+
+end KramerGeometry
+
+#print axioms Manuscript15.ReviewV4.kramerUnitIntegral
+#print axioms Manuscript15.ReviewV4.eq1300
+#print axioms Manuscript15.ReviewV4.kramerUniqueContact
+#print axioms Manuscript15.ReviewV4.eq1313
+#print axioms Manuscript15.ReviewV4.eq1314
+
 -- M15v4|eq|1317|295|eq:grav-mt-s|691|eq1317|The centered cubic parameter has the indicated sign and lies strictly inside the physical interval. Both formulas for j agree.
 theorem eq1317 (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
     S m n = 1/2*(1+U m n/(2*Real.sqrt ((Q m n)^3))) ∧
