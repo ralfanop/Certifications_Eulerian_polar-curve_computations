@@ -221,6 +221,59 @@ theorem eq1305 (w : ℂ) : 3*w^4-3*0*w^2/2-3*1*w-0^2/16 = 3*w*(w^3-1) := by ring
 -- M15v4|eq|1306|294|eq:grav-division3-marked|680|eq1306|Unscaled marked coordinate with gravitational g2 and g3 for all real c. No separate torsion claim.
 theorem eq1306 (c : ℝ) : psi3 (4/3) (8/27-4*c) (-1/3) = -4*c := marked_division_polynomial c
 
+
+/-! Picard–Fuchs reduction, M15 v4 p. 297. -/
+def pfR (x c : ℝ) := (15*x^4-20*x^3+3*x^2+6*c*x+2*x-2*c)/54
+
+def pfRx (x c : ℝ) := (60*x^3-60*x^2+6*x+6*c+2)/54
+
+-- M15v4|eq|1325|297|eq:grav-pf-polynomial|-|eq1325|The displayed primitive numerator together with its actual derivative for fixed c.
+theorem eq1325 (x c : ℝ) :
+    pfR x c = (15*x^4-20*x^3+3*x^2+6*c*x+2*x-2*c)/54 ∧
+    HasDerivAt (fun u => pfR u c) (pfRx x c) x := by
+  refine ⟨rfl,?_⟩
+  have h := hasDerivAt_id' x
+  have hd := ((((((((h.pow 4).const_mul 15).sub ((h.pow 3).const_mul 20)).add
+    ((h.pow 2).const_mul 3)).add (h.const_mul (6*c))).add (h.const_mul 2)).sub_const (2*c)).div_const 54)
+  convert hd using 1 <;> simp [pfR,pfRx] <;> ring
+
+theorem pfCubicDerivative (x c : ℝ) : HasDerivAt (fun u => P u c) (3*x^2-2*x) x := by
+  have h := hasDerivAt_id' x
+  convert (((h.pow 3).sub (h.pow 2)).add_const c) using 1 <;> simp [P] <;> ring
+
+-- M15v4|eq|1326|297|eq:grav-pf-exact|-|eq1326|Both partial derivatives are computed in Lean. The polynomial identity holds even at the branch points.
+theorem eq1326 (x c : ℝ) :
+    P x c * deriv (fun u => pfR u c) x - 3/2 * pfR x c * deriv (fun u => P u c) x =
+      3*c*(4/27-c)/4 - (4/27-2*c)*P x c/2 - 5*(P x c)^2/36 := by
+  rw [(eq1325 x c).2.deriv,(pfCubicDerivative x c).deriv]
+  unfold P pfR pfRx
+  ring
+
+theorem pfComplementaryCubic (x c : ℝ) : P (2/3-x) (4/27-c) = -P x c := by
+  unfold P
+  ring
+
+/-- Abel identity for a pair of genuine solutions. The normalization requires independent boundary data. -/
+theorem pfAbelDerivative (f g : ℝ → ℝ) (s : ℝ)
+    (hf : DifferentiableAt ℝ f s) (hg : DifferentiableAt ℝ g s)
+    (hf' : DifferentiableAt ℝ (deriv f) s) (hg' : DifferentiableAt ℝ (deriv g) s)
+    (ef : s*(1-s)*deriv (deriv f) s+(1-2*s)*deriv f s-5/36*f s=0)
+    (eg : s*(1-s)*deriv (deriv g) s+(1-2*s)*deriv g s-5/36*g s=0) :
+    HasDerivAt (fun u => u*(1-u)*(g u*deriv f u-f u*deriv g u)) 0 s := by
+  have h := hasDerivAt_id' s
+  have hd := (h.mul (h.const_sub 1)).mul ((hg.hasDerivAt.mul hf'.hasDerivAt).sub
+    (hf.hasDerivAt.mul hg'.hasDerivAt))
+  convert hd using 1
+  simp only [Pi.mul_apply,Pi.sub_apply]
+  linear_combination f s * eg - g s * ef
+
+
+#print axioms Manuscript15.ReviewV4.eq1325
+#print axioms Manuscript15.ReviewV4.pfCubicDerivative
+#print axioms Manuscript15.ReviewV4.eq1326
+#print axioms Manuscript15.ReviewV4.pfComplementaryCubic
+#print axioms Manuscript15.ReviewV4.pfAbelDerivative
+
 -- M15v4|eq|1315|295|eq:grav-mt-identity|689|eq1315|The real polynomial identity specializes to all positive integers. The three factors of U are ordered as in (1313).
 theorem eq1315 (m n : ℝ) : 4*(m^2+m*n+n^2)^3-((2*m+n)*(m-n)*(m+2*n))^2 =
     27*(m^2*n^2*(m+n)^2) := mordell_tornheim_discriminant m n
