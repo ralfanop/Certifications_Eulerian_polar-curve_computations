@@ -14,6 +14,7 @@ import Manuscript15.CharacteristicMeasureUniqueness
 import Manuscript15.CuspQuotientLimit
 import Manuscript15.GravitationalEllipticAlgebra20261201
 import Manuscript15.GravConformalFriedmann20261201
+import Manuscript13.EllisFourierClosure20261129
 import Manuscript15.GravRootsPeriodsContact20261201
 import Manuscript15.UniformProbabilityLaw
 import Manuscript15.EulerianCharacteristicIntegral
@@ -4576,6 +4577,93 @@ end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.firstWindingGap
 #print axioms Manuscript15.ReviewV4.mixingSquare
 #print axioms Manuscript15.ReviewV4.stationTransferProduct
+
+/- M15 v4 §19.5, frequency convention with no 2π in the exponential.
+   Cancel the sine term for an even L¹ profile before invoking the
+   Cauchy and throat cosine integrals. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+open MeasureTheory
+open Manuscript13.EllisFourier20261124
+open Manuscript13.EllisFourierClosure20261129
+set_option maxHeartbeats 1500000
+
+def throatFourierIntegrand (f : ℝ → ℝ) (q u : ℝ) : ℂ :=
+  (f u : ℂ) * Complex.exp (((-(q*u) : ℝ) : ℂ)*Complex.I)
+
+theorem throatFourier_integrable (f : ℝ → ℝ) (q : ℝ) (hi : Integrable f) :
+    Integrable (throatFourierIntegrand f q) := by
+  have hc : Continuous (fun u : ℝ => Complex.exp (((-(q*u) : ℝ) : ℂ)*Complex.I)) := by
+    fun_prop
+  have hf : Integrable (fun u : ℝ => (f u : ℂ)) := hi.ofReal
+  apply hf.mono
+  · exact hf.aestronglyMeasurable.mul hc.aestronglyMeasurable
+  · filter_upwards with u
+    unfold throatFourierIntegrand
+    rw [norm_mul,Complex.norm_exp]
+    simp [Complex.mul_re]
+
+theorem throatFourier_cosine (f : ℝ → ℝ) (q : ℝ) (hi : Integrable f)
+    (he : ∀ u : ℝ, f (-u) = f u) :
+    (∫ u : ℝ, throatFourierIntegrand f q u) =
+      ((∫ u : ℝ, f u * Real.cos (q*u)) : ℂ) := by
+  let F := throatFourierIntegrand f q
+  have hI : Integrable F := throatFourier_integrable f q hi
+  have hJ : Integrable (fun u : ℝ => F (-u)) := hI.comp_neg
+  have hsum (u : ℝ) : F u + F (-u) = 2 * ((f u * Real.cos (q*u) : ℝ) : ℂ) := by
+    unfold F throatFourierIntegrand
+    rw [he u, mul_neg, neg_neg, Complex.ofReal_neg, Complex.exp_mul_I,
+      Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg,
+      Complex.ofReal_mul (f u) (Real.cos (q*u)), Complex.ofReal_cos]
+    ring
+  apply mul_left_cancel₀ (by norm_num : (2:ℂ) ≠ 0)
+  calc
+    _ = (∫ u : ℝ, F u) + ∫ u : ℝ, F (-u) := by
+      rw [integral_neg_eq_self F volume, two_mul]
+    _ = ∫ u : ℝ, (F u + F (-u)) := (integral_add hI hJ).symm
+    _ = ∫ u : ℝ, 2 * ((f u * Real.cos (q*u) : ℝ) : ℂ) := by
+      exact integral_congr_ae (Filter.Eventually.of_forall hsum)
+    _ = _ := by rw [integral_const_mul, integral_ofReal]
+
+-- M15v4|eq|1807|418|eq:ellis-cauchy-fourier|-|throatCauchy_complex|The complex Fourier integral, including its imaginary part, on the full real line with frequency q and no cyclic-frequency scaling.
+theorem throatCauchy_complex (a q : ℝ) (ha : 0 < a) :
+    (∫ u : ℝ, Complex.exp (((-(q*u) : ℝ) : ℂ)*Complex.I) /
+      (((a^2+u^2 : ℝ) : ℂ))) = ((Real.pi/a * Real.exp (-a* |q|) : ℝ) : ℂ) := by
+  have he : ∀ u : ℝ, cauchy a (-u) = cauchy a u := by
+    intro u
+    simp [cauchy]
+  have h := throatFourier_cosine (cauchy a) q (cauchy_integrable a ha) he
+  have ht : (∫ u : ℝ, cauchy a u * Real.cos (q*u)) = cauchyTransform q a := by
+    unfold cauchyTransform kernel
+    apply integral_congr_ae
+    filter_upwards with u
+    rw [mul_comm]
+  rw [ht,cauchy_fourier_unconditional a q ha] at h
+  refine Eq.trans ?_ h
+  apply integral_congr_ae
+  filter_upwards with u
+  unfold throatFourierIntegrand cauchy
+  rw [Complex.ofReal_inv, add_comm (u^2) (a^2), div_eq_mul_inv, mul_comm]
+
+-- M15v4|eq|1804|418|eq:ellis-potential-fourier|-|throatPotential_complex|The complex Fourier transform of the actual potential for all real frequencies, with imaginary part zero by reflection.
+theorem throatPotential_complex (a q : ℝ) (ha : 0 < a) :
+    (∫ u : ℝ, (potential a u : ℂ) * Complex.exp (((-(q*u) : ℝ) : ℂ)*Complex.I)) =
+      ((Real.pi/(2*a)*(1+a* |q|)*Real.exp (-a* |q|) : ℝ) : ℂ) := by
+  have he : ∀ u : ℝ, potential a (-u) = potential a u := by
+    intro u
+    simp [potential]
+  have h := throatFourier_cosine (potential a) q (potential_integrable a ha) he
+  change (∫ u : ℝ, throatFourierIntegrand (potential a) q u) = (potentialTransform a q : ℂ) at h
+  rw [potential_fourier_unconditional a q ha] at h
+  exact h
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.throatFourier_integrable
+#print axioms Manuscript15.ReviewV4.throatFourier_cosine
+#print axioms Manuscript15.ReviewV4.throatCauchy_complex
+#print axioms Manuscript15.ReviewV4.throatPotential_complex
+
 #print axioms Manuscript15.ReviewV4.impulseSpeedCriterion
 #print axioms Manuscript15.ReviewV4.penroseAngle
 #print axioms Manuscript15.ReviewV4.symmetricMaxwellRatio
