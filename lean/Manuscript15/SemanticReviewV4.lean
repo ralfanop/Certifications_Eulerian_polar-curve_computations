@@ -297,6 +297,84 @@ theorem eq1316 (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
 
 end Manuscript15.ReviewV4
 
+noncomputable section
+namespace Manuscript15.ReviewV4
+set_option maxHeartbeats 1600000
+
+/- M15 §15.6. Use the residual on the parametrized arc, including both endpoints. -/
+def contactResidual (h u : ℝ) := h^3 * (u^6 + (1-u)^6) - 432
+
+theorem contactResidual_derivative (h u : ℝ) :
+    HasDerivAt (contactResidual h) (6*h^3*(u^5-(1-u)^5)) u := by
+  have d := hasDerivAt_id' u
+  convert ((((d.pow 6).add ((d.const_sub 1).pow 6)).const_mul (h^3)).sub_const 432) using 1 <;>
+    simp [contactResidual] <;> ring
+
+theorem contactResidual_stationary (h u : ℝ) (hh : 0 < h) :
+    deriv (contactResidual h) u = 0 ↔ u = 1/2 := by
+  rw [(contactResidual_derivative h u).deriv, mul_eq_zero, or_iff_right (by positivity : 6*h^3 ≠ 0)]
+  have hid : u^5-(1-u)^5 = (2*u-1)*(((2*u-1)^4+10*(2*u-1)^2+5)/16) := by ring
+  have hp : 0 < ((2*u-1)^4+10*(2*u-1)^2+5)/16 := by positivity
+  rw [hid,mul_eq_zero,or_iff_left hp.ne']
+  constructor <;> intro h0 <;> linarith
+
+theorem contactResidual_double_root (h u : ℝ) (hh : 0 < h) :
+    (contactResidual h u = 0 ∧ deriv (contactResidual h) u = 0) ↔
+      h = 24 ∧ u = 1/2 := by
+  rw [contactResidual_stationary h u hh]
+  constructor
+  · rintro ⟨he,rfl⟩
+    refine ⟨GravRootsPeriodsContact20261201.unique_positive_contact_scale h hh ?_,rfl⟩
+    unfold contactResidual at he
+    linarith
+  · rintro ⟨rfl,rfl⟩
+    norm_num [contactResidual]
+
+theorem contactResidual_second (h u : ℝ) :
+    HasDerivAt (deriv (contactResidual h)) (30*h^3*(u^4+(1-u)^4)) u := by
+  rw [show deriv (contactResidual h) = fun x => 6*h^3*(x^5-(1-x)^5) from
+    funext fun x => (contactResidual_derivative h x).deriv]
+  have d := hasDerivAt_id' u
+  convert (((d.pow 5).sub ((d.const_sub 1).pow 5)).const_mul (6*h^3)) using 1 <;>
+    simp <;> ring
+
+theorem contactResidual_order_two :
+    contactResidual 24 (1/2) = 0 ∧ deriv (contactResidual 24) (1/2) = 0 ∧
+      deriv (deriv (contactResidual 24)) (1/2) = 51840 := by
+  rw [(contactResidual_second 24 (1/2)).deriv,(contactResidual_derivative 24 (1/2)).deriv]
+  norm_num [contactResidual]
+
+/- Invert the homogeneous coordinate change before passing to either affine chart. -/
+def contactForward (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+  (36*p.2.2,9*(p.1-p.2.1),p.1+p.2.1)
+
+def contactBackward (q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+  (q.2.2/2+q.2.1/18,q.2.2/2-q.2.1/18,q.1/36)
+
+theorem contactChange_inverse :
+    Function.LeftInverse contactBackward contactForward ∧
+    Function.RightInverse contactBackward contactForward := by
+  constructor <;> rintro ⟨x,y,z⟩ <;> simp [contactBackward,contactForward] <;>
+    constructor <;> first | ring | (constructor <;> ring)
+
+theorem contactChange_cubic (x y z : ℝ) :
+    let q := contactForward (x,y,z)
+    q.2.1^2*q.2.2-q.1^3+27*q.2.2^3 = 108*(x^3+y^3-432*z^3) := by
+  simp only [contactForward]
+  ring
+
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.contactResidual_derivative
+#print axioms Manuscript15.ReviewV4.contactResidual_stationary
+#print axioms Manuscript15.ReviewV4.contactResidual_double_root
+#print axioms Manuscript15.ReviewV4.contactResidual_second
+#print axioms Manuscript15.ReviewV4.contactResidual_order_two
+#print axioms Manuscript15.ReviewV4.contactChange_inverse
+#print axioms Manuscript15.ReviewV4.contactChange_cubic
+
+
 #print axioms Manuscript15.ReviewV4.eq5
 #print axioms Manuscript15.ReviewV4.eq61
 #print axioms Manuscript15.ReviewV4.thm3_2
