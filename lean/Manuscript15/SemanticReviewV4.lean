@@ -4596,7 +4596,7 @@ theorem throatFourier_integrable (f : ℝ → ℝ) (q : ℝ) (hi : Integrable f)
   have hc : Continuous (fun u : ℝ => Complex.exp (((-(q*u) : ℝ) : ℂ)*Complex.I)) := by
     fun_prop
   have hf : Integrable (fun u : ℝ => (f u : ℂ)) := hi.ofReal
-  apply hf.mono'
+  apply hf.mono
   · exact hf.aestronglyMeasurable.mul hc.aestronglyMeasurable
   · filter_upwards with u
     unfold throatFourierIntegrand
@@ -4614,7 +4614,7 @@ theorem throatFourier_cosine (f : ℝ → ℝ) (q : ℝ) (hi : Integrable f)
     unfold F throatFourierIntegrand
     rw [he u, mul_neg, neg_neg, Complex.ofReal_neg, Complex.exp_mul_I,
       Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg,
-      Complex.ofReal_mul, Complex.ofReal_cos]
+      Complex.ofReal_mul (f u) (Real.cos (q*u)), Complex.ofReal_cos]
     ring
   apply mul_left_cancel₀ (by norm_num : (2:ℂ) ≠ 0)
   calc
