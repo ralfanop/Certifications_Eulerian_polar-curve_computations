@@ -4558,6 +4558,182 @@ end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.firstScale
 #print axioms Manuscript15.ReviewV4.firstMass
 #print axioms Manuscript15.ReviewV4.firstMassRatio
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Complex Finset
+set_option maxHeartbeats 1200000
+
+/- M15 §9.28. Start with any initial row supported in 0,...,n-1.
+The ordinary Eulerian row is one such input. Subsequent rows are
+computed by the cited zero-extended difference rule (652). -/
+def octantRow (b : ℕ → ℂ) : ℕ → ℕ → ℂ
+  | 0, j => b j
+  | k+1, 0 => -octantRow b k 0
+  | k+1, j+1 => octantRow b k j - octantRow b k (j+1)
+
+def octantP (b : ℕ → ℂ) (n k : ℕ) (z : ℂ) :=
+  ∑ j ∈ range (n+k), octantRow b k j * z^j
+
+theorem octantSupport (b : ℕ → ℂ) (n : ℕ) (hb : ∀ j, n ≤ j → b j = 0) (k : ℕ) :
+    ∀ j, n+k ≤ j → octantRow b k j = 0 := by
+  induction k with
+  | zero => simpa [octantRow] using hb
+  | succ k ih =>
+    rintro (_ | j) hj
+    · omega
+    · rw [octantRow, ih j (by omega), ih (j+1) (by omega), sub_zero]
+
+theorem octantP_step (b : ℕ → ℂ) (n : ℕ) (hb : ∀ j, n ≤ j → b j = 0) (k : ℕ) (z : ℂ) :
+    octantP b n (k+1) z = (z-1) * octantP b n k z := by
+  have ht := sum_range_succ' (fun j => octantRow b k j * z^j) (n+k)
+  rw [sum_range_succ, octantSupport b n hb k (n+k) le_rfl, zero_mul, add_zero,
+    pow_zero, mul_one] at ht
+  have hz : (∑ j ∈ range (n+k), octantRow b k j * z^(j+1)) = octantP b n k z * z := by
+    simp only [octantP, Finset.sum_mul, pow_succ, mul_assoc]
+  change octantP b n k z = _ at ht
+  unfold octantP at *
+  rw [show n+(k+1) = (n+k)+1 by omega, sum_range_succ']
+  simp only [octantRow, sub_mul, sum_sub_distrib, pow_zero, mul_one]
+  rw [hz, ← sub_eq_add_neg, ← sub_add_eq_sub_sub, ← ht]
+  ring
+
+-- M15v4|eq|654|146|eq:octant-polynomial|-|eq654|Induction on difference order with a finite-support proof and both boundary terms in the shifted polynomial sum.
+theorem eq654 (b : ℕ → ℂ) (n : ℕ) (hb : ∀ j, n ≤ j → b j = 0) (k : ℕ) (z : ℂ) :
+    octantP b n k z = (z-1)^k * octantP b n 0 z := by
+  induction k with
+  | zero => simp
+  | succ k ih => rw [octantP_step b n hb, ih, pow_succ]; ring
+
+def octantFT (b : ℕ → ℂ) (n k : ℕ) (t : ℂ) :=
+  Complex.exp (-I * ((n:ℂ) + k - 1) * t / 2) * octantP b n k (Complex.exp (I*t))
+
+theorem octantMultiplier (t : ℂ) :
+    Complex.exp (-I*t/2) * (Complex.exp (I*t) - 1) = 2*I*Complex.sin (t/2) := by
+  rw [mul_sub, mul_one, ← Complex.exp_add, Complex.sin,
+    show -I*t/2 + I*t = t/2*I by ring, show -I*t/2 = -(t/2)*I by ring]
+  generalize Complex.exp (-(t/2)*I) = x
+  generalize Complex.exp (t/2*I) = y
+  calc
+    y - x = I * I * (x-y) := by rw [I_mul_I]; ring
+    _ = _ := by ring
+
+theorem octantFT_factor (b : ℕ → ℂ) (n : ℕ) (hb : ∀ j, n ≤ j → b j = 0) (k : ℕ) (t : ℂ) :
+    octantFT b n k t = (2*I*Complex.sin (t/2))^k * octantFT b n 0 t := by
+  unfold octantFT
+  rw [eq654 b n hb k, ← octantMultiplier, mul_pow, ← Complex.exp_nat_mul]
+  rw [show -I * ((n:ℂ) + k - 1) * t / 2 =
+    k * (-I*t/2) + -I * ((n:ℂ) + (↑(0:ℕ):ℂ) - 1) * t / 2 by push_cast; ring,
+    Complex.exp_add]
+  ring
+
+def octantKernel (t : ℂ) := if t = 0 then 1 else Complex.sin (t/2) / (t/2)
+
+-- M15v4|eq|661|147|eq:octant-fourier|-|eq661|The centred exponential and the row sum give the exact Fourier factor for all complex frequencies, including zero and order zero.
+theorem eq661 (b : ℕ → ℂ) (n : ℕ) (hb : ∀ j, n ≤ j → b j = 0) (k : ℕ) (t : ℂ) :
+    octantFT b n k t = (I*t)^k * (octantKernel t)^k * octantFT b n 0 t := by
+  have hm : 2*I*Complex.sin (t/2) = I*t*octantKernel t := by
+    by_cases h : t = 0
+    · simp [h]
+    simp only [octantKernel, h, ↓reduceIte]
+    field_simp <;> ring
+  rw [octantFT_factor b n hb, hm, mul_pow (I*t)]
+
+def octantPhi : ℝ := (1 + Real.sqrt 5)/2
+def octantTheta : ℂ := 2*I*(Real.log octantPhi : ℂ)
+def octantQ : ℝ := 1 / octantPhi^2
+
+theorem octantPhi_spec : 1 < octantPhi ∧ octantPhi^2 = 1 + octantPhi := by
+  have hs := Real.sq_sqrt (show (0:ℝ) ≤ 5 by norm_num)
+  unfold octantPhi
+  constructor <;> nlinarith [Real.sqrt_nonneg 5]
+
+-- M15v4|eq|665|148|eq:octant-golden-sine|-|eq665|Evaluate the complex sine at half the distinguished imaginary angle via the real hyperbolic sine and the golden quadratic.
+theorem eq665 : Complex.sin (octantTheta/2) = I / 2 := by
+  obtain ⟨h, hs⟩ := octantPhi_spec
+  have hp : 0 < octantPhi := by linarith
+  have hsin : Real.sinh (Real.log octantPhi) = 1/2 := by
+    rw [Real.sinh_eq, Real.exp_neg, Real.exp_log hp]
+    field_simp <;> nlinarith
+  rw [show octantTheta/2 = (Real.log octantPhi : ℂ)*I by unfold octantTheta; ring,
+    Complex.sin_mul_I, ← Complex.ofReal_sinh, hsin]
+  push_cast
+  ring
+
+-- M15v4|eq|666|148|eq:octant-golden-transform|-|eq666|The arbitrary-order sign law follows from the centred transform factorisation without dividing by the initial transform.
+theorem eq666 (b : ℕ → ℂ) (n : ℕ) (hb : ∀ j, n ≤ j → b j = 0) (k : ℕ) :
+    octantFT b n k octantTheta = (-1:ℂ)^k * octantFT b n 0 octantTheta := by
+  rw [octantFT_factor b n hb, eq665, show 2*I*(I/2) = (-1:ℂ) by
+    calc
+      _ = I*I := by ring
+      _ = _ := I_mul_I]
+
+-- M15v4|eq|667|148|eq:octant-golden-q|-|eq667|Identify the complex exponential as the real reciprocal square and evaluate it in radicals.
+theorem eq667 : Complex.exp (I*octantTheta) = (octantQ:ℂ) ∧
+    octantQ = (3 - Real.sqrt 5)/2 := by
+  obtain ⟨h, hs⟩ := octantPhi_spec
+  have hp : 0 < octantPhi := by linarith
+  constructor
+  · have ht : I * octantTheta = -((Real.log octantPhi : ℂ) + (Real.log octantPhi : ℂ)) := by
+      unfold octantTheta
+      calc
+        _ = I*I*((Real.log octantPhi : ℂ) + (Real.log octantPhi : ℂ)) := by ring
+        _ = _ := by rw [I_mul_I, neg_one_mul]
+    rw [ht, Complex.exp_neg, Complex.exp_add, ← Complex.ofReal_exp, Real.exp_log hp]
+    simp [octantQ, sq]
+  · unfold octantQ
+    apply (div_eq_iff (by positivity : octantPhi^2 ≠ 0)).2
+    rw [hs]
+    unfold octantPhi
+    nlinarith [Real.sq_sqrt (show (0:ℝ) ≤ 5 by norm_num)]
+
+theorem octantQ_unique : (0 < octantQ ∧ octantQ < 1) ∧
+    ∀ q : ℝ, 0 < q → q < 1 → ((q-1) / Real.sqrt q = -1 ↔ q = octantQ) := by
+  have hs := Real.sq_sqrt (show (0:ℝ) ≤ 5 by norm_num)
+  have h5 := Real.sqrt_nonneg 5
+  rw [eq667.2]
+  refine ⟨⟨by nlinarith, by nlinarith⟩, ?_⟩
+  intro q hq hq'
+  rw [div_eq_iff (Real.sqrt_pos.2 hq).ne']
+  have hx := Real.sq_sqrt hq.le
+  constructor
+  · intro h
+    have hsq : (3-2*q)^2 = 5 := by
+      have he : 1 - q = Real.sqrt q := by linarith
+      have hxq : (1-q)^2 = q := by rw [he, hx]
+      nlinarith
+    have hroot : Real.sqrt 5 = 3-2*q :=
+      (congrArg Real.sqrt hsq).symm.trans (Real.sqrt_sq (by linarith))
+    linarith
+  · intro h
+    have he : (1-q)^2 = q := by rw [h]; nlinarith
+    have hroot : Real.sqrt q = 1 - q :=
+      (congrArg Real.sqrt he).symm.trans (Real.sqrt_sq (by linarith))
+    linarith
+
+-- M15v4|result|9.28|148|prop:octant-golden|-|prop9_28|The sign law for all orders on zero-extended difference rows, the exact frequency and the unique real multiplier root. The base coefficients may be any row with ordinary Eulerian support.
+theorem prop9_28 (b : ℕ → ℂ) (n : ℕ) (hb : ∀ j, n ≤ j → b j = 0) :
+    (∀ k : ℕ, octantFT b n k octantTheta = (-1:ℂ)^k * octantFT b n 0 octantTheta) ∧
+    Complex.exp (I*octantTheta) = (octantQ:ℂ) ∧ octantQ = (3 - Real.sqrt 5)/2 ∧
+    (0 < octantQ ∧ octantQ < 1) ∧
+    ∀ q : ℝ, 0 < q → q < 1 → ((q-1) / Real.sqrt q = -1 ↔ q = octantQ) :=
+  ⟨eq666 b n hb, eq667.1, eq667.2, octantQ_unique⟩
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.octantSupport
+#print axioms Manuscript15.ReviewV4.octantP_step
+#print axioms Manuscript15.ReviewV4.eq654
+#print axioms Manuscript15.ReviewV4.octantMultiplier
+#print axioms Manuscript15.ReviewV4.octantFT_factor
+#print axioms Manuscript15.ReviewV4.eq661
+#print axioms Manuscript15.ReviewV4.octantPhi_spec
+#print axioms Manuscript15.ReviewV4.eq665
+#print axioms Manuscript15.ReviewV4.eq666
+#print axioms Manuscript15.ReviewV4.eq667
+#print axioms Manuscript15.ReviewV4.octantQ_unique
+#print axioms Manuscript15.ReviewV4.prop9_28
+
 #print axioms Manuscript15.ReviewV4.triacontahedronFactor
 #print axioms Manuscript15.ReviewV4.firstThreeAmplitudes
 #print axioms Manuscript15.ReviewV4.orderFromPotential
