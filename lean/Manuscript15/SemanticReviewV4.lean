@@ -7,6 +7,8 @@ import Manuscript15.QuarticChart
 import Manuscript15.CanonicalTensorV4
 import Manuscript15.FloquetReductionV4
 import Manuscript15.PeriodicIntegralV4
+import Manuscript15.EWScalarTensorIntegral
+import Manuscript15.EWScalarTensorTail
 import Manuscript15.GravSectionsSixThirteen20261201
 import Manuscript15.CycloidalReconstruction
 import Manuscript15.CycloidSpeedCurvature
@@ -3488,6 +3490,107 @@ theorem eq1308 (u v : ℝ) (hu : u≠0) (hv : v^2=u^3+1) :
 
 end Manuscript15.ReviewV4
 end
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open MeasureTheory Filter Set EWScalarTensorIntegral EWScalarTensorTail
+open scoped Topology
+set_option maxHeartbeats 1200000
+
+/- M15 §10.21. R, p and q represent R, R' and R'' in proper distance.
+The extension at zero is fixed by oddness. The continuity and tail
+hypotheses used for the integration theorem are explicit. -/
+def scalarRatio (R p q : ℝ → ℝ) (x : ℝ) :=
+  (1 - (p x)^2 - R x*q x) / (R x*p x)
+
+theorem scalarRatio_odd (R p q : ℝ → ℝ)
+    (hR : ∀ x, R (-x) = R x) (hp : ∀ x, p (-x) = -p x)
+    (hq : ∀ x, q (-x) = q x) :
+    (∀ x, scalarRatio R p q (-x) = -scalarRatio R p q x) ∧
+      scalarRatio R p q 0 = 0 := by
+  have h (x : ℝ) : scalarRatio R p q (-x) = -scalarRatio R p q x := by
+    unfold scalarRatio
+    rw [hR, hp, hq, neg_sq, mul_neg, div_neg_eq_neg_div]
+  refine ⟨h, ?_⟩
+  have hz := h 0
+  rw [neg_zero] at hz
+  linarith
+
+-- M15v4|eq|816|186|eq:ew-st-D|-|eq816|Solve the angular constraint for the logarithmic derivative at a regular point, with p and q the proper radial derivatives.
+theorem eq816 (R p q F F₁ : ℝ) (hR : R ≠ 0) (hp : p ≠ 0) (hF : F ≠ 0) :
+    F*((1-p^2)/R^2-q/R) = p/R*F₁ ↔
+      F₁/F = (1-p^2-R*q)/(R*p) := by
+  constructor <;> intro h <;> field_simp [hR, hp, hF] at h ⊢ <;> linarith
+
+-- M15v4|eq|817|186|eq:ew-st-F|-|eq817|The unique positive solution of F'=DF normalized at the positive end is the reciprocal exponential of the actual improper integral. Odd D gives both ends.
+theorem eq817 (M : ℝ) (hM : M ≠ 0) (D : ℝ → ℝ) (hc : Continuous D)
+    (hi : ∀ x, IntegrableOn D (Ioi x)) (ho : ∀ x, D (-x) = -D x) :
+    (∀ x, reconstructed M D x = M^2 / Real.exp (∫ w in Ioi x, D w)) ∧
+    (∀ x, 0 < reconstructed M D x) ∧
+    (∀ x, HasDerivAt (reconstructed M D) (D x * reconstructed M D x) x) ∧
+    (∀ x, reconstructed M D (-x) = reconstructed M D x) ∧
+    Tendsto (reconstructed M D) atTop (𝓝 (M^2)) ∧
+    Tendsto (reconstructed M D) atBot (𝓝 (M^2)) ∧
+    (∀ F : ℝ → ℝ, (∀ x, 0 < F x) → (∀ x, HasDerivAt F (D x*F x) x) →
+      Tendsto F atTop (𝓝 (M^2)) → F = reconstructed M D) := by
+  obtain ⟨hp,hd,hl⟩ := coupling_reconstruction M hM D hc hi
+  refine ⟨?_, hp, hd, ?_, hl, negative_end_normalization D hc hi ho M,
+    fun F => coupling_unique M hM D F hi⟩
+  · intro x
+    rw [reconstructed, Real.exp_neg, div_eq_mul_inv]
+  · intro x
+    change M^2 * Real.exp (-tail D (-x)) = M^2 * Real.exp (-tail D x)
+    rw [odd_tail_even D hc hi ho x]
+
+-- M15v4|eq|821|187|eq:ew-st-angular|-|eq821|Verify the angular equation using the actual derivative of the reconstructed coupling. At any p=0 point use the throat identity Rq=1.
+theorem eq821 (M : ℝ) (hM : M ≠ 0) (R p q : ℝ → ℝ) (x : ℝ)
+    (hR : 0 < R x) (hz : p x = 0 → R x*q x = 1)
+    (hc : Continuous (scalarRatio R p q))
+    (hi : ∀ t, IntegrableOn (scalarRatio R p q) (Ioi t)) :
+    reconstructed M (scalarRatio R p q) x * ((1-(p x)^2)/(R x)^2 - q x/R x) =
+      p x/R x * deriv (reconstructed M (scalarRatio R p q)) x := by
+  have hd := (coupling_reconstruction M hM _ hc hi).2.1 x
+  rw [hd.deriv]
+  by_cases h : p x = 0
+  · have he : (1-(p x)^2)/(R x)^2 - q x/R x = 0 := by
+      rw [h]
+      field_simp [hR.ne'] <;> nlinarith [hz h]
+    rw [he,h]
+    simp
+  · change reconstructed M (scalarRatio R p q) x * ((1-(p x)^2)/(R x)^2 - q x/R x) =
+      p x/R x * ((1 - (p x)^2 - R x*q x) / (R x*p x) * reconstructed M (scalarRatio R p q) x)
+    field_simp [hR.ne', h] <;> ring
+
+-- M15v4|eq|829|188|eq:ew-st-D-exact|-|eq829|In axial variables p=h', q=h'', s=sqrt(1+p²). The logarithmic second derivative is q/h−(p/h)² and s³ is the positive three-halves power.
+theorem eq829 (a h p q : ℝ) (ha : 0 < a) (hh : 0 < h) (hp : 0 < p) :
+    let s := Real.sqrt (1+p^2)
+    (1 - (p/s)^2 - (a*h)*(q/(a*s^4))) / ((a*h)*(p/s)) =
+      (1 - h^2 * (q/h - (p/h)^2)) / (a*h*p*s^3) := by
+  let s := Real.sqrt (1+p^2)
+  have hs : 0 < s := by unfold s; positivity
+  have hs2 : s^2 = 1+p^2 := Real.sq_sqrt (by positivity)
+  have ht : 1 - (p/s)^2 = 1/s^2 := by
+    rw [div_pow]
+    field_simp [hs.ne'] <;> linarith [hs2]
+  change (1 - (p/s)^2 - (a*h)*(q/(a*s^4))) / ((a*h)*(p/s)) =
+      (1 - h^2 * (q/h - (p/h)^2)) / (a*h*p*s^3)
+  calc
+    _ = (s^2-h*q)/(a*h*p*s^3) := by
+      rw [ht]
+      field_simp [hs.ne', hp.ne', ha.ne', hh.ne'] <;> ring
+    _ = _ := by
+      congr 1
+      rw [hs2]
+      field_simp [hh.ne'] <;> ring
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.scalarRatio_odd
+#print axioms Manuscript15.ReviewV4.eq816
+#print axioms Manuscript15.ReviewV4.eq817
+#print axioms Manuscript15.ReviewV4.eq821
+#print axioms Manuscript15.ReviewV4.eq829
+
 
 #print axioms Manuscript15.ReviewV4.eq_positive_root_bound
 #print axioms Manuscript15.ReviewV4.eq_root_coeff
