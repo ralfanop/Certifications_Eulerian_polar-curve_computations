@@ -3,6 +3,7 @@ import Manuscript15.Section27PrimalWassersteinMetric
 
 import Manuscript15.EBInverseReconstruction
 import Manuscript15.OrbitScale
+import SpecialImaginaryPoint.Section67ScalarCertificate
 import Manuscript15.QuarticChart
 import Manuscript15.CanonicalTensorV4
 import Manuscript15.FloquetReductionV4
@@ -4738,6 +4739,162 @@ theorem eq1796 :
   exact h
 
 end Manuscript15.ReviewV4
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Filter Topology
+open scoped Real
+open Manuscript14Section67
+set_option maxHeartbeats 1400000
+
+/-- Dirichlet spectral determinant in the eigenvalue coordinates of (8).
+The unitary identification of the differential operator is separate. -/
+def intervalDet (x : ℝ) : ℝ := ∏' n, sinhFac x n
+def continuedCycloid (c : ℝ) (z : ℂ) : ℂ := 4 * (c:ℂ) * Complex.sin (z/2)
+
+-- M15v4|eq|1|10|eq:rE|-|intervalProfile|Convert the complex Eulerian kernel used by the spectral certificate to the quotient in the paper, including its prescribed value at zero.
+theorem intervalProfile (z : ℂ) :
+    rE z = if z = 0 then 1 else Complex.sin (z/2) / (z/2) := by
+  by_cases hz : z = 0
+  · simp [hz, rE]
+  simp only [rE, if_neg hz]
+  field_simp <;> ring
+
+-- M15v4|eq|8|11|eq:determinant|-|intervalSpectralProduct|Use the Dirichlet eigenvalue product for D, proving convergence, the value at zero and both analytic formulas. The operator identification in (7) is separate.
+theorem intervalSpectralProduct (x : ℝ) :
+    HasProd (fun n : ℕ => 1 + x^2 / (π^2 * ((n:ℝ)+1)^2)) (intervalDet x) ∧
+    intervalDet x = (if x = 0 then 1 else Real.sinh x / x) ∧
+    (intervalDet x : ℂ) = rE (2 * ((x:ℂ) * Complex.I)) := by
+  refine ⟨(multipliable_sinhFac x).hasProd, ?_⟩
+  by_cases hx : x = 0
+  · subst x; simp [intervalDet, sinhFac, rE]
+  have h : intervalDet x = Real.sinh x / x := (hasProd_sinh x hx).tprod_eq
+  rw [h, if_neg hx, rE_two_mul_I x hx]
+  exact ⟨rfl, rfl⟩
+
+-- M15v4|eq|12|12|eq:fourfold-analytic|-|intervalImaginaryProfile|The value of the complex profile lies on the strictly positive real ray, is even and equals normalized sinh on the entire real axis.
+theorem intervalImaginaryProfile (x : ℝ) :
+    rE (2*Complex.I*x) = ((if x = 0 then 1 else Real.sinh x/x : ℝ) : ℂ) ∧
+    0 < (rE (2*Complex.I*x)).re ∧ rE (2*Complex.I*((-x:ℝ):ℂ)) = rE (2*Complex.I*x) := by
+  have h (y : ℝ) : rE (2*Complex.I*y) = ((if y = 0 then 1 else Real.sinh y/y : ℝ) : ℂ) := by
+    rw [show 2*Complex.I*(y:ℂ) = 2*((y:ℂ)*Complex.I) by ring,
+      ← (intervalSpectralProduct y).2.2, (intervalSpectralProduct y).2.1]
+  refine ⟨h x, ?_, ?_⟩
+  · rw [h, Complex.ofReal_re]
+    rcases lt_trichotomy x 0 with hn | hz | hp
+    · have hs := Real.sinh_pos_iff.mpr (neg_pos.mpr hn)
+      rw [Real.sinh_neg, neg_pos] at hs
+      rw [if_neg hn.ne]
+      exact div_pos_of_neg_of_neg hs hn
+    · simp [hz]
+    rw [if_neg hp.ne']
+    exact div_pos (Real.sinh_pos_iff.mpr hp) hp
+  · rw [h (-x), h x]
+    simp [Real.sinh_neg]
+
+theorem intervalLogDerivative (x : ℝ) (hx : x ≠ 0) :
+    HasDerivAt (fun y : ℝ => Real.log (intervalDet y)) (Lval x) x := by
+  have hs := Real.sinh_ne_zero.mpr hx
+  have hd : HasDerivAt (fun y : ℝ => Real.sinh y / y)
+      ((Real.cosh x*x-Real.sinh x)/x^2) x := by
+    convert (Real.hasDerivAt_sinh x).fun_div (hasDerivAt_id x) hx using 1
+    all_goals simp [div_eq_mul_inv, id_eq]
+    all_goals ring
+  have hv : ((Real.cosh x*x-Real.sinh x)/x^2) / (Real.sinh x / x) = Lval x := by
+    unfold Lval
+    field_simp [hx, hs] <;> ring
+  apply ((hd.log (div_ne_zero hs hx)).congr_deriv hv).congr_of_eventuallyEq
+  filter_upwards [eventually_ne_nhds hx] with y hy
+  simp only [(intervalSpectralProduct y).2.1, if_neg hy]
+
+-- M15v4|eq|9|11|eq:langevin|-|intervalLangevin|TD is the convergent sum over the Dirichlet resolvent eigenvalues. Differentiate the logarithm of the spectral product for positive x.
+theorem intervalLangevin (x : ℝ) (hx : 0 < x) :
+    HasSum (fun n : ℕ => (π^2*((n:ℝ)+1)^2 + x^2)⁻¹) (TD x) ∧
+    HasDerivAt (fun y : ℝ => Real.log (intervalDet y)) (2*x*TD x) x ∧
+    2*x*TD x = Real.cosh x / Real.sinh x - 1/x := by
+  have h := trace_master x hx
+  refine ⟨(summable_tdTerm x).hasSum, (intervalLogDerivative x hx.ne').congr_deriv h, ?_⟩
+  rw [← h, Lval, one_div]
+
+-- M15v4|eq|16|12|eq:fourfold-langevin|-|intervalImaginaryLog|Differentiate the real logarithm on the positive imaginary-axis profile for both signs of the nonzero parameter.
+theorem intervalImaginaryLog (x : ℝ) (hx : x ≠ 0) :
+    HasDerivAt (fun y : ℝ => Real.log (rE (2*Complex.I*y)).re)
+      (Real.cosh x / Real.sinh x - 1/x) x := by
+  have he : (fun y : ℝ => Real.log (rE (2*Complex.I*y)).re) =
+      (fun y : ℝ => Real.log (intervalDet y)) := by
+    funext y
+    rw [(intervalImaginaryProfile y).1, Complex.ofReal_re, (intervalSpectralProduct y).2.1]
+  rw [he, one_div]
+  exact intervalLogDerivative x hx
+
+-- M15v4|eq|10|12|eq:special|-|intervalFirstValue|Evaluate the convergent spectral product at x equal to the inverse square root of eight.
+theorem intervalFirstValue :
+    rE z0 = (intervalDet (1/Real.sqrt 8) : ℂ) ∧
+    intervalDet (1/Real.sqrt 8) = Real.sqrt 8 * Real.sinh (1/Real.sqrt 8) := by
+  change rE z0 = (intervalDet a : ℂ) ∧ intervalDet a = Real.sqrt 8 * Real.sinh a
+  rw [z0_eq, ← (intervalSpectralProduct a).2.2, (intervalSpectralProduct a).2.1,
+    if_neg a_ne_zero, ← one_div_a]
+  exact ⟨rfl, by ring⟩
+
+-- M15v4|eq|11|12|eq:special-z1|-|intervalSecondValue|Use the companion point and the exact reciprocal of the second spectral parameter.
+theorem intervalSecondValue :
+    rE z1 = (intervalDet (1/Real.sqrt 2) : ℂ) ∧
+    intervalDet (1/Real.sqrt 2) = Real.sqrt 2 * Real.sinh (1/Real.sqrt 2) := by
+  change rE z1 = (intervalDet b : ℂ) ∧ intervalDet b = Real.sqrt 2 * Real.sinh b
+  rw [z1_eq, ← (intervalSpectralProduct b).2.2, (intervalSpectralProduct b).2.1,
+    if_neg b_ne_zero, ← one_div_b]
+  exact ⟨rfl, by ring⟩
+
+-- M15v4|result|2.2|11|cor:special|-|intervalSpecialPair|Both exact values for the two imaginary points, with the strict increase of the determinant under doubling of the positive spectral parameter.
+theorem intervalSpecialPair :
+    rE (Complex.I / (Real.sqrt 2 : ℝ)) = (intervalDet a : ℂ) ∧
+    intervalDet a = Real.sqrt 8 * Real.sinh a ∧
+    rE (Complex.I * (Real.sqrt 2 : ℝ)) = (intervalDet b : ℂ) ∧
+    intervalDet b = Real.sqrt 2 * Real.sinh b ∧ intervalDet a < intervalDet b := by
+  refine ⟨intervalFirstValue.1, intervalFirstValue.2, intervalSecondValue.1, intervalSecondValue.2, ?_⟩
+  have he : rE z1 - rE z0 = ((intervalDet b - intervalDet a : ℝ) : ℂ) := by
+    rw [Complex.ofReal_sub]
+    exact congrArg₂ (· - ·) intervalSecondValue.1 intervalFirstValue.1
+  have h := Complex.ofReal_injective (he.symm.trans pair_difference.1)
+  apply sub_pos.mp
+  rw [h]
+  exact pair_difference.2
+
+-- M15v4|eq|72|24|eq:radius-determinant|-|intervalRadius|Cancel the nonzero continued curvature scale using the imaginary sine identity and the real spectral product.
+theorem intervalRadius (c x : ℝ) (hc : 0 < c) (hx : x ≠ 0) :
+    (intervalDet x : ℂ) = continuedCycloid c (2*Complex.I*x) / (4*c*Complex.I*x) := by
+  have hc' := Complex.ofReal_ne_zero.mpr hc.ne'
+  have hx' := Complex.ofReal_ne_zero.mpr hx
+  rw [(intervalSpectralProduct x).2.1, if_neg hx, Complex.ofReal_div, Complex.ofReal_sinh,
+    continuedCycloid, show 2*Complex.I*(x:ℂ)/2 = (x:ℂ)*Complex.I by ring, Complex.sin_mul_I]
+  field_simp <;> ring
+
+-- M15v4|result|3.5|24|prop:cycloidal-fredholm-bridge|-|intervalCycloidBridge|The continuation is entire, restricts to the real radius, and its stated quotient gives the spectral determinant for positive scale and nonzero x.
+theorem intervalCycloidBridge (c : ℝ) (hc : 0 < c) :
+    Differentiable ℂ (continuedCycloid c) ∧
+    (∀ t : ℝ, continuedCycloid c t = ((4*c*Real.sin (t/2) : ℝ) : ℂ)) ∧
+    (∀ x : ℝ, x ≠ 0 →
+       (intervalDet x : ℂ) = continuedCycloid c (2*Complex.I*x) / (4*c*Complex.I*x)) := by
+  refine ⟨?_, ?_, fun x hx => intervalRadius c x hc hx⟩
+  · unfold continuedCycloid; fun_prop
+  · intro t
+    unfold continuedCycloid
+    simp [Complex.ofReal_sin]
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.intervalProfile
+#print axioms Manuscript15.ReviewV4.intervalSpectralProduct
+#print axioms Manuscript15.ReviewV4.intervalImaginaryProfile
+#print axioms Manuscript15.ReviewV4.intervalLogDerivative
+#print axioms Manuscript15.ReviewV4.intervalLangevin
+#print axioms Manuscript15.ReviewV4.intervalImaginaryLog
+#print axioms Manuscript15.ReviewV4.intervalFirstValue
+#print axioms Manuscript15.ReviewV4.intervalSecondValue
+#print axioms Manuscript15.ReviewV4.intervalSpecialPair
+#print axioms Manuscript15.ReviewV4.intervalRadius
+#print axioms Manuscript15.ReviewV4.intervalCycloidBridge
+
 
 namespace Manuscript15.ReviewV4
 /- Bridge the two pre-existing, separately compiled modules into the central register.
