@@ -313,6 +313,62 @@ end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.eq95
 #print axioms Manuscript15.ReviewV4.eq96
 #print axioms Manuscript15.ReviewV4.law_injective
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open GravitationalEllipticAlgebra20261201 (P)
+open Real
+set_option maxHeartbeats 1300000
+
+/- M15 §15.10. Both variables are differentiated on the positive real branch.
+No assertion of differentiation through moving endpoints is used. -/
+theorem excursionPrimitive (x c : ℝ) (hp : 0 < P x c) :
+    HasDerivAt (fun u => (u-1)/√(P u c))
+      (1/√(P x c) - (x-1)*(3*x^2-2*x)/(2*P x c*√(P x c))) x := by
+  have hd := ((hasDerivAt_id' x).sub_const 1).div
+    ((pfCubicDerivative x c).sqrt hp.ne') (sqrt_pos.2 hp).ne'
+  have aux (r p z w : ℝ) (hr : 0 < r) (he : r^2 = p) :
+      1/r - z*w/(2*p*r) = (1*r-z*(w/(2*r)))/r^2 := by
+    rw [← he]
+    field_simp <;> ring
+  rw [aux _ _ _ _ (sqrt_pos.2 hp) (sq_sqrt hp.le)]
+  exact hd
+
+-- M15v4|eq|1341|299|eq:grav-distance-exact|-|excursionExact|Differentiate the displayed primitive in the real variable on P positive. The identity is pointwise and does not assume a contour derivative.
+theorem excursionExact (x c : ℝ) (hp : 0 < P x c) :
+    x*(x-1)/(P x c*√(P x c)) =
+      1/(2*√(P x c)) - 3*c/(2*P x c*√(P x c)) +
+        deriv (fun u => (u-1)/√(P u c)) x := by
+  rw [(excursionPrimitive x c hp).deriv]
+  have hs := sqrt_pos.2 hp
+  field_simp
+  unfold P
+  ring
+
+theorem excursionParameter (x c : ℝ) (hp : 0 < P x c) (hc : 0 < c) (hx : x ≠ 0) :
+    2*√c * deriv (fun b => √b/(x*√(P x b))) c =
+      x*(x-1)/(P x c*√(P x c)) := by
+  have hP : HasDerivAt (fun b => P x b) 1 c :=
+    (hasDerivAt_id' c).const_add (x^3-x^2)
+  have hs := sqrt_pos.2 hp
+  have ht := sqrt_pos.2 hc
+  have hd := ((hasDerivAt_id' c).sqrt hc.ne').div
+    ((hP.sqrt hp.ne').const_mul x) (mul_ne_zero hx hs.ne')
+  have hd' : HasDerivAt (fun b => √b/(x*√(P x b))) _ c := hd
+  have aux (r t : ℝ) (hr : 0 < r) (ht' : 0 < t) :
+      2*t*((1/(2*t)*(x*r)-t*(x*(1/(2*r))))/(x*r)^2) =
+        (r^2-t^2)/(x*r^2*r) := by
+    field_simp <;> ring
+  rw [hd'.deriv,aux _ _ hs ht,sq_sqrt hp.le,sq_sqrt hc.le]
+  field_simp <;> unfold P <;> ring
+
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.excursionPrimitive
+#print axioms Manuscript15.ReviewV4.excursionExact
+#print axioms Manuscript15.ReviewV4.excursionParameter
+
 #print axioms Manuscript15.ReviewV4.prop5_3
 #print axioms Manuscript15.ReviewV4.eq106
 #print axioms Manuscript15.ReviewV4.eq1284
