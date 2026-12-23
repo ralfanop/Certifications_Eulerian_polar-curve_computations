@@ -5,6 +5,7 @@ import Manuscript15.EBInverseReconstruction
 import Manuscript15.OrbitScale
 import Manuscript15.QuarticChart
 import Manuscript15.CanonicalTensorV4
+import Manuscript15.ModularRabotnov20261129
 import Manuscript15.FloquetReductionV4
 import Manuscript15.PeriodicIntegralV4
 import Manuscript15.GravSectionsSixThirteen20261201
@@ -1274,6 +1275,125 @@ theorem eq1293 (r ζ : ℝ) (w : ℝ → ℝ) (hr : 0<r)
 
 end Manuscript15.ReviewV4
 end
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real
+
+/- Signed arclength and the global radial change of variables, M15 §§8–9.
+The value at zero is fixed by the same complex Eulerian profile as in §7. -/
+def throatPhi (u : ℝ) := if u = 0 then (1:ℝ) else Real.sinh u / u
+
+theorem throatPhi_complex (u : ℝ) :
+    Manuscript15.ModularRabotnov20261129.rE (2 * Complex.I * (u:ℂ)) =
+      (throatPhi u : ℂ) := by
+  unfold Manuscript15.ModularRabotnov20261129.rE throatPhi
+  by_cases hu : u = 0
+  · simp [hu]
+  have h : (u:ℂ) ≠ 0 := by exact_mod_cast hu
+  have hn : 2 * Complex.I * (u:ℂ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero) h
+  rw [if_neg hn, if_neg hu, show 2 * Complex.I * (u:ℂ) / 2 = (u:ℂ) * Complex.I by ring,
+    Complex.sin_mul_I, Complex.ofReal_div, Complex.ofReal_sinh]
+  field_simp [Complex.I_ne_zero, h] <;> ring
+
+theorem throatPhi_scaled (u : ℝ) : u * throatPhi u = Real.sinh u := by
+  by_cases hu : u = 0
+  · simp [hu]
+  rw [throatPhi, if_neg hu, mul_div_cancel₀ _ hu]
+
+theorem throatSpeed (a u : ℝ) (ha : 0 < a) :
+    Real.sqrt ((a * Real.sinh u)^2 + a^2) = a * Real.cosh u := by
+  rw [show (a * Real.sinh u)^2 + a^2 = (a * Real.cosh u)^2 by
+        rw [mul_pow, mul_pow, Real.cosh_sq]; ring,
+    Real.sqrt_sq (mul_pos ha (Real.cosh_pos u)).le]
+
+theorem throatIntegral (a x y : ℝ) :
+    (∫ t in x..y, a * Real.cosh t) = a * Real.sinh y - a * Real.sinh x :=
+  intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (f := fun s => a * Real.sinh s) (fun t _ => (Real.hasDerivAt_sinh t).const_mul a)
+    (by apply Continuous.intervalIntegrable; fun_prop)
+
+-- M15v4|eq|444|100|eq:catenoid-proper-coordinate|-|eq444|Oriented integral on the full real meridian, including the removable origin. throatPhi_complex identifies the Eulerian kernel.
+theorem eq444 (a u : ℝ) :
+    (∫ t in (0:ℝ)..u, a * Real.cosh t) = a * Real.sinh u ∧
+    a * Real.sinh u = a * u * throatPhi u := by
+  rw [throatIntegral, mul_assoc a u, throatPhi_scaled]
+  simp
+
+-- M15v4|eq|445|100|eq:catenoid-critical-length|-|eq445|The parameter U is the positive critical root in (435). The last denominator is the aspect ratio in (436).
+theorem eq445 (a U : ℝ) (hU : 0 < U) (hc : U * Real.tanh U = 1) :
+    (∫ t in -U..U, a * Real.cosh t) = 2*a*U*throatPhi U ∧
+    2*a*U*throatPhi U = 2*a/(U / Real.cosh U) := by
+  have he : U * Real.sinh U = Real.cosh U := by
+    rw [Real.tanh_eq_sinh_div_cosh, ← mul_div_assoc, div_eq_iff (Real.cosh_pos U).ne',
+      one_mul] at hc
+    exact hc
+  rw [throatIntegral, Real.sinh_neg, mul_assoc (2*a) U, throatPhi_scaled]
+  constructor
+  · ring
+  · rw [div_div_eq_mul_div, eq_div_iff hU.ne']
+    rw [← he]
+    ring
+
+-- M15v4|result|8.7|100|prop:catenoid-arclength|-|prop8_7|The meridian speed, signed integral and critical segment are computed together for every positive radius scale and every positive solution of (435).
+theorem prop8_7 (a U : ℝ) (ha : 0 < a) (hU : 0 < U) (hc : U * Real.tanh U = 1) :
+    (∀ u : ℝ, Real.sqrt ((a * Real.sinh u)^2 + a^2) = a * Real.cosh u ∧
+      Manuscript15.ModularRabotnov20261129.rE (2 * Complex.I * (u:ℂ)) = (throatPhi u:ℂ) ∧
+      (∫ t in (0:ℝ)..u, a * Real.cosh t) = a * Real.sinh u ∧
+      a * Real.sinh u = a * u * throatPhi u) ∧
+    (∫ t in -U..U, a * Real.cosh t) = 2*a*U*throatPhi U ∧
+      2*a*U*throatPhi U = 2*a/(U / Real.cosh U) :=
+  ⟨fun u => ⟨throatSpeed a u ha, throatPhi_complex u, eq444 a u⟩, eq445 a U hU hc⟩
+
+theorem throatChart (a : ℝ) (ha : 0 < a) :
+    Function.Bijective (fun u : ℝ => a * Real.sinh u) ∧
+    ∀ u : ℝ, HasDerivAt (fun x => a * Real.sinh x) (a * Real.cosh u) u ∧
+      0 < a * Real.cosh u := by
+  refine ⟨⟨fun u v h => Real.sinh_injective (mul_left_cancel₀ ha.ne' h), ?_⟩,
+    fun u => ⟨(Real.hasDerivAt_sinh u).const_mul a, mul_pos ha (Real.cosh_pos u)⟩⟩
+  intro s
+  refine ⟨Real.arsinh (s / a), ?_⟩
+  change a * Real.sinh (Real.arsinh (s/a)) = s
+  rw [Real.sinh_arsinh, mul_div_cancel₀ _ ha.ne']
+
+-- M15v4|eq|468|105|eq:catenoid-ellis-eulerian|-|eq468|Pull back (467) with the signed radial coordinate. S denotes the squared round angular speed. The identity holds for every real S.
+theorem eq468 (a c u dt du S : ℝ) :
+    -c^2 * dt^2 + (a*Real.cosh u*du)^2 + (a^2 + (a*Real.sinh u)^2) * S =
+    -c^2 * dt^2 + a^2 * (1 + u^2 * throatPhi u^2) * (du^2 + S) := by
+  rw [← mul_pow u (throatPhi u), throatPhi_scaled, mul_pow (a * Real.cosh u) du,
+    mul_pow a (Real.cosh u), Real.cosh_sq]
+  ring
+
+-- M15v4|result|9.1|105|prop:catenoid-ellis|-|prop9_1|Global radial bijection with strictly positive derivative, full line element and equatorial pullback to the catenoid metric (432), leaving the longitude unchanged.
+theorem prop9_1 (a c : ℝ) (ha : 0 < a) :
+    Function.Bijective (fun u : ℝ => a * Real.sinh u) ∧
+    (∀ u : ℝ, HasDerivAt (fun x => a * Real.sinh x) (a * Real.cosh u) u ∧
+      0 < a * Real.cosh u) ∧
+    (∀ u dt du S : ℝ,
+      -c^2 * dt^2 + (a*Real.cosh u*du)^2 + (a^2 + (a*Real.sinh u)^2) * S =
+      -c^2 * dt^2 + a^2 * (1 + u^2 * throatPhi u^2) * (du^2 + S)) ∧
+    (∀ u du dv : ℝ, (a*Real.cosh u*du)^2 + (a^2 + (a*Real.sinh u)^2) * dv^2 =
+      a^2 * Real.cosh u^2 * (du^2 + dv^2)) := by
+  refine ⟨(throatChart a ha).1, (throatChart a ha).2, eq468 a c, ?_⟩
+  intro u du dv
+  rw [mul_pow (a * Real.cosh u) du, mul_pow a (Real.cosh u), Real.cosh_sq]
+  ring
+
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.throatPhi_complex
+#print axioms Manuscript15.ReviewV4.throatPhi_scaled
+#print axioms Manuscript15.ReviewV4.throatSpeed
+#print axioms Manuscript15.ReviewV4.throatIntegral
+#print axioms Manuscript15.ReviewV4.eq444
+#print axioms Manuscript15.ReviewV4.eq445
+#print axioms Manuscript15.ReviewV4.prop8_7
+#print axioms Manuscript15.ReviewV4.throatChart
+#print axioms Manuscript15.ReviewV4.eq468
+#print axioms Manuscript15.ReviewV4.prop9_1
+
 
 #print axioms Manuscript15.ReviewV4.eq371
 #print axioms Manuscript15.ReviewV4.eq376
