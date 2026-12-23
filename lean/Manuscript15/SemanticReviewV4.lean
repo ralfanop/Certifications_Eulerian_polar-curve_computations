@@ -4019,6 +4019,127 @@ theorem weightedPureZ (o : Orbit) (a r : ℕ) (S : Finset ℕ) (A B : ℕ → �
     rfl
 end Manuscript15.ReviewV4
 
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real
+set_option maxHeartbeats 900000
+
+/- M15 §8.9. a is signed dimensionless spin. The mass inputs in
+the two identities are the squared-mass laws used in the proof.
+kerrComplement is defined on all of ℝ, including spin zero. -/
+def kerrGap (a : ℝ) := Real.sqrt (1 - a^2)
+def kerrF (a : ℝ) := a / (1 + kerrGap a)
+def kerrAgnesi (F : ℝ) := 1 / (1 + F^2)
+def kerrComplement (F : ℝ) := F^2 / (1 + F^2)
+def kerrOuter (M a : ℝ) := M * (1 + kerrGap a)
+def kerrInner (M a : ℝ) := M * (1 - kerrGap a)
+
+theorem kerrGap_spec (a : ℝ) (ha : |a| ≤ 1) :
+    0 ≤ kerrGap a ∧ kerrGap a ≤ 1 ∧ (kerrGap a)^2 = 1 - a^2 := by
+  have h : 0 ≤ 1 - a^2 := by nlinarith [sq_abs a, abs_nonneg a]
+  have hsq : (kerrGap a)^2 = 1 - a^2 := Real.sq_sqrt h
+  exact ⟨Real.sqrt_nonneg _, by nlinarith [sq_nonneg a], hsq⟩
+
+-- M15v4|eq|461|103|eq:agnesi-kerr-spin|-|eq461|The signed spin coordinate is recovered from the rational inverse on the full closed physical interval.
+theorem eq461 (F a : ℝ) (hF : |F| ≤ 1) (ha : a = 2*F / (1+F^2)) :
+    F = a / (1 + Real.sqrt (1 - a^2)) := by
+  have hp : 0 < 1 + F^2 := by positivity
+  have hsq : 0 ≤ 1 - F^2 := by nlinarith [sq_abs F, abs_nonneg F]
+  have he : 1 - a^2 = ((1 - F^2) / (1 + F^2))^2 := by
+    rw [ha]
+    field_simp <;> ring
+  rw [he, Real.sqrt_sq (div_nonneg hsq hp.le), ha]
+  have hd : 0 < 1 + (1 - F^2) / (1 + F^2) := by
+    exact add_pos_of_pos_of_nonneg one_pos (div_nonneg hsq hp.le)
+  apply (eq_div_iff hd.ne').2
+  field_simp <;> ring
+
+theorem kerrInversion (a : ℝ) (ha : |a| ≤ 1) :
+    |kerrF a| ≤ 1 ∧ a = 2 * kerrF a / (1 + (kerrF a)^2) ∧
+    kerrAgnesi (kerrF a) = (1 + kerrGap a) / 2 ∧
+    kerrComplement (kerrF a) = (1 - kerrGap a) / 2 := by
+  obtain ⟨h, _, hs⟩ := kerrGap_spec a ha
+  have hd : 0 < 1 + kerrGap a := by linarith
+  have hsF : (kerrF a)^2 = (1 - kerrGap a) / (1 + kerrGap a) := by
+    unfold kerrF
+    field_simp <;> nlinarith
+  have he : 1 + (kerrF a)^2 = 2 / (1 + kerrGap a) := by
+    rw [hsF]
+    field_simp <;> ring
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold kerrF
+    rw [abs_div, abs_of_pos hd, div_le_iff₀ hd]
+    linarith
+  · rw [he, div_div_eq_mul_div]
+    unfold kerrF
+    field_simp <;> ring
+  · unfold kerrAgnesi
+    rw [he, div_div_eq_mul_div, one_mul]
+  · unfold kerrComplement
+    rw [he, hsF, div_div_eq_mul_div]
+    field_simp <;> ring
+
+theorem kerrComplement_extension :
+    Continuous kerrComplement ∧ kerrComplement 0 = 0 ∧
+    ∀ F : ℝ, F ≠ 0 → kerrComplement F = kerrAgnesi (1/F) := by
+  refine ⟨?_, by norm_num [kerrComplement], ?_⟩
+  · exact (continuous_id.pow 2).div (continuous_const.add (continuous_id.pow 2))
+      (fun x => show 1 + x^2 ≠ (0:ℝ) by positivity)
+  · intro F hF
+    have h : 0 < 1 + (1 / F)^2 := by positivity
+    unfold kerrComplement kerrAgnesi
+    apply (eq_div_iff h.ne').2
+    field_simp <;> ring
+
+-- M15v4|eq|462|103|eq:agnesi-kerr-plus|-|eq462|The irreducible mass law gives the outer radius and mass fraction as the same Agnesi ordinate for every physical signed spin.
+theorem eq462 (M a I : ℝ) (hM : 0 < M) (ha : |a| ≤ 1)
+    (hI : I^2 = M * kerrOuter M a / 2) :
+    kerrOuter M a / (2*M) = I^2 / M^2 ∧ I^2 / M^2 = kerrAgnesi (kerrF a) := by
+  rw [hI, (kerrInversion a ha).2.2.1]
+  unfold kerrOuter
+  constructor <;> field_simp <;> ring
+
+-- M15v4|eq|463|103|eq:agnesi-kerr-minus|-|eq463|The rotational mass law gives the inner radius and complementary ordinate. kerrComplement_extension proves the reciprocal formula and its continuous value at zero.
+theorem eq463 (M a I R : ℝ) (hM : 0 < M) (ha : |a| ≤ 1)
+    (hI : I^2 = M * kerrOuter M a / 2) (hR : R^2 = M^2 - I^2) :
+    kerrInner M a / (2*M) = R^2 / M^2 ∧ R^2 / M^2 = kerrComplement (kerrF a) := by
+  rw [hR, hI, (kerrInversion a ha).2.2.2]
+  unfold kerrInner kerrOuter
+  constructor <;> field_simp <;> ring
+
+-- M15v4|result|8.9|103|v4:theorem.8.9|-|prop8_9|Both normalisations under the stated mass laws, the reciprocal extension at zero and the common centred vertex exactly at extremality. The zero inner radius is only a coordinate value.
+theorem prop8_9 (M a I R : ℝ) (hM : 0 < M) (ha : |a| ≤ 1)
+    (hI : I^2 = M * kerrOuter M a / 2) (hR : R^2 = M^2 - I^2) :
+    (kerrOuter M a / (2*M) = I^2 / M^2 ∧ I^2 / M^2 = kerrAgnesi (kerrF a)) ∧
+    (kerrInner M a / (2*M) = R^2 / M^2 ∧ R^2 / M^2 = kerrComplement (kerrF a)) ∧
+    Continuous kerrComplement ∧ kerrComplement 0 = 0 ∧
+    (∀ F : ℝ, F ≠ 0 → kerrComplement F = kerrAgnesi (1/F)) ∧
+    kerrF 0 = 0 ∧ kerrInner M 0 = 0 ∧
+    (kerrAgnesi (kerrF a) - 1/2 = kerrComplement (kerrF a) - 1/2 ↔ |a| = 1) ∧
+    (|a| = 1 → |kerrF a| = 1 ∧ kerrOuter M a = M ∧ kerrInner M a = M) := by
+  obtain ⟨hc, hz, he⟩ := kerrComplement_extension
+  obtain ⟨_, _, hp, hm⟩ := kerrInversion a ha
+  obtain ⟨_, _, hs⟩ := kerrGap_spec a ha
+  have hext : kerrGap a = 0 ↔ |a| = 1 := by
+    constructor <;> intro h <;> nlinarith [sq_abs a, abs_nonneg a]
+  refine ⟨eq462 M a I hM ha hI, eq463 M a I R hM ha hI hR,
+    hc, hz, he, by simp [kerrF], by simp [kerrInner, kerrGap], ?_, ?_⟩
+  · rw [hp, hm, ← hext]
+    constructor <;> intro h <;> linarith
+  · intro h
+    simp [kerrF, kerrOuter, kerrInner, hext.mpr h, h]
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.kerrGap_spec
+#print axioms Manuscript15.ReviewV4.eq461
+#print axioms Manuscript15.ReviewV4.kerrInversion
+#print axioms Manuscript15.ReviewV4.kerrComplement_extension
+#print axioms Manuscript15.ReviewV4.eq462
+#print axioms Manuscript15.ReviewV4.eq463
+#print axioms Manuscript15.ReviewV4.prop8_9
+
+
 namespace Manuscript15.ReviewV4
 open Real
 set_option maxHeartbeats 1200000
