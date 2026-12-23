@@ -1,6 +1,7 @@
 import Manuscript15.DirectedTransportRigidity20261116
 import Manuscript15.Section27PrimalWassersteinMetric
 
+import Mathlib
 import Manuscript15.EBInverseReconstruction
 import Manuscript15.OrbitScale
 import Manuscript15.QuarticChart
@@ -4532,6 +4533,194 @@ theorem wickTurningPoint (G : Fin 2 → Fin 2 → ℂ → ℂ) (A : ∀ i j, Ana
 
 
 end Manuscript15.ReviewV4
+
+/- The density computation is adapted from M15Cert/TriangularDensity.
+This version also transports the statement to any realization of the
+independent pair and the existing ReviewV4 normalizations. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+open MeasureTheory Set
+namespace CuspSum
+set_option maxHeartbeats 1400000
+/-- The uniform law on [0,1]. -/
+noncomputable def unif01 : Measure ℝ := volume.restrict (Icc 0 1)
+
+/-- The uniform law on [-1/2, 1/2]. -/
+noncomputable def unifC : Measure ℝ := volume.restrict (Icc (-1 / 2) (1 / 2))
+
+instance : IsProbabilityMeasure unif01 := ⟨by simp [unif01, Real.volume_Icc]⟩
+instance : IsProbabilityMeasure unifC := ⟨by norm_num [unifC, Real.volume_Icc]⟩
+
+/-- The triangular law with density 1 - |x - 1| on [0,2] (`ENNReal.ofReal` vanishes
+outside [0,2], where 1 - |x - 1| ≤ 0). -/
+noncomputable def triLaw : Measure ℝ :=
+  volume.withDensity fun x => ENNReal.ofReal (1 - |x - 1|)
+
+/-- The overlap of [0,1] with [z-1, z] has length 1 - |z - 1| (clipped at 0). -/
+theorem volume_overlap (z : ℝ) :
+    volume {x : ℝ | x ∈ Icc (0 : ℝ) 1 ∧ z - x ∈ Icc (0 : ℝ) 1} = ENNReal.ofReal (1 - |z - 1|) := by
+  have hset : {x : ℝ | x ∈ Icc (0 : ℝ) 1 ∧ z - x ∈ Icc (0 : ℝ) 1} =
+      Icc (max 0 (z - 1)) (min 1 z) := by
+    ext x
+    simp only [mem_ofPred_eq, mem_Icc, max_le_iff, le_min_iff]
+    constructor
+    · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨h1, by linarith⟩, h2, by linarith⟩
+    · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨h1, h3⟩, by linarith, by linarith⟩
+  rw [hset, Real.volume_Icc]
+  congr 1
+  rcases le_total z 1 with h | h
+  · rw [min_eq_right h, max_eq_left (by linarith), abs_of_nonpos (by linarith)]; ring
+  · rw [min_eq_left h, max_eq_right (by linarith), abs_of_nonneg (by linarith)]
+
+/-- The law of V₁ + V₂ is the triangular law. -/
+theorem law_sum_unif01 :
+    (unif01.prod unif01).map (fun p : ℝ × ℝ => p.1 + p.2) = triLaw := by
+  ext s hs
+  have hT : ∀ x : ℝ, MeasurableSet {z : ℝ | z - x ∈ Icc (0 : ℝ) 1} :=
+    fun x => measurableSet_Icc.preimage (measurable_id.sub_const x)
+  have hT' : ∀ z : ℝ, MeasurableSet {x : ℝ | z - x ∈ Icc (0 : ℝ) 1} :=
+    fun z => measurableSet_Icc.preimage (measurable_const.sub measurable_id)
+  rw [Measure.map_apply (by fun_prop) hs, Measure.prod_apply ((by fun_prop :
+    Measurable fun p : ℝ × ℝ => p.1 + p.2) hs), triLaw, withDensity_apply _ hs]
+  -- inner measure, by translation invariance
+  have inner : ∀ x : ℝ, unif01 (Prod.mk x ⁻¹' ((fun p : ℝ × ℝ => p.1 + p.2) ⁻¹' s)) =
+      ∫⁻ z in s, {z : ℝ | z - x ∈ Icc (0 : ℝ) 1}.indicator 1 z := by
+    intro x
+    rw [lintegral_indicator_one (hT x), Measure.restrict_apply (hT x), unif01,
+      Measure.restrict_apply (measurable_const_add x hs |> fun h => by
+        simpa [Set.preimage] using h)]
+    conv_rhs => rw [← measure_preimage_add (μ := (volume : Measure ℝ)) x]
+    congr 1
+    ext y
+    simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq, add_sub_cancel_left]
+    tauto
+  -- the overlap as an integral over x
+  have outer : ∀ z : ℝ, ENNReal.ofReal (1 - |z - 1|) =
+      ∫⁻ x in Icc (0 : ℝ) 1, {x : ℝ | z - x ∈ Icc (0 : ℝ) 1}.indicator 1 x := by
+    intro z
+    rw [← volume_overlap, lintegral_indicator_one (hT' z), Measure.restrict_apply (hT' z)]
+    congr 1; ext x; simp only [mem_ofPred_eq, mem_inter_iff]; tauto
+  simp_rw [inner, outer]
+  change ∫⁻ x in Icc (0 : ℝ) 1, ∫⁻ z in s, _ = _
+  have hind : ∀ x z : ℝ, {z : ℝ | z - x ∈ Icc (0 : ℝ) 1}.indicator (1 : ℝ → ENNReal) z =
+      {x : ℝ | z - x ∈ Icc (0 : ℝ) 1}.indicator 1 x := by
+    intro x z; simp [Set.indicator]
+  simp_rw [hind]
+  refine lintegral_lintegral_swap ?_
+  apply Measurable.aemeasurable
+  have : Function.uncurry (fun (x z : ℝ) => {x' : ℝ | z - x' ∈ Icc (0 : ℝ) 1}.indicator
+      (1 : ℝ → ENNReal) x) =
+      {p : ℝ × ℝ | p.2 - p.1 ∈ Icc (0 : ℝ) 1}.indicator 1 := by
+    funext p; simp [Set.indicator, Function.uncurry]
+  rw [this]
+  exact measurable_one.indicator
+    (measurableSet_Icc.preimage (measurable_snd.sub measurable_fst))
+
+/-- The translation x ↦ x + 1/2 carries Unif[-1/2, 1/2] to Unif[0,1]. -/
+theorem map_unifC : unifC.map (fun x => x + 1 / 2) = unif01 := by
+  ext A hA
+  rw [Measure.map_apply (by fun_prop) hA, unifC, unif01,
+    Measure.restrict_apply (hA.preimage (by fun_prop)), Measure.restrict_apply hA]
+  rw [← measure_preimage_add_right (μ := (volume : Measure ℝ)) (1 / 2) (A ∩ Icc 0 1)]
+  congr 1
+  ext x
+  simp only [mem_inter_iff, mem_preimage, mem_Icc]
+  constructor
+  · rintro ⟨h1, h2, h3⟩; exact ⟨h1, by linarith, by linarith⟩
+  · rintro ⟨h1, h2, h3⟩; exact ⟨h1, by linarith, by linarith⟩
+
+/-- The law of 1 + U₁ + U₂ is the triangular law. -/
+theorem law_one_add_sum_unifC :
+    (unifC.prod unifC).map (fun p : ℝ × ℝ => 1 + p.1 + p.2) = triLaw := by
+  rw [← law_sum_unif01, ← map_unifC, Measure.map_prod_map _ _ (by fun_prop) (by fun_prop),
+    Measure.map_map (by fun_prop) (by fun_prop)]
+  congr 1
+  funext p
+  simp only [Function.comp, Prod.map]
+  ring
+
+theorem uniformIsCentred : unifC = centredUniformLaw := by
+  have h : centredUniformLaw = (volume : Measure ℝ).restrict unitCentredInterval := by
+    simp [centredUniformLaw, ProbabilityTheory.cond, unitCentredInterval_volume]
+  rw [h, unifC, unitCentredInterval, neg_div]
+
+theorem triangleFourier (t : ℝ) :
+    (∫ x : ℝ, unitPhase (t*x) ∂triLaw) = unitPhase t * (eulerianSinc t : ℂ)^2 := by
+  have hc : Continuous (fun x : ℝ => unitPhase (t*x)) := by unfold unitPhase; fun_prop
+  rw [← law_one_add_sum_unifC, uniformIsCentred, integral_map (by fun_prop) hc.aestronglyMeasurable]
+  exact uniform_productN t
+
+def logFactor (w : ℂ) := if w = 1 then 1 else (w-1)/Complex.log w
+
+theorem uniformFactor (t : ℝ) (h₁ : -Real.pi < t) (h₂ : t ≤ Real.pi) :
+    (∫ x : ℝ, unitPhase (t*x) ∂unif01) = logFactor (unitPhase t) := by
+  by_cases h0 : t = 0
+  · subst t; simp [unitPhase, logFactor]
+  have hlog : Complex.log (unitPhase t) = (t:ℂ) * Complex.I := by
+    unfold unitPhase
+    apply Complex.log_exp <;> simp [h₁, h₂]
+  have hti : (t:ℂ) * Complex.I ≠ 0 :=
+    mul_ne_zero (Complex.ofReal_ne_zero.mpr h0) Complex.I_ne_zero
+  have hw : unitPhase t ≠ 1 := by
+    intro he
+    rw [he, Complex.log_one] at hlog
+    exact hti hlog.symm
+  rw [logFactor, if_neg hw, hlog, unif01, integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le zero_le_one]
+  have he (x : ℝ) : unitPhase (t*x) = Complex.exp (((t:ℂ) * Complex.I) * x) := by
+    unfold unitPhase
+    rw [Complex.ofReal_mul]
+    congr 1
+    ring
+  simp_rw [he]
+  rw [integral_exp_mul_complex hti]
+  simp [unitPhase]
+
+end CuspSum
+open CuspSum
+
+-- M15v4|eq|368|81|eq:cardioid-probabilistic|-|cardioidIndependentSamples|Arbitrary sample space. Independence and both marginal laws are expressed by the joint pushforward being the product of two centred uniform laws.
+theorem cardioidIndependentSamples {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (X Y : Ω → ℝ) (hX : Measurable X) (hY : Measurable Y)
+    (h : P.map (fun w => (X w, Y w)) = centredUniformLaw.prod centredUniformLaw) (t : ℝ) :
+    mand t - 1/4 = (t:ℂ)^2/4 * ∫ w, unitPhase (t*(1 + X w + Y w)) ∂P := by
+  have hc : Continuous (fun p : ℝ × ℝ => unitPhase (t*(1+p.1+p.2))) := by unfold unitPhase; fun_prop
+  have he := uniform_productN t
+  rw [← h, integral_map (by fun_prop) hc.aestronglyMeasurable] at he
+  change (∫ w, unitPhase (t*(1 + X w + Y w)) ∂P) = _ at he
+  rw [he, (eq361 t).2]
+  ring
+
+-- M15v4|result|7.23|81|thm:cardioid-probabilistic|-|cardioidIndependentLaw|Joint law formulation. Translation gives independent unit uniforms, their sum has the triangular density, and the logarithm uses the principal arc including the removable value at t = 0.
+theorem cardioidIndependentLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (X Y : Ω → ℝ) (hX : Measurable X) (hY : Measurable Y)
+    (h : P.map (fun w => (X w, Y w)) = centredUniformLaw.prod centredUniformLaw) :
+    (∀ t : ℝ, mand t - 1/4 = (t:ℂ)^2/4 * ∫ w, unitPhase (t*(1 + X w + Y w)) ∂P) ∧
+    (∀ w, 1 + X w + Y w = (X w + 1/2) + (Y w + 1/2)) ∧
+    P.map (fun w => (X w + 1/2, Y w + 1/2)) = unif01.prod unif01 ∧
+    P.map (fun w => 1 + X w + Y w) = triLaw ∧
+    (∀ t : ℝ, (∫ x : ℝ, unitPhase (t*x) ∂triLaw) = unitPhase t * (eulerianSinc t : ℂ)^2) ∧
+    (∀ t : ℝ, -Real.pi < t → t ≤ Real.pi →
+      (∫ x : ℝ, unitPhase (t*x) ∂unif01) = logFactor (unitPhase t)) := by
+  refine ⟨cardioidIndependentSamples P X Y hX hY h, fun w => by ring, ?_, ?_,
+    triangleFourier, uniformFactor⟩
+  · rw [← map_unifC, Measure.map_prod_map _ _ (by fun_prop) (by fun_prop),
+      uniformIsCentred, ← h, Measure.map_map (by fun_prop) (by fun_prop)] <;> rfl
+  · rw [← law_one_add_sum_unifC, uniformIsCentred, ← h,
+      Measure.map_map (by fun_prop) (by fun_prop)] <;> rfl
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.CuspSum.volume_overlap
+#print axioms Manuscript15.ReviewV4.CuspSum.law_sum_unif01
+#print axioms Manuscript15.ReviewV4.CuspSum.map_unifC
+#print axioms Manuscript15.ReviewV4.CuspSum.law_one_add_sum_unifC
+#print axioms Manuscript15.ReviewV4.CuspSum.uniformIsCentred
+#print axioms Manuscript15.ReviewV4.CuspSum.triangleFourier
+#print axioms Manuscript15.ReviewV4.CuspSum.uniformFactor
+#print axioms Manuscript15.ReviewV4.cardioidIndependentSamples
+#print axioms Manuscript15.ReviewV4.cardioidIndependentLaw
+
 
 #print axioms Manuscript15.ReviewV4.orbit_step
 #print axioms Manuscript15.ReviewV4.reduceZ_local
