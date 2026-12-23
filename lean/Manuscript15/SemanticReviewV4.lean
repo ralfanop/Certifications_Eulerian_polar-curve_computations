@@ -11,6 +11,7 @@ import Manuscript15.GravSectionsSixThirteen20261201
 import Manuscript15.CycloidalReconstruction
 import Manuscript15.CycloidSpeedCurvature
 import Manuscript15.CharacteristicMeasureUniqueness
+import Manuscript15.FermionicCostReduction
 import Manuscript15.CuspQuotientLimit
 import Manuscript15.GravitationalEllipticAlgebra20261201
 import Manuscript15.GravConformalFriedmann20261201
@@ -5114,6 +5115,94 @@ theorem potentialIntegral (o : Orbit) (a r n : ℕ) :
 
 end
 end Manuscript15.ReviewV4
+
+/- M15 v4, §17.11. An explicit one-sided remainder on the full open
+   real-root interval, without differentiating a singular square root. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Manuscript15.FermionicCostReduction
+set_option maxHeartbeats 1500000
+
+def gapPolynomial (u : ℝ) := u/2+u^2/8+u^3/16+5*u^4/128+7*u^5/256
+
+def gapDefectFactor (u : ℝ) :=
+  21/512+3*u/256+81*u^2/16384+35*u^3/16384+49*u^4/65536
+
+theorem gapPolynomialBounds (u : ℝ) (hu : 0 ≤ u) (hle : u ≤ 1) :
+    1/8 ≤ 1 - gapPolynomial u ∧ 0 ≤ gapDefectFactor u ∧ gapDefectFactor u ≤ 1/8 := by
+  have h₂ := pow_le_one₀ hu hle (n := 2)
+  have h₃ := pow_le_one₀ hu hle (n := 3)
+  have h₄ := pow_le_one₀ hu hle (n := 4)
+  have h₅ := pow_le_one₀ hu hle (n := 5)
+  unfold gapPolynomial gapDefectFactor
+  refine ⟨?_, ?_, ?_⟩
+  · linarith
+  · positivity
+  · linarith
+
+theorem gapPolynomialRemainder (u y : ℝ) (hu : 0 ≤ u) (hle : u ≤ 1)
+    (hy : 0 ≤ y) (hsq : y^2 = 1-u) :
+    0 ≤ 1-y-gapPolynomial u ∧ 1-y-gapPolynomial u ≤ u^6 := by
+  obtain ⟨hP,hlo,hhi⟩ := gapPolynomialBounds u hu hle
+  have hq : (1-gapPolynomial u)^2-(1-u) = u^6*gapDefectFactor u :=
+    cost_polynomial_matching u
+  have hprod : (1-y-gapPolynomial u)*(1-gapPolynomial u+y) =
+      u^6*gapDefectFactor u := by
+    rw [← hq]
+    nlinarith only [hsq]
+  have hpos : 0 < 1-gapPolynomial u+y := by linarith
+  constructor
+  · by_contra! hn
+    have hm := mul_neg_of_neg_of_pos hn hpos
+    rw [hprod] at hm
+    exact (not_lt_of_ge (mul_nonneg (by positivity : 0 ≤ u^6) hlo)) hm
+  · by_contra! hn
+    have hm := mul_lt_mul_of_pos_right hn hpos
+    rw [hprod] at hm
+    exact (not_lt_of_ge (mul_le_mul_of_nonneg_left
+      (show gapDefectFactor u ≤ 1-gapPolynomial u+y by linarith)
+      (by positivity : 0 ≤ u^6))) hm
+
+-- M15v4|eq|1712|395|eq:ph-F-expansion|-|fermionicTenthOrder|An explicit bound by the twelfth power for every positive gap and every velocity in the open real-root interval. The scalar cost is the expression in (1711).
+theorem fermionicTenthOrder (Δ w : ℝ) (hΔ : 0 < Δ) (hw : |w| < 2*Δ) :
+    let P := w^2/(8*Δ)+w^4/(128*Δ^3)+w^6/(1024*Δ^5)+
+      5*w^8/(32768*Δ^7)+7*w^10/(262144*Δ^9)
+    0 ≤ cost Δ w - P ∧ cost Δ w - P ≤ w^12/(4096*Δ^11) := by
+  let u := w^2/(4*Δ^2)
+  let y := Real.sqrt (radicand Δ w) / Δ
+  have hr := radicand_positive Δ w hΔ hw
+  have hu : 0 ≤ u := by unfold u; positivity
+  have h1 : u ≤ 1 := by
+    unfold u
+    apply (div_le_iff₀ (by positivity : 0 < 4*Δ^2)).mpr
+    unfold radicand at hr
+    linarith
+  have hy : 0 ≤ y := by unfold y; positivity
+  have hsq : y^2 = 1-u := by
+    unfold y u
+    rw [div_pow, Real.sq_sqrt hr.le]
+    unfold radicand
+    field_simp <;> ring
+  obtain ⟨hlo,hhi⟩ := gapPolynomialRemainder u y hu h1 hy hsq
+  have hcost : cost Δ w = Δ*(1-y) := by
+    unfold cost y
+    field_simp <;> ring
+  have hP : Δ * gapPolynomial u = w^2/(8*Δ)+w^4/(128*Δ^3)+w^6/(1024*Δ^5)+
+      5*w^8/(32768*Δ^7)+7*w^10/(262144*Δ^9) := cost_taylor_rescaling Δ w hΔ
+  have hR : Δ * u^6 = w^12/(4096*Δ^11) := by
+    unfold u
+    field_simp <;> ring
+  dsimp only
+  rw [hcost, ← hP, ← hR, ← mul_sub]
+  exact ⟨mul_nonneg hΔ.le hlo, mul_le_mul_of_nonneg_left hhi hΔ.le⟩
+
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.gapPolynomialBounds
+#print axioms Manuscript15.ReviewV4.gapPolynomialRemainder
+#print axioms Manuscript15.ReviewV4.fermionicTenthOrder
+
 
 #print axioms Manuscript15.ReviewV4.binomialColumn
 #print axioms Manuscript15.ReviewV4.finitePoleTail
