@@ -6362,3 +6362,438 @@ end
 #print axioms Manuscript15.ReviewV4.eq823
 #print axioms Manuscript15.ReviewV4.eq826
 #print axioms Manuscript15.ReviewV4.eq824
+
+/-!
+## Manuscript 15, Proposition 7.30
+
+For each radius R, the absolute series at the real point R majorizes
+the Rabotnov power series throughout the disk. This gives holomorphy
+on every disk and hence on the whole plane, including the origin.
+-/
+
+namespace Manuscript15.ReviewV4.Entire
+open Manuscript15.ModularRabotnov20261129
+
+/-- The majorant uses exactly the same coefficient and exponent as FE. -/
+theorem term_norm_le (n : ℕ) (w : ℂ) (R : ℝ) (hw : ‖w‖ ≤ R) :
+    ‖term n w‖ ≤ ‖term n (R : ℂ)‖ := by
+  have hR : 0 ≤ R := (norm_nonneg w).trans hw
+  simp only [term, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg hR]
+  exact div_le_div_of_nonneg_right
+    (pow_le_pow_left₀ (norm_nonneg w) hw (n+1)) (norm_nonneg _)
+
+/-- Holomorphy on disks of arbitrary radius by the Weierstrass theorem. -/
+theorem differentiableOn_FE (R : ℝ) :
+    DifferentiableOn ℂ FE (Metric.ball (0:ℂ) R) := by
+  have hs : Summable (fun n : ℕ => ‖term n (R : ℂ)‖) :=
+    (FE_summable (R : ℂ)).norm
+  have hd (n : ℕ) : DifferentiableOn ℂ (term n) (Metric.ball (0:ℂ) R) := by
+    have hp : Differentiable ℂ (fun w : ℂ => w^(n+1)) :=
+      (differentiable_id : Differentiable ℂ (id : ℂ → ℂ)).pow (n+1)
+    exact (hp.div_const ((4:ℂ)^n * ((2*n+1).factorial : ℂ))).differentiableOn
+  change DifferentiableOn ℂ (fun w : ℂ => ∑' n : ℕ, term n w) (Metric.ball (0:ℂ) R)
+  apply Complex.differentiableOn_tsum_of_summable_norm hs hd Metric.isOpen_ball
+  intro n w hw
+  rw [Metric.mem_ball, dist_zero_right] at hw
+  exact term_norm_le n w R hw.le
+
+/-- No restriction on w, and no choice of a square-root branch. -/
+theorem differentiable_FE : Differentiable ℂ FE := by
+  intro w
+  have hw : w ∈ Metric.ball (0:ℂ) (‖w‖ + 1) := by
+    rw [Metric.mem_ball, dist_zero_right]
+    exact lt_add_one _
+  exact (differentiableOn_FE (‖w‖ + 1)).differentiableAt (Metric.isOpen_ball.mem_nhds hw)
+
+theorem analyticAt_FE (w : ℂ) : AnalyticAt ℂ FE w :=
+  differentiable_FE.analyticAt w
+
+end Manuscript15.ReviewV4.Entire
+
+#print axioms Manuscript15.ReviewV4.Entire.term_norm_le
+#print axioms Manuscript15.ReviewV4.Entire.differentiableOn_FE
+#print axioms Manuscript15.ReviewV4.Entire.differentiable_FE
+#print axioms Manuscript15.ReviewV4.Entire.analyticAt_FE
+
+noncomputable section
+namespace Manuscript15.ReviewV4.Junction
+open Real Set EulerianCert.FourierModes EulerianCert.FourierSeries
+
+/-- Transfer a differentiable branch to the two one-sided derivatives
+of a function that agrees with the branch on a closed fundamental period. -/
+theorem sides (f g : ℝ → ℝ) (hg : ∀ t ∈ Icc (-π) π, g t = f t)
+    (hf : ∀ t : ℝ, t ≠ 0 → DifferentiableAt ℝ f t) :
+    derivWithin g (Ici (-π)) (-π) = deriv f (-π) ∧
+    derivWithin g (Iic π) π = deriv f π := by
+  have h : -π < π := by linarith [Real.pi_pos]
+  have hi (t : ℝ) (ht : t ∈ Icc (-π) π) (hn : t ≠ 0) :
+      HasDerivWithinAt g (deriv f t) (Icc (-π) π) t :=
+    (hf t hn).hasDerivAt.hasDerivWithinAt.congr hg (hg t ht)
+  have h₁ := hi (-π) (left_mem_Icc.mpr h.le) (neg_ne_zero.mpr Real.pi_ne_zero)
+  have h₂ := hi π (right_mem_Icc.mpr h.le) Real.pi_ne_zero
+  exact ⟨(h₁.mono_of_mem_nhdsWithin (Icc_mem_nhdsGE h)).derivWithin
+      (uniqueDiffOn_Ici (-π) (-π) (show -π ≤ -π from le_rfl)),
+    (h₂.mono_of_mem_nhdsWithin (Icc_mem_nhdsLE h)).derivWithin
+      (uniqueDiffOn_Iic π π (show π ≤ π from le_rfl))⟩
+
+def oriented (S : Set ℝ) (t : ℝ) : ℝ × ℝ :=
+  (derivWithin (fun x => ρ x * Real.cos x) S t,
+   derivWithin (fun x => ρ x * Real.sin x) S t)
+
+/-- 13.1 and (1117) for the periodic function itself. Both oriented
+velocities are the one-sided derivatives of the planar parametrization. -/
+theorem periodicJunction :
+    Function.Periodic ρ (2*π) ∧
+    derivWithin ρ (Ici (-π)) (-π) - derivWithin ρ (Iic π) π = 4/π^2 ∧
+    4/π^2 = (ρ π)^2 ∧
+    (oriented (Iic π) π).2 < 0 ∧ (oriented (Ici (-π)) (-π)).2 < 0 ∧
+    ridgeBearing (oriented (Iic π) π) - ridgeBearing (oriented (Ici (-π)) (-π)) =
+      EulerianCert.Corner.varthetaE := by
+  have hf : ∀ t : ℝ, t ≠ 0 → DifferentiableAt ℝ rE t :=
+    fun _ h => (eulerian_kernel_hasDerivAt_nonzero h).differentiableAt
+  have hr := sides rE ρ (fun _ h => ρ_eq h) hf
+  have hx := sides (fun t => rE t * Real.cos t) (fun t => ρ t * Real.cos t)
+    (fun _ h => by rw [ρ_eq h])
+    (fun t h => (hf t h).mul (Real.hasDerivAt_cos t).differentiableAt)
+  have hy := sides (fun t => rE t * Real.sin t) (fun t => ρ t * Real.sin t)
+    (fun _ h => by rw [ρ_eq h])
+    (fun t h => (hf t h).mul (Real.hasDerivAt_sin t).differentiableAt)
+  have hleft : oriented (Iic π) π = ridgePlanarVelocity π := Prod.ext hx.2 hy.2
+  have hright : oriented (Ici (-π)) (-π) = ridgePlanarVelocity (-π) := Prod.ext hx.1 hy.1
+  rw [hleft, hright, hr.1, hr.2, ρ_eq (right_mem_Icc.mpr (by linarith [Real.pi_pos] : -π ≤ π))]
+  exact ⟨ρ_periodic, ridgeJunctionJump.1, ridgeJunctionJump.2, ridgeTangentAngle⟩
+
+end Manuscript15.ReviewV4.Junction
+end
+#print axioms Manuscript15.ReviewV4.Junction.sides
+#print axioms Manuscript15.ReviewV4.Junction.periodicJunction
+
+/- M15 v4, Proposition 14.3. Longitudinal fibre in the dimensionless guide F = F_a/a.
+   Equations (447)–(448) and (1154)–(1155), at unit twist. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real
+set_option maxHeartbeats 800000
+
+def ridgeAgnesi (x : ℝ) : ℝ := 1/(1+x^2)
+def ridgeTwist (x : ℝ) : ℝ := √(ridgeAgnesi x * ridgeAgnesi (√2*x))
+def ridgePhase (x : ℝ) : ℝ := ∫ t in (0:ℝ)..x, ridgeTwist t
+def ridgeGuideScale (x : ℝ) : ℝ := √(1+x^2)
+
+theorem ridgePhaseSlope (x : ℝ) : HasDerivAt ridgePhase (ridgeTwist x) x := by
+  have hc : Continuous ridgeAgnesi := by
+    unfold ridgeAgnesi
+    exact continuous_const.div (continuous_const.add (continuous_id.pow 2))
+      (by intro t; change (1:ℝ)+t^2 ≠ 0; positivity)
+  have hlin : Continuous (fun t : ℝ => √2*t) := continuous_const.mul continuous_id
+  have hq : Continuous ridgeTwist := (hc.mul (hc.comp hlin)).sqrt
+  exact (hq.integral_hasStrictDerivAt 0 x).hasDerivAt
+
+theorem ridgeScaleSlope : HasDerivAt ridgeGuideScale 0 0 := by
+  have h : HasDerivAt (fun x : ℝ => 1+x^2) 0 0 :=
+    ((hasDerivAt_pow 2 (0:ℝ)).const_add 1).congr_deriv (by norm_num)
+  exact (h.sqrt (by norm_num)).congr_deriv (by simp)
+
+/-- The transverse point is (a,b). The third component is the axial coordinate. -/
+def ridgeFibreCoords (a b x : ℝ) : Fin 3 → ℝ :=
+  ![ridgeGuideScale x * (cos (ridgePhase x)*a - sin (ridgePhase x)*b),
+    ridgeGuideScale x * (sin (ridgePhase x)*a + cos (ridgePhase x)*b), x]
+
+def ridgeToE3 : (Fin 3 → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+  (EuclideanSpace.equiv (Fin 3) ℝ).symm.toContinuousLinearMap
+
+theorem ridgeToE3_apply (v : Fin 3 → ℝ) (i : Fin 3) : ridgeToE3 v i = v i := rfl
+
+def ridgeFibre (a b : ℝ) : ℝ → EuclideanSpace ℝ (Fin 3) :=
+  ridgeToE3 ∘ ridgeFibreCoords a b
+
+theorem ridgeFibreVelocity (a b : ℝ) :
+    HasDerivAt (ridgeFibre a b) (ridgeToE3 ![-b,a,1]) 0 := by
+  have h0 : ridgePhase 0 = 0 := by simp [ridgePhase]
+  have hp : HasDerivAt ridgePhase 1 0 :=
+    (ridgePhaseSlope 0).congr_deriv (by simp [ridgeTwist, ridgeAgnesi])
+  have hc : HasDerivAt (fun x => cos (ridgePhase x)) 0 0 :=
+    hp.cos.congr_deriv (by simp [h0])
+  have hs : HasDerivAt (fun x => sin (ridgePhase x)) 1 0 :=
+    hp.sin.congr_deriv (by simp [h0])
+  have hd : HasDerivAt (ridgeFibreCoords a b) (![-b,a,1] : Fin 3 → ℝ) 0 := by
+    apply hasDerivAt_pi.mpr
+    intro i
+    fin_cases i
+    · exact (ridgeScaleSlope.mul ((hc.mul_const a).sub (hs.mul_const b))).congr_deriv
+        (by simp [ridgeGuideScale])
+    · exact (ridgeScaleSlope.mul ((hs.mul_const a).add (hc.mul_const b))).congr_deriv
+        (by simp [ridgeGuideScale])
+    · exact hasDerivAt_id' (0:ℝ)
+  exact ridgeToE3.hasFDerivAt.comp_hasDerivAt (0:ℝ) hd
+
+theorem ridgeFibreAngle (a b : ℝ) :
+    Real.cos (InnerProductGeometry.angle (deriv (ridgeFibre a b) 0)
+      (ridgeToE3 ![0,0,1])) = ridgeAxialCosine a b := by
+  rw [(ridgeFibreVelocity a b).deriv, InnerProductGeometry.cos_angle, PiLp.inner_apply,
+    EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+  simp [Fin.sum_univ_three, ridgeToE3_apply, RCLike.inner_apply,
+    Real.norm_eq_abs, sq_abs, ridgeAxialCosine]
+
+theorem ridgeFibreHalfAngle (a b : ℝ) (hr : ridgeRadius a b = 1/2) :
+    Real.cos (InnerProductGeometry.angle (deriv (ridgeFibre a b) 0)
+      (ridgeToE3 ![0,0,1])) = 2/√5 :=
+  (ridgeFibreAngle a b).trans (ridgeHalfCosine a b hr)
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.ridgePhaseSlope
+#print axioms Manuscript15.ReviewV4.ridgeScaleSlope
+#print axioms Manuscript15.ReviewV4.ridgeToE3_apply
+#print axioms Manuscript15.ReviewV4.ridgeFibreVelocity
+#print axioms Manuscript15.ReviewV4.ridgeFibreAngle
+#print axioms Manuscript15.ReviewV4.ridgeFibreHalfAngle
+
+/-!
+M15 v4, Theorem 9.10. The component is taken in the space of lifted
+angles. The defining inequality of the allowable set itself uses
+principal arguments. It may hold on many other components.
+-/
+
+noncomputable section
+namespace Manuscript15.ReviewV4.Phase
+open Set Real
+
+set_option maxHeartbeats 800000
+
+def principal (t : ℝ) : ℝ := Complex.arg (Complex.exp ((t : ℂ) * Complex.I))
+
+theorem principal_eq {t : ℝ} (ht : |t| < π) : principal t = t := by
+  rw [principal, Complex.exp_mul_I]
+  exact Complex.arg_cos_add_sin_mul_I ⟨(abs_lt.mp ht).1, (abs_lt.mp ht).2.le⟩
+
+/-- Both orientations of the cut give the same forbidden contribution. -/
+theorem boundary {t : ℝ} (ht : |t| = π) : |principal t| = π := by
+  have he : Complex.exp ((t : ℂ) * Complex.I) = -1 := by
+    by_cases h : 0 ≤ t
+    · rw [abs_of_nonneg h] at ht
+      rw [ht, Complex.exp_pi_mul_I]
+    · rw [abs_of_neg (lt_of_not_ge h)] at ht
+      have hneg : t = -π := by linarith only [ht]
+      rw [hneg, Complex.ofReal_neg, neg_mul, Complex.exp_neg, Complex.exp_pi_mul_I,
+        inv_neg, inv_one]
+  rw [principal, he, Complex.arg_neg_one, abs_of_pos Real.pi_pos]
+
+section Linear
+
+variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable (A : ι → E →L[ℝ] ℝ)
+
+def allowable : Set E := {x | (∑ i, |principal (A i x)|) < π}
+
+def chamber : Set E := {x | (∑ i, |A i x|) < π}
+
+theorem chamber_zero : (0 : E) ∈ chamber A := by
+  change (∑ i, |A i 0|) < π
+  simpa only [map_zero, abs_zero, Finset.sum_const_zero] using Real.pi_pos
+
+theorem principal_sum_eq (x : E) (h : ∀ i, |A i x| < π) :
+    (∑ i, |principal (A i x)|) = ∑ i, |A i x| := by
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [principal_eq (h i)]
+
+theorem chamber_subset : chamber A ⊆ allowable A := by
+  intro x hx
+  have h (i : ι) : |A i x| < π :=
+    lt_of_le_of_lt (Finset.single_le_sum (fun j _ => abs_nonneg (A j x))
+      (Finset.mem_univ i)) hx
+  change (∑ i, |principal (A i x)|) < π
+  rw [principal_sum_eq A x h]
+  exact hx
+
+theorem chamber_convex : Convex ℝ (chamber A) := by
+  intro x hx y hy a b ha hb hab
+  let X := ∑ i, |A i x|
+  let Y := ∑ i, |A i y|
+  have hmax : max X Y < π := max_lt hx hy
+  change (∑ i, |A i (a • x + b • y)|) < π
+  calc
+    _ ≤ ∑ i, (a * |A i x| + b * |A i y|) := by
+      apply Finset.sum_le_sum
+      intro i _
+      rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+      simpa only [abs_mul, abs_of_nonneg ha, abs_of_nonneg hb] using
+        (abs_add_le (a * A i x) (b * A i y))
+    _ = a * X + b * Y := by
+      dsimp only [X, Y]
+      rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+    _ ≤ (a + b) * max X Y := by
+      rw [add_mul]
+      exact add_le_add (mul_le_mul_of_nonneg_left (le_max_left X Y) ha)
+        (mul_le_mul_of_nonneg_left (le_max_right X Y) hb)
+    _ < π := by rw [hab, one_mul]; exact hmax
+
+/-- Even though the principal argument jumps, the absolute value of each
+lifted linear phase is continuous. It cannot reach π on this component. -/
+theorem component_phase_lt {x : E} (hx : x ∈ connectedComponentIn (allowable A) 0)
+    (i : ι) : |A i x| < π := by
+  have hzero := mem_connectedComponentIn (chamber_subset A (chamber_zero A))
+  have hc : IsPreconnected (connectedComponentIn (allowable A) 0) :=
+    isPreconnected_connectedComponentIn
+  by_contra! h
+  have h0 : |A i 0| ≤ π := by rw [map_zero, abs_zero]; exact Real.pi_pos.le
+  have hcont : Continuous (fun z => |A i z|) := (A i).continuous.abs
+  obtain ⟨y, hy, he⟩ := hc.intermediate_value₂ hzero hx hcont.continuousOn
+    (continuousOn_const (c := π)) h0 h
+  have hym : (∑ j, |principal (A j y)|) < π :=
+    connectedComponentIn_subset (allowable A) 0 hy
+  have hi : |principal (A i y)| < π :=
+    lt_of_le_of_lt (Finset.single_le_sum (fun j _ => abs_nonneg (principal (A j y)))
+      (Finset.mem_univ i)) hym
+  exact hi.ne (boundary he)
+
+/-- Equality of the origin component of the principal-argument domain
+and the open inequality on the lifted phases. No rank assumption on A. -/
+theorem phaseComponent :
+    connectedComponentIn {x : E |
+      (∑ i, |Complex.arg (Complex.exp ((A i x : ℂ) * Complex.I))|) < π} 0 =
+    {x : E | (∑ i, |A i x|) < π} := by
+  change connectedComponentIn (allowable A) 0 = chamber A
+  apply Set.Subset.antisymm
+  · intro x hx
+    have h : (∑ i, |principal (A i x)|) < π :=
+      connectedComponentIn_subset (allowable A) 0 hx
+    rw [principal_sum_eq A x (component_phase_lt A hx)] at h
+    exact h
+  · exact (chamber_convex A).isPreconnected.subset_connectedComponentIn
+      (chamber_zero A) (chamber_subset A)
+
+end Linear
+
+section Toroidal
+
+variable {N D : ℕ}
+
+/-- Logarithm selected by lifting each diagonal phase from 0. -/
+def detLift (θ : Fin N → ℝ) : ℂ := ((∑ j, θ j : ℝ) : ℂ) * Complex.I
+
+theorem detLift_exp (θ : Fin N → ℝ) :
+    Complex.exp (detLift θ) =
+      Matrix.det (Matrix.diagonal (fun j => Complex.exp ((θ j : ℂ) * Complex.I))) := by
+  rw [detLift, Complex.ofReal_sum, Finset.sum_mul, Complex.exp_sum, Matrix.det_diagonal]
+
+theorem detLift_continuous (N : ℕ) : Continuous (detLift (N := N)) := by
+  unfold detLift
+  fun_prop
+
+theorem detLift_zero (N : ℕ) : detLift (0 : Fin N → ℝ) = 0 := by
+  simp [detLift]
+
+/-- The external multiplier in (518) on the chosen logarithmic lift. -/
+def externalFactor (D : ℕ) (θ : Fin N → ℝ) : ℂ :=
+  Complex.exp (-detLift θ / (((D : ℝ) - 2 : ℝ) : ℂ))
+
+def externalPhase (N D : ℕ) : (Fin N → ℝ) →L[ℝ] ℝ :=
+  ((-1 : ℝ) / ((D : ℝ) - 2)) •
+    ∑ j : Fin N, (ContinuousLinearMap.proj j : (Fin N → ℝ) →L[ℝ] ℝ)
+
+theorem externalPhase_apply (D : ℕ) (θ : Fin N → ℝ) :
+    externalPhase N D θ = -(∑ j, θ j) / ((D : ℝ) - 2) := by
+  simp only [externalPhase, ContinuousLinearMap.smul_apply, smul_eq_mul,
+    ContinuousLinearMap.sum_apply, ContinuousLinearMap.proj_apply]
+  ring
+
+theorem externalFactor_eq (D : ℕ) (θ : Fin N → ℝ) :
+    externalFactor D θ = Complex.exp ((externalPhase N D θ : ℂ) * Complex.I) := by
+  rw [externalFactor, externalPhase_apply, Complex.ofReal_div, Complex.ofReal_neg, detLift]
+  congr 1
+  ring
+
+def toroidalPhases (N D : ℕ) : (Fin N ⊕ Fin D) → (Fin N → ℝ) →L[ℝ] ℝ :=
+  Sum.elim (fun j => ContinuousLinearMap.proj j) (fun _ => externalPhase N D)
+
+/-- Diagonal coefficients in a real frame. The external diagonal entries
+ρ are positive and can vary from direction to direction. -/
+def coefficients (ρ : Fin D → ℝ) (θ : Fin N → ℝ) : (Fin N ⊕ Fin D) → ℂ :=
+  Sum.elim (fun j => Complex.exp ((θ j : ℂ) * Complex.I))
+    (fun k => (ρ k : ℂ) * externalFactor D θ)
+
+def ksDomain (N : ℕ) (ρ : Fin D → ℝ) : Set (Fin N → ℝ) :=
+  {θ | (∑ i, |Complex.arg (coefficients ρ θ i)|) < π}
+
+theorem coefficient_arg (ρ : Fin D → ℝ) (hρ : ∀ k, 0 < ρ k) (θ : Fin N → ℝ)
+    (i : Fin N ⊕ Fin D) :
+    Complex.arg (coefficients ρ θ i) = principal (toroidalPhases N D i θ) := by
+  cases i with
+  | inl j => rfl
+  | inr k =>
+    change Complex.arg ((ρ k : ℂ) * externalFactor D θ) = principal (externalPhase N D θ)
+    rw [Complex.arg_real_mul _ (hρ k), externalFactor_eq, principal]
+
+theorem ksDomain_eq (N : ℕ) (ρ : Fin D → ℝ) (hρ : ∀ k, 0 < ρ k) :
+    ksDomain N ρ = allowable (toroidalPhases N D) := by
+  ext θ
+  change ((∑ i, |Complex.arg (coefficients ρ θ i)|) < π) ↔
+    ((∑ i, |principal (toroidalPhases N D i θ)|) < π)
+  have he : (∑ i, |Complex.arg (coefficients ρ θ i)|) =
+      ∑ i, |principal (toroidalPhases N D i θ)| := by
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [coefficient_arg ρ hρ θ i]
+  rw [he]
+
+/-- The right-hand side is the expansion of ReviewV4.ksTotal. No import
+of SemanticReviewV4 is needed. The geometric use has D > 2 and N ≥ 2. -/
+theorem toroidalComponent (N : ℕ) (ρ : Fin D → ℝ) (hρ : ∀ k, 0 < ρ k) :
+    connectedComponentIn (ksDomain N ρ) 0 =
+      {θ : Fin N → ℝ | (∑ j, |θ j|) +
+        (∑ _k : Fin D, |-(∑ j, θ j) / ((D : ℝ) - 2)|) < π} := by
+  rw [ksDomain_eq N ρ hρ]
+  have h : connectedComponentIn (allowable (toroidalPhases N D)) 0 =
+      chamber (toroidalPhases N D) := phaseComponent _
+  rw [h]
+  ext θ
+  change ((∑ i, |toroidalPhases N D i θ|) < π) ↔ _
+  rw [Fintype.sum_sum_type]
+  change ((∑ j, |θ j|) + (∑ _k : Fin D, |externalPhase N D θ|) < π) ↔
+    ((∑ j, |θ j|) + (∑ _k : Fin D, |-(∑ j, θ j) / ((D : ℝ) - 2)|) < π)
+  rw [externalPhase_apply]
+
+end Toroidal
+end Manuscript15.ReviewV4.Phase
+end
+
+#print axioms Manuscript15.ReviewV4.Phase.principal_eq
+#print axioms Manuscript15.ReviewV4.Phase.boundary
+#print axioms Manuscript15.ReviewV4.Phase.chamber_zero
+#print axioms Manuscript15.ReviewV4.Phase.principal_sum_eq
+#print axioms Manuscript15.ReviewV4.Phase.chamber_subset
+#print axioms Manuscript15.ReviewV4.Phase.chamber_convex
+#print axioms Manuscript15.ReviewV4.Phase.component_phase_lt
+#print axioms Manuscript15.ReviewV4.Phase.phaseComponent
+#print axioms Manuscript15.ReviewV4.Phase.detLift_exp
+#print axioms Manuscript15.ReviewV4.Phase.detLift_continuous
+#print axioms Manuscript15.ReviewV4.Phase.detLift_zero
+#print axioms Manuscript15.ReviewV4.Phase.externalPhase_apply
+#print axioms Manuscript15.ReviewV4.Phase.externalFactor_eq
+#print axioms Manuscript15.ReviewV4.Phase.coefficient_arg
+#print axioms Manuscript15.ReviewV4.Phase.ksDomain_eq
+#print axioms Manuscript15.ReviewV4.Phase.toroidalComponent
+
+namespace Manuscript15.ReviewV4
+open Real Manuscript15.ToroidalPhase
+
+/-- The sharp statement for the component of the positive reference
+metric, with principal arguments in the full diagonal KS condition. -/
+theorem sharpOnKSComponent (D N : ℕ) (hD : 2 < D) (hN : 2 ≤ N)
+    (ρ : Fin D → ℝ) (hρ : ∀ i, 0 < ρ i) :
+    (∀ θ : Fin N → ℝ, θ ∈ connectedComponentIn (Phase.ksDomain N ρ) 0 ↔
+      fullPhase Finset.univ θ D < π) ∧
+    (∀ θ ∈ connectedComponentIn (Phase.ksDomain N ρ) 0,
+      Real.sqrt (distSq Finset.univ θ D) < π/2) ∧
+    (∀ b : ℝ, b < π/2 → ∃ θ ∈ connectedComponentIn (Phase.ksDomain N ρ) 0,
+      b < Real.sqrt (distSq Finset.univ θ D)) := by
+  have hset : connectedComponentIn (Phase.ksDomain N ρ) 0 =
+      {θ : Fin N → ℝ | ksTotal D θ < π} := Phase.toroidalComponent N ρ hρ
+  rw [hset]
+  exact sharpToroidalDistance D N hD hN
+
+end Manuscript15.ReviewV4
+#print axioms Manuscript15.ReviewV4.sharpOnKSComponent
