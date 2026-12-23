@@ -4874,6 +4874,35 @@ private theorem bin_sum (n : ℕ) (z : ℝ) :
   rw [mul_pow, binRow]
   ring
 
+/-- The weighted binomial identity follows from Pascal's recurrence. -/
+private theorem columnWeight (n m : ℕ) :
+    n.succ * n.choose m = n.succ.choose m.succ * m.succ := by
+  induction n generalizing m with
+  | zero =>
+    cases m with
+    | zero => decide
+    | succ k =>
+      rw [Nat.choose_eq_zero_of_lt (by omega : 0 < k.succ),
+        Nat.choose_eq_zero_of_lt (by omega : (0:ℕ).succ < k.succ.succ), mul_zero, zero_mul]
+  | succ n ih =>
+    cases m with
+    | zero =>
+      have h := ih 0
+      rw [Nat.choose_succ_succ n.succ 0]
+      simp only [Nat.choose_zero_right, Nat.succ_eq_add_one, Nat.zero_add, mul_one] at h ⊢
+      omega
+    | succ k =>
+      rw [Nat.choose_succ_succ n.succ k.succ]
+      calc
+        _ = n.succ * (n.choose k + n.choose k.succ) + n.succ.choose k.succ := by
+          rw [← Nat.choose_succ_succ]
+          simp only [Nat.succ_eq_add_one]
+          ring
+        _ = _ := by
+          rw [mul_add, ih k, ih k.succ]
+          simp only [Nat.succ_eq_add_one]
+          ring
+
 private theorem bin_weight (n : ℕ) (z : ℝ) :
     ∑ m ∈ range (n+1), (m:ℝ)*(binRow n m * z^m) =
       (n:ℝ)*(-9*z)*(4-9*z)^(n-1) := by
@@ -4886,7 +4915,7 @@ private theorem bin_weight (n : ℕ) (z : ℝ) :
     intro m _
     have h : (n.succ:ℝ)*(n.choose m:ℝ) =
         (n.succ.choose m.succ:ℝ)*(m.succ:ℝ) := by
-      exact_mod_cast Nat.succ_mul_choose_eq n m
+      exact_mod_cast columnWeight n m
     rw [binRow, binRow, Nat.succ_sub_succ, pow_succ, pow_succ z]
     calc
       _ = ((n.succ.choose m.succ:ℝ)*(m.succ:ℝ)) *
