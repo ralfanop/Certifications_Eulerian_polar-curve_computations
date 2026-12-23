@@ -2,6 +2,7 @@ import Manuscript15.DirectedTransportRigidity20261116
 import Manuscript15.Section27PrimalWassersteinMetric
 
 import Manuscript15.EBInverseReconstruction
+import Mathlib
 import Manuscript15.OrbitScale
 import Manuscript15.QuarticChart
 import Manuscript15.CanonicalTensorV4
@@ -4667,6 +4668,226 @@ theorem stabilityAndRecovery (l : ℕ) (hl : 1 ≤ l) (i j u v p q : ℝ)
     finiteTransmissionError l⟩
 
 end Manuscript15.ReviewV4
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Filter Topology
+open scoped Real
+set_option maxHeartbeats 2400000
+
+def cuspDominant (w : ℂ) : ℂ := if w = 1 then 1 else Complex.log w / (w - 1)
+def cuspPole (j : ℤ) (w : ℂ) : ℂ :=
+  (Complex.log w + 2 * Real.pi * Complex.I * j) / (w - 1)
+def cuspFactor (w : ℂ) : ℂ := (cuspDominant w)⁻¹
+
+-- M15v4|eq|359|80|eq:eulerian-pole-family|-|cuspPoleShift|Translate the principal logarithmic value by the indexed branch jump before dividing by the displacement.
+theorem cuspPoleShift (u : ℂ) (hu : u ≠ 1) (j : ℤ) :
+    cuspPole j u = cuspDominant u + 2 * Real.pi * Complex.I * j / (u-1) := by
+  rw [cuspPole, cuspDominant, if_neg hu, add_div]
+
+theorem cuspPrincipalLog (t : ℝ) (ht : -π < t) (hp : t ≤ π) :
+    Complex.log (unitPhase t) = (t:ℂ)*Complex.I := by
+  unfold unitPhase
+  apply Complex.log_exp <;> simp [ht, hp]
+
+theorem cuspPhaseNe (t : ℝ) (ht : -π < t) (hp : t ≤ π) (hz : t ≠ 0) :
+    unitPhase t ≠ 1 := by
+  intro e
+  have h := cuspPrincipalLog t ht hp
+  rw [e, Complex.log_one] at h
+  exact mul_ne_zero (Complex.ofReal_ne_zero.mpr hz) Complex.I_ne_zero h.symm
+
+-- M15v4|eq|366|81|eq:cardioid-half-angle|-|cuspHalfAngleChain|Factor the exponential displacement at every real angle including zero, without dividing by the angle.
+theorem cuspHalfAngleChain (t : ℝ) :
+    unitPhase t - 1 = unitPhase (t/2) * (unitPhase (t/2) - (unitPhase (t/2))⁻¹) ∧
+    unitPhase t - 1 = 2 * Complex.I * (Real.sin (t/2) : ℂ) * unitPhase (t/2) ∧
+    unitPhase t - 1 = Complex.I * (t:ℂ) * (eulerianSinc t : ℂ) * unitPhase (t/2) := by
+  have ha : unitPhase t = unitPhase (t/2) * unitPhase (t/2) := by
+    unfold unitPhase
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  have hi : (unitPhase (t/2))⁻¹ = unitPhase (-(t/2)) := by
+    simp [unitPhase, neg_mul, Complex.exp_neg]
+  have hd : unitPhase t - 1 = unitPhase (t/2) *
+      (unitPhase (t/2) - (unitPhase (t/2))⁻¹) := by
+    rw [mul_sub, mul_inv_cancel₀ (show unitPhase (t/2) ≠ 0 from Complex.exp_ne_zero _), ha]
+  have he : unitPhase t - 1 = 2 * Complex.I * (Real.sin (t/2) : ℂ) * unitPhase (t/2) := by
+    rw [hd, hi, phase_parts, phase_parts (-(t/2)), Real.cos_neg, Real.sin_neg,
+      Complex.ofReal_neg]
+    ring
+  have hs : t * eulerianSinc t = 2 * Real.sin (t/2) := by
+    by_cases ht : t = 0
+    · simp [ht]
+    rw [show eulerianSinc t = 2 * Real.sin (t/2) / t from
+      EulerianCert.FourierModes.rE_of_ne_zero ht, mul_div_cancel₀ _ ht]
+  have hh : (t:ℂ) * (eulerianSinc t : ℂ) = 2 * (Real.sin (t/2) : ℂ) := by exact_mod_cast hs
+  refine ⟨hd, he, ?_⟩
+  rw [he, mul_assoc Complex.I (t:ℂ), hh]
+  ring
+
+theorem cuspFactorModulus (t : ℝ) (ht : -π < t) (hp : t ≤ π) :
+    cuspFactor (unitPhase t) = unitPhase (t/2) * (eulerianSinc t : ℂ) ∧
+    ‖cuspFactor (unitPhase t)‖ = eulerianSinc t := by
+  have he : cuspFactor (unitPhase t) = unitPhase (t/2) * (eulerianSinc t : ℂ) := by
+    by_cases hz : t = 0
+    · subst t; simp [cuspFactor, cuspDominant, unitPhase, eulerianSinc, EulerianCert.FourierModes.rE]
+    have hti : (t:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz
+    rw [cuspFactor, cuspDominant, if_neg (cuspPhaseNe t ht hp hz), inv_div,
+      cuspPrincipalLog t ht hp, (cuspHalfAngleChain t).2.2]
+    field_simp <;> ring
+  have hn : 0 ≤ eulerianSinc t := by
+    change 0 ≤ Real.sinc (t / 2)
+    by_cases h : t / 2 = 0
+    · simp [h]
+    rw [Real.sinc_of_ne_zero h]
+    rcases lt_or_gt_of_ne h with hm | hm
+    · have hn := Real.sin_nonneg_of_nonneg_of_le_pi (neg_nonneg.mpr hm.le) (by linarith [Real.pi_pos])
+      rw [Real.sin_neg, neg_nonneg] at hn
+      exact div_nonneg_of_nonpos hn hm.le
+    · exact div_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hm.le (by linarith [Real.pi_pos])) hm.le
+  refine ⟨he, ?_⟩
+  rw [he, norm_mul, show ‖unitPhase (t/2)‖ = 1 from Complex.norm_exp_ofReal_mul_I _,
+    one_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hn]
+
+-- M15v4|eq|363|80|eq:cardioid-eulerian-factor|-|cuspLogSquare|The unit phase splits into two half phases, and the removable value at one is part of the definition.
+theorem cuspLogSquare (t : ℝ) (ht : -π < t) (hp : t ≤ π) :
+    mand t - 1/4 = (t:ℂ)^2 / 4 * cuspFactor (unitPhase t)^2 := by
+  have ha : unitPhase t = unitPhase (t/2)^2 := by
+    unfold unitPhase
+    rw [sq, ← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  rw [(eq361 t).2, (cuspFactorModulus t ht hp).1, mul_pow, ha]
+  ring
+
+theorem cuspPoleTranslated (j : ℤ) (t : ℝ) (hl : -π < t-2*π*j)
+    (hr : t-2*π*j ≤ π) (hz : t ≠ 2*π*j) :
+    cuspPole j (unitPhase t)^2 * (mand t - 1/4) = (t:ℂ)^2/4 := by
+  have he : unitPhase t = unitPhase (t-2*π*j) := by
+    have h : (t:ℂ)*Complex.I =
+        ((t-2*π*j:ℝ):ℂ)*Complex.I + (j:ℂ)*(2*π*Complex.I) := by push_cast; ring
+    unfold unitPhase
+    rw [h, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+  have hu : unitPhase t ≠ 1 := by
+    rw [he]
+    exact cuspPhaseNe _ hl hr (sub_ne_zero.mpr hz)
+  have hj : Complex.log (unitPhase t) + 2*π*Complex.I*j = (t:ℂ)*Complex.I := by
+    rw [he, cuspPrincipalLog _ hl hr]
+    push_cast
+    ring
+  have hq : ∀ a b : ℂ, b ≠ 0 → (a/b)^2 * (-b^2/4) = -a^2/4 := by
+    intro a b hb
+    field_simp <;> ring
+  rw [cuspPole, hj, (eq361 t).1, hq _ _ (sub_ne_zero.mpr hu), mul_pow, Complex.I_sq]
+  ring
+
+theorem cuspLeftLimit :
+    Tendsto (fun t : ℝ => cuspDominant (unitPhase t)) (𝓝[>] (-π))
+      (𝓝 (((π:ℝ):ℂ) * Complex.I / 2)) := by
+  have hneg : unitPhase (-π) = -1 := by simp [phase_parts]
+  have hden : unitPhase (-π) - 1 ≠ 0 := by rw [hneg]; norm_num
+  have hc : ContinuousAt (fun t : ℝ => (t:ℂ) * Complex.I / (unitPhase t - 1)) (-π) := by
+    refine ContinuousAt.div ?_ ?_ hden
+    · fun_prop
+    · unfold unitPhase; fun_prop
+  have ha := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (-π)))
+  change Tendsto _ _ (𝓝 (((-π:ℝ):ℂ) * Complex.I / (unitPhase (-π) - 1))) at ha
+  rw [hneg, Complex.ofReal_neg, show -((π:ℝ):ℂ) * Complex.I / (-1-1) =
+    ((π:ℝ):ℂ) * Complex.I / 2 by ring] at ha
+  refine ha.congr' ?_
+  have hlt : ∀ᶠ t : ℝ in 𝓝 (-π), t < 0 := Iio_mem_nhds (neg_lt_zero.mpr Real.pi_pos)
+  have hn : ∀ᶠ t : ℝ in 𝓝[>] (-π), t < 0 := hlt.filter_mono nhdsWithin_le_nhds
+  filter_upwards [self_mem_nhdsWithin, hn] with t ht h0
+  have hπ : t ≤ π := by linarith [Real.pi_pos]
+  rw [cuspDominant, if_neg (cuspPhaseNe t ht hπ h0.ne), cuspPrincipalLog t ht hπ]
+
+-- M15v4|eq|364|80|eq:cardioid-dominant-singularity|-|cuspDominantClosed|Include the removable centre and both endpoints by comparing the squared value at the branch cut.
+theorem cuspDominantClosed (t : ℝ) (ht : -π ≤ t) (hp : t ≤ π) :
+    cuspDominant (unitPhase t)^2 * (mand t - 1/4) = (t:ℂ)^2/4 := by
+  rcases ht.eq_or_lt with h | h
+  · subst t
+    rw [show unitPhase (-π) = -1 by simp [phase_parts], (eq361 _).1,
+      show unitPhase (-π) = -1 by simp [phase_parts], cuspDominant, if_neg (by norm_num : (-1:ℂ) ≠ 1),
+      Complex.log_neg_one, Complex.ofReal_neg]
+    ring
+  by_cases hz : t = 0
+  · subst t; norm_num [cuspDominant, unitPhase_zero, mand]
+  have hj := cuspPoleTranslated 0 t (by simpa using h) (by simpa using hp) (by simpa using hz)
+  simpa [cuspPole, cuspDominant, cuspPhaseNe t h hp hz] using hj
+
+/-- Use the unique square root in the closed right half-plane. The
+only possible tie on this curve is the zero root at the cusp. -/
+-- M15v4|eq|365|80|eq:cardioid-catalan-root|-|cuspRootCharacterization|The displayed answer is the unique root with nonnegative real part, including t = 0.
+theorem cuspRootCharacterization (t : ℝ) (ht : -π < t) (hp : t ≤ π) (r : ℂ) :
+    (r^2 = 1 - 4 * mand t ∧ 0 ≤ r.re) ↔
+      r = -((t:ℂ) * Complex.I) * cuspFactor (unitPhase t) := by
+  have hB : 1 - unitPhase t = -((t:ℂ) * Complex.I) * cuspFactor (unitPhase t) := by
+    rw [(cuspFactorModulus t ht hp).1]
+    linear_combination -(cuspHalfAngleChain t).2.2
+  have hs : 1 - 4 * mand t = (1-unitPhase t)^2 := by unfold mand; ring
+  have hr : (1-unitPhase t).re = 1 - Real.cos t := by
+    rw [Complex.sub_re, Complex.one_re, unitPhase, Complex.exp_ofReal_mul_I_re]
+  rw [← hB, hs]
+  constructor
+  · rintro ⟨he, hn⟩
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp he with he'|he'
+    · exact he'
+    rw [he', Complex.neg_re, hr] at hn
+    have hu : Real.cos t = 1 := by linarith [Real.cos_le_one t]
+    have hv : Real.sin t = 0 := by
+      have h := Real.sin_sq_add_cos_sq t
+      rw [hu] at h
+      exact sq_eq_zero_iff.mp (by linarith)
+    rw [he', phase_parts, hu, hv]
+    simp
+  · rintro rfl
+    rw [hr]
+    exact ⟨rfl, sub_nonneg.mpr (Real.cos_le_one t)⟩
+
+-- M15v4|result|7.20|80|thm:mandelbrot-cardioid|-|cuspFourierReconstruction|Combine real reconstruction, the principal root criterion and logarithmic profile, the jump at the cut, and the translated logarithmic sheets. The open interval is shifted by 2πj.
+theorem cuspFourierReconstruction :
+    (∀ t : ℝ, mand t - 1/4 = -(unitPhase t-1)^2/4 ∧
+      mand t - 1/4 = (t:ℂ)^2/4*(eulerianSinc t:ℂ)^2*unitPhase t) ∧
+    (∀ a t : ℝ, 0 < a → ‖mand t - 1/4‖ = (1-Real.cos t)/2 ∧
+      (1-Real.cos t)/2 = Y a eulerianSinc t / (2*a)) ∧
+    (∀ t : ℝ, -π < t → t ≤ π →
+      cuspFactor (unitPhase t) = unitPhase (t/2) * (eulerianSinc t : ℂ) ∧
+      ‖cuspFactor (unitPhase t)‖ = eulerianSinc t ∧
+      mand t - 1/4 = (t:ℂ)^2 / 4 * cuspFactor (unitPhase t)^2 ∧
+      ∀ r : ℂ, (r^2 = 1 - 4 * mand t ∧ 0 ≤ r.re) ↔
+        r = -((t:ℂ) * Complex.I) * cuspFactor (unitPhase t)) ∧
+    (∀ t : ℝ, -π ≤ t → t ≤ π →
+      cuspDominant (unitPhase t)^2 * (mand t - 1/4) = (t:ℂ)^2/4) ∧
+    cuspDominant 1 = 1 ∧ cuspDominant (-1) = -((π:ℝ):ℂ) * Complex.I / 2 ∧
+    Tendsto (fun t : ℝ => cuspDominant (unitPhase t)) (𝓝[>] (-π))
+      (𝓝 (((π:ℝ):ℂ) * Complex.I / 2)) ∧
+    (∀ j : ℤ, ∀ t : ℝ, -π < t-2*π*j → t-2*π*j ≤ π → t ≠ 2*π*j →
+      cuspPole j (unitPhase t)^2 * (mand t - 1/4) = (t:ℂ)^2/4) := by
+  refine ⟨eq361, eq362, ?_, cuspDominantClosed, by simp [cuspDominant], ?_,
+    cuspLeftLimit, cuspPoleTranslated⟩
+  · intro t h k
+    exact ⟨(cuspFactorModulus t h k).1, (cuspFactorModulus t h k).2,
+      cuspLogSquare t h k, cuspRootCharacterization t h k⟩
+  · rw [cuspDominant, if_neg (by norm_num : (-1:ℂ) ≠ 1), Complex.log_neg_one]
+    ring
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.cuspPoleShift
+#print axioms Manuscript15.ReviewV4.cuspPrincipalLog
+#print axioms Manuscript15.ReviewV4.cuspPhaseNe
+#print axioms Manuscript15.ReviewV4.cuspHalfAngleChain
+#print axioms Manuscript15.ReviewV4.cuspFactorModulus
+#print axioms Manuscript15.ReviewV4.cuspLogSquare
+#print axioms Manuscript15.ReviewV4.cuspPoleTranslated
+#print axioms Manuscript15.ReviewV4.cuspLeftLimit
+#print axioms Manuscript15.ReviewV4.cuspDominantClosed
+#print axioms Manuscript15.ReviewV4.cuspRootCharacterization
+#print axioms Manuscript15.ReviewV4.cuspFourierReconstruction
+
 
 namespace Manuscript15.ReviewV4
 open Real Filter Set Topology MeasureTheory EllipticRay OrbitScale
