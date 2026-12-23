@@ -1,0 +1,42 @@
+name: M15 Lean 4 independent replay 20261223
+on:
+  push:
+    branches: [m15-lean-replay-20261223]
+    paths:
+      - 'lean/M15_Lean4_20261223.zip'
+      - '.github/workflows/m15-lean-replay-20261223.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    name: M15 Lean / ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [algebra, geometry, endpoints, edge]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lean/M15_Lean4_20261223.zip
+          sparse-checkout-cone-mode: false
+      - name: Verify the source bundle
+        shell: bash
+        run: |
+          echo '1f3a44f360a34211e9a979308170dfc39f05eac7e3d5994e191e07c7b1c0285b  lean/M15_Lean4_20261223.zip' | sha256sum --check
+          unzip -q lean/M15_Lean4_20261223.zip -d "$RUNNER_TEMP/m15"
+      - name: Install Elan
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/install-elan"
+          sh "$RUNNER_TEMP/install-elan" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and audit
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/m15"
+          bash run.sh "${{ matrix.part }}"
