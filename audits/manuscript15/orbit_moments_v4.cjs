@@ -73,6 +73,7 @@ theorem orbit_step (o : Orbit) (a b : ℕ) :
   have c1 := hc (d-1) (a+1) b
   have c2 := hc d a b
   have c3 := hc (d+2) a (b+1)
+  have c23 : Continuous (fun s => d*mon o a b s - (d+2)*mon o a (b+1) s) := c2.sub c3
   have hd : ∀ s ∈ Set.uIcc (0:ℝ) o.T, HasDerivAt (fun u => o.H u * mon o a b u)
       ((d-1)*mon o (a+1) b s - (d*mon o a b s - (d+2)*mon o a (b+1) s)) s := by
     intro s _
@@ -88,7 +89,7 @@ theorem orbit_step (o : Orbit) (a b : ℕ) :
   have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     ((c1.sub (c2.sub c3)).intervalIntegrable _ _)
   have hp : o.H o.T * mon o a b o.T = o.H 0 * mon o a b 0 := by simp only [mon,o.px,o.pz,o.ph]
-  rw [hp, sub_self, intervalIntegral.integral_sub (c1.intervalIntegrable _ _) ((c2.sub c3).intervalIntegrable _ _),
+  rw [hp, sub_self, intervalIntegral.integral_sub (c1.intervalIntegrable _ _) (c23.intervalIntegrable _ _),
     intervalIntegral.integral_sub (c2.intervalIntegrable _ _) (c3.intervalIntegrable _ _),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hi
   apply (eq_div_iff hn).mpr
