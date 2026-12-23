@@ -1,3 +1,28 @@
+import Manuscript15.RiccatiResidualV4
+import Manuscript15.EulerianRootDerivatives
+import EulerianCert.Turning
+import EulerianCert.FourierSeries
+import Manuscript15.Sections9To12Geometry20261125
+import Manuscript15.GeometryAnalysis20261126
+import Manuscript15.MaxwellRadiativeKernel20261127
+import Manuscript15.LipschitzDisk20261116
+import Manuscript15.CircuitActionReduction
+import Manuscript15.FermionicCostReduction
+import Manuscript15.OrbitCrease
+import Manuscript15.ConvolutionTerminalDerivatives
+import Manuscript15.Section27PrimalWasserstein
+import Manuscript15.GlobalRabotnovConvexity20261129
+import EulerianGrothendieck.ModularImaginaryLength20261129
+import Manuscript15.ToroidalPhase
+import Manuscript15.EBJacobiCubical
+import Manuscript15.EBDilogarithm
+import Manuscript15.EBPhaseStrip
+import Manuscript15.EWGlobalGeometry
+import Manuscript15.EWRadialDifferential
+import Manuscript15.EWIntrinsicJets
+import Manuscript15.EWInverseLaw
+import Manuscript15.EWScalarTensor
+import Manuscript15.EWAngularThreshold
 import Manuscript15.DirectedTransportRigidity20261116
 import Manuscript15.Section27PrimalWassersteinMetric
 
@@ -17,8 +42,6 @@ import Manuscript15.GravConformalFriedmann20261201
 import Manuscript15.GravRootsPeriodsContact20261201
 import Manuscript15.UniformProbabilityLaw
 import Manuscript15.EulerianCharacteristicIntegral
-import Manuscript15.RiccatiPeriodicV4
-import Manuscript15.RiccatiResidualV4
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.JacobianOneDim
@@ -5202,5 +5225,2020 @@ theorem oddMoment (o : Orbit) (a b : ℕ)
     rw [← mul_assoc]
     exact hm s
 
+
+/- Integrals of the actual Riccati polynomials of FloquetCoefficientsV4.
+The odd-indexed entries of that module are polynomials in x and z.
+The even-indexed entries have one more factor H, after reducing H².
+Coefficients below are rational before embedding in the reals. -/
+section OrbitIntegrals
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 10000
+abbrev OrbitTerms := List (ℚ × ℕ × ℕ)
+
+noncomputable def alongOrbit (o : Orbit) : OrbitTerms → ℝ → ℝ
+  | [] => fun _ => 0
+  | (c,a,b) :: l => fun s => (c:ℝ) * mon o a b s + alongOrbit o l s
+
+noncomputable def onMoments (o : Orbit) : OrbitTerms → ℝ
+  | [] => 0
+  | (c,a,b) :: l => (c:ℝ) * moment o a b + onMoments o l
+
+theorem orbitContinuous (o : Orbit) (l : OrbitTerms) : Continuous (alongOrbit o l) := by
+  have hx : Continuous o.x := continuous_iff_continuousAt.mpr fun t => (o.dx t).continuousAt
+  have hz : Continuous o.z := continuous_iff_continuousAt.mpr fun t => (o.dz t).continuousAt
+  induction l with
+  | nil => exact continuous_const
+  | cons tr l ih =>
+    obtain ⟨c,a,b⟩ := tr
+    simp only [alongOrbit, mon]
+    fun_prop
+
+theorem integrateOrbit (o : Orbit) (l : OrbitTerms) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o l s) = onMoments o l := by
+  induction l with
+  | nil => simp [alongOrbit, onMoments]
+  | cons tr l ih =>
+    obtain ⟨c,a,b⟩ := tr
+    have hc : Continuous (fun s => (c:ℝ) * mon o a b s) := by
+      have hx : Continuous o.x := continuous_iff_continuousAt.mpr fun t => (o.dx t).continuousAt
+      have hz : Continuous o.z := continuous_iff_continuousAt.mpr fun t => (o.dz t).continuousAt
+      unfold mon
+      fun_prop
+    simp only [alongOrbit, onMoments]
+    rw [intervalIntegral.integral_add (hc.intervalIntegrable _ _)
+      ((orbitContinuous o l).intervalIntegrable _ _), intervalIntegral.integral_const_mul, ih] <;> rfl
+
+theorem integrateOrbitH (o : Orbit) (l : OrbitTerms)
+    (hx : ∀ s ∈ Set.uIcc (0:ℝ) o.T, 0 < o.x s) :
+    (∫ s in (0:ℝ)..o.T, o.H s * alongOrbit o l s) = 0 := by
+  have hh : Continuous o.H := continuous_iff_continuousAt.mpr fun t => (o.dH t).continuousAt
+  induction l with
+  | nil => simp [alongOrbit]
+  | cons tr l ih =>
+    obtain ⟨c,a,b⟩ := tr
+    have hc : Continuous (fun s => (c:ℝ) * (o.H s * mon o a b s)) := by
+      have hxx : Continuous o.x := continuous_iff_continuousAt.mpr fun t => (o.dx t).continuousAt
+      have hz : Continuous o.z := continuous_iff_continuousAt.mpr fun t => (o.dz t).continuousAt
+      unfold mon
+      fun_prop
+    have ht (s : ℝ) : o.H s * alongOrbit o ((c,a,b)::l) s =
+        (c:ℝ) * (o.H s * mon o a b s) + o.H s * alongOrbit o l s := by
+      simp only [alongOrbit]
+      ring
+    have htail : Continuous (fun s => o.H s * alongOrbit o l s) :=
+      hh.mul (orbitContinuous o l)
+    simp only [ht]
+    rw [intervalIntegral.integral_add (hc.intervalIntegrable _ _)
+        (htail.intervalIntegrable _ _),
+      intervalIntegral.integral_const_mul, oddMoment o a b hx, ih, mul_zero, add_zero]
+
+/-- A single table of rational coefficients works for all orbits.
+No expansion for a particular choice of initial data is used. -/
+theorem rationalOrbitRow (j : ℕ) (l : OrbitTerms)
+    (hs : ∀ u ∈ l, 1 ≤ u.2.2 ∧ u.2.2 + u.2.1 ≤ j) :
+    ∃ d : ℕ → ℚ, ∀ o : Orbit,
+      onMoments o l = ∑ k ∈ Finset.Icc 1 j, (d k : ℝ) * moment o 0 k := by
+  induction l with
+  | nil => exact ⟨fun _ => 0, fun o => by simp [onMoments]⟩
+  | cons tr l ih =>
+    obtain ⟨c,a,b⟩ := tr
+    have hhead : 1 ≤ b ∧ b+a ≤ j := hs _ (List.mem_cons_self ..)
+    obtain ⟨d,hd⟩ := ih (fun u hu => hs u (List.mem_cons_of_mem _ hu))
+    obtain ⟨e,he⟩ := reduceZ_coeff a b (Finset.Icc 1 j) (by
+      intro k hk hlo
+      exact Finset.mem_Icc.mpr ⟨le_trans hhead.1 hk, le_trans hlo hhead.2⟩)
+    refine ⟨fun k => c * e k + d k, ?_⟩
+    intro o
+    rw [onMoments, hd, pureZ o a b, he, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro k _
+    push_cast
+    ring
+
+/-- Coefficients of p_1 through p_20, with the common factor H
+removed for even indices. Entries are (rational coefficient, x power, z power).
+Each entry has been compared to the Riccati identities before projection. -/
+def riccatiTerms : ℕ → OrbitTerms
+  | 1 => [(-15/2,0,1)]
+  | 2 => [(-15,0,1)]
+  | 3 => [(-102,0,1), (1143/8,0,2), (135/2,1,1)]
+  | 4 => [(-204,0,1), (459,0,2), (135/2,1,1)]
+  | 5 => [(-696,0,1), (6417/2,0,2), (-43695/16,0,3), (1107/2,1,1),
+      (-8055/4,1,2), (-135/4,2,1)]
+  | 6 => [(-1392,0,1), (9774,0,2), (-10800,0,3), (1107/2,1,1),
+      (-9045/2,1,2)]
+  | 7 => [(-3936,0,1), (40878,0,2), (-92628,0,3), (7293483/128,0,4),
+      (6723/2,1,1), (-163611/4,1,2), (915813/16,1,3), (-1107/4,2,1),
+      (15525/2,2,2)]
+  | 8 => [(-7872,0,1), (121824,0,2), (-358371,0,3), (268299,0,4),
+      (6723/2,1,1), (-179199/2,1,2), (181440,1,3), (20925/2,2,2)]
+  | 9 => [(-20352,0,1), (431208,0,2), (-1996839,0,3), (49820103/16,0,4),
+      (-394180425/256,0,5), (36099/2,1,1), (-2209059/4,1,2), (35462205/16,1,3),
+      (-63497115/32,1,4), (-6723/4,2,1), (710775/4,2,2), (-17529615/32,2,3),
+      (-22275/2,3,2)]
+  | 10 => [(-40704,0,1), (1322784,0,2), (-8284356,0,3), (16304976,0,4),
+      (-9734175,0,5), (36099/2,1,1), (-2541699/2,1,2), (7714845,1,3),
+      (-18373635/2,1,4), (1078515/4,2,2), (-3079215/2,2,3), (-70875/8,3,2)]
+  | 11 => [(-99840,0,1), (4537440,0,2), (-43073136,0,3), (1113130269/8,0,4),
+      (-11336128767/64,0,5), (78765846579/1024,0,6), (181251/2,1,1), (-27671931/4,1,2),
+      (1084517829/16,1,3), (-5503886091/32,1,4), (30916570293/256,1,5), (-36099/4,2,1),
+      (2977317,2,2), (-1019402091/32,2,3), (1607129505/32,2,4), (-338580,3,2),
+      (68298795/16,3,3), (123525/32,4,2)]
+  | 12 => [(-199680,0,1), (14964480,0,2), (-207084384,0,3), (886748310,0,4),
+      (-1408223475,0,5), (732953124,0,6), (181251/2,1,1), (-34732935/2,1,2),
+      (554941935/2,1,3), (-978983901,1,4), (879994125,1,5), (5065821,2,2),
+      (-214406595/2,2,3), (1003729725/4,2,4), (-1204875/4,3,2), (89517555/8,3,3)]
+  | 13 => [(-473088,0,1), (53288064,0,2), (-1141634160,0,3), (7410289536,0,4),
+      (-153231624369/8,0,5), (5398517050731/256,0,6), (-16940625659055/2048,0,7), (872451/2,1,1),
+      (-367762131/4,1,2), (36336418749/16,1,3), (-425195585739/32,1,4), (6529516881201/256,1,5),
+      (-7714676761785/512,1,6), (-181251/4,2,1), (189063585/4,2,2), (-48116986551/32,2,3),
+      (59672348379/8,2,4), (-4183453560825/512,2,5), (-14279571/2,3,2), (1487639925/4,3,3),
+      (-41137009515/32,3,4), (2260305/16,4,2), (-1669914225/64,4,3)]
+  | 14 => [(-946176,0,1), (190895616,0,2), (-6226042752,0,3), (54211024656,0,4),
+      (-175307900265,0,5), (231374285136,0,6), (-105708494340,0,7), (872451/2,1,1),
+      (-501167115/2,1,2), (10462919040,1,3), (-171854278155/2,1,4), (423420295779/2,1,5),
+      (-304875069345/2,1,6), (348979077/4,2,2), (-11250556317/2,2,3), (41791112055,2,4),
+      (-60759967860,2,5), (-54077625/8,3,2), (8485272045/8,3,3), (-48561028875/8,3,4),
+      (-201696075/4,4,3)]
+  | 15 => [(-2187264,0,1), (716004864,0,2), (-36191840256,0,3), (451991098782,0,4),
+      (-4238429174829/2,0,5), (142030648654929/32,0,6), (-1081107504261207/256,0,7), (48780080812094643/32768,0,8),
+      (4079619/2,1,1), (-5323348971/4,1,2), (1331499438837/16,1,3), (-32601811236507/32,1,4),
+      (1034285804132769/256,1,5), (-3125147813342541/512,1,6), (6286681604862369/2048,1,7), (-872451/4,2,1),
+      (1510160679/2,2,2), (-2140076726163/32,2,3), (25627995371223/32,2,4), (-1256976241754445/512,2,5),
+      (130299527481507/64,2,6), (-131468994,3,2), (353646805707/16,3,3), (-254388054546,3,4),
+      (60222310573725/128,3,5), (105114591/32,4,2), (-85854834225/32,4,3), (6806445059925/256,4,4),
+      (4761700425/64,5,3)]
+  | 16 => [(-4374528,0,1), (2721447936,0,2), (-209741923584,0,3), (3493523805120,0,4),
+      (-20408730008940,0,5), (51102081058653,0,6), (-56528775737091,0,7), (22702980748059,0,8),
+      (4079619/2,1,1), (-7647146415/2,1,2), (808055017065/2,1,3), (-6914631852135,1,4),
+      (35102989397070,1,5), (-64530775831797,1,6), (38201788137240,1,7), (2916466155/2,2,2),
+      (-522361999575/2,2,3), (4676449144455,2,4), (-19009846840770,2,5), (78414385004415/4,2,6),
+      (-256780125/2,3,2), (260409840705/4,3,3), (-4970945016765/4,3,4), (25573384111905/8,3,5),
+      (-42374163825/8,4,3), (417338156925/4,4,4), (1181472075/16,5,3)]
+  | 17 => [(-9928704,0,1), (10576668672,0,2), (-1246189600512,0,3), (28763786839824,0,4),
+      (-229413331905255,0,5), (6502879966553685/8,0,6), (-11262268496330145/8,0,7), (2391881319843439635/2048,0,8),
+      (-24329938743394892325/65536,0,9), (18677763/2,1,1), (-81682786755/4,1,2), (50105605778541/16,1,3),
+      (-2414379453854571/32,1,4), (141083464203889137/256,1,5), (-819654111229222341/512,1,6), (4030748816472492273/2048,1,7),
+      (-3503344192020310275/4096,1,8), (-4079619/4,2,1), (48690319131/4,2,2), (-90342720372015/32,2,3),
+      (1166871708045801/16,2,4), (-241584963898265829/512,2,5), (519899041333830591/512,2,6), (-2748714897128061015/4096,2,7),
+      (-4544449515/2,3,2), (1095895052712,3,3), (-1013326124904819/32,3,4), (2698008861728565/16,3,5),
+      (-26380023412379805/128,3,6), (507402387/8,4,2), (-10989549331335/64,4,3), (760476278334015/128,4,4),
+      (-10686083949294975/512,4,5), (509925129975/64,5,3), (-46227784033125/128,5,4), (-4709212425/128,6,3)]
+  | 18 => [(-19857408,0,1), (41449660416,0,2), (-7384200109056,0,3), (226610600444928,0,4),
+      (-2249755646812560,0,5), (9527297895379512,0,6), (-19182375913980636,0,7), (18131973983679024,0,8),
+      (-6467115142909845,0,9), (18677763/2,1,1), (-120427060851/2,1,2), (15492090061125,1,3),
+      (-1041703061314041/2,1,4), (9738361554471837/2,1,5), (-34426059159252717/2,1,6), (24915400334879067,1,7),
+      (-12453258149507700,1,8), (96033148263/4,2,2), (-22389107445657/2,2,3), (864424041129783/2,2,4),
+      (-3710192059621278,2,5), (9934363143998280,2,6), (-7846788740612895,2,7), (-18003738375/8,3,2),
+      (13061229948369/4,3,3), (-626644468069245/4,3,4), (9294580431578295/8,3,5), (-14532647994230175/8,3,6),
+      (-2733737698125/8,4,3), (23557595772510,4,4), (-987679798809075/8,4,5), (127092638925/16,5,3),
+      (-17216777344725/16,5,4)]
+  | 19 => [(-44433408,0,1), (163931185152,0,2), (-44173130821632,0,3), (1844681307496992,0,4),
+      (-24180926819383044,0,5), (546252184442970765/4,0,6), (-6145878122960113125/16,0,7), (577668353751837336771/1024,0,8),
+      (-6776840463287994807525/16384,0,9), (31313213464921521996969/262144,0,10), (84148227/2,1,1), (-1288971777627/4,1,2),
+      (1880288333561637/16,1,3), (-172315547912072763/32,1,4), (17510123416705675713/256,1,5), (-174834328114307684637/512,1,6),
+      (1583022626674446194073/2048,1,7), (-3266149733189820451899/4096,1,8), (19944824461958300403573/65536,1,9), (-18677763/4,2,1),
+      (196689652866,2,2), (-3644996284110987/32,2,3), (191389243345047837/32,2,4), (-37438472889613698525/512,2,5),
+      (78877878385620950559/256,2,6), (-2065732159196107615635/4096,2,7), (1130393433882742570143/4096,2,8), (-37982338236,3,2),
+      (780019956845235/16,3,3), (-25188905840584941/8,3,4), (4665357450194249133/128,3,5), (-7555167226013780169/64,3,6),
+      (217559699839358567865/2048,3,7), (35833417065/32,4,2), (-8814590974719,4,3), (203497102565141463/256,4,4),
+      (-2129091078268424925/256,4,5), (65744026303397704515/4096,4,6), (16614401262165/32,5,3), (-10910315459562795/128,5,4),
+      (346426311311241525/512,5,5), (-507623531175/128,6,3), (85735900031625/32,6,4)]
+  | 20 => [(-88866816,0,1), (650817110016,0,2), (-263769863159808,0,3), (14643625134223872,0,4),
+      (-239074809193134144,0,5), (1614672423831685608,0,6), (-5282518513518314712,0,7), (8842994294419261584,0,8),
+      (-7277558231340960354,0,9), (2330554163941520379,0,10), (84148227/2,1,1), (-1921152463191/2,1,2),
+      (1170379922256675/2,1,3), (-37431241238469582,1,4), (1218057698707622613/2,1,5), (-3702902588834992488,1,6),
+      (19748843396357030631/2,1,7), (-23442759616893632955/2,1,8), (10115890993528632315/2,1,9), (391336450254,2,2),
+      (-908185448704995/2,2,3), (71330479644488877/2,2,4), (-579187926597933720,2,5), (6078624117617161665/2,2,6),
+      (-5949818738193583170,2,7), (15149783611994040135/4,2,8), (-151368233625/4,3,2), (1166933687128461/8,3,3),
+      (-125287422778477935/8,3,4), (2022724330217191755/8,3,5), (-8390287558434954285/8,3,6), (9195583644609605595/8,3,7),
+      (-70378775534025/4,4,3), (50658591184196535/16,4,4), (-792052187700431295/16,4,5), (1014938228330113995/8,4,6),
+      (4148486018775/8,5,3), (-8156076797259405/32,5,4), (107523877775144625/32,5,5), (171075026595375/32,6,4)]
+  | _ => []
+
+/-- Every even coefficient has zero integral. -/
+theorem evenRiccatiZero (o : Orbit) (j : ℕ)
+    (hx : ∀ s ∈ Set.uIcc (0:ℝ) o.T, 0 < o.x s) :
+    (∫ s in (0:ℝ)..o.T, o.H s * alongOrbit o (riccatiTerms (2*j)) s) = 0 :=
+  integrateOrbitH o _ hx
+
+-- M15v4|eq|1476|325|eq:grav-nonstatic-cpoly|-|rationalRiccatiTable|Use the polynomials p1 through p19 of FloquetCoefficientsV4. One family of rational coefficients suffices for every orbit, with support in the stated range. Identification with the actual multiplier needs the analytic residual estimate.
+theorem rationalRiccatiTable (j : ℕ) (h1 : 1 ≤ j) (h2 : j ≤ 10) :
+    ∃ d : ℕ → ℚ, ∀ o : Orbit,
+      (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms (2*j-1)) s) =
+      ∑ k ∈ Finset.Icc 1 j, (d k : ℝ) * moment o 0 k := by
+  have hs : ∀ u ∈ riccatiTerms (2*j-1), 1 ≤ u.2.2 ∧ u.2.2 + u.2.1 ≤ j := by
+    interval_cases j <;> norm_num [riccatiTerms, List.forall_mem_cons]
+  obtain ⟨d,hd⟩ := rationalOrbitRow j (riccatiTerms (2*j-1)) hs
+  exact ⟨d, fun o => (integrateOrbit o _).trans (hd o)⟩
+
+private theorem monR_1_1 (o : Orbit) :
+    moment o 1 1 = (4/3) * moment o 0 1 + (-2) * moment o 0 2 := by
+  rw [orbit_step o 0 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_2 (o : Orbit) :
+    moment o 1 2 = (8/7) * moment o 0 2 + (-10/7) * moment o 0 3 := by
+  rw [orbit_step o 0 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_3 (o : Orbit) :
+    moment o 1 3 = (12/11) * moment o 0 3 + (-14/11) * moment o 0 4 := by
+  rw [orbit_step o 0 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_4 (o : Orbit) :
+    moment o 1 4 = (16/15) * moment o 0 4 + (-6/5) * moment o 0 5 := by
+  rw [orbit_step o 0 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_5 (o : Orbit) :
+    moment o 1 5 = (20/19) * moment o 0 5 + (-22/19) * moment o 0 6 := by
+  rw [orbit_step o 0 5]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_6 (o : Orbit) :
+    moment o 1 6 = (24/23) * moment o 0 6 + (-26/23) * moment o 0 7 := by
+  rw [orbit_step o 0 6]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_7 (o : Orbit) :
+    moment o 1 7 = (28/27) * moment o 0 7 + (-10/9) * moment o 0 8 := by
+  rw [orbit_step o 0 7]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_8 (o : Orbit) :
+    moment o 1 8 = (32/31) * moment o 0 8 + (-34/31) * moment o 0 9 := by
+  rw [orbit_step o 0 8]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_9 (o : Orbit) :
+    moment o 1 9 = (36/35) * moment o 0 9 + (-38/35) * moment o 0 10 := by
+  rw [orbit_step o 0 9]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_2_1 (o : Orbit) :
+    moment o 2 1 = (8/3) * moment o 0 1 + (-60/7) * moment o 0 2 + (40/7) * moment o 0 3 := by
+  rw [orbit_step o 1 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_1, monR_1_2]
+  ring
+
+private theorem monR_2_2 (o : Orbit) :
+    moment o 2 2 = (48/35) * moment o 0 2 + (-1332/385) * moment o 0 3 + (112/55) * moment o 0 4 := by
+  rw [orbit_step o 1 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_2, monR_1_3]
+  ring
+
+private theorem monR_2_3 (o : Orbit) :
+    moment o 2 3 = (40/33) * moment o 0 3 + (-156/55) * moment o 0 4 + (8/5) * moment o 0 5 := by
+  rw [orbit_step o 1 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_3, monR_1_4]
+  ring
+
+private theorem monR_2_4 (o : Orbit) :
+    moment o 2 4 = (224/195) * moment o 0 4 + (-3196/1235) * moment o 0 5 + (352/247) * moment o 0 6 := by
+  rw [orbit_step o 1 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_4, monR_1_5]
+  ring
+
+private theorem monR_2_5 (o : Orbit) :
+    moment o 2 5 = (360/323) * moment o 0 5 + (-18228/7429) * moment o 0 6 + (520/391) * moment o 0 7 := by
+  rw [orbit_step o 1 5]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_5, monR_1_6]
+  ring
+
+private theorem monR_2_6 (o : Orbit) :
+    moment o 2 6 = (176/161) * moment o 0 6 + (-10300/4347) * moment o 0 7 + (80/63) * moment o 0 8 := by
+  rw [orbit_step o 1 6]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_6, monR_1_7]
+  ring
+
+private theorem monR_2_7 (o : Orbit) :
+    moment o 2 7 = (728/675) * moment o 0 7 + (-16124/6975) * moment o 0 8 + (952/775) * moment o 0 9 := by
+  rw [orbit_step o 1 7]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_7, monR_1_8]
+  ring
+
+private theorem monR_2_8 (o : Orbit) :
+    moment o 2 8 = (960/899) * moment o 0 8 + (-71412/31465) * moment o 0 9 + (1216/1015) * moment o 0 10 := by
+  rw [orbit_step o 1 8]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_8, monR_1_9]
+  ring
+
+private theorem monR_3_1 (o : Orbit) :
+    moment o 3 1 = (96/35) * moment o 0 2 + (-2664/385) * moment o 0 3 + (224/55) * moment o 0 4 := by
+  rw [orbit_step o 2 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_1, monR_2_2]
+  ring
+
+private theorem monR_3_2 (o : Orbit) :
+    moment o 3 2 = (64/35) * moment o 0 2 + (-8128/1155) * moment o 0 3 + (1384/165) * moment o 0 4 + (-16/5) * moment o 0 5 := by
+  rw [orbit_step o 2 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_2, monR_2_3]
+  ring
+
+private theorem monR_3_3 (o : Orbit) :
+    moment o 3 3 = (320/231) * moment o 0 3 + (-73312/15015) * moment o 0 4 + (6824/1235) * moment o 0 5 + (-3520/1729) * moment o 0 6 := by
+  rw [orbit_step o 2 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_3, monR_2_4]
+  ring
+
+private theorem monR_3_4 (o : Orbit) :
+    moment o 3 4 = (896/715) * moment o 0 4 + (-979584/230945) * moment o 0 5 + (4969080/1062347) * moment o 0 6 + (-7280/4301) * moment o 0 7 := by
+  rw [orbit_step o 2 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_4, monR_2_5]
+  ring
+
+private theorem monR_3_5 (o : Orbit) :
+    moment o 3 5 = (384/323) * moment o 0 5 + (-204320/52003) * moment o 0 6 + (104984/24633) * moment o 0 7 + (-32/21) * moment o 0 8 := by
+  rw [orbit_step o 2 5]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_5, monR_2_6]
+  ring
+
+private theorem monR_3_6 (o : Orbit) :
+    moment o 3 6 = (3520/3059) * moment o 0 6 + (-2576192/688275) * moment o 0 7 + (1241032/309225) * moment o 0 8 + (-20944/14725) * moment o 0 9 := by
+  rw [orbit_step o 2 6]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_6, monR_2_7]
+  ring
+
+private theorem monR_3_7 (o : Orbit) :
+    moment o 3 7 = (5824/5175) * moment o 0 7 + (-5612768/1550775) * moment o 0 8 + (13921704/3618475) * moment o 0 9 + (-31616/23345) * moment o 0 10 := by
+  rw [orbit_step o 2 7]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_7, monR_2_8]
+  ring
+
+private theorem monR_4_1 (o : Orbit) :
+    moment o 4 1 = (64/35) * moment o 0 2 + (-1776/385) * moment o 0 3 + (448/165) * moment o 0 4 := by
+  rw [orbit_step o 3 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_1, monR_3_2]
+  ring
+
+private theorem monR_4_2 (o : Orbit) :
+    moment o 4 2 = (128/35) * moment o 0 2 + (-7552/385) * moment o 0 3 + (181712/5005) * moment o 0 4 + (-7040/247) * moment o 0 5 + (14080/1729) * moment o 0 6 := by
+  rw [orbit_step o 3 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_2, monR_3_3]
+  ring
+
+private theorem monR_4_3 (o : Orbit) :
+    moment o 4 3 = (128/77) * moment o 0 3 + (-7872/1001) * moment o 0 4 + (619728/46189) * moment o 0 5 + (-73821120/7436429) * moment o 0 6 + (11648/4301) * moment o 0 7 := by
+  rw [orbit_step o 3 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_3, monR_3_4]
+  ring
+
+private theorem monR_4_4 (o : Orbit) :
+    moment o 4 4 = (1792/1287) * moment o 0 4 + (-872704/138567) * moment o 0 5 + (232816240/22309287) * moment o 0 6 + (-6148096/812889) * moment o 0 7 + (128/63) * moment o 0 8 := by
+  rw [orbit_step o 3 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_4, monR_3_5]
+  ring
+
+private theorem monR_4_5 (o : Orbit) :
+    moment o 4 5 = (5376/4199) * moment o 0 5 + (-3817920/676039) * moment o 0 6 + (1398867824/152108775) * moment o 0 7 + (-26453312/4019925) * moment o 0 8 + (335104/191425) * moment o 0 9 := by
+  rw [orbit_step o 3 5]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_5, monR_3_6]
+  ring
+
+private theorem monR_4_6 (o : Orbit) :
+    moment o 4 6 = (63360/52003) * moment o 0 6 + (-61863296/11700675) * moment o 0 7 + (29829793072/3506302275) * moment o 0 8 + (-7050423168/1168767425) * moment o 0 9 + (126464/79373) * moment o 0 10 := by
+  rw [orbit_step o 3 6]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_6, monR_3_7]
+  ring
+
+private theorem monR_5_1 (o : Orbit) :
+    moment o 5 1 = (320/77) * moment o 0 3 + (-37088/3003) * moment o 0 4 + (2816/247) * moment o 0 5 + (-5632/1729) * moment o 0 6 := by
+  rw [orbit_step o 4 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_4_1, monR_4_2]
+  ring
+
+private theorem monR_5_2 (o : Orbit) :
+    moment o 5 2 = (256/77) * moment o 0 3 + (-15744/1001) * moment o 0 4 + (1239456/46189) * moment o 0 5 + (-147642240/7436429) * moment o 0 6 + (23296/4301) * moment o 0 7 := by
+  rw [orbit_step o 4 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_4_2, monR_4_3]
+  ring
+
+private theorem monR_5_3 (o : Orbit) :
+    moment o 5 3 = (512/231) * moment o 0 3 + (-119552/9009) * moment o 0 4 + (4224320/138567) * moment o 0 5 + (-760916960/22309287) * moment o 0 6 + (15231488/812889) * moment o 0 7 + (-256/63) * moment o 0 8 := by
+  rw [orbit_step o 4 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_4_3, monR_4_4]
+  ring
+
+private theorem monR_5_4 (o : Orbit) :
+    moment o 5 4 = (2048/1287) * moment o 0 4 + (-1250816/138567) * moment o 0 5 + (446063360/22309287) * moment o 0 6 + (-21866923552/1003917915) * moment o 0 7 + (28274816/2411955) * moment o 0 8 + (-95744/38285) * moment o 0 9 := by
+  rw [orbit_step o 4 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_4_4, monR_4_5]
+  ring
+
+private theorem monR_5_5 (o : Orbit) :
+    moment o 5 5 = (64512/46189) * moment o 0 5 + (-3018240/391391) * moment o 0 6 + (329947456/19684665) * moment o 0 7 + (-164154029024/9116385915) * moment o 0 8 + (45781586688/4775249765) * moment o 0 9 + (-252928/124729) * moment o 0 10 := by
+  rw [orbit_step o 4 5]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_4_5, monR_4_6]
+  ring
+
+private theorem monR_6_1 (o : Orbit) :
+    moment o 6 1 = (128/77) * moment o 0 3 + (-1600/1001) * moment o 0 4 + (-256896/46189) * moment o 0 5 + (63604224/7436429) * moment o 0 6 + (-13312/4301) * moment o 0 7 := by
+  rw [orbit_step o 5 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_5_1, monR_5_2]
+  ring
+
+private theorem monR_6_2 (o : Orbit) :
+    moment o 6 2 = (512/231) * moment o 0 3 + (-10496/1001) * moment o 0 4 + (826304/46189) * moment o 0 5 + (-98428160/7436429) * moment o 0 6 + (46592/12903) * moment o 0 7 := by
+  rw [orbit_step o 5 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_5_2, monR_5_3]
+  ring
+
+private theorem monR_6_3 (o : Orbit) :
+    moment o 6 3 = (1024/231) * moment o 0 3 + (-98816/3003) * moment o 0 4 + (4483968/46189) * moment o 0 5 + (-1102029120/7436429) * moment o 0 6 + (1985547136/15935205) * moment o 0 7 + (-2106368/38285) * moment o 0 8 + (382976/38285) * moment o 0 9 := by
+  rw [orbit_step o 5 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_5_3, monR_5_4]
+  ring
+
+private theorem monR_6_4 (o : Orbit) :
+    moment o 6 4 = (4096/2145) * moment o 0 4 + (-3017728/230945) * moment o 0 5 + (38597120/1062347) * moment o 0 6 + (-843873344/15935205) * moment o 0 7 + (18613795328/434113615) * moment o 0 8 + (-87581002752/4775249765) * moment o 0 9 + (2023424/623645) * moment o 0 10 := by
+  rw [orbit_step o 5 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_5_4, monR_5_5]
+  ring
+
+private theorem monR_7_1 (o : Orbit) :
+    moment o 7 1 = (7168/1287) * moment o 0 4 + (-2337664/138567) * moment o 0 5 + (52352512/3187041) * moment o 0 6 + (-66560/12903) * moment o 0 7 := by
+  rw [orbit_step o 6 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_6_1, monR_6_2]
+  ring
+
+private theorem monR_7_2 (o : Orbit) :
+    moment o 7 2 = (2048/429) * moment o 0 4 + (-1132544/46189) * moment o 0 5 + (51724160/1062347) * moment o 0 6 + (-3740929792/79676025) * moment o 0 7 + (4212736/191425) * moment o 0 8 + (-765952/191425) * moment o 0 9 := by
+  rw [orbit_step o 6 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_6_2, monR_6_3]
+  ring
+
+private theorem monR_7_3 (o : Orbit) :
+    moment o 7 3 = (8192/2145) * moment o 0 4 + (-6035456/230945) * moment o 0 5 + (77194240/1062347) * moment o 0 6 + (-1687746688/15935205) * moment o 0 7 + (37227590656/434113615) * moment o 0 8 + (-175162005504/4775249765) * moment o 0 9 + (4046848/623645) * moment o 0 10 := by
+  rw [orbit_step o 6 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_6_3, monR_6_4]
+  ring
+
+private theorem monR_8_1 (o : Orbit) :
+    moment o 8 1 = (2048/1287) * moment o 0 4 + (345856/138567) * moment o 0 5 + (-65259520/3187041) * moment o 0 6 + (782344192/26558675) * moment o 0 7 + (-3063808/191425) * moment o 0 8 + (557056/191425) * moment o 0 9 := by
+  rw [orbit_step o 7 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_7_1, monR_7_2]
+  ring
+
+private theorem monR_8_2 (o : Orbit) :
+    moment o 8 2 = (4096/2145) * moment o 0 4 + (-1404928/230945) * moment o 0 5 + (224000/1062347) * moment o 0 6 + (1615622144/79676025) * moment o 0 7 + (-65420361728/2170568075) * moment o 0 8 + (2930021548032/167133741775) * moment o 0 9 + (-16187392/4365515) * moment o 0 10 := by
+  rw [orbit_step o 7 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_7_2, monR_7_3]
+  ring
+
+private theorem monR_9_1 (o : Orbit) :
+    moment o 9 1 = (322560/46189) * moment o 0 5 + (-20252160/1062347) * moment o 0 6 + (923705344/79676025) * moment o 0 7 + (18255183872/2170568075) * moment o 0 8 + (-1804908331008/167133741775) * moment o 0 9 + (2490368/873103) * moment o 0 10 := by
+  rw [orbit_step o 8 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_8_1, monR_8_2]
+  ring
+
+-- M15v4|eq|1492|328|eq:grav-floquet20-c1|-|orbitCoeffC1|Integrate the actual rational polynomial p1 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC1 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 1) s) =
+      (-15/2) * moment o 0 1 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  push_cast <;> ring
+
+-- M15v4|eq|1493|328|eq:grav-floquet20-c3|-|orbitCoeffC3|Integrate the actual rational polynomial p3 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC3 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 3) s) =
+      (-12) * moment o 0 1 + (63/8) * moment o 0 2 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1]
+  push_cast <;> ring
+
+-- M15v4|eq|1494|328|eq:grav-floquet20-c5|-|orbitCoeffC5|Integrate the actual rational polynomial p5 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC5 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 5) s) =
+      (-48) * moment o 0 1 + (1251/14) * moment o 0 2 + (-5265/112) * moment o 0 3 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_2_1]
+  push_cast <;> ring
+
+-- M15v4|eq|1495|328|eq:grav-floquet20-c7|-|orbitCoeffC7|Integrate the actual rational polynomial p7 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC7 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 7) s) =
+      (-192) * moment o 0 1 + (2988/7) * moment o 0 2 + (-58941/308) * moment o 0 3 + (-86103/1408) * moment o 0 4 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_2_1, monR_2_2]
+  push_cast <;> ring
+
+-- M15v4|eq|1496|328|eq:grav-floquet20-c9|-|orbitCoeffC9|Integrate the actual rational polynomial p9 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC9 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 9) s) =
+      (-768) * moment o 0 1 + (11790/7) * moment o 0 2 + (-1053/77) * moment o 0 3 + (-260631/176) * moment o 0 4 + (136647/256) * moment o 0 5 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_2_1, monR_2_2, monR_2_3, monR_3_2]
+  push_cast <;> ring
+
+-- M15v4|eq|1497|329|eq:grav-floquet20-c11|-|orbitCoeffC11|Integrate the actual rational polynomial p11 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC11 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 11) s) =
+      (-3072) * moment o 0 1 + (190926/35) * moment o 0 2 + (3205656/385) * moment o 0 3 + (-849278277/40040) * moment o 0 4 + (66246417/4940) * moment o 0 5 + (-5496074613/1770496) * moment o 0 6 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_1_5, monR_2_1, monR_2_2, monR_2_3, monR_2_4, monR_3_2, monR_3_3, monR_4_2]
+  push_cast <;> ring
+
+-- M15v4|eq|1498|329|eq:grav-floquet20-c13|-|orbitCoeffC13|Integrate the actual rational polynomial p13 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC13 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 13) s) =
+      (-12288) * moment o 0 1 + (418158/35) * moment o 0 2 + (35260488/385) * moment o 0 3 + (-3947314923/20020) * moment o 0 4 + (561180215043/3695120) * moment o 0 5 + (-109048820902821/1903725824) * moment o 0 6 + (103556582325/8808448) * moment o 0 7 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_1_5, monR_1_6, monR_2_1, monR_2_2, monR_2_3, monR_2_4, monR_2_5, monR_3_2, monR_3_3, monR_3_4, monR_4_2, monR_4_3]
+  push_cast <;> ring
+
+-- M15v4|eq|1499|329|eq:grav-floquet20-c15|-|orbitCoeffC15|Integrate the actual rational polynomial p15 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC15 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 15) s) =
+      (-49152) * moment o 0 1 + (-373266/35) * moment o 0 2 + (268933284/385) * moment o 0 3 + (-4086735957/2860) * moment o 0 4 + (1126378241091/923780) * moment o 0 5 + (-49289064212871/67990208) * moment o 0 6 + (1145296383417/2202112) * moment o 0 7 + (-7857738477/32768) * moment o 0 8 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_1_5, monR_1_6, monR_1_7, monR_2_1, monR_2_2, monR_2_3, monR_2_4, monR_2_5, monR_2_6, monR_3_2, monR_3_3, monR_3_4, monR_3_5, monR_4_2, monR_4_3, monR_4_4, monR_5_3]
+  push_cast <;> ring
+
+-- M15v4|eq|1500|329|eq:grav-floquet20-c17|-|orbitCoeffC17|Integrate the actual rational polynomial p17 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC17 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 17) s) =
+      (-196608) * moment o 0 1 + (-12331026/35) * moment o 0 2 + (156361104/35) * moment o 0 3 + (-174717270459/20020) * moment o 0 4 + (7620781924341/923780) * moment o 0 5 + (-697830746013711/67990208) * moment o 0 6 + (51280125427386/2860165) * moment o 0 7 + (-776304767028447/42219520) * moment o 0 8 + (1478566157293179/193003520) * moment o 0 9 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_1_5, monR_1_6, monR_1_7, monR_1_8, monR_2_1, monR_2_2, monR_2_3, monR_2_4, monR_2_5, monR_2_6, monR_2_7, monR_3_2, monR_3_3, monR_3_4, monR_3_5, monR_3_6, monR_4_2, monR_4_3, monR_4_4, monR_4_5, monR_5_3, monR_5_4, monR_6_3]
+  push_cast <;> ring
+
+-- M15v4|eq|1501|329|eq:grav-floquet20-c19|-|orbitCoeffC19|Integrate the actual rational polynomial p19 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC19 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 19) s) =
+      (-786432) * moment o 0 1 + (-103292946/35) * moment o 0 2 + (9828312444/385) * moment o 0 3 + (-942562038699/20020) * moment o 0 4 + (56356040722851/923780) * moment o 0 5 + (-91806873429270177/475931456) * moment o 0 6 + (20871597271679829/38630800) * moment o 0 7 + (-1923279978334722072201/2222661708800) * moment o 0 8 + (148403828377562311394001/195594230374400) * moment o 0 9 + (-47215471353048375651/163484794880) * moment o 0 10 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_1_5, monR_1_6, monR_1_7, monR_1_8, monR_1_9, monR_2_1, monR_2_2, monR_2_3, monR_2_4, monR_2_5, monR_2_6, monR_2_7, monR_2_8, monR_3_2, monR_3_3, monR_3_4, monR_3_5, monR_3_6, monR_3_7, monR_4_2, monR_4_3, monR_4_4, monR_4_5, monR_4_6, monR_5_3, monR_5_4, monR_5_5, monR_6_3, monR_6_4]
+  push_cast <;> ring
+
+-- M15v4|eq|1477|325|eq:grav-nonstatic-c1|-|leadingRiccatiC1|The same value is repeated in (1492). The integral is taken before passing to the closed expression in pure moments.
+theorem leadingRiccatiC1 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 1) s) =
+      (-15/2) * moment o 0 1 :=
+  orbitCoeffC1 o
+
+-- M15v4|eq|1478|325|eq:grav-nonstatic-c3|-|leadingRiccatiC3|The same value is repeated in (1493). The integral is taken before passing to the closed expression in pure moments.
+theorem leadingRiccatiC3 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 3) s) =
+      (-12) * moment o 0 1 + (63/8) * moment o 0 2 :=
+  orbitCoeffC3 o
+
+
+/-- Truncation in pairs. At m = 10 this is p^[20], before any integration. -/
+noncomputable def pairedTerms (o : Orbit) (n : ℝ) (j : ℕ) (s : ℝ) : ℝ :=
+  (1 / n^(2*j+1)) * alongOrbit o (riccatiTerms (2*j+1)) s +
+  (1 / n^(2*(j+1))) * (o.H s * alongOrbit o (riccatiTerms (2*(j+1))) s)
+
+noncomputable def partialRiccati (o : Orbit) (n : ℝ) : ℕ → ℝ → ℝ
+  | 0 => fun _ => n
+  | j+1 => fun s => partialRiccati o n j s + pairedTerms o n j s
+
+theorem pairContinuous (o : Orbit) (n : ℝ) (j : ℕ) : Continuous (pairedTerms o n j) := by
+  have hh : Continuous o.H := continuous_iff_continuousAt.mpr fun t => (o.dH t).continuousAt
+  have h₁ := orbitContinuous o (riccatiTerms (2*j+1))
+  have h₂ := orbitContinuous o (riccatiTerms (2*(j+1)))
+  unfold pairedTerms
+  fun_prop
+
+theorem partialContinuous (o : Orbit) (n : ℝ) (m : ℕ) : Continuous (partialRiccati o n m) := by
+  induction m with
+  | zero => exact continuous_const
+  | succ j ih => exact ih.add (pairContinuous o n j)
+
+/-- Integral of the concrete paired truncation. In the application m ≤ 10.
+The cancellation is obtained by the orbit equation for every monomial. -/
+theorem partialIntegral (o : Orbit) (n : ℝ) (m : ℕ)
+    (hx : ∀ s ∈ Set.uIcc (0:ℝ) o.T, 0 < o.x s) :
+    (∫ s in (0:ℝ)..o.T, partialRiccati o n m s) =
+      n * o.T + ∑ j ∈ Finset.range m,
+        (1 / n^(2*j+1)) * onMoments o (riccatiTerms (2*j+1)) := by
+  have hh : Continuous o.H := continuous_iff_continuousAt.mpr fun t => (o.dH t).continuousAt
+  induction m with
+  | zero =>
+    simp [partialRiccati, intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+  | succ j ih =>
+    have ho : Continuous (fun s => (1 / n^(2*j+1)) *
+        alongOrbit o (riccatiTerms (2*j+1)) s) :=
+      continuous_const.mul (orbitContinuous o _)
+    have he : Continuous (fun s => (1 / n^(2*(j+1))) *
+        (o.H s * alongOrbit o (riccatiTerms (2*(j+1))) s)) :=
+      continuous_const.mul (hh.mul (orbitContinuous o _))
+    have hp : (∫ s in (0:ℝ)..o.T, pairedTerms o n j s) =
+        (1 / n^(2*j+1)) * onMoments o (riccatiTerms (2*j+1)) := by
+      unfold pairedTerms
+      rw [intervalIntegral.integral_add (ho.intervalIntegrable _ _) (he.intervalIntegrable _ _),
+          intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+          integrateOrbit, integrateOrbitH o _ hx, mul_zero, add_zero]
+    simp only [partialRiccati]
+    rw [intervalIntegral.integral_add ((partialContinuous o n j).intervalIntegrable _ _)
+      ((pairContinuous o n j).intervalIntegrable _ _), ih, hp, Finset.sum_range_succ, add_assoc]
+
+end OrbitIntegrals
+
+#print axioms Manuscript15.ReviewV4.orbitContinuous
+#print axioms Manuscript15.ReviewV4.integrateOrbit
+#print axioms Manuscript15.ReviewV4.integrateOrbitH
+#print axioms Manuscript15.ReviewV4.rationalOrbitRow
+#print axioms Manuscript15.ReviewV4.evenRiccatiZero
+#print axioms Manuscript15.ReviewV4.rationalRiccatiTable
+#print axioms Manuscript15.ReviewV4.orbitCoeffC1
+#print axioms Manuscript15.ReviewV4.orbitCoeffC3
+#print axioms Manuscript15.ReviewV4.orbitCoeffC5
+#print axioms Manuscript15.ReviewV4.orbitCoeffC7
+#print axioms Manuscript15.ReviewV4.orbitCoeffC9
+#print axioms Manuscript15.ReviewV4.orbitCoeffC11
+#print axioms Manuscript15.ReviewV4.orbitCoeffC13
+#print axioms Manuscript15.ReviewV4.orbitCoeffC15
+#print axioms Manuscript15.ReviewV4.orbitCoeffC17
+#print axioms Manuscript15.ReviewV4.orbitCoeffC19
+#print axioms Manuscript15.ReviewV4.leadingRiccatiC1
+#print axioms Manuscript15.ReviewV4.leadingRiccatiC3
+#print axioms Manuscript15.ReviewV4.pairContinuous
+#print axioms Manuscript15.ReviewV4.partialContinuous
+#print axioms Manuscript15.ReviewV4.partialIntegral
+
 end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.oddMoment
+
+/- Sections 11 to 14.
+   M15 v4, 15.tex SHA-256 8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05 -/
+namespace Manuscript15.ReviewV4
+noncomputable section
+open Real
+set_option maxHeartbeats 800000
+
+-- M15v4|eq|916|208|eq:ew-kretschmann-poly|-|kretschmannDeficit|Exact numerator of the deficit in the subcritical comparison, with no restriction on the polynomial variable.
+theorem kretschmannDeficit (v : ℝ) :
+    3*(1+v/2)^4*(1+v)^4 - 2*(1+v/2)^2*(1+7*v/2+49*v^2/72)^2 - (1+v)^2 =
+      v^2/10368*(1944*v^6+23328*v^5+118127*v^4+315620*v^3+
+        445076*v^2+282528*v+39168) := by ring
+
+theorem kretschmannStrict (v : ℝ) (hv : 0 < v) :
+    8*(1+7*v/2+49*v^2/72)^2/((1+v/2)^2*(1+v)^4) +
+      4/((1+v/2)^4*(1+v)^2) < 12 := by
+  have h : 0 < 3*(1+v/2)^4*(1+v)^4 - 2*(1+v/2)^2*(1+7*v/2+49*v^2/72)^2 - (1+v)^2 := by
+    rw [kretschmannDeficit]
+    positivity
+  have h₁ : 0 < 1+v/2 := by positivity
+  have h₂ : 0 < 1+v := by positivity
+  have clearDen (a b c : ℝ) (ha : 0 < a) (hb : 0 < b)
+      (hk : 0 < 3*a^4*b^4 - 2*a^2*c^2 - b^2) :
+      8*c^2/(a^2*b^4)+4/(a^4*b^2)<12 := by
+    have e : 8*c^2/(a^2*b^4)+4/(a^4*b^2) =
+        (8*c^2*a^2 + 4*b^2)/(a^4*b^4) := by
+      field_simp [ha.ne', hb.ne'] <;> ring
+    rw [e]
+    apply (div_lt_iff₀ (by positivity : 0 < a^4*b^4)).mpr
+    linarith only [hk]
+  exact clearDen _ _ _ h₁ h₂ h
+
+-- M15v4|eq|964|221|eq:cat-lipschitz-bound|-|lipschitzDiscChain|Closed disc in the real coordinates u,v of z. All three inequalities include the boundary.
+theorem lipschitzDiscChain (z : ℂ) (hz : z.re^2+(z.im-1)^2 ≤ 1/4) :
+    1-z.re^2+z.im^2 ≤ ‖1-z^2‖ ∧
+    5/4+2*(z.im-1/2)^2 ≤ 1-z.re^2+z.im^2 ∧
+    (5:ℝ)/4 ≤ 5/4+2*(z.im-1/2)^2 := by
+  refine ⟨?_, Manuscript15.LipschitzDisk20261116.disk_quadratic_bound _ _ hz, ?_⟩
+  · have hr : (1-z^2).re = 1-z.re^2+z.im^2 := by
+      simp [pow_two, Complex.mul_re] <;> ring
+    rw [← hr]
+    exact (le_abs_self _).trans (Complex.abs_re_le_norm _)
+  · nlinarith [sq_nonneg (z.im-1/2)]
+
+-- M15v4|eq|978|224|eq:oct-square-mod-intersections|-|octagonBoundaryPair|Exactly the two common points in Cartesian coordinates of the closed-disc boundary and the horocircle.
+theorem octagonBoundaryPair (x y : ℝ) :
+    x^2+(y-1)^2=1/4 ∧ x^2+(y-1/3)^2=1/9 ↔
+      (x=√15/16 ∨ x= -(√15/16)) ∧ y=9/16 := by
+  have hs : (√15:ℝ)^2 = 15 := Real.sq_sqrt (by norm_num)
+  constructor
+  · rintro ⟨h,k⟩
+    have hy : y=9/16 := by linarith
+    subst y
+    have e : (x-√15/16)*(x+√15/16) = 0 := by nlinarith [h]
+    refine ⟨?_, rfl⟩
+    rcases mul_eq_zero.mp e with h₁ | h₂
+    · exact Or.inl (sub_eq_zero.mp h₁)
+    · right
+      linarith
+  · rintro ⟨ha,rfl⟩
+    rcases ha with rfl | rfl <;> constructor <;> nlinarith [hs]
+
+def arcTransportU (x : ℝ) := 2/π*(1-Real.cos (π*x/2))
+
+-- M15v4|eq|1016|231|eq:arcsine-transport-potential|-|arcTransportGradient|The displayed potential differentiates to the sine transport on the whole real line.
+theorem arcTransportGradient (x : ℝ) :
+    HasDerivAt arcTransportU (Real.sin (π*x/2)) x := by
+  have ht : HasDerivAt (fun t : ℝ => π*t/2) (π/2) x := by
+    simpa using ((hasDerivAt_id' x).const_mul π).div_const 2
+  unfold arcTransportU
+  convert ((ht.cos.const_sub 1).const_mul (2/π)) using 1 <;>
+    field_simp [Real.pi_ne_zero] <;> ring
+
+-- M15v4|eq|1017|231|eq:arcsine-transport-potential-convexity|-|arcTransportConvex|The positivity interval is exactly the open support interval used in the transport argument.
+theorem arcTransportConvex (x : ℝ) (hl : -1 < x) (hr : x < 1) :
+    deriv (deriv arcTransportU) x = π/2*Real.cos (π*x/2) ∧ 0 < π/2*Real.cos (π*x/2) := by
+  have ht : HasDerivAt (fun t : ℝ => π*t/2) (π/2) x := by
+    simpa using ((hasDerivAt_id' x).const_mul π).div_const 2
+  have hu : deriv arcTransportU = fun t => Real.sin (π*t/2) :=
+    funext fun t => (arcTransportGradient t).deriv
+  have hp := Real.pi_pos
+  have hc : 0 < Real.cos (π*x/2) := Real.cos_pos_of_mem_Ioo
+    ⟨by linarith [mul_lt_mul_of_pos_left hl hp], by linarith [mul_lt_mul_of_pos_left hr hp]⟩
+  constructor
+  · rw [hu]
+    exact ht.sin.deriv.trans (mul_comm _ _)
+  · positivity
+
+-- M15v4|eq|1020|232|eq:arcsine-monge-ampere|-|arcTransportJacobian|The arcsine density at the actual gradient times the second derivative equals the uniform density.
+theorem arcTransportJacobian (x : ℝ) (hl : -1 < x) (hr : x < 1) :
+    1/(π*√(1-(deriv arcTransportU x)^2))*deriv (deriv arcTransportU) x = 1/2 := by
+  obtain ⟨h,k⟩ := arcTransportConvex x hl hr
+  have hc : 0 < Real.cos (π*x/2) := pos_of_mul_pos_right k (by positivity)
+  rw [h, (arcTransportGradient x).deriv,
+    show 1-Real.sin (π*x/2)^2 = Real.cos (π*x/2)^2 by
+      linarith [Real.sin_sq_add_cos_sq (π*x/2)], Real.sqrt_sq hc.le]
+  field_simp [Real.pi_ne_zero, hc.ne'] <;> ring
+
+section Junction
+open EulerianCert.FourierModes
+
+-- M15v4|eq|1117|248|eq:ridge-jump|-|ridgeJunctionJump|Endpoint derivatives of the original smooth sinc branch give the right and left derivatives at the periodic junction.
+theorem ridgeJunctionJump :
+    deriv rE (-π) - deriv rE π = 4/π^2 ∧ 4/π^2 = (rE π)^2 := by
+  rw [(eulerian_kernel_hasDerivAt_nonzero (neg_ne_zero.mpr Real.pi_ne_zero)).deriv,
+    (eulerian_kernel_hasDerivAt_nonzero Real.pi_ne_zero).deriv,
+    EulerianCert.Turning.rE'_neg, EulerianCert.Corner.rE'_pi, rE_pi]
+  constructor <;> ring
+
+-- M15v4|eq|1118|248|eq:ridge-fourier|-|ridgeSineCoefficients|A is the cosine integral on the whole principal interval divided by pi. Si is the sine integral.
+theorem ridgeSineCoefficients (n : ℕ) (hn : 1 ≤ n) :
+    A n = 2/π*(Si ((n:ℝ)*π+π/2)-Si ((n:ℝ)*π-π/2)) := by
+  rw [A_succ_eq_Si n hn,
+    show π/2*(2*(n:ℝ)+1)=(n:ℝ)*π+π/2 by ring,
+    show π/2*(2*(n:ℝ)-1)=(n:ℝ)*π-π/2 by ring]
+
+-- M15v4|eq|1119|249|eq:ridge-tail|-|ridgeExplicitTail|The constant in the fourth-order remainder is explicit and valid for every positive index.
+theorem ridgeExplicitTail (n : ℕ) (hn : 1 ≤ n) :
+    |A n - (-1:ℝ)^(n+1)*(4/(π^3*(n:ℝ)^2))| ≤ 4/(3*π^3)*(1/(n:ℝ)^4) :=
+  A_asymptotic n hn
+
+def ridgePlanarVelocity (t : ℝ) : ℝ × ℝ :=
+  (deriv (fun u => rE u * Real.cos u) t, deriv (fun u => rE u * Real.sin u) t)
+
+theorem ridgeVelocityFormula (t : ℝ) (ht : t ≠ 0) :
+    ridgePlanarVelocity t = EulerianCert.Corner.polarVel (rE t) (EulerianCert.Corner.rE' t) t := by
+  have hd := eulerian_kernel_hasDerivAt_nonzero ht
+  unfold ridgePlanarVelocity EulerianCert.Corner.polarVel
+  change (deriv (rE * Real.cos) t, deriv (rE * Real.sin) t) = _
+  rw [(hd.mul (Real.hasDerivAt_cos t)).deriv, (hd.mul (Real.hasDerivAt_sin t)).deriv]
+  congr 1 <;> ring
+
+/-- Both velocities lie in the open lower half plane, so their angles
+    from the downward vertical use a single continuous arctangent chart. -/
+def ridgeBearing (v : ℝ × ℝ) := Real.arctan (v.1/(-v.2))
+
+theorem ridgeTangentAngle :
+    (ridgePlanarVelocity π).2 < 0 ∧ (ridgePlanarVelocity (-π)).2 < 0 ∧
+    ridgeBearing (ridgePlanarVelocity π) - ridgeBearing (ridgePlanarVelocity (-π)) =
+      EulerianCert.Corner.varthetaE := by
+  rw [ridgeVelocityFormula π Real.pi_ne_zero, ridgeVelocityFormula (-π) (neg_ne_zero.mpr Real.pi_ne_zero),
+    rE_neg, eulerian_kernel_nonzero_eq_corner Real.pi_ne_zero,
+    EulerianCert.Turning.rE'_neg, EulerianCert.Corner.tangent_minus, EulerianCert.Corner.tangent_plus]
+  simp only [ridgeBearing, neg_neg, neg_div, EulerianCert.Corner.half_angle_ratio,
+    Real.arctan_neg, EulerianCert.Corner.varthetaE]
+  have hp : 0 < (2:ℝ)/π := by positivity
+  exact ⟨by linarith, by linarith, by ring⟩
+
+-- M15v4|result|13.1|248|prop:ridge-fourier|-|ridgeJunctionAndTail|The actual oriented planar tangents have downward components. Their angular separation, jump, Fourier reconstruction, exact coefficients and explicit tail use the same sinc.
+theorem ridgeJunctionAndTail :
+    (deriv rE (-π) - deriv rE π = 4/π^2 ∧ 4/π^2 = (rE π)^2) ∧
+    ((ridgePlanarVelocity π).2 < 0 ∧ (ridgePlanarVelocity (-π)).2 < 0 ∧
+      ridgeBearing (ridgePlanarVelocity π) - ridgeBearing (ridgePlanarVelocity (-π)) =
+        EulerianCert.Corner.varthetaE) ∧
+    (∀ θ ∈ Set.Icc (-π) π, HasSum (fun n : ℕ => A (n+1)*Real.cos ((n+1 : ℕ)*θ))
+      (rE θ - A 0/2)) ∧
+    ∀ n : ℕ, 1 ≤ n →
+      (A n = 2/π*(Si ((n:ℝ)*π+π/2)-Si ((n:ℝ)*π-π/2)) ∧
+      |A n - (-1:ℝ)^(n+1)*(4/(π^3*(n:ℝ)^2))| ≤ 4/(3*π^3)*(1/(n:ℝ)^4)) :=
+  ⟨ridgeJunctionJump, ridgeTangentAngle, fun _ h => EulerianCert.FourierSeries.fourier_series_rE h,
+    fun n hn => ⟨ridgeSineCoefficients n hn, ridgeExplicitTail n hn⟩⟩
+end Junction
+
+section Guide
+open Manuscript15.Sections9To12
+
+-- M15v4|eq|1161|256|eq:sabin-agnesi|-|sabinEnvelope|Use X = sinh(z/b₀) and sech = 1/cosh. The identity holds for every argument.
+theorem sabinEnvelope (z b : ℝ) :
+    (1/Real.cosh (z/b))^2 = 1/(1+Real.sinh (z/b)^2) := by
+  rw [div_pow, one_pow, show Real.cosh (z/b)^2 = 1+Real.sinh (z/b)^2 by
+    linarith [Real.cosh_sq_sub_sinh_sq (z/b)]]
+
+def ridgeRadius (a b : ℝ) := √(a^2+b^2)
+def ridgeThroatDet (a b t : ℝ) :=
+  (t • (1 : Matrix (Fin 3) (Fin 3) ℝ) - tensor 1 (-b) a).det
+def ridgeGolden := (1+√5)/2
+
+-- M15v4|eq|1170|258|eq:ridge-tensor-polynomial|-|ridgeThroatPolynomial|At the throat v = J y with y = (a,b), s = q = 1, h = 0. The characteristic polynomial is evaluated as a matrix determinant.
+theorem ridgeThroatPolynomial (a b t : ℝ) :
+    ridgeThroatDet a b t = (t-1)*(t^2-(2+ridgeRadius a b^2)*t+1) := by
+  unfold ridgeThroatDet ridgeRadius
+  rw [throat_characteristic, Real.sq_sqrt (by positivity)]
+  ring
+
+-- M15v4|eq|1172|258|eq:ridge-golden-spectrum|-|ridgeGoldenSpectrum|The real spectrum is expressed by the vanishing of det(tI−T). The iff includes all and only the three displayed values.
+theorem ridgeGoldenSpectrum (a b : ℝ) (hr : ridgeRadius a b=1) (t : ℝ) :
+    ridgeThroatDet a b t=0 ↔ t=1 ∨ t=ridgeGolden^2 ∨ t=1/ridgeGolden^2 := by
+  have hg : ridgeGolden^2+1/ridgeGolden^2=3 ∧ ridgeGolden^2*(1/ridgeGolden^2)=1 :=
+    golden_throat_roots
+  have h : t^2-(2+(1:ℝ)^2)*t+1 = (t-ridgeGolden^2)*(t-1/ridgeGolden^2) := by
+    linear_combination t * hg.1 - hg.2
+  rw [ridgeThroatPolynomial, hr, h, mul_eq_zero, mul_eq_zero, sub_eq_zero, sub_eq_zero, sub_eq_zero]
+
+/-- In the orthonormal frame rotated by the throat angle, the longitudinal
+    column of the displayed Jacobian is (J y,1) = (−b,a,1). -/
+def ridgeAxialCosine (a b : ℝ) := 1/√((-b)^2+a^2+1^2)
+
+theorem ridgeHalfCosine (a b : ℝ) (hr : ridgeRadius a b=1/2) :
+    ridgeAxialCosine a b = 2/√5 := by
+  have hs := congrArg (fun z : ℝ => z^2) hr
+  change (√(a^2+b^2))^2 = ((1:ℝ)/2)^2 at hs
+  rw [Real.sq_sqrt (by positivity)] at hs
+  unfold ridgeAxialCosine
+  rw [show (-b)^2+a^2+1^2 = (5:ℝ)/2^2 by nlinarith,
+    Real.sqrt_div (by norm_num : (0:ℝ) ≤ 5), Real.sqrt_sq (by norm_num : (0:ℝ) ≤ 2)]
+  field_simp [show (√5:ℝ) ≠ 0 by positivity] <;> ring
+
+-- M15v4|result|14.3|257|prop:ridge-maxwell|-|ridgeTransformationTensor|Two inverse products, determinant, characteristic roots at all radii, golden spectrum, and axial cosine in the rotating orthonormal frame from the guide Jacobian.
+theorem ridgeTransformationTensor (s u v a b : ℝ) (hs : 0 < s) :
+    tensor s u v * inverseTensor s u v = 1 ∧ inverseTensor s u v * tensor s u v = 1 ∧
+    (tensor s u v).det = s^2 ∧
+    (∀ t, ridgeThroatDet a b t = (t-1)*(t^2-(2+ridgeRadius a b^2)*t+1)) ∧
+    (∀ t, ridgeThroatDet a b t=0 ↔ t=1 ∨
+      t=(2+ridgeRadius a b^2+ridgeRadius a b*√(ridgeRadius a b^2+4))/2 ∨
+      t=(2+ridgeRadius a b^2-ridgeRadius a b*√(ridgeRadius a b^2+4))/2) ∧
+    (ridgeRadius a b=1 → ∀ t, ridgeThroatDet a b t=0 ↔
+      t=1 ∨ t=ridgeGolden^2 ∨ t=1/ridgeGolden^2) ∧
+    (ridgeRadius a b=1/2 → ridgeAxialCosine a b = 2/√5) := by
+  refine ⟨tensor_inverse_right s u v hs.ne', tensor_inverse_left s u v hs.ne',
+    tensor_det s u v, ridgeThroatPolynomial a b, ?_, ridgeGoldenSpectrum a b, ridgeHalfCosine a b⟩
+  intro t
+  rw [ridgeThroatPolynomial, mul_eq_zero, sub_eq_zero, tensorQuadraticRoots]
+
+-- M15v4|eq|1192|263|eq:m15-recovery-isometry|-|ridgeRecoveryIsometry|Use flux conservation on incident amplitudes, with the inclusion of U absorbed into the two channel maps.
+theorem ridgeRecoveryIsometry {E F G : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
+    [NormedAddCommGroup G] [NormedSpace ℂ G] (T : E →ₗ[ℂ] F) (R : E →ₗ[ℂ] G)
+    (h : ∀ w, ‖T w‖^2+‖R w‖^2=‖w‖^2) (u v : E) :
+    ‖u-v‖^2 = ‖T (u-v)‖^2+‖R (u-v)‖^2 := by
+  simpa only [map_sub] using Manuscript15.GeometryAnalysis20261126.flux_difference T R h u v
+
+-- M15v4|eq|1217|270|eq:ridge-kernel-new|-|ridgeKernelIdentity|The intersection identity uses only the decomposition (1216) and Hermitian B in the Riesz realization. No PDE existence or physical trace theorem is inferred.
+theorem ridgeKernelIdentity {E F : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+    (B : E →L[ℂ] E) (C : E →L[ℂ] F) (hB : B.adjoint=B) :
+    (B - Complex.I • C.adjoint.comp C).ker = B.ker ⊓ C.ker :=
+  Manuscript15.MaxwellRadiativeKernel20261127.radiative_kernel_intersection B C hB
+
+end Guide
+end
+end Manuscript15.ReviewV4
+
+#print axioms Manuscript15.ReviewV4.kretschmannDeficit
+#print axioms Manuscript15.ReviewV4.kretschmannStrict
+#print axioms Manuscript15.ReviewV4.lipschitzDiscChain
+#print axioms Manuscript15.ReviewV4.octagonBoundaryPair
+#print axioms Manuscript15.ReviewV4.arcTransportGradient
+#print axioms Manuscript15.ReviewV4.arcTransportConvex
+#print axioms Manuscript15.ReviewV4.arcTransportJacobian
+#print axioms Manuscript15.ReviewV4.ridgeJunctionJump
+#print axioms Manuscript15.ReviewV4.ridgeSineCoefficients
+#print axioms Manuscript15.ReviewV4.ridgeExplicitTail
+#print axioms Manuscript15.ReviewV4.ridgeVelocityFormula
+#print axioms Manuscript15.ReviewV4.ridgeTangentAngle
+#print axioms Manuscript15.ReviewV4.ridgeJunctionAndTail
+#print axioms Manuscript15.ReviewV4.sabinEnvelope
+#print axioms Manuscript15.ReviewV4.ridgeThroatPolynomial
+#print axioms Manuscript15.ReviewV4.ridgeGoldenSpectrum
+#print axioms Manuscript15.ReviewV4.ridgeHalfCosine
+#print axioms Manuscript15.ReviewV4.ridgeTransformationTensor
+#print axioms Manuscript15.ReviewV4.ridgeRecoveryIsometry
+#print axioms Manuscript15.ReviewV4.ridgeKernelIdentity
+
+namespace Manuscript15.ReviewV4
+open Real Filter Topology
+open Manuscript15.CircuitActionReduction
+
+-- M15v4|eq|1619|366|eq:ph-frame-return-radius|-|spinRadiusSingle|Single positive traversal. Solve the phase equation (1620) with the spin sign reversal for each nonnegative integral index, in both directions.
+theorem spinRadiusSingle (r : ℝ) (m : ℕ) :
+    π / 2 * (2 * Real.cosh r - 1) = (2 * (m:ℝ) + 1) * π ↔
+    Real.cosh r = (4 * (m:ℝ) + 3) / 2 := by
+  constructor
+  · intro h
+    have ht := spin_phase_radius 1 m (Real.cosh r) (by norm_num) (by linarith)
+    linarith
+  · intro h
+    rw [h]
+    ring
+
+-- M15v4|eq|1686|388|eq:m15-action-radius|-|spinRadiusWinding|Invert the multiplied positive phase and characterize the admissible windings by strict excess of cosh over one.
+theorem spinRadiusWinding (r : ℝ) (w m : ℕ) (hw : 0 < w)
+    (h : (w:ℝ)*π*(2*Real.cosh r-1)/2=(2*(m:ℝ)+1)*π) :
+    Real.cosh r = 1/2 + (2*(m:ℝ)+1)/(w:ℝ) ∧
+    (1 < Real.cosh r ↔ (w:ℝ) < 4*(m:ℝ)+2) := by
+  have hp : 0 < (w:ℝ) := by exact_mod_cast hw
+  have he := spin_phase_radius w m (Real.cosh r) hp h
+  exact ⟨he, by rw [he]; exact admissible_radius_iff w m hp⟩
+
+-- M15v4|eq|1693|388|eq:m15-action-factor-geometric|-|spinFactorGeometric|Use the spin phase, rather than assuming the geometric expression for Xi. The polynomial is exactly the one in (1687).
+theorem spinFactorGeometric (r C : ℝ) (w m : ℕ) (hw : 0 < w)
+    (h : (w:ℝ)*π*(2*Real.cosh r-1)/2=(2*(m:ℝ)+1)*π) :
+    circuitXi w m C = 4*(w:ℝ)^2*(2*Real.cosh r^2-1)+C^2 := by
+  have hp : 0 < (w:ℝ) := by exact_mod_cast hw
+  rw [(spinRadiusWinding r w m hw h).1]
+  unfold circuitXi
+  field_simp [ne_of_gt hp] <;> ring
+
+-- M15v4|eq|1690|388|eq:m15-action-fixedflux|-|spinEliminateScale|For B equal to the positive radial scale, (1688) eliminates B from (1689). Nonnegativity of the radicand follows from the charge constraint.
+theorem spinEliminateScale (B Q Ω C : ℝ) (w m : ℕ) (hB : 0 < B)
+    (hQ : Q^2 = B^2*circuitXi w m C) :
+    π*Ω*Q^2/B = π*Ω*|Q| * Real.sqrt (circuitXi w m C) := by
+  have hX : 0 ≤ circuitXi w m C := by
+    by_contra! hn
+    have hn' := mul_neg_of_pos_of_neg (pow_pos hB 2) hn
+    rw [← hQ] at hn'
+    exact (not_lt_of_ge (sq_nonneg Q)) hn'
+  exact fixed_flux_eliminate_scale B Q Ω (circuitXi w m C) hB hX hQ
+
+-- M15v4|eq|1697|389|eq:m15-action-six-flux|-|spinFluxSix|Insert the minimizing indices in (1688), with B equal to four times the fourth power of the throat radius and the stated six-dimensional value of the square of C.
+theorem spinFluxSix (a Q C : ℝ) (ha : 0 < a) (hC : C^2 = 5/2)
+    (hQ : Q^2=(4*a^4)^2*circuitXi 1 0 C) : |Q|=2*Real.sqrt 66*a^4 := by
+  apply six_dimensional_flux a Q ha
+  rw [hQ, dim_factor_six]
+  unfold circuitXi
+  rw [hC]
+  ring
+
+-- M15v4|eq|1713|395|eq:ph-F-inertia|-|fermionInertiaUnique|Identify the unique inertia by matching the quadratic term of (1712) for all real velocities.
+theorem fermionInertiaUnique (Irel Δ : ℝ) (hΔ : 0 < Δ) :
+    (∀ w : ℝ, Irel*w^2/2=w^2/(8*Δ)) ↔ Irel = 1/(4*Δ) := by
+  constructor
+  · intro h
+    have ht := h 1
+    have hu := FermionicCostReduction.inertia_quadratic_term Δ 1 hΔ
+    linarith
+  · intro h
+    rw [h]
+    exact fun w => FermionicCostReduction.inertia_quadratic_term Δ w hΔ
+
+-- M15v4|eq|1714|395|eq:ph-F-gap-inertia|-|fermionGapProduct|Deduce the invariant product with the two-level gap from the quadratic energy coefficient, for every positive Delta.
+theorem fermionGapProduct (Irel Δ : ℝ) (hΔ : 0 < Δ)
+    (h : ∀ w : ℝ, Irel*w^2/2=w^2/(8*Δ)) : Irel*(2*Δ)=1/2 := by
+  rw [(fermionInertiaUnique Irel Δ hΔ).mp h]
+  exact FermionicCostReduction.induced_inertia_gap Δ hΔ
+
+-- M15v4|eq|1798|417|eq:cross-creaseSelf|-|creaseSelfRemainder|The self-dual geodesic primitive is evaluated at sinh u. The explicit sixth-order bound proves the stated local big-O estimate.
+theorem creaseSelfRemainder (u : ℝ) (hu : |u| ≤ 1/8) :
+    |OrbitCrease.D 1 u - u^4/6| ≤ (81920/3:ℝ)*|u|^6 :=
+  OrbitCrease.actual_self_dual u hu
+
+-- M15v4|eq|1799|417|eq:cross-creaseLim|-|creaseUniformScaled|For epsilon equal to M to the minus one quarter, the radicand becomes positive and the rescaled error tends uniformly to zero on each bounded box.
+theorem creaseUniformScaled (V L : ℝ) (hV : 0 ≤ V) (hL : 0 ≤ L) (η : ℝ) (hη : 0 < η) :
+    ∀ᶠ m : ℕ in atTop, ∀ l v : ℝ, |v| ≤ V → |l| ≤ L →
+    0 < 1-80*l*OrbitCrease.eps m ^ 2 ∧
+    |3*OrbitCrease.D (√(1-80*l*OrbitCrease.eps m ^ 2)) (OrbitCrease.eps m*v)/
+      (20*OrbitCrease.eps m ^ 4)-(v^4/40+6*l*v^2)| < η :=
+  OrbitCrease.tuned_uniform V L hV hL η hη
+
+end Manuscript15.ReviewV4
+#print axioms Manuscript15.ReviewV4.spinRadiusSingle
+#print axioms Manuscript15.ReviewV4.spinRadiusWinding
+#print axioms Manuscript15.ReviewV4.spinFactorGeometric
+#print axioms Manuscript15.ReviewV4.spinEliminateScale
+#print axioms Manuscript15.ReviewV4.spinFluxSix
+#print axioms Manuscript15.ReviewV4.fermionInertiaUnique
+#print axioms Manuscript15.ReviewV4.fermionGapProduct
+#print axioms Manuscript15.ReviewV4.creaseSelfRemainder
+#print axioms Manuscript15.ReviewV4.creaseUniformScaled
+
+/-! Manual restatements for M15 v4 (15.tex SHA-256
+8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05).
+Indices in the Rabotnov majorant start at zero, corresponding to n=2.
+The complex transport estimates do not require reflection symmetry. -/
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real MeasureTheory
+
+-- M15v4|eq|135|36|eq:hierarchy|-|eq135|Reconstruct X with the Mth power of the Eulerian kernel. The probability claim in (134) is separate.
+theorem eq135 (a : ℝ) (M : ℕ) (t : ℝ) :
+    X a (fun x => eulerianKernel x ^ M) t = XConv a M t ∧
+    XConv a M t = a * t * (1 - eulerianKernel (2*t) ^ M) := ⟨rfl, rfl⟩
+
+-- M15v4|eq|136|36|eq:hierarchy-Y|-|eq136|The squared Mth power in the reconstruction has exponent 2M, including at a kernel zero.
+theorem eq136 (a : ℝ) (M : ℕ) (t : ℝ) :
+    Y a (fun x => eulerianKernel x ^ M) t = YConv a M t ∧
+    YConv a M t = a * t^2 / 2 * eulerianKernel t ^ (2*M) := by
+  refine ⟨?_, rfl⟩
+  simp only [Y, YConv, Nat.mul_comm 2 M, pow_mul]
+  <;> ring
+
+-- M15v4|eq|140|36|eq:endpoint-derivatives|-|eq140|The actual endpoint and both components of its velocity, for every positive order.
+theorem eq140 (a : ℝ) (M : ℕ) (hM : 1 ≤ M) :
+    (XConv a M (2*π), YConv a M (2*π)) = (2*π*a, 0) ∧
+    (deriv (XConv a M) (2*π), deriv (YConv a M) (2*π)) =
+      (if M = 1 then (0, 0) else (a, 0)) := by
+  refine ⟨Prod.ext (convolution_endpoint_X a M hM) (convolution_endpoint_Y a M hM), ?_⟩
+  rw [convolution_terminal_velocity_classification a M hM]
+  split <;> rfl
+
+section Transport
+open Manuscript15.Section27.Primal
+
+def transportX (a : ℝ) (μ : Measure ℝ) (t : ℝ) : ℂ :=
+  ((a*t : ℝ) : ℂ) * (1 - charFun μ (2*t))
+def transportY (a : ℝ) (μ : Measure ℝ) (t : ℝ) : ℂ :=
+  ((a*t^2/2 : ℝ) : ℂ) * (charFun μ t)^2
+
+variable (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+
+-- M15v4|eq|355|79|eq:transport-coupling|-|eq355|Primal distance from an infimum over couplings, without an optimizer assumption.
+theorem eq355 (hμ : Integrable (fun x : ℝ => x) μ)
+    (hν : Integrable (fun x : ℝ => x) ν) (t : ℝ) :
+    ‖charFun μ t - charFun ν t‖ ≤ |t| * wasserstein1 μ ν :=
+  charFun_sub_le_wasserstein1 μ ν hμ hν t
+
+-- M15v4|eq|353|79|eq:wasserstein|-|eq353|Full complex characteristic functions, including the symmetric case.
+theorem eq353 (hμ : Integrable (fun x : ℝ => x) μ)
+    (hν : Integrable (fun x : ℝ => x) ν) (a : ℝ) (ha : 0 < a) (t : ℝ) :
+    ‖transportX a μ t - transportX a ν t‖ ≤ 2*a*t^2*wasserstein1 μ ν := by
+  unfold transportX
+  rw [← mul_sub, show (1 - charFun μ (2*t)) - (1 - charFun ν (2*t)) = charFun ν (2*t) - charFun μ (2*t) by ring, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_mul, abs_of_pos ha, norm_sub_rev]
+  calc
+    _ ≤ a*|t| * (|2*t| * wasserstein1 μ ν) :=
+      mul_le_mul_of_nonneg_left (eq355 μ ν hμ hν (2*t)) (by positivity)
+    _ = _ := by rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2), ← sq_abs t]; ring
+
+-- M15v4|eq|354|79|eq:wasserstein-Y|-|eq354|The factor of two from the square cancels the half in Y. No division by the characteristic function.
+theorem eq354 (hμ : Integrable (fun x : ℝ => x) μ)
+    (hν : Integrable (fun x : ℝ => x) ν) (a : ℝ) (ha : 0 < a) (t : ℝ) :
+    ‖transportY a μ t - transportY a ν t‖ ≤ a*|t|^3*wasserstein1 μ ν := by
+  have hp : ‖charFun μ t + charFun ν t‖ ≤ 2 := by
+    exact (norm_add_le _ _).trans ((add_le_add (norm_charFun_le_one (μ := μ) t)
+      (norm_charFun_le_one (μ := ν) t)).trans (by norm_num))
+  unfold transportY
+  rw [← mul_sub, sq_sub_sq, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (show 0 ≤ a*t^2/2 by positivity)]
+  calc
+    _ ≤ (a*t^2/2) * (2*(|t| * wasserstein1 μ ν)) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul hp (eq355 μ ν hμ hν t) (norm_nonneg _) (by norm_num)) (by positivity)
+    _ = _ := by rw [← sq_abs t]; ring
+
+end Transport
+
+open Manuscript15.Section27.Primal in
+-- M15v4|result|7.18|79|thm:wasserstein|-|thm7_18|Both sharp pointwise estimates, continuity of each curve and one modulus uniform over all input laws on every bounded time interval.
+theorem thm7_18 (a : ℝ) (ha : 0 < a) :
+    (∀ (μ : Measure ℝ) [IsProbabilityMeasure μ],
+      Continuous (transportX a μ) ∧ Continuous (transportY a μ)) ∧
+    (∀ (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν],
+      Integrable (fun x : ℝ => x) μ → Integrable (fun x : ℝ => x) ν → ∀ t : ℝ,
+      ‖transportX a μ t - transportX a ν t‖ ≤ 2*a*t^2*wasserstein1 μ ν ∧
+      ‖transportY a μ t - transportY a ν t‖ ≤ a*|t|^3*wasserstein1 μ ν) ∧
+    (∀ R : ℝ, 0 < R → ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
+      ∀ (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν],
+      Integrable (fun x : ℝ => x) μ → Integrable (fun x : ℝ => x) ν →
+      wasserstein1 μ ν < δ → ∀ t : ℝ, |t| ≤ R →
+      max ‖transportX a μ t - transportX a ν t‖ ‖transportY a μ t - transportY a ν t‖ < ε) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro μ inst
+    have hc : Continuous (charFun μ) := continuous_charFun (μ := μ)
+    constructor
+    · unfold transportX
+      fun_prop
+    · unfold transportY
+      fun_prop
+  · intro μ ν iμ iν hμ hν t
+    exact ⟨eq353 μ ν hμ hν a ha t, eq354 μ ν hμ hν a ha t⟩
+  · intro R hR ε hε
+    let L := 2*a*R^2 + a*R^3
+    have hL : 0 < L := by unfold L; positivity
+    refine ⟨ε/L, div_pos hε hL, ?_⟩
+    intro μ ν iμ iν hμ hν hw t ht
+    have hW := wasserstein1_nonneg μ ν
+    have hb : L * wasserstein1 μ ν < ε := (lt_div_iff₀' hL).mp hw
+    have hx : 2*a*t^2 ≤ L := by
+      rw [← sq_abs t]
+      exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) ht 2)
+        (by positivity : 0 ≤ 2*a)).trans (le_add_of_nonneg_right (by positivity))
+    have hy : a*|t|^3 ≤ L :=
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) ht 3) ha.le).trans
+        (le_add_of_nonneg_left (by positivity))
+    exact max_lt ((eq353 μ ν hμ hν a ha t).trans_lt
+      ((mul_le_mul_of_nonneg_right hx hW).trans_lt hb))
+      ((eq354 μ ν hμ hν a ha t).trans_lt ((mul_le_mul_of_nonneg_right hy hW).trans_lt hb))
+
+section Rabotnov
+open Manuscript15.ModularRabotnov20261129
+open Manuscript15.GlobalRabotnovConvexity20261129
+open M12.ModularImaginaryLength (z0 z1)
+
+-- M15v4|eq|396|89|eq:mm-rabotnov-F|-|eq396|Every square root gives the same coefficient series, including at zero.
+theorem eq396 (w t : ℂ) (ht : t^2 = w) :
+    FE w = w * rE (Complex.I*t) ∧ FE w = 2*t*Complex.sinh (t/2) := by
+  subst w
+  exact ⟨FE_profile t, FE_square t⟩
+
+-- M15v4|eq|397|90|eq:mm-rabotnov-half|-|eq397|The modular argument is z0 = i divided by sqrt 2.
+theorem eq397 : FE (1/2) = rE z0/2 := FE_half
+
+-- M15v4|eq|398|90|eq:mm-rabotnov-two|-|eq398|The second argument is z1 = i times sqrt 2.
+theorem eq398 : FE 2 = 2*rE z1 := FE_two
+
+-- M15v4|eq|399|90|eq:mm-rabotnov-dilation|-|eq399|The cosh multiplier is independent of the chosen square root.
+theorem eq399 (w t : ℂ) (ht : t^2 = w) :
+    FE (4*w) = 4*FE w*Complex.cosh (t/2) := by
+  rw [FE_dilation, ← ht, CH_square]
+
+-- M15v4|eq|400|90|eq:mm-rabotnov-ratio|-|eq400|Both quotients agree and their denominators are nonzero.
+theorem eq400 :
+    FE (1/2) ≠ 0 ∧ rE z0 ≠ 0 ∧
+    FE 2/(4*FE (1/2)) = rE z1/rE z0 ∧
+    rE z1/rE z0 = Complex.cosh (1/(Real.sqrt 8:ℂ)) := by
+  refine ⟨FE_half_ne, ?_, modular_rabotnov_ratio.1.trans modular_rabotnov_ratio.2.symm,
+    modular_rabotnov_ratio.2⟩
+  intro h
+  exact FE_half_ne (by rw [eq397, h, zero_div])
+
+private theorem rabotnovAnalyticDisk : AnalyticOnNhd ℂ FE (Metric.ball (0:ℂ) 4) := by
+  have hd : DifferentiableOn ℂ FE (Metric.ball (0:ℂ) 4) := by
+    intro w hw
+    exact (FE_deriv w (by simpa [Metric.mem_ball, dist_zero_right] using hw)).differentiableAt.differentiableWithinAt
+  exact hd.analyticOnNhd Metric.isOpen_ball
+
+-- M15v4|result|7.30|89|prop:modular-rabotnov|-|prop7_30|The normalized series converges at every complex argument, is analytic at zero and satisfies both root-independent formulas, the evaluations, dilation, and ratio.
+theorem prop7_30 :
+    (∀ w : ℂ, HasSum (fun n => term n w) (FE w)) ∧
+    FE 0 = 0 ∧ AnalyticAt ℂ FE 0 ∧
+    (∀ w t : ℂ, t^2 = w →
+      FE w = w * rE (Complex.I*t) ∧ FE w = 2*t*Complex.sinh (t/2) ∧
+      FE (4*w) = 4*FE w*Complex.cosh (t/2)) ∧
+    FE (1/2) = rE z0/2 ∧ FE 2 = 2*rE z1 ∧
+    0 < (FE (1/2)).re ∧ rE z0 ≠ 0 ∧
+    FE 2/(4*FE (1/2)) = rE z1/rE z0 ∧
+    rE z1/rE z0 = Complex.cosh (1/(Real.sqrt 8:ℂ)) :=
+  ⟨fun w => (FE_summable w).hasSum, FE_zero, rabotnovAnalyticDisk 0 (by simp),
+    fun w t ht => ⟨(eq396 w t ht).1, (eq396 w t ht).2, eq399 w t ht⟩,
+    eq397, eq398, FE_half_pos, eq400.2⟩
+
+-- M15v4|eq|401|90|eq:mm-rabotnov-rescale|-|eq401|All positive real dilations, using the normalized series for kappa equal to one.
+theorem eq401 (ρ : ℝ) (hρ : 0 < ρ) (w : ℂ) :
+    FE (ρ*w)/ρ = Rone ((ρ:ℂ)/4) w :=
+  FE_rescale ρ w (by exact_mod_cast hρ.ne')
+
+-- M15v4|eq|403|90|eq:mm-rabotnov-coeff-ratio|-|eq403|Write n = k+2. The quotient includes both factorial factors and the sharp first ratio.
+theorem eq403 (k : ℕ) :
+    u (k+1)/u k = ((k:ℝ)+3)^2 / (((k:ℝ)+2)^2 * (2*k+4) * (2*k+5)) ∧
+    u (k+1)/u k ≤ 9/80 := by
+  have hu : 0 < u k := by unfold u; positivity
+  refine ⟨?_, (div_le_iff₀ hu).mpr (u_ratio k)⟩
+  unfold u
+  rw [show 2*(k+1)+3 = (2*k+3)+1+1 by omega, Nat.factorial_succ, Nat.factorial_succ]
+  push_cast
+  have hf : ((2*k+3).factorial : ℝ) ≠ 0 := by positivity
+  field_simp
+  <;> ring
+
+-- M15v4|eq|404|91|eq:mm-rabotnov-geometric-bound|-|eq404|The reindexed infinite sum starts with 2 squared divided by 3 factorial.
+theorem eq404 : Summable u ∧ (∑' k, u k) ≤ 160/213 ∧ (160:ℝ)/213 < 1 :=
+  ⟨u_summable, u_sum_bound, by norm_num⟩
+
+-- M15v4|eq|405|91|eq:mm-rabotnov-convexity|-|eq405|Includes nonvanishing of the first derivative on the entire open disk.
+theorem eq405 (w : ℂ) (hw : ‖w‖ < 4) :
+    deriv FE w ≠ 0 ∧ 0 < (1 + w*deriv (deriv FE) w / deriv FE w).re :=
+  actual_convexity_criterion w hw
+
+-- M15v4|result|7.31|90|prop:modular-rabotnov-convexity|-|prop7_31|Rescaling for all positive real parameters and actual image convexity and starlikeness, with both squared arguments inside the same open disk.
+theorem prop7_31 :
+    (∀ ρ : ℝ, 0 < ρ → ∀ w : ℂ, FE (ρ*w)/ρ = Rone ((ρ:ℂ)/4) w) ∧
+    AnalyticOnNhd ℂ FE (Metric.ball (0:ℂ) 4) ∧
+    Set.InjOn FE (Metric.ball (0:ℂ) 4) ∧
+    Convex ℝ (FE '' Metric.ball (0:ℂ) 4) ∧
+    StarConvex ℝ (0:ℂ) (FE '' Metric.ball (0:ℂ) 4) ∧
+    (1/2:ℂ) ∈ Metric.ball (0:ℂ) 4 ∧ (2:ℂ) ∈ Metric.ball (0:ℂ) 4 := by
+  refine ⟨eq401, rabotnovAnalyticDisk, univalent_disk, convex_global_image,
+    starlike_global_image, ?_, ?_⟩ <;>
+    norm_num [Metric.mem_ball, dist_zero_right, norm_div]
+
+end Rabotnov
+
+section Versiera
+
+/-- The sign s = 1 is the centred graph, s = -1 the complementary graph. -/
+def versiera (s x : ℝ) := s / (1+x^2) - s/2
+
+-- M15v4|eq|406|91|eq:agnesi-centred-pair|-|eq406|The complementary ordinate uses the rational extension x^2/(1+x^2) at zero.
+theorem eq406 (x : ℝ) :
+    versiera 1 x = (1-x^2)/(2*(1+x^2)) ∧
+    versiera (-1) x = -(1-x^2)/(2*(1+x^2)) ∧
+    versiera (-1) x = x^2/(1+x^2) - 1/2 ∧
+    (x ≠ 0 → versiera (-1) x = 1/(1+(1/x)^2) - 1/2) := by
+  have h : 0 < 1+x^2 := by positivity
+  unfold versiera
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · field_simp <;> ring
+  · field_simp <;> ring
+  · field_simp <;> ring
+  · intro hx
+    have hp : 0 < 1+(1/x)^2 := by positivity
+    field_simp <;> ring
+
+-- M15v4|eq|411|93|eq:agnesi-first-derivative|-|eq411|The same derivative formula holds for both signs, on the full real line.
+theorem eq411 (s x : ℝ) :
+    HasDerivAt (versiera s) ((-2*s)*x/(1+x^2)^2) x := by
+  have h : 1+x^2 ≠ 0 := by positivity
+  have dq : HasDerivAt (fun y : ℝ => 1+y^2) (2*x) x := by
+    simpa using ((hasDerivAt_id' x).pow 2).const_add 1
+  rw [show (-2*s)*x/(1+x^2)^2 = (0*(1+x^2) - s*(2*x))/(1+x^2)^2 by ring]
+  exact ((hasDerivAt_const x s).div dq h).sub_const (s/2)
+
+-- M15v4|eq|412|93|eq:agnesi-second-derivative|-|eq412|Differentiate the first derivative as a function, before evaluating at either endpoint.
+theorem eq412 (s x : ℝ) :
+    HasDerivAt (deriv (versiera s)) (2*s*(3*x^2-1)/(1+x^2)^3) x := by
+  rw [show deriv (versiera s) = (fun z : ℝ => (-2*s)*z/(1+z^2)^2) from
+    funext fun z => (eq411 s z).deriv]
+  have hp : 0 < 1+x^2 := by positivity
+  have hd := ((hasDerivAt_id' x).const_mul (-2*s)).div
+    ((((hasDerivAt_id' x).pow 2).const_add 1).pow 2) (pow_ne_zero 2 hp.ne')
+  convert hd using 1 <;> simp [Pi.div_apply, Pi.pow_apply] <;> field_simp <;> ring
+
+/-- Unsigned curvature of the graph, with denominator (sqrt (1 + slope²))³. -/
+def versieraCurvature (s x : ℝ) : ℝ :=
+  |deriv (deriv (versiera s)) x| / Real.sqrt (1 + deriv (versiera s) x ^ 2) ^ 3
+
+-- M15v4|eq|408|93|eq:agnesi-curvature|-|eq408|Endpoint curvature from both actual derivatives at both endpoints for either branch.
+theorem eq408 (s x : ℝ) (hs : s = 1 ∨ s = -1) (hx : x = 1 ∨ x = -1) :
+    versieraCurvature s x = 4/(5*Real.sqrt 5) := by
+  have hd : (deriv (versiera s) x)^2 = 1/4 := by
+    rw [(eq411 s x).deriv]
+    rcases hs with rfl|rfl <;> rcases hx with rfl|rfl <;> norm_num
+  have he : |deriv (deriv (versiera s)) x| = 1/2 := by
+    rw [(eq412 s x).deriv]
+    rcases hs with rfl|rfl <;> rcases hx with rfl|rfl <;> norm_num
+  unfold versieraCurvature
+  rw [hd, he, show (1:ℝ)+1/4=5/4 by norm_num,
+    Real.sqrt_div (by norm_num : (0:ℝ) ≤ 5)]
+  have hp : Real.sqrt 4 = 2 := by norm_num
+  rw [hp, div_pow, pow_succ (Real.sqrt 5) 2,
+    Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 5)]
+  field_simp <;> ring
+
+-- M15v4|eq|409|93|eq:agnesi-radius|-|eq409|The radius is the reciprocal of graph curvature for both signs at x = plus or minus one.
+theorem eq409 (s x : ℝ) (hs : s = 1 ∨ s = -1) (hx : x = 1 ∨ x = -1) :
+    (versieraCurvature s x)⁻¹ = 5 * Real.sqrt 5 / 4 := by
+  rw [eq408 s x hs hx, inv_div]
+
+end Versiera
+
+end Manuscript15.ReviewV4
+
+#print axioms Manuscript15.ReviewV4.eq135
+#print axioms Manuscript15.ReviewV4.eq136
+#print axioms Manuscript15.ReviewV4.eq140
+#print axioms Manuscript15.ReviewV4.eq355
+#print axioms Manuscript15.ReviewV4.eq353
+#print axioms Manuscript15.ReviewV4.eq354
+#print axioms Manuscript15.ReviewV4.thm7_18
+#print axioms Manuscript15.ReviewV4.eq396
+#print axioms Manuscript15.ReviewV4.eq397
+#print axioms Manuscript15.ReviewV4.eq398
+#print axioms Manuscript15.ReviewV4.eq399
+#print axioms Manuscript15.ReviewV4.eq400
+#print axioms Manuscript15.ReviewV4.prop7_30
+#print axioms Manuscript15.ReviewV4.eq401
+#print axioms Manuscript15.ReviewV4.eq403
+#print axioms Manuscript15.ReviewV4.eq404
+#print axioms Manuscript15.ReviewV4.eq405
+#print axioms Manuscript15.ReviewV4.prop7_31
+#print axioms Manuscript15.ReviewV4.eq406
+#print axioms Manuscript15.ReviewV4.eq411
+#print axioms Manuscript15.ReviewV4.eq412
+#print axioms Manuscript15.ReviewV4.eq408
+#print axioms Manuscript15.ReviewV4.eq409
+
+/-! M15 v4, §§9–10. 15.tex SHA-256
+8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05
+ The physical full displacement is the stated AOP
+normalization. The scalar Pitman–Stanley data below are the previously
+derived closed forms. Neither use re-proves their geometric origin. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+set_option maxHeartbeats 800000
+open Real Filter Topology
+
+section Dimension
+open M12.ModularImaginaryLength
+
+-- M15v4|eq|486|109|eq:modular-full-displacement|-|eq486|Specialize the full AOP displacement to six dimensions with C_M expanded.
+theorem eq486 : ell = Complex.I * (π : ℂ) * (Real.sqrt (5/2) : ℂ) :=
+  ell_six
+
+-- M15v4|eq|487|109|eq:modular-displacement-square|-|eq487|Both equalities use the complex square, not the squared modulus.
+theorem eq487 : (ell / (π : ℂ))^2 = z0^2 + z1^2 ∧ z0^2 + z1^2 = -(5/2 : ℂ) := by
+  refine ⟨?_, modular_pair_square⟩
+  rw [div_pow, ell_square]
+  have hp : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  field_simp [hp]
+
+def halfAOP (D : ℝ) : ℂ := aopLength D / ((2 : ℝ) : ℂ)
+
+private theorem halfAOPNorm (D : ℝ) :
+    ‖halfAOP D‖ = π * Real.sqrt (2*(D-1)/(D-2)) / 2 := by
+  simp only [halfAOP, aopLength, norm_div, norm_mul, Complex.norm_I,
+    Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
+    abs_of_nonneg (Real.sqrt_nonneg _), abs_of_pos (show (0 : ℝ) < 2 by norm_num),
+    one_mul]
+
+-- M15v4|eq|505|112|eq:ridge-flat-dimensional|-|eq505|Positive imaginary orientation and the half-length of the stated full displacement for every real D greater than two.
+theorem eq505 (D : ℝ) (hD : 2 < D) :
+    halfAOP D = Complex.I * (π : ℂ) *
+      (Real.sqrt ((D-1)/(2*(D-2))) : ℂ) ∧ 0 < (halfAOP D).im := by
+  have h1 : 0 < D-1 := by linarith
+  have h2 : 0 < D-2 := by linarith
+  have h : Real.sqrt ((D-1)/(2*(D-2))) = Real.sqrt (2*(D-1)/(D-2)) / 2 := by
+    apply (Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity)).2
+    rw [div_pow, Real.sq_sqrt (by positivity)]
+    field_simp [h2.ne'] <;> ring
+  have he : halfAOP D = Complex.I * (π : ℂ) *
+      (Real.sqrt ((D-1)/(2*(D-2))) : ℂ) := by
+    rw [h, Complex.ofReal_div, halfAOP, aopLength, mul_div_assoc]
+  refine ⟨he, ?_⟩
+  rw [he]
+  simp only [Complex.mul_im, Complex.mul_re, Complex.I_re, Complex.I_im,
+    Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_mul, zero_add,
+    one_mul, add_zero, sub_zero]
+  positivity
+
+-- M15v4|eq|508|113|eq:ridge-flat-dimensional-gap|-|eq508|Exact squared norm before taking the dimensional infimum.
+theorem eq508 (D : ℝ) (hD : 2 < D) :
+    ‖halfAOP D‖^2 = π^2/2 + π^2/(2*(D-2)) := by
+  have h1 : 0 < D-1 := by linarith
+  have h2 : 0 < D-2 := by linarith
+  rw [halfAOPNorm, div_pow, mul_pow, Real.sq_sqrt (by positivity)]
+  field_simp [h2.ne'] <;> ring
+
+private theorem halfAOPStrict : StrictAntiOn (fun D => ‖halfAOP D‖) (Set.Ioi 2) := by
+  intro D hD E _ hDE
+  have hd : 2 < D := hD
+  have hl := CircuitActionReduction.dim_factor_strict_decrease D E hd hDE
+  have hp : 0 < CircuitActionReduction.dimFactor E :=
+    lt_trans (by norm_num : (0:ℝ)<2)
+      (CircuitActionReduction.dim_factor_above_two E (hd.trans hDE))
+  have hs := Real.sqrt_lt_sqrt hp.le hl
+  change ‖halfAOP E‖ < ‖halfAOP D‖
+  rw [halfAOPNorm, halfAOPNorm]
+  exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hs Real.pi_pos) (by norm_num)
+
+private theorem halfAOPFloorSq : (π / Real.sqrt 2)^2 = π^2/2 := by
+  rw [div_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+
+private theorem halfAOPAbove (D : ℝ) (hD : 2 < D) :
+    π / Real.sqrt 2 < ‖halfAOP D‖ := by
+  apply (sq_lt_sq₀ (by positivity : 0 ≤ π / Real.sqrt 2) (norm_nonneg _)).mp
+  rw [halfAOPFloorSq, eq508 D hD]
+  have h : 0 < D-2 := by linarith
+  exact lt_add_of_pos_right _ (by positivity)
+
+-- An integer witness also proves sharpness if only integral dimensions are allowed.
+private theorem halfAOPApproach (y : ℝ) (hy : π / Real.sqrt 2 < y) :
+    ∃ n : ℕ, 2 < (n : ℝ) ∧ ‖halfAOP n‖ < y := by
+  have hy0 : 0 < y := lt_trans (by positivity) hy
+  have hy2 := (sq_lt_sq₀ (by positivity : 0 ≤ π / Real.sqrt 2) hy0.le).mpr hy
+  rw [halfAOPFloorSq] at hy2
+  let δ := y^2 - π^2/2
+  have hδ : 0 < δ := sub_pos.mpr hy2
+  obtain ⟨n, hn⟩ := exists_nat_gt (2 + π^2/(2*δ))
+  have h2 : 2 < (n:ℝ) := lt_trans (lt_add_of_pos_right _ (by positivity)) hn
+  have h3 : 0 < (n:ℝ)-2 := by linarith
+  have h4 : π^2/(2*δ) < (n:ℝ)-2 := by linarith
+  have h5 : π^2/(2*((n:ℝ)-2)) < δ := by
+    apply (div_lt_iff₀ (by positivity : 0 < 2*((n:ℝ)-2))).2
+    linarith [(div_lt_iff₀ (by positivity : 0 < 2*δ)).mp h4]
+  refine ⟨n,h2,(sq_lt_sq₀ (norm_nonneg _) hy0.le).mp ?_⟩
+  rw [eq508 _ h2]
+  dsimp [δ] at h5
+  linarith
+
+-- M15v4|eq|506|112|eq:ridge-flat-dimensional-infimum|-|eq506|The same greatest lower bound holds for real and integral dimensions. The final identity is in the complex plane.
+theorem eq506 :
+    IsGLB ((fun D => ‖halfAOP D‖) '' Set.Ioi 2) (π / Real.sqrt 2) ∧
+    IsGLB ((fun n : ℕ => ‖halfAOP n‖) '' {n : ℕ | 2 < (n:ℝ)}) (π / Real.sqrt 2) ∧
+    ((π / Real.sqrt 2 : ℝ) : ℂ) = -Complex.I * (π : ℂ) * z0 := by
+  refine ⟨⟨?_,?_⟩,⟨?_,?_⟩,?_⟩
+  · rintro _ ⟨D,hD,rfl⟩
+    exact (halfAOPAbove D hD).le
+  · intro y hy
+    by_contra! h
+    obtain ⟨n,hn,hl⟩ := halfAOPApproach y h
+    exact hl.not_ge (hy ⟨(n:ℝ),hn,rfl⟩)
+  · rintro _ ⟨n,hn,rfl⟩
+    exact (halfAOPAbove n hn).le
+  · intro y hy
+    by_contra! h
+    obtain ⟨n,hn,hl⟩ := halfAOPApproach y h
+    exact hl.not_ge (hy ⟨n,hn,rfl⟩)
+  · rw [Complex.ofReal_div, z0, ← mul_div_assoc]
+    congr 1
+    calc
+      (π : ℂ) = -Complex.I^2 * (π : ℂ) := by rw [Complex.I_sq]; ring
+      _ = -Complex.I * (π : ℂ) * Complex.I := by ring
+
+-- M15v4|eq|507|113|eq:ridge-flat-dimensional-lipschitz|-|eq507|Insert the GLB from (506) and the positive radical values L₁ and L₀.
+theorem eq507 : (π / Real.sqrt 2) / ‖halfAOP 6‖ = 2 / Real.sqrt 5 := by
+  have h : (π / Real.sqrt 2 / ‖halfAOP 6‖)^2 = (2 / Real.sqrt 5)^2 := by
+    rw [div_pow, halfAOPFloorSq, eq508 6 (by norm_num), div_pow,
+      Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 5)]
+    rw [show π^2/2 + π^2/(2*((6:ℝ)-2)) = (5/8)*π^2 by ring]
+    have hp := Real.pi_ne_zero
+    field_simp [hp] <;> ring
+  have h0 : 0 ≤ π / Real.sqrt 2 / ‖halfAOP 6‖ := by positivity
+  have h1 : 0 ≤ 2 / Real.sqrt 5 := by positivity
+  exact (sq_eq_sq₀ h0 h1).mp h
+
+-- M15v4|result|9.6|112|cor:ridge-flat-dimensional-infimum|-|dimensionalMinimum|Start from the full AOP length and z₀. Both strict monotonicity and nonattainment are proved. L₀ is expanded via the stated disk constant.
+theorem dimensionalMinimum :
+    (∀ D : ℝ, 2 < D → halfAOP D = Complex.I * (π : ℂ) *
+      (Real.sqrt ((D-1)/(2*(D-2))) : ℂ) ∧ 0 < (halfAOP D).im) ∧
+    StrictAntiOn (fun D => ‖halfAOP D‖) (Set.Ioi 2) ∧
+    (∀ D : ℝ, 2 < D → π / Real.sqrt 2 < ‖halfAOP D‖) ∧
+    IsGLB ((fun D => ‖halfAOP D‖) '' Set.Ioi 2) (π / Real.sqrt 2) ∧
+    ((π / Real.sqrt 2 : ℝ) : ℂ) = -Complex.I * (π : ℂ) * z0 ∧
+    (π / Real.sqrt 2) / ‖halfAOP 6‖ = 2 / Real.sqrt 5 :=
+  ⟨eq505, halfAOPStrict, halfAOPAbove, eq506.1, eq506.2.2, eq507⟩
+
+end Dimension
+
+section Toroidal
+open Manuscript15.ToroidalPhase
+
+/-- In the real positive external frame, every external component carries
+the same lifted phase from the determinant factor in (518). -/
+def ksTotal (D : ℕ) {N : ℕ} (θ : Fin N → ℝ) : ℝ :=
+  P Finset.univ θ + ∑ _i : Fin D, |-(S Finset.univ θ) / ((D:ℝ)-2)|
+
+-- M15v4|eq|522|118|eq:ks-full-phase-domain|-|eq522|Expand the full lifted KS sum including all D repeated external phases from (518).
+theorem eq522 (D : ℕ) (hD : 2 < D) {N : ℕ} (θ : Fin N → ℝ) :
+    ksTotal D θ < π ↔
+      P Finset.univ θ + (D:ℝ)/((D:ℝ)-2) * |S Finset.univ θ| < π := by
+  have hd : (2:ℝ) < D := by exact_mod_cast hD
+  have h : ksTotal D θ = fullPhase Finset.univ θ D := by
+    unfold ksTotal fullPhase
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      abs_div, abs_neg, abs_of_pos (sub_pos.mpr hd)]
+    ring
+  rw [h] <;> rfl
+
+-- M15v4|eq|523|118|eq:ks-full-distance-bound|-|eq523|Strict upper bound on the square root of (513) under the full external and internal phase condition.
+theorem eq523 (D : ℕ) (hD : 2 < D) {N : ℕ} (θ : Fin N → ℝ)
+    (h : ksTotal D θ < π) : Real.sqrt (distSq Finset.univ θ D) < π/2 :=
+  strict_full_bound _ _ _ (by exact_mod_cast hD) ((eq522 D hD θ).mp h)
+
+-- M15v4|eq|524|118|eq:ks-phase-square-bound|-|eq524|Finite lifted phases, with P the absolute sum and S the signed sum.
+theorem eq524 {N : ℕ} (θ : Fin N → ℝ) :
+    (∑ i, θ i ^ 2) ≤ ((P Finset.univ θ)^2 + (S Finset.univ θ)^2)/2 :=
+  sign_square_bound _ θ
+
+-- M15v4|eq|525|118|eq:ks-distance-square-bound|-|eq525|Insert the signed phase estimate in the real nonnegative squared displacement.
+theorem eq525 (D : ℝ) (hD : 2 < D) {N : ℕ} (θ : Fin N → ℝ) :
+    distSq Finset.univ θ D ≤
+      ((P Finset.univ θ)^2 + D/(D-2) * (S Finset.univ θ)^2)/4 :=
+  distance_square_bound _ θ D hD
+
+private theorem ksSharpAt (D : ℕ) (hD : 2 < D) (n : ℕ) (b : ℝ) (hb : b < π/2) :
+    ∃ θ : Fin (n+2) → ℝ, ksTotal D θ < π ∧ b < Real.sqrt (distSq Finset.univ θ D) := by
+  obtain ⟨t,ht,ht'⟩ := ray_sharp D b hb
+  rw [(opposite_ray D t).1] at ht
+  rw [(opposite_ray D t).2] at ht'
+  let θ : Fin (n+2) → ℝ := Fin.cons t (Fin.cons (-t) (fun _ : Fin n => (0:ℝ)))
+  have hs : S Finset.univ θ = 0 := by
+    simp [S,θ,Fin.sum_univ_succ]
+  have hp : P Finset.univ θ = 2*|t| := by
+    simp [P,θ,Fin.sum_univ_succ,abs_neg,two_mul]
+  have hq : Q Finset.univ θ = t^2 + t^2 := by
+    simp [Q,θ,Fin.sum_univ_succ]
+  refine ⟨θ, (eq522 D hD θ).mpr ?_, ?_⟩
+  · simpa only [hp,hs,abs_zero,mul_zero,add_zero] using ht
+  · have hd : distSq Finset.univ θ D = t^2 := by
+      unfold distSq
+      rw [hq,hs]
+      simp <;> ring
+    rw [hd]
+    exact ht'
+
+-- M15v4|result|9.10|117|thm:ks-full-distance|-|sharpToroidalDistance|Diagonal lifted-phase model of (513),(518). The KS condition sums all external and internal phases. Opposite phases padded with zeros give sharpness in every N at least two.
+theorem sharpToroidalDistance (D N : ℕ) (hD : 2 < D) (hN : 2 ≤ N) :
+    (∀ θ : Fin N → ℝ, ksTotal D θ < π ↔ fullPhase Finset.univ θ D < π) ∧
+    (∀ θ : Fin N → ℝ, ksTotal D θ < π → Real.sqrt (distSq Finset.univ θ D) < π/2) ∧
+    (∀ b : ℝ, b < π/2 → ∃ θ : Fin N → ℝ,
+      ksTotal D θ < π ∧ b < Real.sqrt (distSq Finset.univ θ D)) := by
+  refine ⟨fun θ => eq522 D hD θ, fun θ => eq523 D hD θ, ?_⟩
+  obtain ⟨n,rfl⟩ : ∃ n : ℕ, N = n+2 := ⟨N-2, by omega⟩
+  exact ksSharpAt D hD n
+
+end Toroidal
+
+section EB
+open Manuscript15.EBJacobiCubical
+
+def psLogCurvatureZero (l : ℕ) : ℝ :=
+  -deriv (deriv (fun t => Real.log (reducedVolume (l+1) t))) 0 / (l:ℝ)
+
+-- M15v4|eq|616|138|eq:eb-ps-curvature-link|-|eq616|Use invariant (595) and differentiate the analytic reduced volume of order l+1 twice at zero.
+theorem eq616 (a m : ℝ) (l : ℕ) (hl : 1 ≤ l) :
+    EBDilogarithm.invariant a m l = a^2 + m^2 * psLogCurvatureZero l := by
+  have h : psLogCurvatureZero l = 1 / ((l:ℝ)+1)^2 := by
+    simpa [psLogCurvatureZero] using log_curvature (l+1) (by omega) 0 (by norm_num)
+  rw [h, EBDilogarithm.invariant, mul_one_div]
+
+-- M15v4|eq|617|138|eq:eb-ps-volume-link|-|eq617|The volume polynomial used here is the explicit Pitman–Stanley specialization from section 6.
+theorem eq617 (a m : ℝ) (l : ℕ) (hl : 1 ≤ l) :
+    EBDilogarithm.invariant a m l =
+      a^2 + m^2 * ((l.factorial:ℝ) * EBJacobiCubical.volume l 1 / ((l:ℝ)+1)^(l+1)) := by
+  rw [volume_inverse_link l hl, EBDilogarithm.invariant, mul_one_div]
+
+-- M15v4|eq|618|138|eq:eb-ps-variance-link|-|eq618|Use the exact earlier formula for Var(J_l), restricted to l at least two.
+theorem eq618 (a m : ℝ) (l : ℕ) (hl : 2 ≤ l) :
+    EBDilogarithm.invariant a m l =
+      a^2 + m^2 * (EBJacobiCubical.variance l / ((l:ℝ)*((l:ℝ)-1))) := by
+  rw [variance_inverse_link l (by exact_mod_cast hl), EBDilogarithm.invariant, mul_one_div]
+
+-- M15v4|result|9.22|138|cor:eb-ps-representation|-|inverseVolumeIdentities|The three simultaneous scalar representations substitute (595) and the explicit earlier volume and parking variance formulas. No claim about the derivations of these inputs.
+theorem inverseVolumeIdentities (a m : ℝ) (l : ℕ) (hl : 1 ≤ l) :
+    EBDilogarithm.invariant a m l = a^2 + m^2 * psLogCurvatureZero l ∧
+    EBDilogarithm.invariant a m l =
+      a^2 + m^2 * ((l.factorial:ℝ) * EBJacobiCubical.volume l 1 / ((l:ℝ)+1)^(l+1)) ∧
+    (2 ≤ l → EBDilogarithm.invariant a m l =
+      a^2 + m^2 * (EBJacobiCubical.variance l / ((l:ℝ)*((l:ℝ)-1)))) :=
+  ⟨eq616 a m l hl, eq617 a m l hl, eq618 a m l⟩
+
+-- M15v4|eq|622|139|eq:eb-inverse-atom|-|eq622|Real one-sided Abel limit of the actual moment power series from (621).
+theorem eq622 (a m : ℝ) :
+    Tendsto (fun z => (1-z) * EBDilogarithm.resolvent a m z)
+      (𝓝[<] (1:ℝ)) (𝓝 (a^2)) :=
+  EBDilogarithm.atom_limit a m
+
+-- M15v4|eq|623|139|eq:eb-inverse-continuous|-|eq623|Remove the pole and apply the exact Basel normalization to recover the squared mass.
+theorem eq623 (a m : ℝ) :
+    Tendsto (fun z => 6/(π^2-6) * (EBDilogarithm.resolvent a m z - a^2/(1-z)))
+      (𝓝[<] (1:ℝ)) (𝓝 (m^2)) :=
+  EBDilogarithm.mass_recovery_limit a m
+
+-- M15v4|eq|625|139|eq:eb-hankel-split|-|eq625|Equality of full (N+1)-square matrices from (595),(624). Positive definiteness and inversion are separate.
+theorem eq625 (a m : ℝ) (N : ℕ) :
+    (fun i j : Fin (N+1) => EBDilogarithm.invariant a m (i.val+j.val+1)) =
+    (fun i j : Fin (N+1) => a^2 * (1:ℝ) * 1 +
+      m^2 * (1 / ((i.val:ℝ)+(j.val:ℝ)+2)^2)) := by
+  funext i j
+  simp only [EBDilogarithm.invariant,Nat.cast_add,Nat.cast_one,mul_one,mul_one_div]
+  rw [show (i.val:ℝ) + j.val + 1 + 1 = (i.val:ℝ) + j.val + 2 by ring]
+
+-- M15v4|eq|644|144|eq:eb-complex-ks-strip|-|eq644|The strict KS strip is equivalent to a uniform positive margin over the whole lifted radial coordinate.
+theorem eq644 (μ : ℂ) :
+    (∃ ε : ℝ, 0 < ε ∧ ∀ x, 4 * |μ.im| * EBPhaseStrip.psi x ≤ π-ε) ↔ |μ.im| < 1/8 :=
+  EBPhaseStrip.ks_strip μ.im
+
+-- M15v4|eq|645|145|eq:eb-complex-maxwell-strip|-|eq645|The corresponding Maxwell phase margin has twice the KS width.
+theorem eq645 (μ : ℂ) :
+    (∃ ε : ℝ, 0 < ε ∧ ∀ x, 2 * |μ.im| * EBPhaseStrip.psi x ≤ π-ε) ↔ |μ.im| < 1/4 :=
+  EBPhaseStrip.maxwell_strip μ.im
+
+end EB
+
+section Profiles
+
+-- M15v4|eq|677|157|eq:ew-h1|-|eq677|First Eulerian member with the continuous value W(0)=1.
+theorem eq677 (u : ℝ) : EWGlobalGeometry.h 1 u = Real.cosh u :=
+  EWGlobalGeometry.first_profile u
+
+-- M15v4|eq|678|157|eq:ew-h2|-|eq678|The formula is given away from zero together with its actual throat value.
+theorem eq678 (u : ℝ) :
+    EWGlobalGeometry.h 2 u =
+      if u = 0 then 1 else 1 + 8*(Real.sinh (u/2))^4/u^2 := by
+  by_cases h : u = 0
+  · subst u
+    simp [EWGlobalGeometry.throat]
+  · rw [if_neg h, EWGlobalGeometry.h, EWGlobalGeometry.weight, if_neg h,
+      show (2 : ℕ) * 2 = 4 by rfl, div_pow]
+    field_simp [h] <;> ring
+
+-- M15v4|eq|679|157|eq:ew-h3|-|eq679|Third profile including its removable value at zero.
+theorem eq679 (u : ℝ) :
+    EWGlobalGeometry.h 3 u =
+      if u = 0 then 1 else 1 + 32*(Real.sinh (u/2))^6/u^4 := by
+  by_cases h : u = 0
+  · subst u
+    simp [EWGlobalGeometry.throat]
+  · rw [if_neg h, EWGlobalGeometry.h, EWGlobalGeometry.weight, if_neg h,
+      show (2 : ℕ) * 3 = 6 by rfl, div_pow]
+    field_simp [h] <;> ring
+
+-- M15v4|eq|696|159|eq:ew-curv-a|-|eq696|Substitute (672),(683) with positive profile and strictly positive second axial derivative.
+theorem eq696 (a h p q : ℝ) (ha : 0 < a) (hh : 0 < h) (hq : 0 < q) :
+    0 < (q / (a*(1+p^2)^2)) / (a*h) :=
+  EWRadialDifferential.radial_potential_pos a h p q ha hh hq
+
+-- M15v4|eq|697|159|eq:ew-curv-b|-|eq697|Strict angular curvature positivity using the exact proper slope in (682).
+theorem eq697 (a h p : ℝ) (ha : 0 < a) (hh : 0 < h) :
+    0 < (1 - EWGlobalGeometry.properSlope p ^ 2) / (a*h)^2 := by
+  rw [EWGlobalGeometry.slope_square]
+  positivity
+
+-- M15v4|eq|731|166|eq:ew-inverse-c|-|eq731|Angular curvature from the proper slope, valid also for the inverse-law profile.
+theorem eq731 (a h p : ℝ) :
+    (1 - EWGlobalGeometry.properSlope p ^ 2) / (a*h)^2 =
+      1 / (a^2*h^2*(1+p^2)) := by
+  rw [EWGlobalGeometry.slope_square, div_div, mul_pow, mul_comm (1+p^2)]
+
+-- M15v4|eq|700|160|eq:ew-angular-ricci|-|eq700|Subtract the radial term in the same proper coordinate with p=h' and q=h''.
+theorem eq700 (a h p q : ℝ) (ha : 0 < a) (hh : 0 < h) :
+    (1 - EWGlobalGeometry.properSlope p ^ 2)/(a*h)^2 -
+      q/(a*(1+p^2)^2)/(a*h) = (1+p^2-h*q)/(a^2*h^2*(1+p^2)^2) := by
+  rw [eq731]
+  simpa only [mul_pow] using EWRadialDifferential.curvature_quotient a h p q ha hh
+
+-- M15v4|eq|701|160|eq:ew-invariant-a|-|eq701|Use the explicit scalar curvature at the throat from (707).
+theorem eq701 (a : ℝ) (ha : 0 < a) :
+    a = Real.sqrt (-2 / EWIntrinsicJets.scalar0 a) :=
+  (EWIntrinsicJets.scale_recovery a ha).symm
+
+-- M15v4|eq|702|160|eq:ew-invariant-j|-|eq702|Use the two explicit throat jets (707),(708) to recover every order.
+theorem eq702 (a n : ℝ) (ha : 0 < a) :
+    n = 3 - EWIntrinsicJets.box0 a n / (EWIntrinsicJets.scalar0 a)^2 :=
+  (EWIntrinsicJets.order_recovery a n ha).symm
+
+-- M15v4|eq|729|166|eq:ew-inverse-variance|-|eq729|The scalar jet for the general law uses order 12v, with v its variance.
+theorem eq729 (a v : ℝ) (ha : 0 < a) :
+    v = (3 - EWIntrinsicJets.box0 a (12*v) / (EWIntrinsicJets.scalar0 a)^2)/12 :=
+  (EWIntrinsicJets.variance_recovery a v ha).symm
+
+-- M15v4|eq|734|167|eq:ew-inverse-mgf|-|eq734|Write R(l(u)) as a times (728). The MGF is nonnegative on the stated real axis and the formula is for nonzero u.
+theorem eq734 (a u F : ℝ) (ha : 0 < a) (hu : u ≠ 0) (hF : 0 ≤ F) :
+    F = Real.sqrt (2*(a*EWInverseLaw.profile u F-a)/(a*u^2)) := by
+  have he : 2*(a*EWInverseLaw.profile u F-a)/(a*u^2) =
+      2*(EWInverseLaw.profile u F-1)/u^2 := by
+    field_simp [ha.ne',hu] <;> ring
+  rw [he, EWInverseLaw.recover_generator u F hu hF]
+
+private theorem firstAngularDerivative (L : ℝ) (R p : ℝ → ℝ)
+    (hR : ∀ x, HasDerivAt R (p x) x) (hpos : ∀ x, 0 < R x) (x : ℝ) :
+    HasDerivAt (fun y => L / (R y)^2) ((-2*L)*p x/(R x)^3) x := by
+  have hh := (hasDerivAt_const x L).div ((hR x).pow 2) (pow_ne_zero 2 (hpos x).ne')
+  convert hh using 1 <;> norm_num <;> field_simp [(hpos x).ne'] <;> ring
+
+-- M15v4|eq|799|181|eq:ew-maxwell-curvature|-|eq799|Differentiate the actual Maxwell potential twice with R(0),R'(0),R''(0) from (705). The result also holds for the zero angular coefficient.
+theorem eq799 (a L : ℝ) (ha : 0 < a) (R p : ℝ → ℝ)
+    (hR : ∀ x, HasDerivAt R (p x) x) (hpos : ∀ x, 0 < R x)
+    (h0 : R 0 = a) (h1 : p 0 = 0) (h2 : HasDerivAt p (1/a) 0) :
+    HasDerivAt (deriv (fun y => L / (R y)^2)) (-2*L/a^4) 0 := by
+  have he : deriv (fun y => L / (R y)^2) = fun x => (-2*L)*p x/(R x)^3 :=
+    funext fun x => (firstAngularDerivative L R p hR hpos x).deriv
+  rw [he]
+  have hh := (h2.const_mul (-2*L)).div ((hR 0).pow 3) (pow_ne_zero 3 (hpos 0).ne')
+  convert hh using 1 <;> norm_num [h0,h1] <;> field_simp [ha.ne'] <;> ring
+
+-- M15v4|eq|798|181|eq:ew-angular-transition|-|eq798|Combine the radius jet (705) with the radial potential curvature (738), using n=12v. L denotes l(l+1).
+theorem eq798 (a n L : ℝ) (ha : 0 < a) (R p V : ℝ → ℝ)
+    (hR : ∀ x, HasDerivAt R (p x) x) (hpos : ∀ x, 0 < R x)
+    (h0 : R 0 = a) (h1 : p 0 = 0) (h2 : HasDerivAt p (1/a) 0)
+    (hV : Differentiable ℝ V) (hV2 : HasDerivAt (deriv V) ((n-5)/a^4) 0) :
+    deriv (deriv (fun y => L / (R y)^2 + V y)) 0 = (n-5-2*L)/a^4 := by
+  have he : deriv (fun y => L / (R y)^2 + V y) =
+      fun x => deriv (fun y => L / (R y)^2) x + deriv V x := by
+    funext x
+    exact deriv_add (firstAngularDerivative L R p hR hpos x).differentiableAt (hV x)
+  rw [he]
+  exact ((eq799 a L ha R p hR hpos h0 h1 h2).add hV2).deriv.trans (by ring)
+
+-- M15v4|eq|818|186|eq:ew-st-K|-|eq818|Radial equation solved for the Jordan kinetic coefficient at a positive scale.
+theorem eq818 (a F V F₂ K : ℝ) (ha : 0 < a)
+    (hrad : -2*F*V = K/a^2 + F₂) :
+    K = -a^2*(2*F*V + F₂) := by
+  field_simp [ha.ne'] at hrad
+  linarith
+
+-- M15v4|eq|819|186|eq:ew-st-U|-|eq819|Recover the unique potential from the radial, angular and time equations. r denotes R'/R.
+theorem eq819 (a F V K r F₁ F₂ kin pot : ℝ) (ha : 0 < a)
+    (hang : F*(K-V)=r*F₁) (hrad : -2*F*V=kin/a^2+F₂)
+    (htime : F*(K-2*V)=kin/(2*a^2)+pot+F₂+2*r*F₁) :
+    pot = -(F₂+2*r*F₁)/2 :=
+  (EWScalarTensor.reconstruction_unique a F V K r F₁ F₂ kin pot ha.ne' hang hrad htime).2
+
+-- M15v4|eq|823|187|eq:ew-st-time|-|eq823|For the reconstructed coefficients (818),(819) the angular equation implies the time equation, with the radial box expanded.
+theorem eq823 (a F V K r F₁ F₂ : ℝ) (ha : 0 < a)
+    (hang : F*(K-V)=r*F₁) :
+    F*(K-2*V) = (-a^2*(2*F*V+F₂))/(2*a^2) + (-(F₂+2*r*F₁)/2) + F₂ + 2*r*F₁ :=
+  (EWScalarTensor.reconstruction_equations a F V K r F₁ F₂ ha.ne' hang).2
+
+-- M15v4|eq|826|188|eq:ew-st-E-D|-|eq826|Expand the normalized kinetic term using F'=DF and F''=(D'+D²)F with F positive as in (817).
+theorem eq826 (a F V D D₁ : ℝ) (hF : 0 < F) :
+    (-a^2*(2*F*V+(D₁+D^2)*F))/F + 3/2*(a*D)^2 = a^2*(-2*V-D₁+D^2/2) :=
+  EWScalarTensor.einstein_kinetic a F V D D₁ hF.ne'
+
+-- M15v4|eq|824|187|eq:ew-st-threshold|-|eq824|Insert (822) into (826) at zero and use the l=0 value of (798) for the second derivative of the radial potential.
+theorem eq824 (a n : ℝ) (ha : 0 < a) :
+    a^2*(-2*(1/a^2)- (-(n-1)/(2*a^2))) = a^4/2*EWIntrinsicJets.radial2 a n ∧
+    a^4/2*EWIntrinsicJets.radial2 a n = (n-5)/2 := by
+  have h := EWScalarTensor.throat_threshold a n ha.ne'
+  exact ⟨h, h.symm.trans (EWScalarTensor.threshold_value a n ha.ne')⟩
+
+end Profiles
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.eq486
+#print axioms Manuscript15.ReviewV4.eq487
+#print axioms Manuscript15.ReviewV4.eq505
+#print axioms Manuscript15.ReviewV4.eq508
+#print axioms Manuscript15.ReviewV4.eq506
+#print axioms Manuscript15.ReviewV4.eq507
+#print axioms Manuscript15.ReviewV4.dimensionalMinimum
+#print axioms Manuscript15.ReviewV4.eq522
+#print axioms Manuscript15.ReviewV4.eq523
+#print axioms Manuscript15.ReviewV4.eq524
+#print axioms Manuscript15.ReviewV4.eq525
+#print axioms Manuscript15.ReviewV4.sharpToroidalDistance
+#print axioms Manuscript15.ReviewV4.eq616
+#print axioms Manuscript15.ReviewV4.eq617
+#print axioms Manuscript15.ReviewV4.eq618
+#print axioms Manuscript15.ReviewV4.inverseVolumeIdentities
+#print axioms Manuscript15.ReviewV4.eq622
+#print axioms Manuscript15.ReviewV4.eq623
+#print axioms Manuscript15.ReviewV4.eq625
+#print axioms Manuscript15.ReviewV4.eq644
+#print axioms Manuscript15.ReviewV4.eq645
+#print axioms Manuscript15.ReviewV4.eq677
+#print axioms Manuscript15.ReviewV4.eq678
+#print axioms Manuscript15.ReviewV4.eq679
+#print axioms Manuscript15.ReviewV4.eq696
+#print axioms Manuscript15.ReviewV4.eq697
+#print axioms Manuscript15.ReviewV4.eq731
+#print axioms Manuscript15.ReviewV4.eq700
+#print axioms Manuscript15.ReviewV4.eq701
+#print axioms Manuscript15.ReviewV4.eq702
+#print axioms Manuscript15.ReviewV4.eq729
+#print axioms Manuscript15.ReviewV4.eq734
+#print axioms Manuscript15.ReviewV4.eq799
+#print axioms Manuscript15.ReviewV4.eq798
+#print axioms Manuscript15.ReviewV4.eq818
+#print axioms Manuscript15.ReviewV4.eq819
+#print axioms Manuscript15.ReviewV4.eq823
+#print axioms Manuscript15.ReviewV4.eq826
+#print axioms Manuscript15.ReviewV4.eq824
+
+
+/- Order-uniform analytic implication for a fixed truncation.
+   The bound C in the hypothesis is unchanged in the conclusion.
+   For each n we can use the periodic inverse with its scale parameter
+   C * n^20 / n^K. No convergence of an infinite formal series is used. -/
+namespace Manuscript15.ReviewV4.Residual
+open Finset Multiplier
+set_option maxHeartbeats 2000000
+
+theorem residualAnyOrder (K : ℕ) (T n C : ℝ) (P E V : ℝ → ℝ)
+    (hT : 0 < T) (hn : 0 < n) (hC : 0 ≤ C) (hlarge : 8*C ≤ n^(K+2))
+    (hP : Continuous P) (hE : Continuous E) (hper : P 0 = P T)
+    (hlo : ∀ t ∈ Set.Icc 0 T, n/2 ≤ P t)
+    (hres : ∀ t ∈ Set.Icc 0 T, |E t| ≤ C/n^K)
+    (hd : ∀ t ∈ Set.Icc 0 T, HasDerivAt P (V t - P t ^ 2 + E t) t) :
+    ∃ (M : Module.End ℝ (ℝ × ℝ)) (μ b : ℝ),
+      Propagates V T M ∧ (∀ N, Propagates V T N → N = M) ∧
+      Module.End.HasEigenvector M μ (1,b) ∧
+      1 < μ ∧ |Real.log μ - ∫ t in (0:ℝ)..T, P t| ≤ 2*C*T/n^(K+1) := by
+  let B := C * n^20 / n^K
+  have hb : 0 ≤ B := by unfold B; positivity
+  have hl : 8*B ≤ n^22 := by
+    unfold B
+    rw [← mul_div_assoc, div_le_iff₀ (pow_pos hn K), ← mul_assoc]
+    refine (mul_le_mul_of_nonneg_right hlarge (pow_nonneg hn.le 20)).trans_eq ?_
+    rw [pow_add n K 2]
+    ring
+  have hr : B/n^20 = C/n^K := by
+    unfold B
+    field_simp <;> ring
+  have he : 2*B*T/n^21 = 2*C*T/n^(K+1) := by
+    unfold B
+    rw [pow_succ n K]
+    field_simp <;> ring
+  rw [← he]
+  exact residualToFloquet T n B P E V hT hn hb hl hP hE hper hlo
+    (fun t ht => by rw [hr]; exact hres t ht) hd
+
+theorem recurrenceAnyOrder (K : ℕ) (T n B R : ℝ) (p d v : ℝ → ℕ → ℝ) (V : ℝ → ℝ)
+    (hT : 0 < T) (hn : 1 ≤ n) (hB : 0 ≤ B) (hR : 0 ≤ R)
+    (hlarge : 8*(B+R) ≤ n^(K+2))
+    (hp : ∀ i, Continuous (fun t => p t i)) (hd : ∀ i, Continuous (fun t => d t i))
+    (hc : Continuous V) (hper : p 0 = p T)
+    (hD : ∀ t ∈ Set.Icc 0 T, ∀ i, HasDerivAt (fun s => p s i) (d t i) t)
+    (hv : ∀ t ∈ Set.Icc 0 T, ∀ k ∈ range K, v t k = coeff K (p t) (d t) k)
+    (hsize : ∀ t ∈ Set.Icc 0 T, 2*size K (p t) ≤ n^2)
+    (hsum : ∀ t ∈ Set.Icc 0 T, size K (d t) + (size K (p t))^2 ≤ B)
+    (hV : ∀ t ∈ Set.Icc 0 T, |n^2 + series K (v t) (1/n) - V t| ≤ R/n^K) :
+    ∃ (M : Module.End ℝ (ℝ × ℝ)) (μ b : ℝ),
+      Propagates V T M ∧ (∀ N, Propagates V T N → N = M) ∧
+      Module.End.HasEigenvector M μ (1,b) ∧ 1 < μ ∧
+      |Real.log μ - ∫ t in (0:ℝ)..T, n + (1/n)*series K (p t) (1/n)| ≤
+        2*(B+R)*T/n^(K+1) := by
+  let P := fun t => n + (1/n)*series K (p t) (1/n)
+  let E := fun t => (1/n)*series K (d t) (1/n) + P t ^ 2 - V t
+  have hP : Continuous P :=
+    continuous_const.add (continuous_const.mul (series_cont K p (1/n) hp))
+  have hP2 : Continuous (fun t => P t^2) := by fun_prop
+  have hE : Continuous E := ((continuous_const.mul
+    (series_cont K d (1/n) hd)).add hP2).sub hc
+  refine residualAnyOrder K T n (B+R) P E V hT (by linarith) (add_nonneg hB hR)
+    hlarge hP hE (by unfold P; rw [hper]) ?_ ?_ ?_
+  · exact fun t ht => lower K n (p t) hn (hsize t ht)
+  · exact fun t ht => physicalEstimate K n B R (V t) (p t) (d t) (v t) hn
+      (hv t ht) (hsum t ht) (hV t ht)
+  · intro t ht
+    rw [show V t - P t^2 + E t = (1/n)*series K (d t) (1/n) by unfold E; ring]
+    exact ((series_deriv K p d (1/n) t (hD t ht)).const_mul (1/n)).const_add n
+
+end Manuscript15.ReviewV4.Residual
+#print axioms Manuscript15.ReviewV4.Residual.residualAnyOrder
+#print axioms Manuscript15.ReviewV4.Residual.recurrenceAnyOrder
+
+
+/- The analytic recurrence starts at index zero. An index 2j represents
+p_(2j+1), while 2j+1 represents p_(2j+2), including the factor H. -/
+noncomputable section
+namespace Manuscript15.ReviewV4.Joined
+open MeasureTheory Manuscript15.PeriodicIntegralV4
+open Manuscript15.ReviewV4.Multiplier
+set_option maxHeartbeats 3000000
+set_option maxRecDepth 8000
+
+def p (o : Orbit) (t : ℝ) (i : ℕ) : ℝ :=
+  if i % 2 = 0 then alongOrbit o (riccatiTerms (i+1)) t
+  else o.H t * alongOrbit o (riccatiTerms (i+1)) t
+
+theorem pContinuous (o : Orbit) (i : ℕ) : Continuous (fun t => p o t i) := by
+  have hh : Continuous o.H := continuous_iff_continuousAt.mpr fun t => (o.dH t).continuousAt
+  have hc := orbitContinuous o (riccatiTerms (i+1))
+  by_cases hi : i % 2 = 0
+  · simp only [p, if_pos hi]
+    exact hc
+  · simp only [p, if_neg hi]
+    exact hh.mul hc
+
+theorem alongEndpoints (o : Orbit) (l : OrbitTerms) : alongOrbit o l 0 = alongOrbit o l o.T := by
+  induction l with
+  | nil => rfl
+  | cons tr l ih =>
+    obtain ⟨c,a,b⟩ := tr
+    simp only [alongOrbit, mon, o.px, o.pz, ih]
+
+theorem pEndpoints (o : Orbit) : p o 0 = p o o.T := by
+  funext i
+  unfold p
+  rw [o.ph, alongEndpoints o (riccatiTerms (i+1))]
+
+theorem pEvenIndex (o : Orbit) (t : ℝ) (j : ℕ) :
+    p o t (2*j) = alongOrbit o (riccatiTerms (2*j+1)) t := by
+  unfold p
+  rw [if_pos (by omega : (2*j)%2 = 0)]
+
+theorem pOddIndex (o : Orbit) (t : ℝ) (j : ℕ) :
+    p o t (2*j+1) = o.H t * alongOrbit o (riccatiTerms (2*(j+1))) t := by
+  unfold p
+  rw [if_neg (by omega : (2*j+1)%2 ≠ 0), show 2*j+1+1 = 2*(j+1) by omega]
+
+/-- Group the original finite sum two terms at a time before integration. -/
+theorem seriesPairs (o : Orbit) (n : ℝ) (m : ℕ) (t : ℝ) :
+    n + (1/n) * Residual.series (2*m) (p o t) (1/n) = partialRiccati o n m t := by
+  have hs (k : ℕ) : Residual.series (k+1) (p o t) (1/n) =
+      Residual.series k (p o t) (1/n) + p o t k * (1/n)^k :=
+    Finset.sum_range_succ _ _
+  have scale (k : ℕ) (c : ℝ) :
+      (1/n) * (c * (1/n)^k) = (1/n^(k+1))*c := by
+    rw [show 1/n^(k+1) = (1/n : ℝ)^(k+1) by rw [div_pow, one_pow], pow_succ]
+    ring
+  induction m with
+  | zero => simp [Residual.series, partialRiccati]
+  | succ j ih =>
+    calc
+      _ = n + (1/n) * Residual.series (2*j) (p o t) (1/n) +
+          ((1/n) * (p o t (2*j) * (1/n)^(2*j)) +
+           (1/n) * (p o t (2*j+1) * (1/n)^(2*j+1))) := by
+        rw [show 2 * (j+1) = 2*j+1+1 by omega, hs (2*j+1), hs (2*j)]
+        ring
+      _ = partialRiccati o n (j+1) t := by
+        rw [ih, scale (2*j), scale (2*j+1), pEvenIndex, pOddIndex,
+          show 2*j+1+1 = 2*(j+1) by omega] <;> rfl
+
+theorem seriesIntegral (o : Orbit) (n : ℝ) (m : ℕ)
+    (hx : ∀ s ∈ Set.uIcc (0:ℝ) o.T, 0 < o.x s) :
+    (∫ t in (0:ℝ)..o.T, n + (1/n)*Residual.series (2*m) (p o t) (1/n)) =
+      n * o.T + ∑ j ∈ Finset.range m,
+        (1 / n^(2*j+1)) * onMoments o (riccatiTerms (2*j+1)) := by
+  have h : (fun t => n + (1/n)*Residual.series (2*m) (p o t) (1/n)) =
+      partialRiccati o n m := funext (seriesPairs o n m)
+  rw [h]
+  exact partialIntegral o n m hx
+
+/-- The ten odd coefficients are the actual moment rows of the orbit.
+The derivative equations, coefficient recurrence and uniform bounds on
+the potential and coefficients are explicit hypotheses. -/
+theorem orbitFloquet20 (o : Orbit) (n B R : ℝ) (d v : ℝ → ℕ → ℝ) (V : ℝ → ℝ)
+    (hx : ∀ s ∈ Set.uIcc (0:ℝ) o.T, 0 < o.x s)
+    (hT : 0 < o.T) (hn : 1 ≤ n) (hB : 0 ≤ B) (hR : 0 ≤ R)
+    (hlarge : 8*(B+R) ≤ n^22)
+    (hd : ∀ i, Continuous (fun t => d t i)) (hc : Continuous V)
+    (hD : ∀ t ∈ Set.Icc 0 o.T, ∀ i, HasDerivAt (fun s => p o s i) (d t i) t)
+    (hv : ∀ t ∈ Set.Icc 0 o.T, ∀ k ∈ Finset.range 20,
+      v t k = Residual.coeff 20 (p o t) (d t) k)
+    (hsize : ∀ t ∈ Set.Icc 0 o.T, 2*Residual.size 20 (p o t) ≤ n^2)
+    (hsum : ∀ t ∈ Set.Icc 0 o.T,
+      Residual.size 20 (d t) + (Residual.size 20 (p o t))^2 ≤ B)
+    (hV : ∀ t ∈ Set.Icc 0 o.T, |n^2 + Residual.series 20 (v t) (1/n) - V t| ≤ R/n^20) :
+    ∃ (M : Module.End ℝ (ℝ × ℝ)) (μ b : ℝ),
+      Propagates V o.T M ∧ (∀ N, Propagates V o.T N → N = M) ∧
+      Module.End.HasEigenvector M μ (1,b) ∧ 1 < μ ∧
+      |Real.log μ - (n * o.T + ∑ j ∈ Finset.range 10,
+        (1 / n^(2*j+1)) * onMoments o (riccatiTerms (2*j+1)))| ≤
+        2*(B+R)*o.T/n^21 := by
+  obtain ⟨M, μ, b, hprop, huniq, heig, hμ, herr⟩ :=
+    Residual.recurrenceToFloquet o.T n B R (p o) d v V hT hn hB hR hlarge
+      (pContinuous o) hd hc (pEndpoints o) hD hv hsize hsum hV
+  refine ⟨M, μ, b, hprop, huniq, heig, hμ, ?_⟩
+  rw [← seriesIntegral o n 10 hx]
+  exact herr
+
+end Manuscript15.ReviewV4.Joined
+end
+
+#print axioms Manuscript15.ReviewV4.Joined.pContinuous
+#print axioms Manuscript15.ReviewV4.Joined.alongEndpoints
+#print axioms Manuscript15.ReviewV4.Joined.pEndpoints
+#print axioms Manuscript15.ReviewV4.Joined.pEvenIndex
+#print axioms Manuscript15.ReviewV4.Joined.pOddIndex
+#print axioms Manuscript15.ReviewV4.Joined.seriesPairs
+#print axioms Manuscript15.ReviewV4.Joined.seriesIntegral
+#print axioms Manuscript15.ReviewV4.Joined.orbitFloquet20
