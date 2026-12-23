@@ -6433,9 +6433,9 @@ theorem sides (f g : ℝ → ℝ) (hg : ∀ t ∈ Icc (-π) π, g t = f t)
   have h₁ := hi (-π) (left_mem_Icc.mpr h.le) (neg_ne_zero.mpr Real.pi_ne_zero)
   have h₂ := hi π (right_mem_Icc.mpr h.le) Real.pi_ne_zero
   exact ⟨(h₁.mono_of_mem_nhdsWithin (Icc_mem_nhdsGE h)).derivWithin
-      (uniqueDiffOn_Ici _ _ Set.left_mem_Ici),
+      (uniqueDiffOn_Ici (-π) (-π) (show -π ≤ -π from le_rfl)),
     (h₂.mono_of_mem_nhdsWithin (Icc_mem_nhdsLE h)).derivWithin
-      (uniqueDiffOn_Iic _ _ Set.right_mem_Iic)⟩
+      (uniqueDiffOn_Iic π π (show π ≤ π from le_rfl))⟩
 
 def oriented (S : Set ℝ) (t : ℝ) : ℝ × ℝ :=
   (derivWithin (fun x => ρ x * Real.cos x) S t,
