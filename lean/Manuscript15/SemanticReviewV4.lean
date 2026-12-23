@@ -20,6 +20,7 @@ import Manuscript15.EulerianCharacteristicIntegral
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Manuscript15.AntipodalDirichletTraces20261201
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -3049,6 +3050,98 @@ end
 #print axioms Manuscript15.ReviewV4.eq1270
 #print axioms Manuscript15.ReviewV4.eq1271
 #print axioms Manuscript15.ReviewV4.phase_eq_of_mand_eq
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open AntipodalDirichletTraces20261201
+set_option maxHeartbeats 1300000
+
+/- In angular eigenvalue coordinates n = l+1, the multiplicity is n².
+The zero summand is padding. All physical sums below start at n = 3. -/
+def angularMultiplicityV4 (p : ℝ) (n : ℕ) := (n:ℝ)^2 / (n:ℝ)^p
+
+theorem angularReduceV4 (p : ℝ) (hp : 3 < p) (n : ℕ) :
+    angularMultiplicityV4 p n = term (p-2) n := by
+  unfold angularMultiplicityV4 term
+  by_cases hn : n = 0
+  · subst n
+    simp [Real.zero_rpow (by linarith : p-2 ≠ 0)]
+  have h : (0:ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
+  rw [Real.rpow_sub h,show (n:ℝ)^(2:ℝ) = (n:ℝ)^2 by
+    rw [show (2:ℝ) = ((2:ℕ):ℝ) by norm_num, Real.rpow_natCast]]
+  rw [one_div,inv_div]
+
+-- M15v4|eq|1386|307|eq:grav-antipodal-Zplus|-|angularPlusV4|Sum over even angular degrees with the full squared multiplicity. The odd eigenvalue series is the principal Dirichlet series modulo two. Geometric spectral identification is an input.
+theorem angularPlusV4 (p : ℝ) (hp : 3 < p) :
+    HasSum (fun k : ℕ => angularMultiplicityV4 p (2*k+1))
+      ((1-1/(2:ℝ)^(p-2))*Z (p-2)) := by
+  have hs : 1 < p-2 := by linarith
+  simp_rw [angularReduceV4 p hp]
+  rw [← odd_trace _ hs]
+  exact (summable_odd _ hs).hasSum
+
+-- M15v4|eq|1387|307|eq:grav-antipodal-Zminus|-|angularMinusV4|Sum the odd angular degrees starting at eigenvalue two. Shift the convergent series to discard the zero padding explicitly.
+theorem angularMinusV4 (p : ℝ) (hp : 3 < p) :
+    HasSum (fun k : ℕ => angularMultiplicityV4 p (2*(k+1)))
+      (Z (p-2)/(2:ℝ)^(p-2)) := by
+  have hs : 1 < p-2 := by linarith
+  have ht := summable_even (p-2) hs
+  have h := ht.sum_add_tsum_nat_add 1
+  have h0 : term (p-2) 0 = 0 := by
+    simp [term,Real.zero_rpow (by linarith : p-2 ≠ 0)]
+  simp only [Finset.sum_range_one,mul_zero,h0,zero_add] at h
+  simp_rw [angularReduceV4 p hp]
+  rw [show Z (p-2)/(2:ℝ)^(p-2) = Zminus (p-2) by rw [even_trace]; ring]
+  unfold Zminus
+  rw [← h]
+  exact (ht.comp_injective (show Function.Injective (fun k : ℕ => k+1) from
+    fun a b hab => Nat.add_right_cancel hab)).hasSum
+
+theorem physicalOddTailV4 :
+    (∑' k : ℕ, term 3 (2*(k+1)+1)) = 7/8 * Z 3 - 1 := by
+  have h := (summable_odd 3 (by norm_num)).sum_add_tsum_nat_add 1
+  have h1 : term 3 1 = 1 := by simp [term]
+  simp only [Finset.sum_range_one,mul_zero,zero_add,h1] at h
+  have he := fifth_trace_fractions.2.1
+  unfold Zplus at he
+  linarith
+
+theorem physicalAllTailV4 :
+    (∑' k : ℕ, term 3 (k+3)) = Z 3 - 9/8 ∧ 0 < Z 3 - 9/8 := by
+  have ht := summable_term 3 (by norm_num)
+  have h := ht.sum_add_tsum_nat_add 3
+  have hsum : ∑ k ∈ Finset.range 3, term 3 k = 9/8 := by
+    rw [show (3:ℝ) = ((3:ℕ):ℝ) by norm_num]
+    simp only [Finset.sum_range_succ,Finset.sum_range_zero,term,Real.rpow_natCast]
+    norm_num
+  rw [hsum] at h
+  have hs : Summable (fun k : ℕ => term 3 (k+3)) :=
+    ht.comp_injective (show Function.Injective (fun k : ℕ => k+3) from
+      fun a b hab => Nat.add_right_cancel hab)
+  have hpos : 0 < term 3 (0+3) := by unfold term; positivity
+  have ht' := hs.le_tsum 0 (fun k _ => by unfold term; positivity)
+  unfold Z
+  constructor <;> linarith
+
+-- M15v4|eq|1413|310|eq:grav-antipodal-physical-trace|-|physicalTraceV4|Remove angular degrees zero and one from the physical fifth-power trace. Compute both tails of the multiplicity-weighted sums and prove the denominator strictly positive.
+theorem physicalTraceV4 :
+    0 < Z 3 - 9/8 ∧
+    (∑' k : ℕ, angularMultiplicityV4 5 (2*(k+1)+1)) /
+    (∑' k : ℕ, angularMultiplicityV4 5 (k+3)) = (7/8 * Z 3 - 1)/(Z 3 - 9/8) := by
+  refine ⟨physicalAllTailV4.2,?_⟩
+  simp_rw [angularReduceV4 5 (by norm_num),show (5:ℝ)-2 = 3 by norm_num]
+  rw [physicalOddTailV4,physicalAllTailV4.1]
+
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.angularReduceV4
+#print axioms Manuscript15.ReviewV4.angularPlusV4
+#print axioms Manuscript15.ReviewV4.angularMinusV4
+#print axioms Manuscript15.ReviewV4.physicalOddTailV4
+#print axioms Manuscript15.ReviewV4.physicalAllTailV4
+#print axioms Manuscript15.ReviewV4.physicalTraceV4
+
 #print axioms Manuscript15.ReviewV4.chart_recover
 #print axioms Manuscript15.ReviewV4.chart_injective
 #print axioms Manuscript15.ReviewV4.chart_avoids_infty
