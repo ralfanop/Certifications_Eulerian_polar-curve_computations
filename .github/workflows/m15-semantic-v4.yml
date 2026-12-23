@@ -2154,3 +2154,171 @@ jobs:
               if extra:
                   raise SystemExit(f'Unexpected axioms: {extra}')
           PY
+
+  projection-sample:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-pure-z-projection-480-20261223'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    name: M15 / projection preflight (6 cases and dependencies)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: sample
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/pure_z_projection_v4.cjs "$PROOF"
+          mkdir -p /tmp/m15-projection
+          cd /tmp/m15-projection
+          node "$GITHUB_WORKSPACE/audits/manuscript15/pure_z_projection_v4.cjs" all
+          mv OneM15Proof.lean PureZProjectionV4.lean
+      - uses: actions/upload-artifact@v4
+        with:
+          name: projection-lean-source
+          path: /tmp/m15-projection/PureZProjectionV4.lean
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          retry_fetch() {
+            local delay
+            for delay in 15 45; do
+              if "$@"; then return 0; fi
+              echo "Dependency fetch failed. Retrying in $delay seconds."
+              sleep "$delay"
+            done
+            "$@"
+          }
+          retry_fetch lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          retry_fetch lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 13:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  projection-0:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-pure-z-projection-480-20261223'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: projection-sample
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof: [pure-z-x1-j8-r0, pure-z-x1-j8-r1, pure-z-x1-j8-r2, pure-z-x1-j8-r3, pure-z-x1-j8-r4, pure-z-x1-j8-r5, pure-z-x1-j8-r6, pure-z-x1-j8-r7, pure-z-x1-j8-r8, pure-z-x1-j9-r0, pure-z-x1-j9-r1, pure-z-x1-j9-r2, pure-z-x1-j9-r3, pure-z-x1-j9-r4, pure-z-x1-j9-r5, pure-z-x1-j9-r6, pure-z-x1-j9-r7, pure-z-x1-j9-r8, pure-z-x1-j9-r9, pure-z-x1-j10-r0, pure-z-x1-j10-r1, pure-z-x1-j10-r2, pure-z-x1-j10-r3, pure-z-x1-j10-r4, pure-z-x1-j10-r5, pure-z-x1-j10-r6, pure-z-x1-j10-r7, pure-z-x1-j10-r8, pure-z-x1-j10-r9, pure-z-x1-j10-r10, pure-z-x1-j11-r0, pure-z-x1-j11-r1, pure-z-x1-j11-r2, pure-z-x1-j11-r3, pure-z-x1-j11-r4, pure-z-x1-j11-r5, pure-z-x1-j11-r6, pure-z-x1-j11-r7, pure-z-x1-j11-r8, pure-z-x1-j11-r9, pure-z-x1-j11-r10, pure-z-x1-j11-r11, pure-z-x1-j12-r0, pure-z-x1-j12-r1, pure-z-x1-j12-r2, pure-z-x1-j12-r3, pure-z-x1-j12-r4, pure-z-x1-j12-r5, pure-z-x1-j12-r6, pure-z-x1-j12-r7, pure-z-x1-j12-r8, pure-z-x1-j12-r9, pure-z-x1-j12-r10, pure-z-x1-j12-r11, pure-z-x1-j12-r12, pure-z-x1-j13-r0, pure-z-x1-j13-r1, pure-z-x1-j13-r2, pure-z-x1-j13-r3, pure-z-x1-j13-r4, pure-z-x1-j13-r5, pure-z-x1-j13-r6, pure-z-x1-j13-r7, pure-z-x1-j13-r8, pure-z-x1-j13-r9, pure-z-x1-j13-r10, pure-z-x1-j13-r11, pure-z-x1-j13-r12, pure-z-x1-j13-r13, pure-z-x1-j14-r0, pure-z-x1-j14-r1, pure-z-x1-j14-r2, pure-z-x1-j14-r3, pure-z-x1-j14-r4, pure-z-x1-j14-r5, pure-z-x1-j14-r6, pure-z-x1-j14-r7, pure-z-x1-j14-r8, pure-z-x1-j14-r9, pure-z-x1-j14-r10, pure-z-x1-j14-r11, pure-z-x1-j14-r12, pure-z-x1-j14-r13, pure-z-x1-j14-r14, pure-z-x1-j15-r0, pure-z-x1-j15-r1, pure-z-x1-j15-r2, pure-z-x1-j15-r3, pure-z-x1-j15-r4, pure-z-x1-j15-r5, pure-z-x1-j15-r6, pure-z-x1-j15-r7, pure-z-x1-j15-r8, pure-z-x1-j15-r9, pure-z-x1-j15-r10, pure-z-x1-j15-r11, pure-z-x1-j15-r12, pure-z-x1-j15-r13, pure-z-x1-j15-r14, pure-z-x1-j15-r15, pure-z-x1-j16-r0, pure-z-x1-j16-r1, pure-z-x1-j16-r2, pure-z-x1-j16-r3, pure-z-x1-j16-r4, pure-z-x1-j16-r5, pure-z-x1-j16-r6, pure-z-x1-j16-r7, pure-z-x1-j16-r8, pure-z-x1-j16-r9, pure-z-x1-j16-r10, pure-z-x1-j16-r11, pure-z-x1-j16-r12, pure-z-x1-j16-r13, pure-z-x1-j16-r14, pure-z-x1-j16-r15, pure-z-x1-j16-r16, pure-z-x1-j17-r0, pure-z-x1-j17-r1, pure-z-x1-j17-r2, pure-z-x1-j17-r3, pure-z-x1-j17-r4, pure-z-x1-j17-r5, pure-z-x1-j17-r6, pure-z-x1-j17-r7, pure-z-x1-j17-r8, pure-z-x1-j17-r9, pure-z-x1-j17-r10, pure-z-x1-j17-r11, pure-z-x1-j17-r12, pure-z-x1-j17-r13, pure-z-x1-j17-r14, pure-z-x1-j17-r15, pure-z-x1-j17-r16, pure-z-x1-j17-r17, pure-z-x1-j18-r0, pure-z-x1-j18-r1, pure-z-x1-j18-r2, pure-z-x1-j18-r3, pure-z-x1-j18-r4, pure-z-x1-j18-r5, pure-z-x1-j18-r6, pure-z-x1-j18-r7, pure-z-x1-j18-r8, pure-z-x1-j18-r9, pure-z-x1-j18-r10, pure-z-x1-j18-r11, pure-z-x1-j18-r12, pure-z-x1-j18-r13, pure-z-x1-j18-r14, pure-z-x1-j18-r15, pure-z-x1-j18-r16, pure-z-x1-j18-r17, pure-z-x1-j18-r18, pure-z-x1-j19-r0, pure-z-x1-j19-r1, pure-z-x1-j19-r2, pure-z-x1-j19-r3, pure-z-x1-j19-r4, pure-z-x1-j19-r5, pure-z-x1-j19-r6, pure-z-x1-j19-r7, pure-z-x1-j19-r8, pure-z-x1-j19-r9, pure-z-x1-j19-r10, pure-z-x1-j19-r11, pure-z-x1-j19-r12, pure-z-x1-j19-r13, pure-z-x1-j19-r14, pure-z-x1-j19-r15, pure-z-x1-j19-r16, pure-z-x1-j19-r17, pure-z-x1-j19-r18, pure-z-x1-j19-r19, pure-z-x1-j20-r0, pure-z-x1-j20-r1, pure-z-x1-j20-r2, pure-z-x1-j20-r3, pure-z-x1-j20-r4, pure-z-x1-j20-r5, pure-z-x1-j20-r6, pure-z-x1-j20-r7, pure-z-x1-j20-r8, pure-z-x1-j20-r9, pure-z-x1-j20-r10, pure-z-x1-j20-r11, pure-z-x1-j20-r12, pure-z-x1-j20-r13, pure-z-x1-j20-r14, pure-z-x1-j20-r15, pure-z-x1-j20-r16, pure-z-x1-j20-r17, pure-z-x1-j20-r18, pure-z-x1-j20-r19, pure-z-x1-j20-r20, pure-z-x1-j21-r0, pure-z-x1-j21-r1, pure-z-x1-j21-r2, pure-z-x1-j21-r3, pure-z-x1-j21-r4, pure-z-x1-j21-r5, pure-z-x1-j21-r6, pure-z-x1-j21-r7, pure-z-x1-j21-r8, pure-z-x1-j21-r9, pure-z-x1-j21-r10, pure-z-x1-j21-r11, pure-z-x1-j21-r12, pure-z-x1-j21-r13, pure-z-x1-j21-r14, pure-z-x1-j21-r15, pure-z-x1-j21-r16, pure-z-x1-j21-r17, pure-z-x1-j21-r18, pure-z-x1-j21-r19, pure-z-x1-j21-r20, pure-z-x1-j21-r21, pure-z-x1-j22-r0, pure-z-x1-j22-r1, pure-z-x1-j22-r2, pure-z-x1-j22-r3, pure-z-x1-j22-r4, pure-z-x1-j22-r5, pure-z-x1-j22-r6, pure-z-x1-j22-r7, pure-z-x1-j22-r8, pure-z-x1-j22-r9, pure-z-x1-j22-r10, pure-z-x1-j22-r11, pure-z-x1-j22-r12, pure-z-x1-j22-r13, pure-z-x1-j22-r14, pure-z-x1-j22-r15, pure-z-x1-j22-r16, pure-z-x1-j22-r17, pure-z-x1-j22-r18, pure-z-x1-j22-r19, pure-z-x1-j22-r20, pure-z-x1-j22-r21, pure-z-x1-j22-r22]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/pure_z_projection_v4.cjs "$PROOF"
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          retry_fetch() {
+            local delay
+            for delay in 15 45; do
+              if "$@"; then return 0; fi
+              echo "Dependency fetch failed. Retrying in $delay seconds."
+              sleep "$delay"
+            done
+            "$@"
+          }
+          retry_fetch lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          retry_fetch lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 3:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  projection-1:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-pure-z-projection-480-20261223'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: projection-sample
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof: [pure-z-x2-j8-r0, pure-z-x2-j8-r1, pure-z-x2-j8-r2, pure-z-x2-j8-r3, pure-z-x2-j8-r4, pure-z-x2-j8-r5, pure-z-x2-j8-r6, pure-z-x2-j8-r7, pure-z-x2-j8-r8, pure-z-x2-j9-r0, pure-z-x2-j9-r1, pure-z-x2-j9-r2, pure-z-x2-j9-r3, pure-z-x2-j9-r4, pure-z-x2-j9-r5, pure-z-x2-j9-r6, pure-z-x2-j9-r7, pure-z-x2-j9-r8, pure-z-x2-j9-r9, pure-z-x2-j10-r0, pure-z-x2-j10-r1, pure-z-x2-j10-r2, pure-z-x2-j10-r3, pure-z-x2-j10-r4, pure-z-x2-j10-r5, pure-z-x2-j10-r6, pure-z-x2-j10-r7, pure-z-x2-j10-r8, pure-z-x2-j10-r9, pure-z-x2-j10-r10, pure-z-x2-j11-r0, pure-z-x2-j11-r1, pure-z-x2-j11-r2, pure-z-x2-j11-r3, pure-z-x2-j11-r4, pure-z-x2-j11-r5, pure-z-x2-j11-r6, pure-z-x2-j11-r7, pure-z-x2-j11-r8, pure-z-x2-j11-r9, pure-z-x2-j11-r10, pure-z-x2-j11-r11, pure-z-x2-j12-r0, pure-z-x2-j12-r1, pure-z-x2-j12-r2, pure-z-x2-j12-r3, pure-z-x2-j12-r4, pure-z-x2-j12-r5, pure-z-x2-j12-r6, pure-z-x2-j12-r7, pure-z-x2-j12-r8, pure-z-x2-j12-r9, pure-z-x2-j12-r10, pure-z-x2-j12-r11, pure-z-x2-j12-r12, pure-z-x2-j13-r0, pure-z-x2-j13-r1, pure-z-x2-j13-r2, pure-z-x2-j13-r3, pure-z-x2-j13-r4, pure-z-x2-j13-r5, pure-z-x2-j13-r6, pure-z-x2-j13-r7, pure-z-x2-j13-r8, pure-z-x2-j13-r9, pure-z-x2-j13-r10, pure-z-x2-j13-r11, pure-z-x2-j13-r12, pure-z-x2-j13-r13, pure-z-x2-j14-r0, pure-z-x2-j14-r1, pure-z-x2-j14-r2, pure-z-x2-j14-r3, pure-z-x2-j14-r4, pure-z-x2-j14-r5, pure-z-x2-j14-r6, pure-z-x2-j14-r7, pure-z-x2-j14-r8, pure-z-x2-j14-r9, pure-z-x2-j14-r10, pure-z-x2-j14-r11, pure-z-x2-j14-r12, pure-z-x2-j14-r13, pure-z-x2-j14-r14, pure-z-x2-j15-r0, pure-z-x2-j15-r1, pure-z-x2-j15-r2, pure-z-x2-j15-r3, pure-z-x2-j15-r4, pure-z-x2-j15-r5, pure-z-x2-j15-r6, pure-z-x2-j15-r7, pure-z-x2-j15-r8, pure-z-x2-j15-r9, pure-z-x2-j15-r10, pure-z-x2-j15-r11, pure-z-x2-j15-r12, pure-z-x2-j15-r13, pure-z-x2-j15-r14, pure-z-x2-j15-r15, pure-z-x2-j16-r0, pure-z-x2-j16-r1, pure-z-x2-j16-r2, pure-z-x2-j16-r3, pure-z-x2-j16-r4, pure-z-x2-j16-r5, pure-z-x2-j16-r6, pure-z-x2-j16-r7, pure-z-x2-j16-r8, pure-z-x2-j16-r9, pure-z-x2-j16-r10, pure-z-x2-j16-r11, pure-z-x2-j16-r12, pure-z-x2-j16-r13, pure-z-x2-j16-r14, pure-z-x2-j16-r15, pure-z-x2-j16-r16, pure-z-x2-j17-r0, pure-z-x2-j17-r1, pure-z-x2-j17-r2, pure-z-x2-j17-r3, pure-z-x2-j17-r4, pure-z-x2-j17-r5, pure-z-x2-j17-r6, pure-z-x2-j17-r7, pure-z-x2-j17-r8, pure-z-x2-j17-r9, pure-z-x2-j17-r10, pure-z-x2-j17-r11, pure-z-x2-j17-r12, pure-z-x2-j17-r13, pure-z-x2-j17-r14, pure-z-x2-j17-r15, pure-z-x2-j17-r16, pure-z-x2-j17-r17, pure-z-x2-j18-r0, pure-z-x2-j18-r1, pure-z-x2-j18-r2, pure-z-x2-j18-r3, pure-z-x2-j18-r4, pure-z-x2-j18-r5, pure-z-x2-j18-r6, pure-z-x2-j18-r7, pure-z-x2-j18-r8, pure-z-x2-j18-r9, pure-z-x2-j18-r10, pure-z-x2-j18-r11, pure-z-x2-j18-r12, pure-z-x2-j18-r13, pure-z-x2-j18-r14, pure-z-x2-j18-r15, pure-z-x2-j18-r16, pure-z-x2-j18-r17, pure-z-x2-j18-r18, pure-z-x2-j19-r0, pure-z-x2-j19-r1, pure-z-x2-j19-r2, pure-z-x2-j19-r3, pure-z-x2-j19-r4, pure-z-x2-j19-r5, pure-z-x2-j19-r6, pure-z-x2-j19-r7, pure-z-x2-j19-r8, pure-z-x2-j19-r9, pure-z-x2-j19-r10, pure-z-x2-j19-r11, pure-z-x2-j19-r12, pure-z-x2-j19-r13, pure-z-x2-j19-r14, pure-z-x2-j19-r15, pure-z-x2-j19-r16, pure-z-x2-j19-r17, pure-z-x2-j19-r18, pure-z-x2-j19-r19, pure-z-x2-j20-r0, pure-z-x2-j20-r1, pure-z-x2-j20-r2, pure-z-x2-j20-r3, pure-z-x2-j20-r4, pure-z-x2-j20-r5, pure-z-x2-j20-r6, pure-z-x2-j20-r7, pure-z-x2-j20-r8, pure-z-x2-j20-r9, pure-z-x2-j20-r10, pure-z-x2-j20-r11, pure-z-x2-j20-r12, pure-z-x2-j20-r13, pure-z-x2-j20-r14, pure-z-x2-j20-r15, pure-z-x2-j20-r16, pure-z-x2-j20-r17, pure-z-x2-j20-r18, pure-z-x2-j20-r19, pure-z-x2-j20-r20, pure-z-x2-j21-r0, pure-z-x2-j21-r1, pure-z-x2-j21-r2, pure-z-x2-j21-r3, pure-z-x2-j21-r4, pure-z-x2-j21-r5, pure-z-x2-j21-r6, pure-z-x2-j21-r7, pure-z-x2-j21-r8, pure-z-x2-j21-r9, pure-z-x2-j21-r10, pure-z-x2-j21-r11, pure-z-x2-j21-r12, pure-z-x2-j21-r13, pure-z-x2-j21-r14, pure-z-x2-j21-r15, pure-z-x2-j21-r16, pure-z-x2-j21-r17, pure-z-x2-j21-r18, pure-z-x2-j21-r19, pure-z-x2-j21-r20, pure-z-x2-j21-r21, pure-z-x2-j22-r0, pure-z-x2-j22-r1, pure-z-x2-j22-r2, pure-z-x2-j22-r3, pure-z-x2-j22-r4, pure-z-x2-j22-r5, pure-z-x2-j22-r6, pure-z-x2-j22-r7, pure-z-x2-j22-r8, pure-z-x2-j22-r9, pure-z-x2-j22-r10, pure-z-x2-j22-r11, pure-z-x2-j22-r12, pure-z-x2-j22-r13, pure-z-x2-j22-r14, pure-z-x2-j22-r15, pure-z-x2-j22-r16, pure-z-x2-j22-r17, pure-z-x2-j22-r18, pure-z-x2-j22-r19, pure-z-x2-j22-r20, pure-z-x2-j22-r21, pure-z-x2-j22-r22]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/pure_z_projection_v4.cjs "$PROOF"
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          retry_fetch() {
+            local delay
+            for delay in 15 45; do
+              if "$@"; then return 0; fi
+              echo "Dependency fetch failed. Retrying in $delay seconds."
+              sleep "$delay"
+            done
+            "$@"
+          }
+          retry_fetch lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          retry_fetch lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 3:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
