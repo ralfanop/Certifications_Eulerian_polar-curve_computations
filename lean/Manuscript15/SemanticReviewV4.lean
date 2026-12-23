@@ -18,6 +18,13 @@ import Manuscript15.GravRootsPeriodsContact20261201
 import Manuscript15.UniformProbabilityLaw
 import Manuscript15.EulerianCharacteristicIntegral
 import Mathlib.Topology.Compactification.OnePoint.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
@@ -4843,6 +4850,147 @@ end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.review1485
 #print axioms Manuscript15.ReviewV4.review1486
 #print axioms Manuscript15.ReviewV4.review1487
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+set_option maxHeartbeats 1000000
+
+/- M15 v4, Proposition 16.12. The cited identities (1588)-(1590)
+   are the three inputs, stated here for a fixed M and a positive t.
+   The spectral target is the larger root of z² - 3z + 1. -/
+
+def shellPhiV4 : ℝ := (1 + Real.sqrt 5)/2
+
+theorem shellPhiV4_gt : 1 < shellPhiV4 := by
+  unfold shellPhiV4
+  have h : (1:ℝ) < Real.sqrt 5 := by
+    nlinarith [Real.sqrt_nonneg 5, Real.sq_sqrt (show (0:ℝ) ≤ 5 by norm_num)]
+  linarith
+
+theorem shellPhiV4_radius :
+    0 < 2*Real.log shellPhiV4 ∧ Real.exp (2*Real.log shellPhiV4) = shellPhiV4^2 ∧
+    Real.cosh (2*Real.log shellPhiV4) = 3/2 := by
+  have h : 0 < shellPhiV4 := lt_trans zero_lt_one shellPhiV4_gt
+  have hp : 0 < Real.log shellPhiV4 := Real.log_pos shellPhiV4_gt
+  have hq : shellPhiV4^2 = shellPhiV4+1 := by
+    unfold shellPhiV4
+    have h5 := Real.sq_sqrt (show (0:ℝ) ≤ 5 by norm_num)
+    nlinarith
+  have he : Real.exp (2*Real.log shellPhiV4) = shellPhiV4^2 := by
+    rw [two_mul, Real.exp_add, Real.exp_log h, sq]
+  refine ⟨by positivity, he, ?_⟩
+  rw [Real.cosh_eq,Real.exp_neg,he,hq]
+  field_simp <;> nlinarith
+
+-- M15v4|eq|1591|356|eq:ph-krein-shell-t|-|shellKrein_radius|The cited spectral radius law determines a unique positive calibration parameter for the first-shell spectral radius.
+theorem shellKrein_radius (ρ : ℝ → ℝ) (hρ : ∀ t > 0, ρ t = Real.exp |t|) :
+    ∀ t : ℝ, 0 < t ∧ ρ t = shellPhiV4^2 ↔ t = 2*Real.log shellPhiV4 := by
+  intro t
+  constructor
+  · rintro ⟨ht,h⟩
+    rw [hρ t ht, abs_of_pos ht, ← shellPhiV4_radius.2.1] at h
+    exact Real.exp_injective h
+  · rintro rfl
+    have ht := shellPhiV4_radius.1
+    exact ⟨ht,by rw [hρ _ ht, abs_of_pos ht, shellPhiV4_radius.2.1]⟩
+
+theorem shellKrein_norm (p t m : ℝ) (ht : 0 < t) (hm : 2*Real.cosh t = m)
+    (hp : p = Real.tanh (|t|/2)) : p = Real.sqrt ((m-2)/(m+2)) := by
+  have hs : 0 < Real.sinh (t/2) := Real.sinh_pos_iff.mpr (by linarith)
+  have hc := Real.cosh_pos (t/2)
+  have hq := Real.cosh_sq_sub_sinh_sq (t/2)
+  have ht' := Real.cosh_two_mul (t/2)
+  rw [show 2*(t/2) = t by ring] at ht'
+  have h1 : m-2 = 4*Real.sinh (t/2)^2 := by linarith
+  have h2 : m+2 = 4*Real.cosh (t/2)^2 := by linarith
+  rw [hp,abs_of_pos ht,Real.tanh_eq_sinh_div_cosh,h1,h2]
+  have h3 : 4*Real.sinh (t/2)^2 / (4*Real.cosh (t/2)^2) =
+      (Real.sinh (t/2)/Real.cosh (t/2))^2 := by
+    rw [div_pow]
+    field_simp <;> ring
+  rw [h3,Real.sqrt_sq (by positivity)]
+
+-- M15v4|eq|1592|356|eq:ph-krein-shell-angular|-|shellKrein_first|At the unique first-shell parameter the angular norm is half of L0.
+theorem shellKrein_first (p : ℝ) (hp : p = Real.tanh (|2*Real.log shellPhiV4|/2)) :
+    p = (2/Real.sqrt 5)/2 := by
+  have h := shellKrein_norm p _ 3 shellPhiV4_radius.1
+    (by rw [shellPhiV4_radius.2.2]; norm_num) hp
+  rw [h, show ((3:ℝ)-2)/(3+2) = 1/5 by norm_num,
+    Real.sqrt_div (by norm_num : (0:ℝ) ≤ 1), Real.sqrt_one]
+  ring
+
+def shellEulerianV4 (z : ℂ) := 2 * Complex.sin (z/2) / z
+
+-- M15v4|eq|1593|356|eq:ph-krein-shell-eulerian|-|shellKrein_euler|At the first shell the Eulerian analytic continuation of the squared induced norm gives the hyperbolic expression for every positive integer M.
+theorem shellKrein_euler (M : ℕ) (hM : 0 < M) (t : ℝ) (ht : 0 < t) :
+    shellEulerianV4 (2*Complex.I*t/M)^M =
+      (((M*Real.sinh (t/M)/t : ℝ) : ℂ))^M := by
+  apply congrArg (fun z : ℂ => z^M)
+  unfold shellEulerianV4
+  have hh : 2*Complex.I*t/M/2 = ((t/M : ℝ) : ℂ)*Complex.I := by
+    push_cast
+    ring
+  rw [hh, Complex.sin_mul_I, ← Complex.ofReal_sinh]
+  have h1 : (M:ℂ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hM)
+  have h2 : (t:ℂ) ≠ 0 := by exact_mod_cast (ne_of_gt ht)
+  rw [Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_natCast]
+  field_simp [Complex.I_ne_zero] <;> ring
+
+-- M15v4|eq|1594|356|eq:ph-krein-holonomy-transport|-|shellKrein_transport|The spin phase from the enclosed area equals the angular norm formula for every nonempty shell above trace two.
+theorem shellKrein_transport (p t m : ℝ) (ht : 0 < t) (hm : 2*Real.cosh t = m)
+    (hg : 2 < m) (hp : p = Real.tanh (|t|/2)) :
+    Complex.exp (((Real.pi * (m-2) / 2 : ℝ) : ℂ)*Complex.I) =
+      Complex.exp (2 * Real.pi * Complex.I * (p:ℂ)^2 / (1-(p:ℂ)^2)) := by
+  have h1 : 0 < m+2 := by linarith
+  have h2 : p^2 = (m-2)/(m+2) := by
+    rw [shellKrein_norm p t m ht hm hp, Real.sq_sqrt (by exact div_nonneg (by linarith) h1.le)]
+  have h3 : 1-p^2 = 4/(m+2) := by
+    rw [h2]
+    field_simp <;> ring
+  have h4 : Real.pi*(m-2)/2 = 2*Real.pi*p^2/(1-p^2) := by
+    rw [h3,h2]
+    field_simp <;> ring
+  rw [h4]
+  congr 1
+  push_cast
+  ring
+
+-- M15v4|result|16.12|356|prop:ph-krein-shell|-|shellKrein_calibration|Use precisely the three quoted Krein calibration inputs to derive uniqueness, the induced norm at the first shell and the angular and spin laws on arbitrary shells.
+theorem shellKrein_calibration (M : ℕ) (hM : 0 < M) (ρ P N : ℝ → ℝ)
+    (hρ : ∀ t > 0, ρ t = Real.exp |t|)
+    (hP : ∀ t > 0, P t = Real.tanh (|t|/2))
+    (hN : ∀ t > 0, (N t : ℂ) = shellEulerianV4 (2*Complex.I*t/M)^M) :
+    let r := 2*Real.log shellPhiV4
+    (∃! t : ℝ, 0 < t ∧ ρ t = shellPhiV4^2) ∧
+    (0 < r ∧ ρ r = shellPhiV4^2) ∧
+    P r = (2/Real.sqrt 5)/2 ∧
+    N r = (M*Real.sinh (r/M)/r)^M ∧
+    ∀ t m : ℝ, 0 < t → 2*Real.cosh t = m → 2 < m →
+      P t = Real.sqrt ((m-2)/(m+2)) ∧
+      Complex.exp (((Real.pi * (m-2) / 2 : ℝ) : ℂ)*Complex.I) =
+        Complex.exp (2 * Real.pi * Complex.I * (P t:ℂ)^2 / (1-(P t:ℂ)^2)) := by
+  let r := 2*Real.log shellPhiV4
+  have hr : 0 < r := shellPhiV4_radius.1
+  have hcal : 0 < r ∧ ρ r = shellPhiV4^2 := (shellKrein_radius ρ hρ r).mpr rfl
+  refine ⟨⟨r,hcal,fun t ht => (shellKrein_radius ρ hρ t).mp ht⟩, hcal,
+    shellKrein_first _ (hP r hr), ?_, ?_⟩
+  · apply Complex.ofReal_injective
+    exact (hN r hr).trans ((shellKrein_euler M hM r hr).trans (Complex.ofReal_pow _ _).symm)
+  · intro t m ht hm hg
+    exact ⟨shellKrein_norm _ _ _ ht hm (hP t ht),
+      shellKrein_transport _ _ _ ht hm hg (hP t ht)⟩
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.shellPhiV4_gt
+#print axioms Manuscript15.ReviewV4.shellPhiV4_radius
+#print axioms Manuscript15.ReviewV4.shellKrein_radius
+#print axioms Manuscript15.ReviewV4.shellKrein_norm
+#print axioms Manuscript15.ReviewV4.shellKrein_first
+#print axioms Manuscript15.ReviewV4.shellKrein_euler
+#print axioms Manuscript15.ReviewV4.shellKrein_transport
+#print axioms Manuscript15.ReviewV4.shellKrein_calibration
+
 #print axioms Manuscript15.ReviewV4.review1488
 #print axioms Manuscript15.ReviewV4.review1489
 #print axioms Manuscript15.ReviewV4.review1490
