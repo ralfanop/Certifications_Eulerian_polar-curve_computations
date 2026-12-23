@@ -1,3 +1,6 @@
+import Manuscript15.DirectedTransportRigidity20261116
+import Manuscript15.Section27PrimalWassersteinMetric
+
 import Manuscript15.EBInverseReconstruction
 import Manuscript15.OrbitScale
 import Manuscript15.QuarticChart
@@ -4844,3 +4847,329 @@ end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.review1489
 #print axioms Manuscript15.ReviewV4.review1490
 #print axioms Manuscript15.ReviewV4.review1491
+
+namespace Manuscript15.ReviewV4
+noncomputable section
+open Finset
+set_option maxHeartbeats 1400000
+/- Put j=n+1. The omitted binomial terms on either end are zero. -/
+def binRow (n m : ℕ) : ℝ := (-9:ℝ)^m * 4^(n-m) * (n.choose m:ℝ)
+def prevRow (n : ℕ) : ℕ → ℝ
+  | 0 => 0
+  | m+1 => binRow n m
+
+def aColumn (n : ℕ) : ℕ → ℝ
+  | 0 => 0
+  | m+1 => 18*(6*((m:ℝ)+1)-1)*binRow n m
+
+def bColumn (n : ℕ) : ℕ → ℝ
+  | 0 => 0
+  | m+1 => 36*(3*((m:ℝ)+1)+1)*(prevRow n m - binRow n m)
+
+private theorem bin_sum (n : ℕ) (z : ℝ) :
+    ∑ m ∈ range (n+1), binRow n m * z^m = (4-9*z)^n := by
+  rw [show (4:ℝ)-9*z = (-9)*z+4 by ring, add_pow]
+  apply sum_congr rfl
+  intro m _
+  rw [mul_pow, binRow]
+  ring
+
+private theorem bin_weight (n : ℕ) (z : ℝ) :
+    ∑ m ∈ range (n+1), (m:ℝ)*(binRow n m * z^m) =
+      (n:ℝ)*(-9*z)*(4-9*z)^(n-1) := by
+  cases n with
+  | zero => simp
+  | succ n =>
+    rw [sum_range_succ', Nat.succ_sub_one, ← bin_sum, mul_sum]
+    simp only [Nat.cast_zero, zero_mul, add_zero]
+    apply sum_congr rfl
+    intro m _
+    have h : (n.succ:ℝ)*(n.choose m:ℝ) =
+        (n.succ.choose m.succ:ℝ)*(m.succ:ℝ) := by
+      exact_mod_cast Nat.succ_mul_choose_eq n m
+    rw [binRow, binRow, Nat.succ_sub_succ, pow_succ, pow_succ z]
+    calc
+      _ = ((n.succ.choose m.succ:ℝ)*(m.succ:ℝ)) *
+          ((-9:ℝ)^m * (-9) * 4^(n-m) * (z^m*z)) := by ring
+      _ = _ := by rw [← h]; ring
+
+-- M15v4|eq|1469|324|eq:grav-nonstatic-vpoly|-|binomialColumn|Use j=n+1. The k=0 summand vanishes and the finite sum stops at j+1. The coefficient is defined independently from the two rational poles.
+theorem binomialColumn (n : ℕ) (x z : ℝ) :
+    potentialColumn n x z =
+    ∑ k ∈ range (n+3), (aColumn n k * x + bColumn n k) * z^k := by
+  let U := fun m : ℕ => ((90+108*(m:ℝ))*x-144-108*(m:ℝ))*binRow n m*z^(m+1)
+  let V := fun m : ℕ => (252+108*(m:ℝ))*binRow n m*z^(m+2)
+  let W := fun m : ℕ => 36*(3*((m:ℝ)+1)+1)*prevRow n m*z^(m+1)
+  have sp (m : ℕ) : (aColumn n (m+1)*x + bColumn n (m+1))*z^(m+1) = U m + W m := by
+    rw [aColumn, bColumn]
+    unfold U W
+    ring
+  have hu : U (n+1) = 0 := by
+    simp [U, binRow, Nat.choose_eq_zero_of_lt (Nat.lt_succ_self n)]
+  have hw (m : ℕ) : W (m+1) = V m := by
+    simp only [W, V, prevRow, Nat.cast_add, Nat.cast_one]
+    ring
+  rw [sum_range_succ', show (aColumn n 0 * x + bColumn n 0) * z^0 = 0 by simp [aColumn,bColumn], add_zero]
+  simp_rw [sp]
+  rw [sum_add_distrib, sum_range_succ U, hu, add_zero, sum_range_succ' W,
+      show W 0 = 0 by simp [W,prevRow], add_zero]
+  simp_rw [hw]
+  rw [← sum_add_distrib]
+  let P := 90*x*z+252*z^2-144*z
+  let Q := 108*z*(x-1+z)
+  have hm (m : ℕ) : U m + V m =
+      P * (binRow n m*z^m) + Q * ((m:ℝ)*(binRow n m*z^m)) := by
+    simp only [U, V, P, Q, pow_add]
+    ring
+  simp_rw [hm]
+  rw [sum_add_distrib, ← mul_sum, ← mul_sum, bin_sum, bin_weight]
+  unfold potentialColumn P Q
+  ring
+
+theorem finitePoleTail (P R D u : ℝ) (h : 1-u*D ≠ 0) (n : ℕ) :
+    u*P/(1-u*D) + u^2*R/(1-u*D)^2 =
+    (∑ k ∈ range n, u^(k+1)*(P*D^k + (k:ℝ)*R*D^(k-1))) +
+    u^(n+1)*(P*D^n/(1-u*D) + R*((n:ℝ)*D^(n-1)/(1-u*D) + u*D^n/(1-u*D)^2)) := by
+  induction n with
+  | zero => simp; field_simp <;> ring
+  | succ n ih =>
+    rw [ih, sum_range_succ, Nat.succ_sub_one, pow_succ D, pow_succ u (n+1), Nat.cast_succ]
+    rw [add_assoc]
+    apply congrArg (_ + ·)
+    cases n with
+    | zero =>
+      simp only [Nat.cast_zero, zero_mul, zero_div, zero_add, add_zero, pow_zero]
+      field_simp <;> ring
+    | succ n =>
+      rw [Nat.succ_sub_one]
+      simp only [pow_succ]
+      field_simp <;> ring
+
+theorem rationalExpansion (x z u : ℝ) (n : ℕ) (h : 1-u*(4-9*z) ≠ 0) :
+    let P := 90*x*z+252*z^2-144*z
+    let R := 972*z^2*(1-x-z)
+    let D := 4-9*z
+    u*P/(1-u*D) + u^2*R/(1-u*D)^2 =
+    (∑ j ∈ range n, u^(j+1)*∑ k ∈ range (j+3), (aColumn j k * x + bColumn j k)*z^k) +
+    u^(n+1)*(P*D^n/(1-u*D) + R*((n:ℝ)*D^(n-1)/(1-u*D) + u*D^n/(1-u*D)^2)) := by
+  intro P R D
+  rw [finitePoleTail P R D u h n]
+  apply congrArg (· + _)
+  apply sum_congr rfl
+  intro j _
+  rw [← binomialColumn]
+  unfold P R D potentialColumn
+  ring
+
+
+/-- Uniform bound on the Taylor remainder in u = 1/N² over the full
+physical range 0 ≤ x,z ≤ 1. At order 9 this gives O(1/N^20). -/
+theorem uniformPoleExpansion (n : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ x z u : ℝ, x ∈ Set.Icc (0:ℝ) 1 → z ∈ Set.Icc (0:ℝ) 1 →
+      u ∈ Set.Icc (0:ℝ) (1/10) →
+      |u*(90*x*z+252*z^2-144*z)/(1-u*(4-9*z)) + u^2*(972*z^2*(1-x-z))/(1-u*(4-9*z))^2 -
+        (∑ j ∈ range n, u^(j+1)*potentialColumn j x z)| ≤ C * u^(n+1) := by
+  let B := (Set.Icc (0:ℝ) 1) ×ˢ (Set.Icc (0:ℝ) 1) ×ˢ (Set.Icc (0:ℝ) (1/10))
+  have compact : IsCompact B := isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)
+  have den (z u : ℝ) (hz : z ∈ Set.Icc (0:ℝ) 1) (hu : u ∈ Set.Icc (0:ℝ) (1/10)) :
+      1-u*(4-9*z) ≠ 0 := by
+    apply ne_of_gt
+    nlinarith only [hu.2, mul_nonneg hu.1 hz.1]
+  let F := fun t : ℝ × ℝ × ℝ =>
+    let x := t.1
+    let z := t.2.1
+    let u := t.2.2
+    let P := 90*x*z+252*z^2-144*z
+    let R := 972*z^2*(1-x-z)
+    let D := 4-9*z
+    |P*D^n/(1-u*D) + R*((n:ℝ)*D^(n-1)/(1-u*D) + u*D^n/(1-u*D)^2)|
+  have hc : ContinuousOn F B := by
+    intro t ht
+    have hd := den _ _ ht.2.1 ht.2.2
+    apply ContinuousAt.continuousWithinAt
+    have hd2 := pow_ne_zero 2 hd
+    unfold F
+    fun_prop (disch := assumption)
+  obtain ⟨c,hc'⟩ := compact.bddAbove_image hc
+  refine ⟨|c|+1, by positivity, ?_⟩
+  intro x z u hx hz hu
+  have hf : F (x,z,u) ≤ |c|+1 :=
+    (hc' (Set.mem_image_of_mem F (show (x,z,u) ∈ B from ⟨hx,hz,hu⟩))).trans
+      ((le_abs_self c).trans (le_add_of_nonneg_right zero_le_one))
+  have he := rationalExpansion x z u n (den z u hz hu)
+  simp only [← binomialColumn] at he
+  rw [he, add_sub_cancel_left, abs_mul, abs_of_nonneg (pow_nonneg hu.1 _), mul_comm]
+  exact mul_le_mul_of_nonneg_right hf (pow_nonneg hu.1 _)
+
+-- M15v4|eq|1468|324|eq:grav-nonstatic-pot20|-|polePhysical|The potential after removing the common kinetic term and N²−15z. At p=9 the error is bounded by C/N^20 uniformly on the physical square. No derivative estimate is used.
+theorem polePhysical (p : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ x z N : ℝ, x ∈ Set.Icc (0:ℝ) 1 → z ∈ Set.Icc (0:ℝ) 1 →
+      4 ≤ N →
+      |(90*x*z+252*z^2-144*z)/(N^2-4+9*z) + (972*z^2*(1-x-z))/(N^2-4+9*z)^2 -
+        (∑ j ∈ range p, potentialColumn j x z / N^(2*(j+1)))| ≤ C / N^(2*(p+1)) := by
+  obtain ⟨C,hC,h⟩ := uniformPoleExpansion p
+  refine ⟨C,hC,?_⟩
+  intro x z N hx hz hN
+  have hn : 0 < N := by linarith
+  have hu : (1/N^2:ℝ) ∈ Set.Icc (0:ℝ) (1/10) := by
+    refine ⟨by positivity, ?_⟩
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith
+  have hd : 0 < N^2-4+9*z := by nlinarith [hz.1]
+  have he : 1-1/N^2*(4-9*z) = (N^2-4+9*z)/N^2 := by field_simp <;> ring
+  have hr := h x z (1/N^2) hx hz hu
+  rw [he, show 1/N^2*(90*x*z+252*z^2-144*z)/((N^2-4+9*z)/N^2) =
+      (90*x*z+252*z^2-144*z)/(N^2-4+9*z) by field_simp <;> ring,
+    show (1/N^2)^2*(972*z^2*(1-x-z))/((N^2-4+9*z)/N^2)^2 =
+      (972*z^2*(1-x-z))/(N^2-4+9*z)^2 by field_simp <;> ring] at hr
+  have hp (j : ℕ) : (1/N^2)^(j+1)*potentialColumn j x z = potentialColumn j x z / N^(2*(j+1)) := by
+    rw [div_pow, one_pow, pow_mul, mul_comm (1/_), mul_one_div]
+  simp_rw [hp] at hr
+  rw [div_pow, one_pow, mul_one_div, ← pow_mul] at hr
+  exact hr
+
+-- M15v4|eq|1472|325|eq:grav-nonstatic-v2|-|firstPole|First coefficient from the single and double pole expansion.
+theorem firstPole (x z : ℝ) :
+    potentialColumn 0 x z = 90*x*z+252*z^2-144*z := by
+  simp [potentialColumn]
+
+-- M15v4|eq|1473|325|eq:grav-nonstatic-v4|-|secondPole|Second coefficient from the single and double pole expansion.
+theorem secondPole (x z : ℝ) :
+    potentialColumn 1 x z = -1782*x*z^2+360*x*z-3240*z^3+3276*z^2-576*z := by
+  norm_num [potentialColumn]
+  ring
+
+
+-- M15v4|eq|1470|324|eq:grav-nonstatic-a|-|aFormula|For 1 ≤ k ≤ j, including the vanishing coefficient at the extra endpoint j+1.
+theorem aFormula (j k : ℕ) (hk : 1 ≤ k) (hb : k ≤ j) :
+    aColumn (j-1) k = 18*(6*(k:ℝ)-1)*(-9)^(k-1)*4^(j-k)*((j-1).choose (k-1):ℝ) ∧
+    aColumn (j-1) (j+1) = 0 := by
+  constructor
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+    rw [aColumn, Nat.cast_succ, Nat.succ_sub_one, binRow, show j-1-m = j-m.succ by omega]
+    ring
+  · simp [aColumn, binRow, Nat.choose_eq_zero_of_lt (by omega : j-1 < j)]
+
+-- M15v4|eq|1471|325|eq:grav-nonstatic-b|-|bFormula|The indicators implement omission of both out-of-range terms, including j=1.
+theorem bFormula (j k : ℕ) (hj : 1 ≤ j) (hk : 1 ≤ k) (hb : k ≤ j+1) :
+    bColumn (j-1) k =
+    36*(3*(k:ℝ)+1)*(
+      (if 2 ≤ k then ((j-1).choose (k-2):ℝ)*4^(j+1-k)*(-9)^(k-2) else 0) -
+      (if k ≤ j then ((j-1).choose (k-1):ℝ)*4^(j-k)*(-9)^(k-1) else 0)) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+  have hp : prevRow (j-1) m =
+      (if 2 ≤ m.succ then ((j-1).choose (m.succ-2):ℝ)*4^(j+1-m.succ)*(-9)^(m.succ-2) else 0) := by
+    cases m with
+    | zero => simp [prevRow]
+    | succ m =>
+      rw [prevRow, binRow, if_pos (by omega), show m.succ.succ-2=m by omega,
+        show j+1-m.succ.succ=j-1-m by omega]
+      ring
+  have hc : binRow (j-1) m =
+      (if m.succ ≤ j then ((j-1).choose (m.succ-1):ℝ)*4^(j-m.succ)*(-9)^(m.succ-1) else 0) := by
+    by_cases h : m.succ ≤ j
+    · rw [if_pos h, binRow, Nat.succ_sub_one, show j-m.succ = j-1-m by omega]
+      ring
+    · simp [h, binRow, Nat.choose_eq_zero_of_lt (by omega : j-1 < m)]
+  rw [bColumn, Nat.cast_succ, hp, hc]
+
+open MeasureTheory Manuscript15.PeriodicIntegralV4
+
+/-- Integral of the actual pole coefficient. No numerical bound on a, r or j=n+1. -/
+theorem potentialIntegral (o : Orbit) (a r n : ℕ) :
+    (∫ s in (0:ℝ)..o.T, o.x s ^ a * o.z s ^ r * potentialColumn n (o.x s) (o.z s)) =
+    ∑ k ∈ range (n+3), (aColumn n k * reduceZ (moment o 0) (a+1) (r+k) +
+                        bColumn n k * reduceZ (moment o 0) a (r+k)) := by
+  simp_rw [binomialColumn]
+  exact weightedPureZ o a r _ (aColumn n) (bColumn n)
+
+end
+end Manuscript15.ReviewV4
+
+#print axioms Manuscript15.ReviewV4.binomialColumn
+#print axioms Manuscript15.ReviewV4.finitePoleTail
+#print axioms Manuscript15.ReviewV4.rationalExpansion
+#print axioms Manuscript15.ReviewV4.uniformPoleExpansion
+#print axioms Manuscript15.ReviewV4.polePhysical
+#print axioms Manuscript15.ReviewV4.firstPole
+#print axioms Manuscript15.ReviewV4.secondPole
+#print axioms Manuscript15.ReviewV4.aFormula
+#print axioms Manuscript15.ReviewV4.bFormula
+#print axioms Manuscript15.ReviewV4.potentialIntegral
+
+namespace Manuscript15.ReviewV4
+open MeasureTheory Manuscript15.LipschitzExtensions Manuscript15.Section27.Primal
+
+-- M15v4|eq|1004|229|eq:directed-transport-pointwise|-|directedCostSplit|Use the orientation y−x in the signed term. The absolute value is invariant under exchange.
+theorem directedCostSplit (l x y : ℝ) :
+    directed l x y = (l+1)/2 * |y-x| + (l-1)/2 * (y-x) := by
+  rw [abs_sub_comm y x]
+  exact directed_pointwise l x y
+
+-- M15v4|eq|1003|229|eq:directed-transport-exact|-|directedExact|Both infima use all couplings with the prescribed marginals. Integrability of the identity expresses the finite first moments.
+theorem directedExact (l : ℝ) (hl : 0 < l)
+    (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hμ : Integrable (fun x : ℝ => x) μ) (hν : Integrable (fun x : ℝ => x) ν) :
+    directedW l μ ν = (l+1)/2 * wasserstein1 μ ν +
+      (l-1)/2 * ((∫ y, y ∂ν) - ∫ x, x ∂μ) :=
+  directedW_eq l hl μ ν hμ hν
+
+-- M15v4|result|12.4|228|prop:directed-transport-rigidity|-|directedRigidity|Definitions (1001) and (1002) use max and the infimum over actual probability couplings. The equal-mean assertion includes both proportionality and symmetry for the same positive cost parameter.
+theorem directedRigidity (l : ℝ) (hl : 0 < l)
+    (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hμ : Integrable (fun x : ℝ => x) μ) (hν : Integrable (fun x : ℝ => x) ν) :
+    directedW l μ ν = (l+1)/2 * wasserstein1 μ ν +
+      (l-1)/2 * ((∫ y, y ∂ν) - ∫ x, x ∂μ) ∧
+    ((∫ x, x ∂μ) = (∫ y, y ∂ν) →
+      directedW l μ ν = (l+1)/2 * wasserstein1 μ ν ∧ directedW l μ ν = directedW l ν μ) := by
+  refine ⟨directedExact l hl μ ν hμ hν, ?_⟩
+  intro h
+  have h₁ := directedW_same_mean l hl μ ν hμ hν h
+  have h₂ := directedW_same_mean l hl ν μ hν hμ h.symm
+  exact ⟨h₁, h₁.trans ((congrArg (fun x : ℝ => (l+1)/2*x) (wasserstein1_symm μ ν)).trans h₂.symm)⟩
+
+end Manuscript15.ReviewV4
+#print axioms Manuscript15.ReviewV4.directedCostSplit
+#print axioms Manuscript15.ReviewV4.directedExact
+#print axioms Manuscript15.ReviewV4.directedRigidity
+
+namespace Manuscript15.ReviewV4
+open MeasureTheory Manuscript15.PeriodicIntegralV4
+
+/-- Every monomial odd in H after eliminating H² integrates to zero.
+For a=2b the primitive needs the logarithmic factor. -/
+theorem oddMoment (o : Orbit) (a b : ℕ)
+    (hx : ∀ s ∈ Set.uIcc (0:ℝ) o.T, 0 < o.x s) :
+    (∫ s in (0:ℝ)..o.T, o.H s * mon o a b s) = 0 := by
+  let d : ℝ := 2*(a:ℝ)-4*(b:ℝ)
+  have hm (s : ℝ) : HasDerivAt (mon o a b) (d * o.H s * mon o a b s) s := by
+    unfold mon d
+    convert ((o.dx s).pow a).mul ((o.dz s).pow b) using 1 <;>
+      cases a <;> cases b <;> simp [pow_succ] <;> ring
+  have he : mon o a b o.T = mon o a b 0 := by simp only [mon, o.px, o.pz]
+  have cm : Continuous (mon o a b) := continuous_iff_continuousAt.mpr fun s => (hm s).continuousAt
+  have ch : Continuous o.H := continuous_iff_continuousAt.mpr fun s => (o.dH s).continuousAt
+  have fact (f : ℝ → ℝ) (c : ℝ) (hc : c ≠ 0) (hp : f o.T = f 0)
+      (hf : ∀ s ∈ Set.uIcc (0:ℝ) o.T, HasDerivAt f (c * (o.H s * mon o a b s)) s) :
+      (∫ s in (0:ℝ)..o.T, o.H s * mon o a b s) = 0 := by
+    have ci : Continuous (fun s => c * (o.H s * mon o a b s)) := continuous_const.mul (ch.mul cm)
+    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hf (ci.intervalIntegrable _ _)
+    rw [hp, sub_self, intervalIntegral.integral_const_mul] at h
+    exact (mul_eq_zero.mp h).resolve_left hc
+  by_cases hd : d = 0
+  · apply fact (fun s => mon o a b s * Real.log (o.x s)) 2 (by norm_num) (by simp only [he, o.px])
+    intro s hs
+    have hn := (hx s hs).ne'
+    have hv : HasDerivAt (fun t => mon o a b t * Real.log (o.x t))
+        (d*o.H s*mon o a b s * Real.log (o.x s) + mon o a b s * (2*o.H s*o.x s/o.x s)) s :=
+      (hm s).mul ((o.dx s).log hn)
+    rw [hd, zero_mul, zero_mul, zero_mul, zero_add, mul_div_cancel_right₀ _ hn] at hv
+    rw [show (2:ℝ)*(o.H s * mon o a b s) = mon o a b s * (2*o.H s) by ring]
+    exact hv
+  · apply fact (mon o a b) d hd he
+    intro s _
+    rw [← mul_assoc]
+    exact hm s
+
+end Manuscript15.ReviewV4
+#print axioms Manuscript15.ReviewV4.oddMoment
