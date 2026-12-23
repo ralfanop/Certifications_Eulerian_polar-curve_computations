@@ -5171,7 +5171,7 @@ open MeasureTheory
 set_option maxHeartbeats 2000000
 
 def throatComplexFlux (a : ℝ) (ψ : ℝ → ℂ) (u : ℝ) : ℂ :=
-  (radius a u : ℂ)^2 * deriv (fun x : ℝ => ψ x / (radius a x : ℂ)) u
+  (radius a u : ℂ)^2 * deriv (ψ / fun x : ℝ => (radius a x : ℂ)) u
 
 theorem throatComplexFlux_identity (a : ℝ) (ha : 0 < a) (ψ : ℝ → ℂ)
     (hψ : Differentiable ℝ ψ) (u : ℝ) :
@@ -5197,7 +5197,7 @@ theorem throatComplexFlux_deriv (a : ℝ) (ha : 0 < a) (ψ : ℝ → ℂ)
 -- M15v4|eq|1801|417|eq:ellis-scalar-radial-operator|-|throatComplex_radial|For complex radial amplitudes on the real line, starting with the separated warped-product divergence operator and the given spherical eigenvalue.
 theorem throatComplex_radial (a : ℝ) (ha : 0 < a) (l : ℕ) (ω : ℝ) (ψ : ℝ → ℂ)
     (hψ : Differentiable ℝ ψ) (hd : Differentiable ℝ (deriv ψ)) (u : ℝ) :
-    let L : ℝ := (l:ℝ)*((l:ℝ)+1)
+    let L : ℝ := (l:ℝ)*((l:ℝ)+1);
     -(deriv (throatComplexFlux a ψ) u / (radius a u : ℂ)^2) +
         (L:ℂ)/(radius a u : ℂ)^2 * (ψ u / (radius a u : ℂ)) =
         (ω:ℂ)^2 * (ψ u / (radius a u : ℂ)) ↔
