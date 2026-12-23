@@ -3039,6 +3039,124 @@ end
 #print axioms Manuscript15.ReviewV4.prop15_2
 #print axioms Manuscript15.ReviewV4.eq1264
 #print axioms Manuscript15.ReviewV4.eq1267
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+set_option maxHeartbeats 750000
+
+/- M15 §10.18. Use the equatorial null constraint and the radial
+Euler–Lagrange equation. E = dt/dλ, w = dφ/dλ and L = R² w.
+All stability statements concern a test orbit in coordinate time. -/
+def nullAcceleration (R : ℝ → ℝ) (E L x : ℝ) :=
+  L^2 * deriv R x / (E^2 * (R x)^3)
+
+def nullCircular (R : ℝ → ℝ) (E L x : ℝ) : Prop :=
+  E^2 - L^2/(R x)^2 = 0 ∧ nullAcceleration R E L x = 0
+
+-- M15v4|eq|802|182|eq:ew-null-energy|-|eq802|Eliminate the affine angular velocity from the equatorial null constraint using conservation of angular momentum.
+theorem eq802 (R E L w v : ℝ) (hR : 0 < R) (hL : L = R^2*w)
+    (hnull : -E^2 + v^2 + R^2*w^2 = 0) :
+    v^2 = E^2 - L^2/R^2 := by
+  have he : L^2/R^2 = R^2*w^2 := by rw [hL]; field_simp <;> ring
+  rw [he]
+  linarith
+
+-- M15v4|eq|803|182|eq:ew-null-acceleration|-|eq803|From the affine radial equation and angular momentum, obtain coordinate-time acceleration for constant E by the chain rule under λ ↦ Eλ+t₀.
+theorem eq803 (R : ℝ → ℝ) (E L w x t₀ u A : ℝ) (v : ℝ → ℝ)
+    (hR : 0 < R x) (hE : 0 < E) (hL : L = (R x)^2*w)
+    (ht : HasDerivAt v A (E*u+t₀))
+    (haff : HasDerivAt (fun s => E * v (E*s+t₀)) (R x * deriv R x * w^2) u) :
+    A = nullAcceleration R E L x := by
+  have hp : HasDerivAt (fun s : ℝ => E*s+t₀) E u := by
+    simpa using (((hasDerivAt_id' u).const_mul E).add_const t₀)
+  have hv : HasDerivAt (fun s => E*v (E*s+t₀)) (E*(A*E)) u :=
+    (ht.comp u hp).const_mul E
+  have he := hv.unique haff
+  unfold nullAcceleration
+  rw [hL]
+  apply (eq_div_iff (by positivity : E^2 * (R x)^3 ≠ 0)).2
+  calc
+    _ = (E*(A*E))*(R x)^3 := by ring
+    _ = _ := by rw [he]; ring
+
+theorem nullCircular_iff (R : ℝ → ℝ) (a E L x : ℝ) (ha : 0 < a) (hE : 0 < E)
+    (h0 : R 0 = a) (hp : ∀ y, 0 < R y) (hcrit : ∀ y, deriv R y = 0 ↔ y = 0) :
+    nullCircular R E L x ↔ x = 0 ∧ |L| = a*E := by
+  have hk : |L| = a*E ↔ L^2 = E^2*a^2 := by
+    constructor
+    · intro h
+      rw [← sq_abs L, h]
+      ring
+    · intro h
+      rw [← Real.sqrt_sq_eq_abs, h, show E^2*a^2 = (a*E)^2 by ring,
+        Real.sqrt_sq (mul_pos ha hE).le]
+  rw [hk]
+  constructor
+  · rintro ⟨hv, hc⟩
+    have hv' := (div_eq_iff (pow_ne_zero 2 (hp x).ne')).mp (sub_eq_zero.mp hv).symm
+    have hL : L^2 ≠ 0 := by rw [hv']; exact (mul_pos (pow_pos hE _) (pow_pos (hp x) _)).ne'
+    have hn := (mul_pos (pow_pos hE 2) (pow_pos (hp x) 3)).ne'
+    have hd : deriv R x = 0 := by
+      unfold nullAcceleration at hc
+      have := (div_eq_iff hn).mp hc
+      rw [zero_mul] at this
+      exact (mul_eq_zero.mp this).resolve_left hL
+    have hx := (hcrit x).mp hd
+    exact ⟨hx, by rw [hv', hx, h0]⟩
+  · rintro ⟨rfl, h⟩
+    unfold nullCircular nullAcceleration
+    rw [h, h0, (hcrit 0).mpr rfl]
+    simp [ha.ne']
+
+theorem nullLinearization (R : ℝ → ℝ) (a E L : ℝ) (ha : 0 < a) (hE : 0 < E)
+    (h0 : R 0 = a) (hd : HasDerivAt R 0 0)
+    (hdd : HasDerivAt (deriv R) (1/a) 0) (hL : |L| = a*E) :
+    HasDerivAt (nullAcceleration R E L) (1/a^2) 0 := by
+  have hn : E^2*(R 0)^3 ≠ 0 := by rw [h0]; positivity
+  have h := (hdd.const_mul (L^2)).div ((hd.pow 3).const_mul (E^2)) hn
+  convert h using 1
+  rw [h0, hd.deriv, ← sq_abs L, hL]
+  field_simp <;> ring
+
+theorem nullExponential (a : ℝ) (t : ℝ) :
+    deriv (deriv (fun s : ℝ => Real.exp (s/a))) t = (1/a^2) * Real.exp (t/a) := by
+  have h (x : ℝ) : HasDerivAt (fun s : ℝ => Real.exp (s/a)) (Real.exp (x/a)*(1/a)) x :=
+    ((hasDerivAt_id' x).div_const a).exp
+  rw [show deriv (fun s : ℝ => Real.exp (s/a)) = fun x => Real.exp (x/a)*(1/a) from
+    funext (fun x => (h x).deriv)]
+  rw [((h t).mul_const (1/a)).deriv]
+  ring
+
+-- M15v4|result|10.18|182|cor:ew-null-orbits|-|cor10_18|For any positive radius law with the global critical-point and throat-jet data of the hierarchy, characterize all circular null orbits, their frequency and the two real characteristic exponents of their coordinate-time linearization.
+theorem cor10_18 (R : ℝ → ℝ) (a E L x : ℝ) (ha : 0 < a) (hE : 0 < E)
+    (h0 : R 0 = a) (hp : ∀ y, 0 < R y) (hcrit : ∀ y, deriv R y = 0 ↔ y = 0)
+    (hd : HasDerivAt R 0 0) (hdd : HasDerivAt (deriv R) (1/a) 0) :
+    (nullCircular R E L x ↔ x = 0 ∧ |L| = a*E) ∧
+    (nullCircular R E L x →
+      |L / ((R x)^2 * E)| = 1/a ∧
+      HasDerivAt (nullAcceleration R E L) (1/a^2) x ∧
+      0 < 1/a ∧
+      (∀ s : ℝ, s^2 = deriv (nullAcceleration R E L) x ↔ s = 1/a ∨ s = -(1/a))) := by
+  have h := nullCircular_iff R a E L x ha hE h0 hp hcrit
+  refine ⟨h, ?_⟩
+  intro hc
+  obtain ⟨rfl, hL⟩ := h.mp hc
+  have hl := nullLinearization R a E L ha hE h0 hd hdd hL
+  refine ⟨?_, hl, by positivity, ?_⟩
+  · rw [h0, abs_div, abs_of_pos (mul_pos (pow_pos ha 2) hE), hL]
+    field_simp <;> ring
+  · intro s
+    rw [hl.deriv, show 1/a^2 = (1/a)^2 by rw [div_pow, one_pow], sq_eq_sq_iff_eq_or_eq_neg]
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.eq802
+#print axioms Manuscript15.ReviewV4.eq803
+#print axioms Manuscript15.ReviewV4.nullCircular_iff
+#print axioms Manuscript15.ReviewV4.nullLinearization
+#print axioms Manuscript15.ReviewV4.nullExponential
+#print axioms Manuscript15.ReviewV4.cor10_18
+
 #print axioms Manuscript15.ReviewV4.cardioid_ray_unique
 #print axioms Manuscript15.ReviewV4.cardioid_chart_cover
 #print axioms Manuscript15.ReviewV4.radObsN_on_iff
