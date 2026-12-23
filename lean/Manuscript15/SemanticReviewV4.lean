@@ -13,6 +13,8 @@ import Manuscript15.CycloidSpeedCurvature
 import Manuscript15.CharacteristicMeasureUniqueness
 import Manuscript15.CuspQuotientLimit
 import Manuscript15.GravitationalEllipticAlgebra20261201
+import Manuscript13.EllisFourierClosure20261129
+import Manuscript13.EllisBronnikov20261124
 import Manuscript15.GravConformalFriedmann20261201
 import Manuscript15.GravRootsPeriodsContact20261201
 import Manuscript15.UniformProbabilityLaw
@@ -4847,6 +4849,110 @@ end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.review1489
 #print axioms Manuscript15.ReviewV4.review1490
 #print axioms Manuscript15.ReviewV4.review1491
+
+
+/- M15 v4 §19.5. The sinc integral and the finite Fourier average
+   are related before the closed quotient is introduced. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+open MeasureTheory
+open Manuscript13.EllisFourier20261124
+open Manuscript13.EllisFourierClosure20261129
+set_option maxHeartbeats 1500000
+
+def throatSincProfile (a p : ℝ) :=
+  ∫ u : ℝ, potential a u * Real.sinc (p*u)
+
+theorem throatSinc_cast (x : ℝ) :
+    Real.sinc x = Manuscript13.EulerianPositiveDefinite20261124.sinc x := by
+  by_cases h : x = 0
+  · subst x
+    simp [Manuscript13.EulerianPositiveDefinite20261124.sinc]
+  · rw [Real.sinc_of_ne_zero h, Manuscript13.EulerianPositiveDefinite20261124.sinc, if_neg h]
+
+-- M15v4|eq|1808|418|eq:ellis-eulerian-cos-average|-|throatSinc_average|The Eulerian function at argument 2*p*u is the real sinc at p*u, including zero.
+theorem throatSinc_average (p u : ℝ) :
+    Real.sinc (p*u) = ∫ t in (0:ℝ)..1, Real.cos (t*p*u) := by
+  rw [throatSinc_cast, ← Manuscript13.EulerianPositiveDefinite20261124.cosine_average]
+  apply intervalIntegral.integral_congr
+  intro t _
+  rw [mul_assoc t p u]
+
+theorem throatSinc_toAverage (a : ℝ) (ha : 0 < a) :
+    throatSincProfile a = averagedKernel a := by
+  funext p
+  rw [averagedKernel_eq_sinc a p ha]
+  unfold throatSincProfile
+  apply integral_congr_ae
+  filter_upwards with u
+  rw [throatSinc_cast, mul_comm p u]
+
+-- M15v4|eq|1809|418|eq:ellis-eulerian-fourier-average|-|throatSinc_fourierAverage|The Fourier transform of the even real potential is written as its cosine integral. Both averages are over the unit interval with unit mass.
+theorem throatSinc_fourierAverage (a p : ℝ) (ha : 0 < a) :
+    throatSincProfile a p = (∫ t in (0:ℝ)..1, potentialTransform a (t*p)) ∧
+    throatSincProfile a p = Real.pi/(2*a) *
+      ∫ t in (0:ℝ)..1, (1+a* |p|*t)*Real.exp (-(a* |p|)*t) := by
+  rw [throatSinc_toAverage a ha]
+  refine ⟨averagedKernel_eq_fourier a p ha, ?_⟩
+  rw [averagedKernel_eq_closed a p ha, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro t ht
+  rw [Set.uIcc_of_le (by norm_num : (0:ℝ) ≤ 1)] at ht
+  rw [abs_mul, abs_of_nonneg ht.1]
+  rw [show -a * (t * |p|) = -(a* |p|)*t by ring]
+  ring
+
+-- M15v4|eq|1806|418|eq:ellis-eulerian-closed|-|throatSinc_closed|The formula is proved for the potential integral itself. The branch at zero is evaluated by integration before dividing by the frequency.
+theorem throatSinc_closed (a p : ℝ) (ha : 0 < a) :
+    throatSincProfile a p = if p = 0 then Real.pi/(2*a)
+    else Real.pi/(2*a^2* |p|) * (2-(2+a* |p|)*Real.exp (-(a* |p|))) := by
+  rw [(throatSinc_fourierAverage a p ha).2]
+  by_cases hp : p = 0
+  · subst p
+    simp
+  · have hp' := abs_pos.mpr hp
+    rw [if_neg hp, Manuscript13.EllisBronnikov20261124.actual_average_integral
+      (a* |p|) (mul_pos ha hp').ne']
+    field_simp [ha.ne', hp'.ne'] <;> ring
+
+theorem throatSinc_regular (a : ℝ) (ha : 0 < a) :
+    Continuous (throatSincProfile a) ∧ (∀ q : ℝ, throatSincProfile a (-q) = throatSincProfile a q) ∧
+    ∀ p : ℝ, 0 < throatSincProfile a p := by
+  rw [throatSinc_toAverage a ha]
+  have hfun : averagedKernel a = fun p : ℝ => ∫ t in (0:ℝ)..1,
+      Real.pi/(2*a)*(1+a* |t*p|)*Real.exp (-a* |t*p|) :=
+    funext (fun p => averagedKernel_eq_closed a p ha)
+  refine ⟨?_, averagedKernel_even a, ?_⟩
+  · rw [hfun]
+    fun_prop
+  · intro p
+    rw [averagedKernel_eq_closed a p ha]
+    apply intervalIntegral.integral_pos (by norm_num)
+    · exact (by fun_prop : Continuous (fun t : ℝ =>
+        Real.pi/(2*a)*(1+a* |t*p|)*Real.exp (-a* |t*p|))).continuousOn
+    · intro t _
+      positivity
+    · exact ⟨0, by simp, by positivity⟩
+
+theorem throatSinc_complexGram {ι : Type*} (s : Finset ι) (c : ι → ℂ)
+    (p : ι → ℝ) (a : ℝ) (ha : 0 < a) :
+    let z := ∑ i ∈ s, ∑ j ∈ s, star (c i)*c j*(throatSincProfile a (p i-p j) : ℂ)
+    z.im = 0 ∧ 0 ≤ z.re := by
+  have ht (q : ℝ) : throatSincProfile a q =
+      ∫ u : ℝ, potential a u * Manuscript13.EulerianPositiveDefinite20261124.sinc (u*q) :=
+    (congrFun (throatSinc_toAverage a ha) q).trans (averagedKernel_eq_sinc a q ha)
+  simp_rw [ht]
+  exact actual_sinc_complex_positive s c p a ha
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.throatSinc_cast
+#print axioms Manuscript15.ReviewV4.throatSinc_average
+#print axioms Manuscript15.ReviewV4.throatSinc_toAverage
+#print axioms Manuscript15.ReviewV4.throatSinc_fourierAverage
+#print axioms Manuscript15.ReviewV4.throatSinc_closed
+#print axioms Manuscript15.ReviewV4.throatSinc_regular
+#print axioms Manuscript15.ReviewV4.throatSinc_complexGram
 
 namespace Manuscript15.ReviewV4
 noncomputable section
