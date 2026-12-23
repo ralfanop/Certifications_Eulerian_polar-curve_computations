@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Compile the actual M15 module inventory and record audited declaration evidence.
-This does not establish equation-level semantic correspondence."""
+The reviewed v4 subset is reported separately from the 758 historical rows."""
 import csv
+import os
 import hashlib
 import json
 import re
@@ -132,14 +133,92 @@ def compile_module(p):
     (out / "manifest.json").write_text(json.dumps(records, indent=2))
     return not fail
 
-for path in sorted((root / "Manuscript15").rglob("*.lean")):
-    compile_module(path)
+review = root / 'Manuscript15/SemanticReviewV4.lean'
+focused = sys.argv[2:] == ['--semantic-only']
+if focused:
+    compile_module(review)
+else:
+    for path in sorted((root / 'Manuscript15').rglob('*.lean')):
+        compile_module(path)
+
+
+def review_v4():
+    """Check explicit restatements. Text-to-Lean review remains a separate judgment."""
+    sha = '8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05'
+    module = 'Manuscript15.SemanticReviewV4'
+    rec = next(r for r in records if r['module'] == module)
+    if rec['status'] != 'ok':
+        print((out / (module + '.log')).read_text() if (out / (module + '.log')).exists() else bad)
+        raise RuntimeError('Reviewed module did not compile cleanly. No v4 rows certified.')
+    src = review.read_text()
+    if sha not in src:
+        raise ValueError('Wrong source edition')
+    # Optional local check. The unpublished TeX and AUX are not uploaded to CI.
+    local = os.getenv('M15_V4_TEX')
+    if local:
+        tex = Path(local)
+        if hashlib.sha256(tex.read_bytes()).hexdigest() != sha:
+            raise ValueError('New manuscript revision requires review')
+        aux = tex.with_suffix('.aux').read_text()
+    run = os.getenv('GITHUB_RUN_ID')
+    url = (os.environ['GITHUB_SERVER_URL'] + '/' + os.environ['GITHUB_REPOSITORY'] +
+           '/actions/runs/' + run) if run else 'local'
+    commit = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()
+    evidence, labels, numbers, names = [], set(), set(), set()
+    lines = src.splitlines()
+    for i, line in enumerate(lines):
+        if not line.startswith('-- M15v4|'):
+            continue
+        _, kind, num, page, label, old, name, note = line.split('|')
+        fq = 'Manuscript15.ReviewV4.' + name
+        if (kind not in ('eq','result') or not label or not note.strip() or not 1 <= int(page) <= 448
+                or not re.fullmatch(r'[1-9]\d*' if kind == 'eq' else r'\d+\.\d+', num)
+                or not lines[i+1].startswith('theorem ' + name + ' ')
+                or label in labels or (kind, num) in numbers or name in names):
+            raise ValueError('Invalid or duplicate review: ' + line)
+        if local and ('\\newlabel{' + label + '}{{' + num + '}{' + page + '}') not in aux:
+            raise ValueError('TeX reference mismatch: ' + label)
+        if old != '-' and (kind != 'eq' or not 1 <= int(old) <= len(rows) or
+                           rows[int(old)-1]['latex_label'] != label):
+            raise ValueError('Historical reference mismatch: ' + label)
+        axioms = rec['axiom_audits'].get(fq)
+        if axioms is None or not set(axioms) <= allowed:
+            raise ValueError('Missing or invalid axiom report: ' + fq)
+        labels.add(label)
+        numbers.add((kind, num))
+        names.add(name)
+        evidence.append(dict(kind=kind, number=num, page=page, latex_label=label,
+            historical_label_link=old, semantic_status='verified', lean_module=module,
+            lean_declaration=fq, source_line=i+2, review_note=note, axioms=' '.join(axioms),
+            tex_sha256=sha, local_source_checked=bool(local), module_sha256=rec['sha256'],
+            commit=commit, ci_run=url))
+        print('M15 v4', kind, num, label, '=>', fq, flush=True)
+    if not {'thm:reconstruction', 'prop:curvature', 'prop:compatibility', 'prop:grav-j'} <= labels:
+        raise ValueError('Missing reviewed results')
+    if len(evidence) < 27:
+        raise ValueError('Lost reviewed entries')
+    with (out / 'semantic-v4.csv').open('w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=list(evidence[0]))
+        writer.writeheader()
+        writer.writerows(evidence)
+    return dict(tex_sha256=sha, local_source_checked=bool(local),
+                semantic_verified_rows=sum(e['kind']=='eq' for e in evidence),
+                semantic_verified_results=sum(e['kind']=='result' for e in evidence),
+                historical_label_links=sum(e['historical_label_link']!='-' for e in evidence),
+                scope='Reviewed v4 only. Results overlap equations. Historical links are not re-certifications.')
+
+
 summary = {"module_count_including_local_dependencies": len(records),
            "failed_or_blocked": bad,
            "printed_audits": sum(r.get("printed_audit_count", 0) for r in records),
            "equation_rows": len(rows),
            "semantic_verified_rows": sum(r["semantic_status"] == "verified" for r in rows),
-           "scope": "kernel compilation and explicit axiom audit; not proof of full equation coverage"}
-(out / "summary.json").write_text(json.dumps(summary, indent=2))
+           "scope": "Top-level equation counts refer to the 758-row historical ledger only.",
+           "focused": focused}
+# Old pull requests can receive just this driver and the legacy CSV from main.
+if review.exists() or focused:
+    summary['v4'] = review_v4()
+    (out / 'semantic-v4.json').write_text(json.dumps(summary['v4'], indent=2))
+(out / 'summary.json').write_text(json.dumps(summary, indent=2))
 print(json.dumps(summary), flush=True)
 sys.exit(bool(bad))

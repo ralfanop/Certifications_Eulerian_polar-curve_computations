@@ -1,0 +1,2156 @@
+name: M15 v4 semantic correspondence
+on:
+  pull_request:
+    paths:
+      - 'audits/manuscript15/**'
+      - 'lean/Manuscript15/**'
+      - 'lean/EulerianCert/**'
+      - 'lean/lean-toolchain'
+      - 'lean/lakefile.*'
+      - '.github/workflows/m15-semantic-v4.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reviewed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recompute and match all 120 Floquet statements
+        run: node audits/manuscript15/check_floquet_v4_120.cjs
+      - name: Compile reviewed statements and dependencies
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          mkdir -p .lake/build/lib/lean/Manuscript15
+          lake env lean -o .lake/build/lib/lean/Manuscript15/PeriodicJetsV4.olean Manuscript15/PeriodicJetsV4.lean
+          lake env lean -o .lake/build/lib/lean/Manuscript15/PeriodicIntegralV4.olean Manuscript15/PeriodicIntegralV4.lean
+          lake env lean Manuscript15/OrbitClosureV4.lean
+          lake env lean Manuscript15/ProductMomentsV4.lean
+          python3 ../audits/manuscript15/check_cumulative_lean_20261201.py /tmp/m15-reviewed --semantic-only
+          lake env lean Manuscript15/CanonicalTensorV4.lean
+          lake env lean Manuscript15/FloquetReductionV4.lean
+          lake env lean Manuscript15/FloquetCoefficientsV4.lean
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m15-semantic-v4
+          path: /tmp/m15-reviewed/
+
+  proof-matrix:
+    if: github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[M15-24]')
+    name: M15 / ${{ matrix.proof }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof:
+          - potential-minima
+          - harmonic-extension
+          - zonal-laplacian
+          - tidal-conjugacy
+          - null-defocusing
+          - scalar-nec
+          - odd-source
+          - odd-resolvent
+          - even-lapse
+          - radial-force
+          - hamiltonian
+          - codazzi-flux
+          - flux-psi
+          - flux-lapse
+          - turning-point
+          - lapse-uniqueness
+          - trace-quotient
+          - imaginary-sixth
+          - quarter-polygamma
+          - poly-reciprocal
+          - half-character
+          - logistic
+          - binomial-projection
+          - sixth-ratio
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract one theorem from the reviewed source
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          source = pathlib.Path('Manuscript15/SemanticReviewV4.lean').read_text()
+          key = '-- independent-proof ' + os.environ['PROOF'] + '\n'
+          assert source.count(key) == 1, key
+          block, end, _ = source.split(key)[1].partition('-- end-independent-proof')
+          assert end and block.count('#print axioms ') == 1
+          assert block.count('\ntheorem ') + int(block.startswith('theorem ')) == 1
+          name = block.split('theorem ', 1)[1].split()[0]
+          assert '#print axioms Manuscript15.ReviewV4.' + name + '\n' in block
+          prelude = 'import Mathlib\nnoncomputable section\nnamespace Manuscript15.ReviewV4\n'
+          pathlib.Path('OneM15Proof.lean').write_text(prelude + block + 'end Manuscript15.ReviewV4\n')
+          PY
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  proof-matrix-20:
+    if: github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[M15-20]')
+    name: M15 / ${{ matrix.proof }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof:
+          - momentum-cancellation
+          - symplectic-shift
+          - phase-square
+          - phase-stationary
+          - flux-boundary
+          - homogeneous-gauge
+          - gaussian-integral
+          - imaginary-contour
+          - fourier-second-derivative
+          - negative-modes
+          - resonant-period
+          - massive-product
+          - signed-continuation
+          - tensor-conjugation
+          - tensor-factorization
+          - tensor-lower-bound
+          - forman-sign
+          - antipodal-conjugation
+          - wronskian-conservation
+          - chebyshev-trace
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract one theorem from the reviewed source
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          source = pathlib.Path('Manuscript15/CanonicalTensorV4.lean').read_text()
+          key = '-- independent-proof ' + os.environ['PROOF'] + '\n'
+          assert source.count(key) == 1, key
+          block, end, _ = source.split(key)[1].partition('-- end-independent-proof')
+          assert end and block.count('#print axioms ') == 1
+          assert block.count('\ntheorem ') + int(block.startswith('theorem ')) == 1
+          name = block.split('theorem ', 1)[1].split()[0]
+          assert '#print axioms Manuscript15.ReviewV4.' + name + '\n' in block
+          prelude = 'import Mathlib\nnoncomputable section\nnamespace Manuscript15.ReviewV4\n'
+          pathlib.Path('OneM15Proof.lean').write_text(prelude + block + 'end Manuscript15.ReviewV4\n')
+          PY
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  proof-matrix-f40:
+    if: github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[M15-F40]')
+    name: M15 / ${{ matrix.proof }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof:
+          - potential-v2
+          - potential-v4
+          - potential-v6
+          - potential-v8
+          - potential-v10
+          - potential-v12
+          - potential-v14
+          - potential-v16
+          - potential-v18
+          - remainder-order-4
+          - remainder-order-6
+          - remainder-order-8
+          - remainder-order-10
+          - remainder-order-12
+          - remainder-order-14
+          - remainder-order-16
+          - remainder-order-18
+          - remainder-order-20
+          - moment-x1-z1
+          - moment-x1-z2
+          - moment-x1-z3
+          - moment-x1-z4
+          - moment-x2-z1
+          - moment-x2-z2
+          - moment-x2-z3
+          - moment-x3-z1
+          - moment-x3-z2
+          - moment-x4-z1
+          - chebyshev-difference
+          - chebyshev-square
+          - log-weight
+          - exact-potential
+          - moment-denominator
+          - moment-recurrence
+          - floquet-cubic
+          - first-column
+          - riccati-quadratic
+          - spectral-gap
+          - riccati-lipschitz
+          - riccati-ball
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract one theorem from the reviewed source
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          source = pathlib.Path('Manuscript15/FloquetReductionV4.lean').read_text()
+          key = '-- independent-proof ' + os.environ['PROOF'] + '\n'
+          assert source.count(key) == 1, key
+          block, end, _ = source.split(key)[1].partition('-- end-independent-proof')
+          assert end and block.count('#print axioms ') == 1
+          assert block.count('\ntheorem ') + int(block.startswith('theorem ')) == 1
+          name = block.split('theorem ', 1)[1].split()[0]
+          assert '#print axioms Manuscript15.ReviewV4.' + name + '\n' in block
+          prelude = 'import Mathlib\nnoncomputable section\nnamespace Manuscript15.ReviewV4\n'
+          pathlib.Path('OneM15Proof.lean').write_text(prelude + block + 'end Manuscript15.ReviewV4\n')
+          PY
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  proof-matrix-f120:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-floquet-coefficients-120-20261222'
+    name: M15 / ${{ matrix.proof }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        proof:
+          - riccati-p1
+          - riccati-p2
+          - riccati-p3
+          - riccati-p4
+          - riccati-p5
+          - riccati-p6
+          - riccati-p7
+          - riccati-p8
+          - riccati-p9
+          - riccati-p10
+          - riccati-p11
+          - riccati-p12
+          - riccati-p13
+          - riccati-p14
+          - riccati-p15
+          - riccati-p16
+          - riccati-p17
+          - riccati-p18
+          - riccati-p19
+          - riccati-p20
+          - mixed-x1-z5
+          - mixed-x2-z4
+          - mixed-x3-z3
+          - mixed-x4-z2
+          - mixed-x5-z1
+          - mixed-x1-z6
+          - mixed-x2-z5
+          - mixed-x3-z4
+          - mixed-x4-z3
+          - mixed-x5-z2
+          - mixed-x6-z1
+          - mixed-x1-z7
+          - mixed-x2-z6
+          - mixed-x3-z5
+          - mixed-x4-z4
+          - mixed-x5-z3
+          - mixed-x6-z2
+          - mixed-x7-z1
+          - mixed-x1-z8
+          - mixed-x2-z7
+          - mixed-x3-z6
+          - mixed-x4-z5
+          - mixed-x5-z4
+          - mixed-x6-z3
+          - mixed-x7-z2
+          - mixed-x8-z1
+          - mixed-x1-z9
+          - mixed-x2-z8
+          - mixed-x3-z7
+          - mixed-x4-z6
+          - mixed-x5-z5
+          - mixed-x6-z4
+          - mixed-x7-z3
+          - mixed-x8-z2
+          - mixed-x9-z1
+          - floquet-c1-i1
+          - static-c1
+          - floquet-c3-i1
+          - floquet-c3-i2
+          - static-c3
+          - floquet-c5-i1
+          - floquet-c5-i2
+          - floquet-c5-i3
+          - static-c5
+          - floquet-c7-i1
+          - floquet-c7-i2
+          - floquet-c7-i3
+          - floquet-c7-i4
+          - static-c7
+          - floquet-c9-i1
+          - floquet-c9-i2
+          - floquet-c9-i3
+          - floquet-c9-i4
+          - floquet-c9-i5
+          - static-c9
+          - floquet-c11-i1
+          - floquet-c11-i2
+          - floquet-c11-i3
+          - floquet-c11-i4
+          - floquet-c11-i5
+          - floquet-c11-i6
+          - static-c11
+          - floquet-c13-i1
+          - floquet-c13-i2
+          - floquet-c13-i3
+          - floquet-c13-i4
+          - floquet-c13-i5
+          - floquet-c13-i6
+          - floquet-c13-i7
+          - static-c13
+          - floquet-c15-i1
+          - floquet-c15-i2
+          - floquet-c15-i3
+          - floquet-c15-i4
+          - floquet-c15-i5
+          - floquet-c15-i6
+          - floquet-c15-i7
+          - floquet-c15-i8
+          - static-c15
+          - floquet-c17-i1
+          - floquet-c17-i2
+          - floquet-c17-i3
+          - floquet-c17-i4
+          - floquet-c17-i5
+          - floquet-c17-i6
+          - floquet-c17-i7
+          - floquet-c17-i8
+          - floquet-c17-i9
+          - static-c17
+          - floquet-c19-i1
+          - floquet-c19-i2
+          - floquet-c19-i3
+          - floquet-c19-i4
+          - floquet-c19-i5
+          - floquet-c19-i6
+          - floquet-c19-i7
+          - floquet-c19-i8
+          - floquet-c19-i9
+          - floquet-c19-i10
+          - static-c19
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract one theorem from the reviewed source
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          source = pathlib.Path('Manuscript15/FloquetCoefficientsV4.lean').read_text()
+          key = '-- independent-proof ' + os.environ['PROOF'] + '\n'
+          assert source.count(key) == 1, key
+          block, end, _ = source.split(key)[1].partition('-- end-independent-proof')
+          assert end and block.count('#print axioms ') == 1
+          assert block.count('\ntheorem ') + int(block.startswith('theorem ')) == 1
+          name = block.split('theorem ', 1)[1].split()[0]
+          assert '#print axioms Manuscript15.FloquetV4.' + name + '\n' in block
+          prelude = source.split('-- independent-proof ', 1)[0]
+          pathlib.Path('OneM15Proof.lean').write_text(prelude + block + 'end Manuscript15.FloquetV4\n')
+          PY
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get Mathlib.Tactic.Ring Mathlib.Data.Real.Basic
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  proof-matrix-j120:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-periodic-jets-120-20261222'
+    name: M15 / ${{ matrix.proof }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        proof:
+          - primitive-p6
+          - primitive-p2
+          - density-p5
+          - leading-heat
+          - boundary-x2-z1
+          - flow-x2-z1
+          - boundary-x0-z1
+          - flow-x0-z1
+          - flow-x0-z2
+          - boundary-x0-z2
+          - flow-x1-z1
+          - boundary-x1-z1
+          - flow-x0-z3
+          - boundary-x0-z3
+          - flow-x1-z2
+          - boundary-x1-z2
+          - flow-x0-z4
+          - boundary-x0-z4
+          - flow-x1-z3
+          - boundary-x1-z3
+          - flow-x2-z2
+          - boundary-x2-z2
+          - flow-x3-z1
+          - boundary-x3-z1
+          - flow-x0-z5
+          - boundary-x0-z5
+          - flow-x1-z4
+          - boundary-x1-z4
+          - flow-x2-z3
+          - boundary-x2-z3
+          - flow-x3-z2
+          - boundary-x3-z2
+          - flow-x4-z1
+          - boundary-x4-z1
+          - flow-x0-z6
+          - boundary-x0-z6
+          - flow-x1-z5
+          - boundary-x1-z5
+          - flow-x2-z4
+          - boundary-x2-z4
+          - flow-x3-z3
+          - boundary-x3-z3
+          - flow-x4-z2
+          - boundary-x4-z2
+          - flow-x5-z1
+          - boundary-x5-z1
+          - flow-x0-z7
+          - boundary-x0-z7
+          - flow-x1-z6
+          - boundary-x1-z6
+          - flow-x2-z5
+          - boundary-x2-z5
+          - flow-x3-z4
+          - boundary-x3-z4
+          - flow-x4-z3
+          - boundary-x4-z3
+          - flow-x5-z2
+          - boundary-x5-z2
+          - flow-x6-z1
+          - boundary-x6-z1
+          - flow-x0-z8
+          - boundary-x0-z8
+          - flow-x1-z7
+          - boundary-x1-z7
+          - flow-x2-z6
+          - boundary-x2-z6
+          - flow-x3-z5
+          - boundary-x3-z5
+          - flow-x4-z4
+          - boundary-x4-z4
+          - flow-x5-z3
+          - boundary-x5-z3
+          - flow-x6-z2
+          - boundary-x6-z2
+          - flow-x7-z1
+          - boundary-x7-z1
+          - flow-x0-z9
+          - boundary-x0-z9
+          - flow-x1-z8
+          - boundary-x1-z8
+          - flow-x2-z7
+          - boundary-x2-z7
+          - flow-x3-z6
+          - boundary-x3-z6
+          - flow-x4-z5
+          - boundary-x4-z5
+          - flow-x5-z4
+          - boundary-x5-z4
+          - flow-x6-z3
+          - boundary-x6-z3
+          - flow-x7-z2
+          - boundary-x7-z2
+          - flow-x8-z1
+          - boundary-x8-z1
+          - flow-x0-z10
+          - flow-x1-z9
+          - flow-x2-z8
+          - flow-x3-z7
+          - flow-x4-z6
+          - flow-x5-z5
+          - flow-x6-z4
+          - flow-x7-z3
+          - flow-x8-z2
+          - flow-x9-z1
+          - density-p3
+          - density-p7
+          - density-p9
+          - density-p11
+          - density-p13
+          - density-p15
+          - density-p17
+          - density-p19
+          - primitive-p4
+          - primitive-p8
+          - primitive-p10
+          - primitive-p12
+          - primitive-p14
+          - primitive-p16
+          - primitive-p18
+          - primitive-p20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract one theorem from the reviewed source
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          source = pathlib.Path('Manuscript15/PeriodicJetsV4.lean').read_text()
+          key = '-- independent-proof ' + os.environ['PROOF'] + '\n'
+          assert source.count(key) == 1, key
+          block, end, _ = source.split(key)[1].partition('-- end-independent-proof')
+          assert end and block.count('#print axioms ') == 1
+          assert block.count('\ntheorem ') + int(block.startswith('theorem ')) == 1
+          name = block.split('theorem ', 1)[1].split()[0]
+          assert '#print axioms Manuscript15.PeriodicJetsV4.' + name + '\n' in block
+          prelude = source.split('-- independent-proof ', 1)[0]
+          pathlib.Path('OneM15Proof.lean').write_text(prelude + block + 'end Manuscript15.PeriodicJetsV4\n')
+          PY
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  proof-matrix-p240:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-periodic-integrals-240-20261222'
+    name: M15 / ${{ matrix.proof }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        proof:
+          - integral-flow-x0-z1
+          - integral-boundary-x0-z1
+          - integral-primitive-p2
+          - second-flow-x0-z1
+          - second-boundary-x0-z1
+          - tail-order-21
+          - static-defect-10
+          - integral-primitive-p20
+          - second-boundary-x2-z1
+          - integral-flow-x0-z2
+          - integral-boundary-x0-z2
+          - integral-flow-x1-z1
+          - integral-boundary-x1-z1
+          - integral-flow-x0-z3
+          - integral-boundary-x0-z3
+          - integral-flow-x1-z2
+          - integral-boundary-x1-z2
+          - integral-flow-x2-z1
+          - integral-boundary-x2-z1
+          - integral-flow-x0-z4
+          - integral-boundary-x0-z4
+          - integral-flow-x1-z3
+          - integral-boundary-x1-z3
+          - integral-flow-x2-z2
+          - integral-boundary-x2-z2
+          - integral-flow-x3-z1
+          - integral-boundary-x3-z1
+          - integral-flow-x0-z5
+          - integral-boundary-x0-z5
+          - integral-flow-x1-z4
+          - integral-boundary-x1-z4
+          - integral-flow-x2-z3
+          - integral-boundary-x2-z3
+          - integral-flow-x3-z2
+          - integral-boundary-x3-z2
+          - integral-flow-x4-z1
+          - integral-boundary-x4-z1
+          - integral-flow-x0-z6
+          - integral-boundary-x0-z6
+          - integral-flow-x1-z5
+          - integral-boundary-x1-z5
+          - integral-flow-x2-z4
+          - integral-boundary-x2-z4
+          - integral-flow-x3-z3
+          - integral-boundary-x3-z3
+          - integral-flow-x4-z2
+          - integral-boundary-x4-z2
+          - integral-flow-x5-z1
+          - integral-boundary-x5-z1
+          - integral-flow-x0-z7
+          - integral-boundary-x0-z7
+          - integral-flow-x1-z6
+          - integral-boundary-x1-z6
+          - integral-flow-x2-z5
+          - integral-boundary-x2-z5
+          - integral-flow-x3-z4
+          - integral-boundary-x3-z4
+          - integral-flow-x4-z3
+          - integral-boundary-x4-z3
+          - integral-flow-x5-z2
+          - integral-boundary-x5-z2
+          - integral-flow-x6-z1
+          - integral-boundary-x6-z1
+          - integral-flow-x0-z8
+          - integral-boundary-x0-z8
+          - integral-flow-x1-z7
+          - integral-boundary-x1-z7
+          - integral-flow-x2-z6
+          - integral-boundary-x2-z6
+          - integral-flow-x3-z5
+          - integral-boundary-x3-z5
+          - integral-flow-x4-z4
+          - integral-boundary-x4-z4
+          - integral-flow-x5-z3
+          - integral-boundary-x5-z3
+          - integral-flow-x6-z2
+          - integral-boundary-x6-z2
+          - integral-flow-x7-z1
+          - integral-boundary-x7-z1
+          - integral-flow-x0-z9
+          - integral-boundary-x0-z9
+          - integral-flow-x1-z8
+          - integral-boundary-x1-z8
+          - integral-flow-x2-z7
+          - integral-boundary-x2-z7
+          - integral-flow-x3-z6
+          - integral-boundary-x3-z6
+          - integral-flow-x4-z5
+          - integral-boundary-x4-z5
+          - integral-flow-x5-z4
+          - integral-boundary-x5-z4
+          - integral-flow-x6-z3
+          - integral-boundary-x6-z3
+          - integral-flow-x7-z2
+          - integral-boundary-x7-z2
+          - integral-flow-x8-z1
+          - integral-boundary-x8-z1
+          - integral-flow-x0-z10
+          - integral-flow-x1-z9
+          - integral-flow-x2-z8
+          - integral-flow-x3-z7
+          - integral-flow-x4-z6
+          - integral-flow-x5-z5
+          - integral-flow-x6-z4
+          - integral-flow-x7-z3
+          - integral-flow-x8-z2
+          - integral-flow-x9-z1
+          - integral-primitive-p4
+          - integral-primitive-p6
+          - integral-primitive-p8
+          - integral-primitive-p10
+          - integral-primitive-p12
+          - integral-primitive-p14
+          - integral-primitive-p16
+          - integral-primitive-p18
+          - second-flow-x0-z2
+          - second-boundary-x0-z2
+          - second-flow-x1-z1
+          - second-boundary-x1-z1
+          - second-flow-x0-z3
+          - second-boundary-x0-z3
+          - second-flow-x1-z2
+          - second-boundary-x1-z2
+          - second-flow-x2-z1
+          - second-flow-x0-z4
+          - second-boundary-x0-z4
+          - second-flow-x1-z3
+          - second-boundary-x1-z3
+          - second-flow-x2-z2
+          - second-boundary-x2-z2
+          - second-flow-x3-z1
+          - second-boundary-x3-z1
+          - second-flow-x0-z5
+          - second-boundary-x0-z5
+          - second-flow-x1-z4
+          - second-boundary-x1-z4
+          - second-flow-x2-z3
+          - second-boundary-x2-z3
+          - second-flow-x3-z2
+          - second-boundary-x3-z2
+          - second-flow-x4-z1
+          - second-boundary-x4-z1
+          - second-flow-x0-z6
+          - second-boundary-x0-z6
+          - second-flow-x1-z5
+          - second-boundary-x1-z5
+          - second-flow-x2-z4
+          - second-boundary-x2-z4
+          - second-flow-x3-z3
+          - second-boundary-x3-z3
+          - second-flow-x4-z2
+          - second-boundary-x4-z2
+          - second-flow-x5-z1
+          - second-boundary-x5-z1
+          - second-flow-x0-z7
+          - second-boundary-x0-z7
+          - second-flow-x1-z6
+          - second-boundary-x1-z6
+          - second-flow-x2-z5
+          - second-boundary-x2-z5
+          - second-flow-x3-z4
+          - second-boundary-x3-z4
+          - second-flow-x4-z3
+          - second-boundary-x4-z3
+          - second-flow-x5-z2
+          - second-boundary-x5-z2
+          - second-flow-x6-z1
+          - second-boundary-x6-z1
+          - second-flow-x0-z8
+          - second-boundary-x0-z8
+          - second-flow-x1-z7
+          - second-boundary-x1-z7
+          - second-flow-x2-z6
+          - second-boundary-x2-z6
+          - second-flow-x3-z5
+          - second-boundary-x3-z5
+          - second-flow-x4-z4
+          - second-boundary-x4-z4
+          - second-flow-x5-z3
+          - second-boundary-x5-z3
+          - second-flow-x6-z2
+          - second-boundary-x6-z2
+          - second-flow-x7-z1
+          - second-boundary-x7-z1
+          - second-flow-x0-z9
+          - second-boundary-x0-z9
+          - second-flow-x1-z8
+          - second-boundary-x1-z8
+          - second-flow-x2-z7
+          - second-boundary-x2-z7
+          - second-flow-x3-z6
+          - second-boundary-x3-z6
+          - second-flow-x4-z5
+          - second-boundary-x4-z5
+          - second-flow-x5-z4
+          - second-boundary-x5-z4
+          - second-flow-x6-z3
+          - second-boundary-x6-z3
+          - second-flow-x7-z2
+          - second-boundary-x7-z2
+          - second-flow-x8-z1
+          - second-boundary-x8-z1
+          - second-flow-x0-z10
+          - second-flow-x1-z9
+          - second-flow-x2-z8
+          - second-flow-x3-z7
+          - second-flow-x4-z6
+          - second-flow-x5-z5
+          - second-flow-x6-z4
+          - second-flow-x7-z3
+          - second-flow-x8-z2
+          - second-flow-x9-z1
+          - tail-order-22
+          - tail-order-23
+          - tail-order-24
+          - tail-order-25
+          - tail-order-26
+          - tail-order-27
+          - tail-order-28
+          - tail-order-29
+          - tail-order-30
+          - tail-order-31
+          - tail-order-32
+          - tail-order-33
+          - tail-order-34
+          - tail-order-35
+          - tail-order-36
+          - tail-order-37
+          - tail-order-38
+          - tail-order-39
+          - tail-order-40
+          - static-defect-1
+          - static-defect-2
+          - static-defect-3
+          - static-defect-4
+          - static-defect-5
+          - static-defect-6
+          - static-defect-7
+          - static-defect-8
+          - static-defect-9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract one theorem from the reviewed source
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          source = pathlib.Path('Manuscript15/PeriodicIntegralV4.lean').read_text()
+          key = '-- independent-proof ' + os.environ['PROOF'] + '\n'
+          assert source.count(key) == 1, key
+          block, end, _ = source.split(key)[1].partition('-- end-independent-proof')
+          assert end and block.count('#print axioms ') == 1
+          assert block.count('\ntheorem ') + int(block.startswith('theorem ')) == 1
+          name = block.split('theorem ', 1)[1].split()[0]
+          assert '#print axioms Manuscript15.PeriodicIntegralV4.' + name + '\n' in block
+          prior = pathlib.Path('Manuscript15/PeriodicJetsV4.lean').read_text()
+          names = block.split('-- prerequisite ', 1)[1].splitlines()[0].split()
+          support = prior.split('-- independent-proof ', 1)[0]
+          for dep in names:
+              if dep == 'none':
+                  continue
+              marker = '-- independent-proof ' + dep + '\n'
+              assert prior.count(marker) == 1
+              support += prior.split(marker)[1].split('#print axioms')[0] + '\n'
+          support += 'end Manuscript15.PeriodicJetsV4\n'
+          prelude = source.split('-- independent-proof ', 1)[0].split('\n', 1)[1]
+          if names == ['none']:
+              prelude = prelude.replace('open MeasureTheory Manuscript15.PeriodicJetsV4', 'open MeasureTheory')
+          prelude = support + prelude
+          pathlib.Path('OneM15Proof.lean').write_text(prelude + block + 'end Manuscript15.PeriodicIntegralV4\n')
+          PY
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  closure-sample:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-periodic-closure-480-20261222'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    name: M15 periodic preflight
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract one theorem from the reviewed source
+        working-directory: lean
+        env:
+          MODULE: sample
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          def read(mod):
+              return pathlib.Path('Manuscript15', mod+'.lean').read_text()
+          def get(text, key):
+              marker = '-- independent-proof '+key+'\n'
+              assert text.count(marker)==1, key
+              body, end, _ = text.split(marker)[1].partition('-- end-independent-proof')
+              assert end and body.count('#print axioms ')==1
+              return body
+          def dep(body):
+              return [k for k in body.split('-- prerequisite ')[1].splitlines()[0].split() if k!='none']
+          def header(text):
+              return text.split('-- independent-proof ',1)[0].split('\n',1)[1]
+          jobs = {"OrbitClosureV4":["closed-integral-flow-x0-z1","closed-integral-boundary-x2-z1","closed-integral-primitive-p20","mean-second-flow-x0-z1","mean-second-boundary-x1-z1","weighted-tail-order-21","positive-static-defect-10"],"ProductMomentsV4":["mixed-x1-z10","oddmean-x0-z11","mixed-x17-z2","oddmean-x17-z2"]}
+          if os.environ['MODULE']!='sample':
+              jobs = {os.environ['MODULE']:[os.environ['PROOF']]}
+          prior, jets = read('PeriodicIntegralV4'), read('PeriodicJetsV4')
+          requested, prereqs, baseproofs = [], {}, {}
+          for mod, ids in jobs.items():
+              text = read(mod)
+              requested.append(header(text))
+              for key in ids:
+                  block = get(text,key)
+                  assert block.count('\ntheorem ')==1
+                  name = block.split('\ntheorem ')[1].split()[0]
+                  assert '#print axioms Manuscript15.'+mod+'.'+name+'\n' in block
+                  for parent in dep(block):
+                      decl = get(prior,parent)
+                      prereqs[parent] = decl.split('#print axioms')[0]
+                      for sub in dep(decl):
+                          baseproofs[sub] = get(jets,sub).split('#print axioms')[0]
+                  requested.append(block)
+              requested.append('end Manuscript15.'+mod)
+          parts = [jets.split('-- independent-proof ',1)[0], *baseproofs.values(), 'end Manuscript15.PeriodicJetsV4']
+          ph = header(prior)
+          if not baseproofs:
+              ph = ph.replace('open MeasureTheory Manuscript15.PeriodicJetsV4','open MeasureTheory')
+          parts.extend([ph, *prereqs.values(), 'end Manuscript15.PeriodicIntegralV4', *requested])
+          pathlib.Path('OneM15Proof.lean').write_text('\n'.join(parts)+'\n')
+          PY
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 11:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  closure-0:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-periodic-closure-480-20261222'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: closure-sample
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof:
+          - closed-integral-flow-x0-z1
+          - closed-integral-boundary-x2-z1
+          - closed-integral-primitive-p20
+          - mean-second-flow-x0-z1
+          - mean-second-boundary-x1-z1
+          - weighted-tail-order-21
+          - positive-static-defect-10
+          - closed-integral-boundary-x0-z1
+          - closed-integral-flow-x0-z2
+          - closed-integral-boundary-x0-z2
+          - closed-integral-flow-x1-z1
+          - closed-integral-boundary-x1-z1
+          - closed-integral-flow-x0-z3
+          - closed-integral-boundary-x0-z3
+          - closed-integral-flow-x1-z2
+          - closed-integral-boundary-x1-z2
+          - closed-integral-flow-x2-z1
+          - closed-integral-flow-x0-z4
+          - closed-integral-boundary-x0-z4
+          - closed-integral-flow-x1-z3
+          - closed-integral-boundary-x1-z3
+          - closed-integral-flow-x2-z2
+          - closed-integral-boundary-x2-z2
+          - closed-integral-flow-x3-z1
+          - closed-integral-boundary-x3-z1
+          - closed-integral-flow-x0-z5
+          - closed-integral-boundary-x0-z5
+          - closed-integral-flow-x1-z4
+          - closed-integral-boundary-x1-z4
+          - closed-integral-flow-x2-z3
+          - closed-integral-boundary-x2-z3
+          - closed-integral-flow-x3-z2
+          - closed-integral-boundary-x3-z2
+          - closed-integral-flow-x4-z1
+          - closed-integral-boundary-x4-z1
+          - closed-integral-flow-x0-z6
+          - closed-integral-boundary-x0-z6
+          - closed-integral-flow-x1-z5
+          - closed-integral-boundary-x1-z5
+          - closed-integral-flow-x2-z4
+          - closed-integral-boundary-x2-z4
+          - closed-integral-flow-x3-z3
+          - closed-integral-boundary-x3-z3
+          - closed-integral-flow-x4-z2
+          - closed-integral-boundary-x4-z2
+          - closed-integral-flow-x5-z1
+          - closed-integral-boundary-x5-z1
+          - closed-integral-flow-x0-z7
+          - closed-integral-boundary-x0-z7
+          - closed-integral-flow-x1-z6
+          - closed-integral-boundary-x1-z6
+          - closed-integral-flow-x2-z5
+          - closed-integral-boundary-x2-z5
+          - closed-integral-flow-x3-z4
+          - closed-integral-boundary-x3-z4
+          - closed-integral-flow-x4-z3
+          - closed-integral-boundary-x4-z3
+          - closed-integral-flow-x5-z2
+          - closed-integral-boundary-x5-z2
+          - closed-integral-flow-x6-z1
+          - closed-integral-boundary-x6-z1
+          - closed-integral-flow-x0-z8
+          - closed-integral-boundary-x0-z8
+          - closed-integral-flow-x1-z7
+          - closed-integral-boundary-x1-z7
+          - closed-integral-flow-x2-z6
+          - closed-integral-boundary-x2-z6
+          - closed-integral-flow-x3-z5
+          - closed-integral-boundary-x3-z5
+          - closed-integral-flow-x4-z4
+          - closed-integral-boundary-x4-z4
+          - closed-integral-flow-x5-z3
+          - closed-integral-boundary-x5-z3
+          - closed-integral-flow-x6-z2
+          - closed-integral-boundary-x6-z2
+          - closed-integral-flow-x7-z1
+          - closed-integral-boundary-x7-z1
+          - closed-integral-flow-x0-z9
+          - closed-integral-boundary-x0-z9
+          - closed-integral-flow-x1-z8
+          - closed-integral-boundary-x1-z8
+          - closed-integral-flow-x2-z7
+          - closed-integral-boundary-x2-z7
+          - closed-integral-flow-x3-z6
+          - closed-integral-boundary-x3-z6
+          - closed-integral-flow-x4-z5
+          - closed-integral-boundary-x4-z5
+          - closed-integral-flow-x5-z4
+          - closed-integral-boundary-x5-z4
+          - closed-integral-flow-x6-z3
+          - closed-integral-boundary-x6-z3
+          - closed-integral-flow-x7-z2
+          - closed-integral-boundary-x7-z2
+          - closed-integral-flow-x8-z1
+          - closed-integral-boundary-x8-z1
+          - closed-integral-flow-x0-z10
+          - closed-integral-flow-x1-z9
+          - closed-integral-flow-x2-z8
+          - closed-integral-flow-x3-z7
+          - closed-integral-flow-x4-z6
+          - closed-integral-flow-x5-z5
+          - closed-integral-flow-x6-z4
+          - closed-integral-flow-x7-z3
+          - closed-integral-flow-x8-z2
+          - closed-integral-flow-x9-z1
+          - closed-integral-primitive-p2
+          - closed-integral-primitive-p4
+          - closed-integral-primitive-p6
+          - closed-integral-primitive-p8
+          - closed-integral-primitive-p10
+          - closed-integral-primitive-p12
+          - closed-integral-primitive-p14
+          - closed-integral-primitive-p16
+          - closed-integral-primitive-p18
+          - mean-second-boundary-x0-z1
+          - mean-second-flow-x0-z2
+          - mean-second-boundary-x0-z2
+          - mean-second-flow-x1-z1
+          - mean-second-flow-x0-z3
+          - mean-second-boundary-x0-z3
+          - mean-second-flow-x1-z2
+          - mean-second-boundary-x1-z2
+          - mean-second-flow-x2-z1
+          - mean-second-boundary-x2-z1
+          - mean-second-flow-x0-z4
+          - mean-second-boundary-x0-z4
+          - mean-second-flow-x1-z3
+          - mean-second-boundary-x1-z3
+          - mean-second-flow-x2-z2
+          - mean-second-boundary-x2-z2
+          - mean-second-flow-x3-z1
+          - mean-second-boundary-x3-z1
+          - mean-second-flow-x0-z5
+          - mean-second-boundary-x0-z5
+          - mean-second-flow-x1-z4
+          - mean-second-boundary-x1-z4
+          - mean-second-flow-x2-z3
+          - mean-second-boundary-x2-z3
+          - mean-second-flow-x3-z2
+          - mean-second-boundary-x3-z2
+          - mean-second-flow-x4-z1
+          - mean-second-boundary-x4-z1
+          - mean-second-flow-x0-z6
+          - mean-second-boundary-x0-z6
+          - mean-second-flow-x1-z5
+          - mean-second-boundary-x1-z5
+          - mean-second-flow-x2-z4
+          - mean-second-boundary-x2-z4
+          - mean-second-flow-x3-z3
+          - mean-second-boundary-x3-z3
+          - mean-second-flow-x4-z2
+          - mean-second-boundary-x4-z2
+          - mean-second-flow-x5-z1
+          - mean-second-boundary-x5-z1
+          - mean-second-flow-x0-z7
+          - mean-second-boundary-x0-z7
+          - mean-second-flow-x1-z6
+          - mean-second-boundary-x1-z6
+          - mean-second-flow-x2-z5
+          - mean-second-boundary-x2-z5
+          - mean-second-flow-x3-z4
+          - mean-second-boundary-x3-z4
+          - mean-second-flow-x4-z3
+          - mean-second-boundary-x4-z3
+          - mean-second-flow-x5-z2
+          - mean-second-boundary-x5-z2
+          - mean-second-flow-x6-z1
+          - mean-second-boundary-x6-z1
+          - mean-second-flow-x0-z8
+          - mean-second-boundary-x0-z8
+          - mean-second-flow-x1-z7
+          - mean-second-boundary-x1-z7
+          - mean-second-flow-x2-z6
+          - mean-second-boundary-x2-z6
+          - mean-second-flow-x3-z5
+          - mean-second-boundary-x3-z5
+          - mean-second-flow-x4-z4
+          - mean-second-boundary-x4-z4
+          - mean-second-flow-x5-z3
+          - mean-second-boundary-x5-z3
+          - mean-second-flow-x6-z2
+          - mean-second-boundary-x6-z2
+          - mean-second-flow-x7-z1
+          - mean-second-boundary-x7-z1
+          - mean-second-flow-x0-z9
+          - mean-second-boundary-x0-z9
+          - mean-second-flow-x1-z8
+          - mean-second-boundary-x1-z8
+          - mean-second-flow-x2-z7
+          - mean-second-boundary-x2-z7
+          - mean-second-flow-x3-z6
+          - mean-second-boundary-x3-z6
+          - mean-second-flow-x4-z5
+          - mean-second-boundary-x4-z5
+          - mean-second-flow-x5-z4
+          - mean-second-boundary-x5-z4
+          - mean-second-flow-x6-z3
+          - mean-second-boundary-x6-z3
+          - mean-second-flow-x7-z2
+          - mean-second-boundary-x7-z2
+          - mean-second-flow-x8-z1
+          - mean-second-boundary-x8-z1
+          - mean-second-flow-x0-z10
+          - mean-second-flow-x1-z9
+          - mean-second-flow-x2-z8
+          - mean-second-flow-x3-z7
+          - mean-second-flow-x4-z6
+          - mean-second-flow-x5-z5
+          - mean-second-flow-x6-z4
+          - mean-second-flow-x7-z3
+          - mean-second-flow-x8-z2
+          - mean-second-flow-x9-z1
+          - weighted-tail-order-22
+          - weighted-tail-order-23
+          - weighted-tail-order-24
+          - weighted-tail-order-25
+          - weighted-tail-order-26
+          - weighted-tail-order-27
+          - weighted-tail-order-28
+          - weighted-tail-order-29
+          - weighted-tail-order-30
+          - weighted-tail-order-31
+          - weighted-tail-order-32
+          - weighted-tail-order-33
+          - weighted-tail-order-34
+          - weighted-tail-order-35
+          - weighted-tail-order-36
+          - weighted-tail-order-37
+          - weighted-tail-order-38
+          - weighted-tail-order-39
+          - weighted-tail-order-40
+          - positive-static-defect-1
+          - positive-static-defect-2
+          - positive-static-defect-3
+          - positive-static-defect-4
+          - positive-static-defect-5
+          - positive-static-defect-6
+          - positive-static-defect-7
+          - positive-static-defect-8
+          - positive-static-defect-9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract one theorem from the reviewed source
+        working-directory: lean
+        env:
+          MODULE: OrbitClosureV4
+          PROOF: ${{ matrix.proof }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          def read(mod):
+              return pathlib.Path('Manuscript15', mod+'.lean').read_text()
+          def get(text, key):
+              marker = '-- independent-proof '+key+'\n'
+              assert text.count(marker)==1, key
+              body, end, _ = text.split(marker)[1].partition('-- end-independent-proof')
+              assert end and body.count('#print axioms ')==1
+              return body
+          def dep(body):
+              return [k for k in body.split('-- prerequisite ')[1].splitlines()[0].split() if k!='none']
+          def header(text):
+              return text.split('-- independent-proof ',1)[0].split('\n',1)[1]
+          jobs = {"OrbitClosureV4":["closed-integral-flow-x0-z1","closed-integral-boundary-x2-z1","closed-integral-primitive-p20","mean-second-flow-x0-z1","mean-second-boundary-x1-z1","weighted-tail-order-21","positive-static-defect-10"],"ProductMomentsV4":["mixed-x1-z10","oddmean-x0-z11","mixed-x17-z2","oddmean-x17-z2"]}
+          if os.environ['MODULE']!='sample':
+              jobs = {os.environ['MODULE']:[os.environ['PROOF']]}
+          prior, jets = read('PeriodicIntegralV4'), read('PeriodicJetsV4')
+          requested, prereqs, baseproofs = [], {}, {}
+          for mod, ids in jobs.items():
+              text = read(mod)
+              requested.append(header(text))
+              for key in ids:
+                  block = get(text,key)
+                  assert block.count('\ntheorem ')==1
+                  name = block.split('\ntheorem ')[1].split()[0]
+                  assert '#print axioms Manuscript15.'+mod+'.'+name+'\n' in block
+                  for parent in dep(block):
+                      decl = get(prior,parent)
+                      prereqs[parent] = decl.split('#print axioms')[0]
+                      for sub in dep(decl):
+                          baseproofs[sub] = get(jets,sub).split('#print axioms')[0]
+                  requested.append(block)
+              requested.append('end Manuscript15.'+mod)
+          parts = [jets.split('-- independent-proof ',1)[0], *baseproofs.values(), 'end Manuscript15.PeriodicJetsV4']
+          ph = header(prior)
+          if not baseproofs:
+              ph = ph.replace('open MeasureTheory Manuscript15.PeriodicJetsV4','open MeasureTheory')
+          parts.extend([ph, *prereqs.values(), 'end Manuscript15.PeriodicIntegralV4', *requested])
+          pathlib.Path('OneM15Proof.lean').write_text('\n'.join(parts)+'\n')
+          PY
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  closure-1:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-periodic-closure-480-20261222'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: closure-sample
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof:
+          - mixed-x1-z10
+          - oddmean-x0-z11
+          - mixed-x17-z2
+          - oddmean-x17-z2
+          - oddmean-x1-z10
+          - oddmean-x2-z9
+          - mixed-x2-z9
+          - oddmean-x3-z8
+          - mixed-x3-z8
+          - oddmean-x4-z7
+          - mixed-x4-z7
+          - oddmean-x5-z6
+          - mixed-x5-z6
+          - oddmean-x6-z5
+          - mixed-x6-z5
+          - oddmean-x7-z4
+          - mixed-x7-z4
+          - oddmean-x8-z3
+          - mixed-x8-z3
+          - oddmean-x9-z2
+          - mixed-x9-z2
+          - oddmean-x0-z12
+          - oddmean-x1-z11
+          - mixed-x1-z11
+          - oddmean-x2-z10
+          - mixed-x2-z10
+          - oddmean-x3-z9
+          - mixed-x3-z9
+          - oddmean-x4-z8
+          - mixed-x4-z8
+          - oddmean-x5-z7
+          - mixed-x5-z7
+          - oddmean-x6-z6
+          - mixed-x6-z6
+          - oddmean-x7-z5
+          - mixed-x7-z5
+          - mixed-x8-z4
+          - oddmean-x9-z3
+          - mixed-x9-z3
+          - oddmean-x10-z2
+          - mixed-x10-z2
+          - oddmean-x0-z13
+          - oddmean-x1-z12
+          - mixed-x1-z12
+          - oddmean-x2-z11
+          - mixed-x2-z11
+          - oddmean-x3-z10
+          - mixed-x3-z10
+          - oddmean-x4-z9
+          - mixed-x4-z9
+          - oddmean-x5-z8
+          - mixed-x5-z8
+          - oddmean-x6-z7
+          - mixed-x6-z7
+          - oddmean-x7-z6
+          - mixed-x7-z6
+          - oddmean-x8-z5
+          - mixed-x8-z5
+          - oddmean-x9-z4
+          - mixed-x9-z4
+          - oddmean-x10-z3
+          - mixed-x10-z3
+          - oddmean-x11-z2
+          - mixed-x11-z2
+          - oddmean-x0-z14
+          - oddmean-x1-z13
+          - mixed-x1-z13
+          - oddmean-x2-z12
+          - mixed-x2-z12
+          - oddmean-x3-z11
+          - mixed-x3-z11
+          - oddmean-x4-z10
+          - mixed-x4-z10
+          - oddmean-x5-z9
+          - mixed-x5-z9
+          - oddmean-x6-z8
+          - mixed-x6-z8
+          - oddmean-x7-z7
+          - mixed-x7-z7
+          - oddmean-x8-z6
+          - mixed-x8-z6
+          - oddmean-x9-z5
+          - mixed-x9-z5
+          - oddmean-x10-z4
+          - mixed-x10-z4
+          - oddmean-x11-z3
+          - mixed-x11-z3
+          - oddmean-x12-z2
+          - mixed-x12-z2
+          - oddmean-x0-z15
+          - oddmean-x1-z14
+          - mixed-x1-z14
+          - oddmean-x2-z13
+          - mixed-x2-z13
+          - oddmean-x3-z12
+          - mixed-x3-z12
+          - oddmean-x4-z11
+          - mixed-x4-z11
+          - oddmean-x5-z10
+          - mixed-x5-z10
+          - oddmean-x6-z9
+          - mixed-x6-z9
+          - oddmean-x7-z8
+          - mixed-x7-z8
+          - oddmean-x8-z7
+          - mixed-x8-z7
+          - oddmean-x9-z6
+          - mixed-x9-z6
+          - mixed-x10-z5
+          - oddmean-x11-z4
+          - mixed-x11-z4
+          - oddmean-x12-z3
+          - mixed-x12-z3
+          - oddmean-x13-z2
+          - mixed-x13-z2
+          - oddmean-x0-z16
+          - oddmean-x1-z15
+          - mixed-x1-z15
+          - oddmean-x2-z14
+          - mixed-x2-z14
+          - oddmean-x3-z13
+          - mixed-x3-z13
+          - oddmean-x4-z12
+          - mixed-x4-z12
+          - oddmean-x5-z11
+          - mixed-x5-z11
+          - oddmean-x6-z10
+          - mixed-x6-z10
+          - oddmean-x7-z9
+          - mixed-x7-z9
+          - oddmean-x8-z8
+          - mixed-x8-z8
+          - oddmean-x9-z7
+          - mixed-x9-z7
+          - oddmean-x10-z6
+          - mixed-x10-z6
+          - oddmean-x11-z5
+          - mixed-x11-z5
+          - oddmean-x12-z4
+          - mixed-x12-z4
+          - oddmean-x13-z3
+          - mixed-x13-z3
+          - oddmean-x14-z2
+          - mixed-x14-z2
+          - oddmean-x0-z17
+          - oddmean-x1-z16
+          - mixed-x1-z16
+          - oddmean-x2-z15
+          - mixed-x2-z15
+          - oddmean-x3-z14
+          - mixed-x3-z14
+          - oddmean-x4-z13
+          - mixed-x4-z13
+          - oddmean-x5-z12
+          - mixed-x5-z12
+          - oddmean-x6-z11
+          - mixed-x6-z11
+          - oddmean-x7-z10
+          - mixed-x7-z10
+          - oddmean-x8-z9
+          - mixed-x8-z9
+          - oddmean-x9-z8
+          - mixed-x9-z8
+          - oddmean-x10-z7
+          - mixed-x10-z7
+          - oddmean-x11-z6
+          - mixed-x11-z6
+          - oddmean-x12-z5
+          - mixed-x12-z5
+          - oddmean-x13-z4
+          - mixed-x13-z4
+          - oddmean-x14-z3
+          - mixed-x14-z3
+          - oddmean-x15-z2
+          - mixed-x15-z2
+          - oddmean-x0-z18
+          - oddmean-x1-z17
+          - mixed-x1-z17
+          - oddmean-x2-z16
+          - mixed-x2-z16
+          - oddmean-x3-z15
+          - mixed-x3-z15
+          - oddmean-x4-z14
+          - mixed-x4-z14
+          - oddmean-x5-z13
+          - mixed-x5-z13
+          - oddmean-x6-z12
+          - mixed-x6-z12
+          - oddmean-x7-z11
+          - mixed-x7-z11
+          - oddmean-x8-z10
+          - mixed-x8-z10
+          - oddmean-x9-z9
+          - mixed-x9-z9
+          - oddmean-x10-z8
+          - mixed-x10-z8
+          - oddmean-x11-z7
+          - mixed-x11-z7
+          - mixed-x12-z6
+          - oddmean-x13-z5
+          - mixed-x13-z5
+          - oddmean-x14-z4
+          - mixed-x14-z4
+          - oddmean-x15-z3
+          - mixed-x15-z3
+          - oddmean-x16-z2
+          - mixed-x16-z2
+          - oddmean-x0-z19
+          - oddmean-x1-z18
+          - mixed-x1-z18
+          - oddmean-x2-z17
+          - mixed-x2-z17
+          - oddmean-x3-z16
+          - mixed-x3-z16
+          - oddmean-x4-z15
+          - mixed-x4-z15
+          - oddmean-x5-z14
+          - mixed-x5-z14
+          - oddmean-x6-z13
+          - mixed-x6-z13
+          - oddmean-x7-z12
+          - mixed-x7-z12
+          - oddmean-x8-z11
+          - mixed-x8-z11
+          - oddmean-x9-z10
+          - mixed-x9-z10
+          - oddmean-x10-z9
+          - mixed-x10-z9
+          - oddmean-x11-z8
+          - mixed-x11-z8
+          - oddmean-x12-z7
+          - mixed-x12-z7
+          - oddmean-x13-z6
+          - mixed-x13-z6
+          - oddmean-x14-z5
+          - mixed-x14-z5
+          - oddmean-x15-z4
+          - mixed-x15-z4
+          - oddmean-x16-z3
+          - mixed-x16-z3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract one theorem from the reviewed source
+        working-directory: lean
+        env:
+          MODULE: ProductMomentsV4
+          PROOF: ${{ matrix.proof }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          def read(mod):
+              return pathlib.Path('Manuscript15', mod+'.lean').read_text()
+          def get(text, key):
+              marker = '-- independent-proof '+key+'\n'
+              assert text.count(marker)==1, key
+              body, end, _ = text.split(marker)[1].partition('-- end-independent-proof')
+              assert end and body.count('#print axioms ')==1
+              return body
+          def dep(body):
+              return [k for k in body.split('-- prerequisite ')[1].splitlines()[0].split() if k!='none']
+          def header(text):
+              return text.split('-- independent-proof ',1)[0].split('\n',1)[1]
+          jobs = {"OrbitClosureV4":["closed-integral-flow-x0-z1","closed-integral-boundary-x2-z1","closed-integral-primitive-p20","mean-second-flow-x0-z1","mean-second-boundary-x1-z1","weighted-tail-order-21","positive-static-defect-10"],"ProductMomentsV4":["mixed-x1-z10","oddmean-x0-z11","mixed-x17-z2","oddmean-x17-z2"]}
+          if os.environ['MODULE']!='sample':
+              jobs = {os.environ['MODULE']:[os.environ['PROOF']]}
+          prior, jets = read('PeriodicIntegralV4'), read('PeriodicJetsV4')
+          requested, prereqs, baseproofs = [], {}, {}
+          for mod, ids in jobs.items():
+              text = read(mod)
+              requested.append(header(text))
+              for key in ids:
+                  block = get(text,key)
+                  assert block.count('\ntheorem ')==1
+                  name = block.split('\ntheorem ')[1].split()[0]
+                  assert '#print axioms Manuscript15.'+mod+'.'+name+'\n' in block
+                  for parent in dep(block):
+                      decl = get(prior,parent)
+                      prereqs[parent] = decl.split('#print axioms')[0]
+                      for sub in dep(decl):
+                          baseproofs[sub] = get(jets,sub).split('#print axioms')[0]
+                  requested.append(block)
+              requested.append('end Manuscript15.'+mod)
+          parts = [jets.split('-- independent-proof ',1)[0], *baseproofs.values(), 'end Manuscript15.PeriodicJetsV4']
+          ph = header(prior)
+          if not baseproofs:
+              ph = ph.replace('open MeasureTheory Manuscript15.PeriodicJetsV4','open MeasureTheory')
+          parts.extend([ph, *prereqs.values(), 'end Manuscript15.PeriodicIntegralV4', *requested])
+          pathlib.Path('OneM15Proof.lean').write_text('\n'.join(parts)+'\n')
+          PY
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  potential-sample:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-potential-moments-960-20261222'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    name: M15 / potential preflight (12 proofs)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: sample
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/potential_moments_v4.cjs "$PROOF"
+          mkdir -p /tmp/m15-potential
+          cd /tmp/m15-potential
+          node "$GITHUB_WORKSPACE/audits/manuscript15/potential_moments_v4.cjs" all
+          mv OneM15Proof.lean PotentialMomentsV4.lean
+      - uses: actions/upload-artifact@v4
+        with:
+          name: potential-lean-source
+          path: /tmp/m15-potential/PotentialMomentsV4.lean
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 12:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  potential-0:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-potential-moments-960-20261222'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: potential-sample
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof: [shift-j8-k1, shift-j8-k2, shift-j8-k3, shift-j8-k4, shift-j8-k5, shift-j8-k6, shift-j8-k7, shift-j8-k8, shift-j8-k9, shift-j9-k1, shift-j9-k2, shift-j9-k3, shift-j9-k4, shift-j9-k5, shift-j9-k6, shift-j9-k7, shift-j9-k8, shift-j9-k9, shift-j9-k10, shift-j10-k1, shift-j10-k2, shift-j10-k3, shift-j10-k4, shift-j10-k5, shift-j10-k6, shift-j10-k7, shift-j10-k8, shift-j10-k9, shift-j10-k10, shift-j10-k11, shift-j11-k1, shift-j11-k2, shift-j11-k3, shift-j11-k4, shift-j11-k5, shift-j11-k6, shift-j11-k7, shift-j11-k8, shift-j11-k9, shift-j11-k10, shift-j11-k11, shift-j11-k12, shift-j12-k1, shift-j12-k2, shift-j12-k3, shift-j12-k4, shift-j12-k5, shift-j12-k6, shift-j12-k7, shift-j12-k8, shift-j12-k9, shift-j12-k10, shift-j12-k11, shift-j12-k12, shift-j12-k13, shift-j13-k1, shift-j13-k2, shift-j13-k3, shift-j13-k4, shift-j13-k5, shift-j13-k6, shift-j13-k7, shift-j13-k8, shift-j13-k9, shift-j13-k10, shift-j13-k11, shift-j13-k12, shift-j13-k13, shift-j13-k14, shift-j14-k1, shift-j14-k2, shift-j14-k3, shift-j14-k4, shift-j14-k5, shift-j14-k6, shift-j14-k7, shift-j14-k8, shift-j14-k9, shift-j14-k10, shift-j14-k11, shift-j14-k12, shift-j14-k13, shift-j14-k14, shift-j14-k15, shift-j15-k1, shift-j15-k2, shift-j15-k3, shift-j15-k4, shift-j15-k5, shift-j15-k6, shift-j15-k7, shift-j15-k8, shift-j15-k9, shift-j15-k10, shift-j15-k11, shift-j15-k12, shift-j15-k13, shift-j15-k14, shift-j15-k15, shift-j15-k16, shift-j16-k1, shift-j16-k2, shift-j16-k3, shift-j16-k4, shift-j16-k5, shift-j16-k6, shift-j16-k7, shift-j16-k8, shift-j16-k9, shift-j16-k10, shift-j16-k11, shift-j16-k12, shift-j16-k13, shift-j16-k14, shift-j16-k15, shift-j16-k16, shift-j16-k17, shift-j17-k1, shift-j17-k2, shift-j17-k3, shift-j17-k4, shift-j17-k5, shift-j17-k6, shift-j17-k7, shift-j17-k8, shift-j17-k9, shift-j17-k10, shift-j17-k11, shift-j17-k12, shift-j17-k13, shift-j17-k14, shift-j17-k15, shift-j17-k16, shift-j17-k17, shift-j17-k18, shift-j18-k1, shift-j18-k2, shift-j18-k3, shift-j18-k4, shift-j18-k5, shift-j18-k6, shift-j18-k7, shift-j18-k8, shift-j18-k9, shift-j18-k10, shift-j18-k11, shift-j18-k12, shift-j18-k13, shift-j18-k14, shift-j18-k15, shift-j18-k16, shift-j18-k17, shift-j18-k18, shift-j18-k19, shift-j19-k1, shift-j19-k2, shift-j19-k3, shift-j19-k4, shift-j19-k5, shift-j19-k6, shift-j19-k7, shift-j19-k8, shift-j19-k9, shift-j19-k10, shift-j19-k11, shift-j19-k12, shift-j19-k13, shift-j19-k14, shift-j19-k15, shift-j19-k16, shift-j19-k17, shift-j19-k18, shift-j19-k19, shift-j19-k20, shift-j20-k1, shift-j20-k2, shift-j20-k3, shift-j20-k4, shift-j20-k5, shift-j20-k6, shift-j20-k7, shift-j20-k8, shift-j20-k9, shift-j20-k10, shift-j20-k11, shift-j20-k12, shift-j20-k13, shift-j20-k14, shift-j20-k15, shift-j20-k16, shift-j20-k17, shift-j20-k18, shift-j20-k19, shift-j20-k20, shift-j20-k21, shift-j21-k1, shift-j21-k2, shift-j21-k3, shift-j21-k4, shift-j21-k5, shift-j21-k6, shift-j21-k7, shift-j21-k8, shift-j21-k9, shift-j21-k10, shift-j21-k11, shift-j21-k12, shift-j21-k13, shift-j21-k14, shift-j21-k15, shift-j21-k16, shift-j21-k17, shift-j21-k18, shift-j21-k19, shift-j21-k20, shift-j21-k21, shift-j21-k22, shift-j22-k1, shift-j22-k2, shift-j22-k3, shift-j22-k4, shift-j22-k5, shift-j22-k6, shift-j22-k7, shift-j22-k8, shift-j22-k9, shift-j22-k10, shift-j22-k11, shift-j22-k12, shift-j22-k13, shift-j22-k14, shift-j22-k15, shift-j22-k16, shift-j22-k17, shift-j22-k18, shift-j22-k19, shift-j22-k20, shift-j22-k21, shift-j22-k22, shift-j22-k23]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/potential_moments_v4.cjs "$PROOF"
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  potential-1:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-potential-moments-960-20261222'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: potential-sample
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof: [moment-x0-j8-r0, moment-x0-j8-r1, moment-x0-j8-r2, moment-x0-j8-r3, moment-x0-j8-r4, moment-x0-j8-r5, moment-x0-j8-r6, moment-x0-j8-r7, moment-x0-j8-r8, moment-x0-j9-r0, moment-x0-j9-r1, moment-x0-j9-r2, moment-x0-j9-r3, moment-x0-j9-r4, moment-x0-j9-r5, moment-x0-j9-r6, moment-x0-j9-r7, moment-x0-j9-r8, moment-x0-j9-r9, moment-x0-j10-r0, moment-x0-j10-r1, moment-x0-j10-r2, moment-x0-j10-r3, moment-x0-j10-r4, moment-x0-j10-r5, moment-x0-j10-r6, moment-x0-j10-r7, moment-x0-j10-r8, moment-x0-j10-r9, moment-x0-j10-r10, moment-x0-j11-r0, moment-x0-j11-r1, moment-x0-j11-r2, moment-x0-j11-r3, moment-x0-j11-r4, moment-x0-j11-r5, moment-x0-j11-r6, moment-x0-j11-r7, moment-x0-j11-r8, moment-x0-j11-r9, moment-x0-j11-r10, moment-x0-j11-r11, moment-x0-j12-r0, moment-x0-j12-r1, moment-x0-j12-r2, moment-x0-j12-r3, moment-x0-j12-r4, moment-x0-j12-r5, moment-x0-j12-r6, moment-x0-j12-r7, moment-x0-j12-r8, moment-x0-j12-r9, moment-x0-j12-r10, moment-x0-j12-r11, moment-x0-j12-r12, moment-x0-j13-r0, moment-x0-j13-r1, moment-x0-j13-r2, moment-x0-j13-r3, moment-x0-j13-r4, moment-x0-j13-r5, moment-x0-j13-r6, moment-x0-j13-r7, moment-x0-j13-r8, moment-x0-j13-r9, moment-x0-j13-r10, moment-x0-j13-r11, moment-x0-j13-r12, moment-x0-j13-r13, moment-x0-j14-r0, moment-x0-j14-r1, moment-x0-j14-r2, moment-x0-j14-r3, moment-x0-j14-r4, moment-x0-j14-r5, moment-x0-j14-r6, moment-x0-j14-r7, moment-x0-j14-r8, moment-x0-j14-r9, moment-x0-j14-r10, moment-x0-j14-r11, moment-x0-j14-r12, moment-x0-j14-r13, moment-x0-j14-r14, moment-x0-j15-r0, moment-x0-j15-r1, moment-x0-j15-r2, moment-x0-j15-r3, moment-x0-j15-r4, moment-x0-j15-r5, moment-x0-j15-r6, moment-x0-j15-r7, moment-x0-j15-r8, moment-x0-j15-r9, moment-x0-j15-r10, moment-x0-j15-r11, moment-x0-j15-r12, moment-x0-j15-r13, moment-x0-j15-r14, moment-x0-j15-r15, moment-x0-j16-r0, moment-x0-j16-r1, moment-x0-j16-r2, moment-x0-j16-r3, moment-x0-j16-r4, moment-x0-j16-r5, moment-x0-j16-r6, moment-x0-j16-r7, moment-x0-j16-r8, moment-x0-j16-r9, moment-x0-j16-r10, moment-x0-j16-r11, moment-x0-j16-r12, moment-x0-j16-r13, moment-x0-j16-r14, moment-x0-j16-r15, moment-x0-j16-r16, moment-x0-j17-r0, moment-x0-j17-r1, moment-x0-j17-r2, moment-x0-j17-r3, moment-x0-j17-r4, moment-x0-j17-r5, moment-x0-j17-r6, moment-x0-j17-r7, moment-x0-j17-r8, moment-x0-j17-r9, moment-x0-j17-r10, moment-x0-j17-r11, moment-x0-j17-r12, moment-x0-j17-r13, moment-x0-j17-r14, moment-x0-j17-r15, moment-x0-j17-r16, moment-x0-j17-r17, moment-x0-j18-r0, moment-x0-j18-r1, moment-x0-j18-r2, moment-x0-j18-r3, moment-x0-j18-r4, moment-x0-j18-r5, moment-x0-j18-r6, moment-x0-j18-r7, moment-x0-j18-r8, moment-x0-j18-r9, moment-x0-j18-r10, moment-x0-j18-r11, moment-x0-j18-r12, moment-x0-j18-r13, moment-x0-j18-r14, moment-x0-j18-r15, moment-x0-j18-r16, moment-x0-j18-r17, moment-x0-j18-r18, moment-x0-j19-r0, moment-x0-j19-r1, moment-x0-j19-r2, moment-x0-j19-r3, moment-x0-j19-r4, moment-x0-j19-r5, moment-x0-j19-r6, moment-x0-j19-r7, moment-x0-j19-r8, moment-x0-j19-r9, moment-x0-j19-r10, moment-x0-j19-r11, moment-x0-j19-r12, moment-x0-j19-r13, moment-x0-j19-r14, moment-x0-j19-r15, moment-x0-j19-r16, moment-x0-j19-r17, moment-x0-j19-r18, moment-x0-j19-r19, moment-x0-j20-r0, moment-x0-j20-r1, moment-x0-j20-r2, moment-x0-j20-r3, moment-x0-j20-r4, moment-x0-j20-r5, moment-x0-j20-r6, moment-x0-j20-r7, moment-x0-j20-r8, moment-x0-j20-r9, moment-x0-j20-r10, moment-x0-j20-r11, moment-x0-j20-r12, moment-x0-j20-r13, moment-x0-j20-r14, moment-x0-j20-r15, moment-x0-j20-r16, moment-x0-j20-r17, moment-x0-j20-r18, moment-x0-j20-r19, moment-x0-j20-r20, moment-x0-j21-r0, moment-x0-j21-r1, moment-x0-j21-r2, moment-x0-j21-r3, moment-x0-j21-r4, moment-x0-j21-r5, moment-x0-j21-r6, moment-x0-j21-r7, moment-x0-j21-r8, moment-x0-j21-r9, moment-x0-j21-r10, moment-x0-j21-r11, moment-x0-j21-r12, moment-x0-j21-r13, moment-x0-j21-r14, moment-x0-j21-r15, moment-x0-j21-r16, moment-x0-j21-r17, moment-x0-j21-r18, moment-x0-j21-r19, moment-x0-j21-r20, moment-x0-j21-r21, moment-x0-j22-r0, moment-x0-j22-r1, moment-x0-j22-r2, moment-x0-j22-r3, moment-x0-j22-r4, moment-x0-j22-r5, moment-x0-j22-r6, moment-x0-j22-r7, moment-x0-j22-r8, moment-x0-j22-r9, moment-x0-j22-r10, moment-x0-j22-r11, moment-x0-j22-r12, moment-x0-j22-r13, moment-x0-j22-r14, moment-x0-j22-r15, moment-x0-j22-r16, moment-x0-j22-r17, moment-x0-j22-r18, moment-x0-j22-r19, moment-x0-j22-r20, moment-x0-j22-r21, moment-x0-j22-r22]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/potential_moments_v4.cjs "$PROOF"
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  potential-2:
+    if: ( !cancelled() ) && needs.potential-sample.result == 'success' && github.event_name == 'pull_request' && github.head_ref == 'm15-potential-moments-960-20261222'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: [potential-sample, potential-0, potential-1]
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof: [moment-x1-j8-r0, moment-x1-j8-r1, moment-x1-j8-r2, moment-x1-j8-r3, moment-x1-j8-r4, moment-x1-j8-r5, moment-x1-j8-r6, moment-x1-j8-r7, moment-x1-j8-r8, moment-x1-j9-r0, moment-x1-j9-r1, moment-x1-j9-r2, moment-x1-j9-r3, moment-x1-j9-r4, moment-x1-j9-r5, moment-x1-j9-r6, moment-x1-j9-r7, moment-x1-j9-r8, moment-x1-j9-r9, moment-x1-j10-r0, moment-x1-j10-r1, moment-x1-j10-r2, moment-x1-j10-r3, moment-x1-j10-r4, moment-x1-j10-r5, moment-x1-j10-r6, moment-x1-j10-r7, moment-x1-j10-r8, moment-x1-j10-r9, moment-x1-j10-r10, moment-x1-j11-r0, moment-x1-j11-r1, moment-x1-j11-r2, moment-x1-j11-r3, moment-x1-j11-r4, moment-x1-j11-r5, moment-x1-j11-r6, moment-x1-j11-r7, moment-x1-j11-r8, moment-x1-j11-r9, moment-x1-j11-r10, moment-x1-j11-r11, moment-x1-j12-r0, moment-x1-j12-r1, moment-x1-j12-r2, moment-x1-j12-r3, moment-x1-j12-r4, moment-x1-j12-r5, moment-x1-j12-r6, moment-x1-j12-r7, moment-x1-j12-r8, moment-x1-j12-r9, moment-x1-j12-r10, moment-x1-j12-r11, moment-x1-j12-r12, moment-x1-j13-r0, moment-x1-j13-r1, moment-x1-j13-r2, moment-x1-j13-r3, moment-x1-j13-r4, moment-x1-j13-r5, moment-x1-j13-r6, moment-x1-j13-r7, moment-x1-j13-r8, moment-x1-j13-r9, moment-x1-j13-r10, moment-x1-j13-r11, moment-x1-j13-r12, moment-x1-j13-r13, moment-x1-j14-r0, moment-x1-j14-r1, moment-x1-j14-r2, moment-x1-j14-r3, moment-x1-j14-r4, moment-x1-j14-r5, moment-x1-j14-r6, moment-x1-j14-r7, moment-x1-j14-r8, moment-x1-j14-r9, moment-x1-j14-r10, moment-x1-j14-r11, moment-x1-j14-r12, moment-x1-j14-r13, moment-x1-j14-r14, moment-x1-j15-r0, moment-x1-j15-r1, moment-x1-j15-r2, moment-x1-j15-r3, moment-x1-j15-r4, moment-x1-j15-r5, moment-x1-j15-r6, moment-x1-j15-r7, moment-x1-j15-r8, moment-x1-j15-r9, moment-x1-j15-r10, moment-x1-j15-r11, moment-x1-j15-r12, moment-x1-j15-r13, moment-x1-j15-r14, moment-x1-j15-r15, moment-x1-j16-r0, moment-x1-j16-r1, moment-x1-j16-r2, moment-x1-j16-r3, moment-x1-j16-r4, moment-x1-j16-r5, moment-x1-j16-r6, moment-x1-j16-r7, moment-x1-j16-r8, moment-x1-j16-r9, moment-x1-j16-r10, moment-x1-j16-r11, moment-x1-j16-r12, moment-x1-j16-r13, moment-x1-j16-r14, moment-x1-j16-r15, moment-x1-j16-r16, moment-x1-j17-r0, moment-x1-j17-r1, moment-x1-j17-r2, moment-x1-j17-r3, moment-x1-j17-r4, moment-x1-j17-r5, moment-x1-j17-r6, moment-x1-j17-r7, moment-x1-j17-r8, moment-x1-j17-r9, moment-x1-j17-r10, moment-x1-j17-r11, moment-x1-j17-r12, moment-x1-j17-r13, moment-x1-j17-r14, moment-x1-j17-r15, moment-x1-j17-r16, moment-x1-j17-r17, moment-x1-j18-r0, moment-x1-j18-r1, moment-x1-j18-r2, moment-x1-j18-r3, moment-x1-j18-r4, moment-x1-j18-r5, moment-x1-j18-r6, moment-x1-j18-r7, moment-x1-j18-r8, moment-x1-j18-r9, moment-x1-j18-r10, moment-x1-j18-r11, moment-x1-j18-r12, moment-x1-j18-r13, moment-x1-j18-r14, moment-x1-j18-r15, moment-x1-j18-r16, moment-x1-j18-r17, moment-x1-j18-r18, moment-x1-j19-r0, moment-x1-j19-r1, moment-x1-j19-r2, moment-x1-j19-r3, moment-x1-j19-r4, moment-x1-j19-r5, moment-x1-j19-r6, moment-x1-j19-r7, moment-x1-j19-r8, moment-x1-j19-r9, moment-x1-j19-r10, moment-x1-j19-r11, moment-x1-j19-r12, moment-x1-j19-r13, moment-x1-j19-r14, moment-x1-j19-r15, moment-x1-j19-r16, moment-x1-j19-r17, moment-x1-j19-r18, moment-x1-j19-r19, moment-x1-j20-r0, moment-x1-j20-r1, moment-x1-j20-r2, moment-x1-j20-r3, moment-x1-j20-r4, moment-x1-j20-r5, moment-x1-j20-r6, moment-x1-j20-r7, moment-x1-j20-r8, moment-x1-j20-r9, moment-x1-j20-r10, moment-x1-j20-r11, moment-x1-j20-r12, moment-x1-j20-r13, moment-x1-j20-r14, moment-x1-j20-r15, moment-x1-j20-r16, moment-x1-j20-r17, moment-x1-j20-r18, moment-x1-j20-r19, moment-x1-j20-r20, moment-x1-j21-r0, moment-x1-j21-r1, moment-x1-j21-r2, moment-x1-j21-r3, moment-x1-j21-r4, moment-x1-j21-r5, moment-x1-j21-r6, moment-x1-j21-r7, moment-x1-j21-r8, moment-x1-j21-r9, moment-x1-j21-r10, moment-x1-j21-r11, moment-x1-j21-r12, moment-x1-j21-r13, moment-x1-j21-r14, moment-x1-j21-r15, moment-x1-j21-r16, moment-x1-j21-r17, moment-x1-j21-r18, moment-x1-j21-r19, moment-x1-j21-r20, moment-x1-j21-r21, moment-x1-j22-r0, moment-x1-j22-r1, moment-x1-j22-r2, moment-x1-j22-r3, moment-x1-j22-r4, moment-x1-j22-r5, moment-x1-j22-r6, moment-x1-j22-r7, moment-x1-j22-r8, moment-x1-j22-r9, moment-x1-j22-r10, moment-x1-j22-r11, moment-x1-j22-r12, moment-x1-j22-r13, moment-x1-j22-r14, moment-x1-j22-r15, moment-x1-j22-r16, moment-x1-j22-r17, moment-x1-j22-r18, moment-x1-j22-r19, moment-x1-j22-r20, moment-x1-j22-r21, moment-x1-j22-r22]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/potential_moments_v4.cjs "$PROOF"
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  potential-3:
+    if: ( !cancelled() ) && needs.potential-sample.result == 'success' && github.event_name == 'pull_request' && github.head_ref == 'm15-potential-moments-960-20261222'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: [potential-sample, potential-0, potential-1]
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof: [moment-x2-j8-r0, moment-x2-j8-r1, moment-x2-j8-r2, moment-x2-j8-r3, moment-x2-j8-r4, moment-x2-j8-r5, moment-x2-j8-r6, moment-x2-j8-r7, moment-x2-j8-r8, moment-x2-j9-r0, moment-x2-j9-r1, moment-x2-j9-r2, moment-x2-j9-r3, moment-x2-j9-r4, moment-x2-j9-r5, moment-x2-j9-r6, moment-x2-j9-r7, moment-x2-j9-r8, moment-x2-j9-r9, moment-x2-j10-r0, moment-x2-j10-r1, moment-x2-j10-r2, moment-x2-j10-r3, moment-x2-j10-r4, moment-x2-j10-r5, moment-x2-j10-r6, moment-x2-j10-r7, moment-x2-j10-r8, moment-x2-j10-r9, moment-x2-j10-r10, moment-x2-j11-r0, moment-x2-j11-r1, moment-x2-j11-r2, moment-x2-j11-r3, moment-x2-j11-r4, moment-x2-j11-r5, moment-x2-j11-r6, moment-x2-j11-r7, moment-x2-j11-r8, moment-x2-j11-r9, moment-x2-j11-r10, moment-x2-j11-r11, moment-x2-j12-r0, moment-x2-j12-r1, moment-x2-j12-r2, moment-x2-j12-r3, moment-x2-j12-r4, moment-x2-j12-r5, moment-x2-j12-r6, moment-x2-j12-r7, moment-x2-j12-r8, moment-x2-j12-r9, moment-x2-j12-r10, moment-x2-j12-r11, moment-x2-j12-r12, moment-x2-j13-r0, moment-x2-j13-r1, moment-x2-j13-r2, moment-x2-j13-r3, moment-x2-j13-r4, moment-x2-j13-r5, moment-x2-j13-r6, moment-x2-j13-r7, moment-x2-j13-r8, moment-x2-j13-r9, moment-x2-j13-r10, moment-x2-j13-r11, moment-x2-j13-r12, moment-x2-j13-r13, moment-x2-j14-r0, moment-x2-j14-r1, moment-x2-j14-r2, moment-x2-j14-r3, moment-x2-j14-r4, moment-x2-j14-r5, moment-x2-j14-r6, moment-x2-j14-r7, moment-x2-j14-r8, moment-x2-j14-r9, moment-x2-j14-r10, moment-x2-j14-r11, moment-x2-j14-r12, moment-x2-j14-r13, moment-x2-j14-r14, moment-x2-j15-r0, moment-x2-j15-r1, moment-x2-j15-r2, moment-x2-j15-r3, moment-x2-j15-r4, moment-x2-j15-r5, moment-x2-j15-r6, moment-x2-j15-r7, moment-x2-j15-r8, moment-x2-j15-r9, moment-x2-j15-r10, moment-x2-j15-r11, moment-x2-j15-r12, moment-x2-j15-r13, moment-x2-j15-r14, moment-x2-j15-r15, moment-x2-j16-r0, moment-x2-j16-r1, moment-x2-j16-r2, moment-x2-j16-r3, moment-x2-j16-r4, moment-x2-j16-r5, moment-x2-j16-r6, moment-x2-j16-r7, moment-x2-j16-r8, moment-x2-j16-r9, moment-x2-j16-r10, moment-x2-j16-r11, moment-x2-j16-r12, moment-x2-j16-r13, moment-x2-j16-r14, moment-x2-j16-r15, moment-x2-j16-r16, moment-x2-j17-r0, moment-x2-j17-r1, moment-x2-j17-r2, moment-x2-j17-r3, moment-x2-j17-r4, moment-x2-j17-r5, moment-x2-j17-r6, moment-x2-j17-r7, moment-x2-j17-r8, moment-x2-j17-r9, moment-x2-j17-r10, moment-x2-j17-r11, moment-x2-j17-r12, moment-x2-j17-r13, moment-x2-j17-r14, moment-x2-j17-r15, moment-x2-j17-r16, moment-x2-j17-r17, moment-x2-j18-r0, moment-x2-j18-r1, moment-x2-j18-r2, moment-x2-j18-r3, moment-x2-j18-r4, moment-x2-j18-r5, moment-x2-j18-r6, moment-x2-j18-r7, moment-x2-j18-r8, moment-x2-j18-r9, moment-x2-j18-r10, moment-x2-j18-r11, moment-x2-j18-r12, moment-x2-j18-r13, moment-x2-j18-r14, moment-x2-j18-r15, moment-x2-j18-r16, moment-x2-j18-r17, moment-x2-j18-r18, moment-x2-j19-r0, moment-x2-j19-r1, moment-x2-j19-r2, moment-x2-j19-r3, moment-x2-j19-r4, moment-x2-j19-r5, moment-x2-j19-r6, moment-x2-j19-r7, moment-x2-j19-r8, moment-x2-j19-r9, moment-x2-j19-r10, moment-x2-j19-r11, moment-x2-j19-r12, moment-x2-j19-r13, moment-x2-j19-r14, moment-x2-j19-r15, moment-x2-j19-r16, moment-x2-j19-r17, moment-x2-j19-r18, moment-x2-j19-r19, moment-x2-j20-r0, moment-x2-j20-r1, moment-x2-j20-r2, moment-x2-j20-r3, moment-x2-j20-r4, moment-x2-j20-r5, moment-x2-j20-r6, moment-x2-j20-r7, moment-x2-j20-r8, moment-x2-j20-r9, moment-x2-j20-r10, moment-x2-j20-r11, moment-x2-j20-r12, moment-x2-j20-r13, moment-x2-j20-r14, moment-x2-j20-r15, moment-x2-j20-r16, moment-x2-j20-r17, moment-x2-j20-r18, moment-x2-j20-r19, moment-x2-j20-r20, moment-x2-j21-r0, moment-x2-j21-r1, moment-x2-j21-r2, moment-x2-j21-r3, moment-x2-j21-r4, moment-x2-j21-r5, moment-x2-j21-r6, moment-x2-j21-r7, moment-x2-j21-r8, moment-x2-j21-r9, moment-x2-j21-r10, moment-x2-j21-r11, moment-x2-j21-r12, moment-x2-j21-r13, moment-x2-j21-r14, moment-x2-j21-r15, moment-x2-j21-r16, moment-x2-j21-r17, moment-x2-j21-r18, moment-x2-j21-r19, moment-x2-j21-r20, moment-x2-j21-r21, moment-x2-j22-r0, moment-x2-j22-r1, moment-x2-j22-r2, moment-x2-j22-r3, moment-x2-j22-r4, moment-x2-j22-r5, moment-x2-j22-r6, moment-x2-j22-r7, moment-x2-j22-r8, moment-x2-j22-r9, moment-x2-j22-r10, moment-x2-j22-r11, moment-x2-j22-r12, moment-x2-j22-r13, moment-x2-j22-r14, moment-x2-j22-r15, moment-x2-j22-r16, moment-x2-j22-r17, moment-x2-j22-r18, moment-x2-j22-r19, moment-x2-j22-r20, moment-x2-j22-r21, moment-x2-j22-r22]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/potential_moments_v4.cjs "$PROOF"
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 1:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  orbit-sample:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-orbit-moments-960-20261223'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    name: M15 / orbit preflight (12 cases and recurrence)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: sample
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/orbit_moments_v4.cjs "$PROOF"
+          mkdir -p /tmp/m15-orbit
+          cd /tmp/m15-orbit
+          node "$GITHUB_WORKSPACE/audits/manuscript15/orbit_moments_v4.cjs" all
+          mv OneM15Proof.lean OrbitMomentsV4.lean
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbit-lean-source
+          path: /tmp/m15-orbit/OrbitMomentsV4.lean
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 13:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  orbit-0:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-orbit-moments-960-20261223'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: orbit-sample
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof: [orbit-x0-j8-r0, orbit-x0-j8-r1, orbit-x0-j8-r2, orbit-x0-j8-r3, orbit-x0-j8-r4, orbit-x0-j8-r5, orbit-x0-j8-r6, orbit-x0-j8-r7, orbit-x0-j8-r8, orbit-x0-j9-r0, orbit-x0-j9-r1, orbit-x0-j9-r2, orbit-x0-j9-r3, orbit-x0-j9-r4, orbit-x0-j9-r5, orbit-x0-j9-r6, orbit-x0-j9-r7, orbit-x0-j9-r8, orbit-x0-j9-r9, orbit-x0-j10-r0, orbit-x0-j10-r1, orbit-x0-j10-r2, orbit-x0-j10-r3, orbit-x0-j10-r4, orbit-x0-j10-r5, orbit-x0-j10-r6, orbit-x0-j10-r7, orbit-x0-j10-r8, orbit-x0-j10-r9, orbit-x0-j10-r10, orbit-x0-j11-r0, orbit-x0-j11-r1, orbit-x0-j11-r2, orbit-x0-j11-r3, orbit-x0-j11-r4, orbit-x0-j11-r5, orbit-x0-j11-r6, orbit-x0-j11-r7, orbit-x0-j11-r8, orbit-x0-j11-r9, orbit-x0-j11-r10, orbit-x0-j11-r11, orbit-x0-j12-r0, orbit-x0-j12-r1, orbit-x0-j12-r2, orbit-x0-j12-r3, orbit-x0-j12-r4, orbit-x0-j12-r5, orbit-x0-j12-r6, orbit-x0-j12-r7, orbit-x0-j12-r8, orbit-x0-j12-r9, orbit-x0-j12-r10, orbit-x0-j12-r11, orbit-x0-j12-r12, orbit-x0-j13-r0, orbit-x0-j13-r1, orbit-x0-j13-r2, orbit-x0-j13-r3, orbit-x0-j13-r4, orbit-x0-j13-r5, orbit-x0-j13-r6, orbit-x0-j13-r7, orbit-x0-j13-r8, orbit-x0-j13-r9, orbit-x0-j13-r10, orbit-x0-j13-r11, orbit-x0-j13-r12, orbit-x0-j13-r13, orbit-x0-j14-r0, orbit-x0-j14-r1, orbit-x0-j14-r2, orbit-x0-j14-r3, orbit-x0-j14-r4, orbit-x0-j14-r5, orbit-x0-j14-r6, orbit-x0-j14-r7, orbit-x0-j14-r8, orbit-x0-j14-r9, orbit-x0-j14-r10, orbit-x0-j14-r11, orbit-x0-j14-r12, orbit-x0-j14-r13, orbit-x0-j14-r14, orbit-x0-j15-r0, orbit-x0-j15-r1, orbit-x0-j15-r2, orbit-x0-j15-r3, orbit-x0-j15-r4, orbit-x0-j15-r5, orbit-x0-j15-r6, orbit-x0-j15-r7, orbit-x0-j15-r8, orbit-x0-j15-r9, orbit-x0-j15-r10, orbit-x0-j15-r11, orbit-x0-j15-r12, orbit-x0-j15-r13, orbit-x0-j15-r14, orbit-x0-j15-r15, orbit-x0-j16-r0, orbit-x0-j16-r1, orbit-x0-j16-r2, orbit-x0-j16-r3, orbit-x0-j16-r4, orbit-x0-j16-r5, orbit-x0-j16-r6, orbit-x0-j16-r7, orbit-x0-j16-r8, orbit-x0-j16-r9, orbit-x0-j16-r10, orbit-x0-j16-r11, orbit-x0-j16-r12, orbit-x0-j16-r13, orbit-x0-j16-r14, orbit-x0-j16-r15, orbit-x0-j16-r16, orbit-x0-j17-r0, orbit-x0-j17-r1, orbit-x0-j17-r2, orbit-x0-j17-r3, orbit-x0-j17-r4, orbit-x0-j17-r5, orbit-x0-j17-r6, orbit-x0-j17-r7, orbit-x0-j17-r8, orbit-x0-j17-r9, orbit-x0-j17-r10, orbit-x0-j17-r11, orbit-x0-j17-r12, orbit-x0-j17-r13, orbit-x0-j17-r14, orbit-x0-j17-r15, orbit-x0-j17-r16, orbit-x0-j17-r17, orbit-x0-j18-r0, orbit-x0-j18-r1, orbit-x0-j18-r2, orbit-x0-j18-r3, orbit-x0-j18-r4, orbit-x0-j18-r5, orbit-x0-j18-r6, orbit-x0-j18-r7, orbit-x0-j18-r8, orbit-x0-j18-r9, orbit-x0-j18-r10, orbit-x0-j18-r11, orbit-x0-j18-r12, orbit-x0-j18-r13, orbit-x0-j18-r14, orbit-x0-j18-r15, orbit-x0-j18-r16, orbit-x0-j18-r17, orbit-x0-j18-r18, orbit-x0-j19-r0, orbit-x0-j19-r1, orbit-x0-j19-r2, orbit-x0-j19-r3, orbit-x0-j19-r4, orbit-x0-j19-r5, orbit-x0-j19-r6, orbit-x0-j19-r7, orbit-x0-j19-r8, orbit-x0-j19-r9, orbit-x0-j19-r10, orbit-x0-j19-r11, orbit-x0-j19-r12, orbit-x0-j19-r13, orbit-x0-j19-r14, orbit-x0-j19-r15, orbit-x0-j19-r16, orbit-x0-j19-r17, orbit-x0-j19-r18, orbit-x0-j19-r19, orbit-x0-j20-r0, orbit-x0-j20-r1, orbit-x0-j20-r2, orbit-x0-j20-r3, orbit-x0-j20-r4, orbit-x0-j20-r5, orbit-x0-j20-r6, orbit-x0-j20-r7, orbit-x0-j20-r8, orbit-x0-j20-r9, orbit-x0-j20-r10, orbit-x0-j20-r11, orbit-x0-j20-r12, orbit-x0-j20-r13, orbit-x0-j20-r14, orbit-x0-j20-r15, orbit-x0-j20-r16, orbit-x0-j20-r17, orbit-x0-j20-r18, orbit-x0-j20-r19, orbit-x0-j20-r20, orbit-x0-j21-r0, orbit-x0-j21-r1, orbit-x0-j21-r2, orbit-x0-j21-r3, orbit-x0-j21-r4, orbit-x0-j21-r5, orbit-x0-j21-r6, orbit-x0-j21-r7, orbit-x0-j21-r8, orbit-x0-j21-r9, orbit-x0-j21-r10, orbit-x0-j21-r11, orbit-x0-j21-r12, orbit-x0-j21-r13, orbit-x0-j21-r14, orbit-x0-j21-r15, orbit-x0-j21-r16, orbit-x0-j21-r17, orbit-x0-j21-r18, orbit-x0-j21-r19, orbit-x0-j21-r20, orbit-x0-j21-r21, orbit-x0-j22-r0, orbit-x0-j22-r1, orbit-x0-j22-r2, orbit-x0-j22-r3, orbit-x0-j22-r4, orbit-x0-j22-r5, orbit-x0-j22-r6, orbit-x0-j22-r7, orbit-x0-j22-r8, orbit-x0-j22-r9, orbit-x0-j22-r10, orbit-x0-j22-r11, orbit-x0-j22-r12, orbit-x0-j22-r13, orbit-x0-j22-r14, orbit-x0-j22-r15, orbit-x0-j22-r16, orbit-x0-j22-r17, orbit-x0-j22-r18, orbit-x0-j22-r19, orbit-x0-j22-r20, orbit-x0-j22-r21, orbit-x0-j22-r22]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/orbit_moments_v4.cjs "$PROOF"
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 2:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  orbit-1:
+    if: github.event_name == 'pull_request' && github.head_ref == 'm15-orbit-moments-960-20261223'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: orbit-sample
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof: [orbit-x1-j8-r0, orbit-x1-j8-r1, orbit-x1-j8-r2, orbit-x1-j8-r3, orbit-x1-j8-r4, orbit-x1-j8-r5, orbit-x1-j8-r6, orbit-x1-j8-r7, orbit-x1-j8-r8, orbit-x1-j9-r0, orbit-x1-j9-r1, orbit-x1-j9-r2, orbit-x1-j9-r3, orbit-x1-j9-r4, orbit-x1-j9-r5, orbit-x1-j9-r6, orbit-x1-j9-r7, orbit-x1-j9-r8, orbit-x1-j9-r9, orbit-x1-j10-r0, orbit-x1-j10-r1, orbit-x1-j10-r2, orbit-x1-j10-r3, orbit-x1-j10-r4, orbit-x1-j10-r5, orbit-x1-j10-r6, orbit-x1-j10-r7, orbit-x1-j10-r8, orbit-x1-j10-r9, orbit-x1-j10-r10, orbit-x1-j11-r0, orbit-x1-j11-r1, orbit-x1-j11-r2, orbit-x1-j11-r3, orbit-x1-j11-r4, orbit-x1-j11-r5, orbit-x1-j11-r6, orbit-x1-j11-r7, orbit-x1-j11-r8, orbit-x1-j11-r9, orbit-x1-j11-r10, orbit-x1-j11-r11, orbit-x1-j12-r0, orbit-x1-j12-r1, orbit-x1-j12-r2, orbit-x1-j12-r3, orbit-x1-j12-r4, orbit-x1-j12-r5, orbit-x1-j12-r6, orbit-x1-j12-r7, orbit-x1-j12-r8, orbit-x1-j12-r9, orbit-x1-j12-r10, orbit-x1-j12-r11, orbit-x1-j12-r12, orbit-x1-j13-r0, orbit-x1-j13-r1, orbit-x1-j13-r2, orbit-x1-j13-r3, orbit-x1-j13-r4, orbit-x1-j13-r5, orbit-x1-j13-r6, orbit-x1-j13-r7, orbit-x1-j13-r8, orbit-x1-j13-r9, orbit-x1-j13-r10, orbit-x1-j13-r11, orbit-x1-j13-r12, orbit-x1-j13-r13, orbit-x1-j14-r0, orbit-x1-j14-r1, orbit-x1-j14-r2, orbit-x1-j14-r3, orbit-x1-j14-r4, orbit-x1-j14-r5, orbit-x1-j14-r6, orbit-x1-j14-r7, orbit-x1-j14-r8, orbit-x1-j14-r9, orbit-x1-j14-r10, orbit-x1-j14-r11, orbit-x1-j14-r12, orbit-x1-j14-r13, orbit-x1-j14-r14, orbit-x1-j15-r0, orbit-x1-j15-r1, orbit-x1-j15-r2, orbit-x1-j15-r3, orbit-x1-j15-r4, orbit-x1-j15-r5, orbit-x1-j15-r6, orbit-x1-j15-r7, orbit-x1-j15-r8, orbit-x1-j15-r9, orbit-x1-j15-r10, orbit-x1-j15-r11, orbit-x1-j15-r12, orbit-x1-j15-r13, orbit-x1-j15-r14, orbit-x1-j15-r15, orbit-x1-j16-r0, orbit-x1-j16-r1, orbit-x1-j16-r2, orbit-x1-j16-r3, orbit-x1-j16-r4, orbit-x1-j16-r5, orbit-x1-j16-r6, orbit-x1-j16-r7, orbit-x1-j16-r8, orbit-x1-j16-r9, orbit-x1-j16-r10, orbit-x1-j16-r11, orbit-x1-j16-r12, orbit-x1-j16-r13, orbit-x1-j16-r14, orbit-x1-j16-r15, orbit-x1-j16-r16, orbit-x1-j17-r0, orbit-x1-j17-r1, orbit-x1-j17-r2, orbit-x1-j17-r3, orbit-x1-j17-r4, orbit-x1-j17-r5, orbit-x1-j17-r6, orbit-x1-j17-r7, orbit-x1-j17-r8, orbit-x1-j17-r9, orbit-x1-j17-r10, orbit-x1-j17-r11, orbit-x1-j17-r12, orbit-x1-j17-r13, orbit-x1-j17-r14, orbit-x1-j17-r15, orbit-x1-j17-r16, orbit-x1-j17-r17, orbit-x1-j18-r0, orbit-x1-j18-r1, orbit-x1-j18-r2, orbit-x1-j18-r3, orbit-x1-j18-r4, orbit-x1-j18-r5, orbit-x1-j18-r6, orbit-x1-j18-r7, orbit-x1-j18-r8, orbit-x1-j18-r9, orbit-x1-j18-r10, orbit-x1-j18-r11, orbit-x1-j18-r12, orbit-x1-j18-r13, orbit-x1-j18-r14, orbit-x1-j18-r15, orbit-x1-j18-r16, orbit-x1-j18-r17, orbit-x1-j18-r18, orbit-x1-j19-r0, orbit-x1-j19-r1, orbit-x1-j19-r2, orbit-x1-j19-r3, orbit-x1-j19-r4, orbit-x1-j19-r5, orbit-x1-j19-r6, orbit-x1-j19-r7, orbit-x1-j19-r8, orbit-x1-j19-r9, orbit-x1-j19-r10, orbit-x1-j19-r11, orbit-x1-j19-r12, orbit-x1-j19-r13, orbit-x1-j19-r14, orbit-x1-j19-r15, orbit-x1-j19-r16, orbit-x1-j19-r17, orbit-x1-j19-r18, orbit-x1-j19-r19, orbit-x1-j20-r0, orbit-x1-j20-r1, orbit-x1-j20-r2, orbit-x1-j20-r3, orbit-x1-j20-r4, orbit-x1-j20-r5, orbit-x1-j20-r6, orbit-x1-j20-r7, orbit-x1-j20-r8, orbit-x1-j20-r9, orbit-x1-j20-r10, orbit-x1-j20-r11, orbit-x1-j20-r12, orbit-x1-j20-r13, orbit-x1-j20-r14, orbit-x1-j20-r15, orbit-x1-j20-r16, orbit-x1-j20-r17, orbit-x1-j20-r18, orbit-x1-j20-r19, orbit-x1-j20-r20, orbit-x1-j21-r0, orbit-x1-j21-r1, orbit-x1-j21-r2, orbit-x1-j21-r3, orbit-x1-j21-r4, orbit-x1-j21-r5, orbit-x1-j21-r6, orbit-x1-j21-r7, orbit-x1-j21-r8, orbit-x1-j21-r9, orbit-x1-j21-r10, orbit-x1-j21-r11, orbit-x1-j21-r12, orbit-x1-j21-r13, orbit-x1-j21-r14, orbit-x1-j21-r15, orbit-x1-j21-r16, orbit-x1-j21-r17, orbit-x1-j21-r18, orbit-x1-j21-r19, orbit-x1-j21-r20, orbit-x1-j21-r21, orbit-x1-j22-r0, orbit-x1-j22-r1, orbit-x1-j22-r2, orbit-x1-j22-r3, orbit-x1-j22-r4, orbit-x1-j22-r5, orbit-x1-j22-r6, orbit-x1-j22-r7, orbit-x1-j22-r8, orbit-x1-j22-r9, orbit-x1-j22-r10, orbit-x1-j22-r11, orbit-x1-j22-r12, orbit-x1-j22-r13, orbit-x1-j22-r14, orbit-x1-j22-r15, orbit-x1-j22-r16, orbit-x1-j22-r17, orbit-x1-j22-r18, orbit-x1-j22-r19, orbit-x1-j22-r20, orbit-x1-j22-r21, orbit-x1-j22-r22]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/orbit_moments_v4.cjs "$PROOF"
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 2:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  orbit-2:
+    if: ( !cancelled() ) && needs.orbit-sample.result == 'success' && github.event_name == 'pull_request' && github.head_ref == 'm15-orbit-moments-960-20261223'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: [orbit-sample, orbit-0, orbit-1]
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof: [orbit-x2-j8-r0, orbit-x2-j8-r1, orbit-x2-j8-r2, orbit-x2-j8-r3, orbit-x2-j8-r4, orbit-x2-j8-r5, orbit-x2-j8-r6, orbit-x2-j8-r7, orbit-x2-j8-r8, orbit-x2-j9-r0, orbit-x2-j9-r1, orbit-x2-j9-r2, orbit-x2-j9-r3, orbit-x2-j9-r4, orbit-x2-j9-r5, orbit-x2-j9-r6, orbit-x2-j9-r7, orbit-x2-j9-r8, orbit-x2-j9-r9, orbit-x2-j10-r0, orbit-x2-j10-r1, orbit-x2-j10-r2, orbit-x2-j10-r3, orbit-x2-j10-r4, orbit-x2-j10-r5, orbit-x2-j10-r6, orbit-x2-j10-r7, orbit-x2-j10-r8, orbit-x2-j10-r9, orbit-x2-j10-r10, orbit-x2-j11-r0, orbit-x2-j11-r1, orbit-x2-j11-r2, orbit-x2-j11-r3, orbit-x2-j11-r4, orbit-x2-j11-r5, orbit-x2-j11-r6, orbit-x2-j11-r7, orbit-x2-j11-r8, orbit-x2-j11-r9, orbit-x2-j11-r10, orbit-x2-j11-r11, orbit-x2-j12-r0, orbit-x2-j12-r1, orbit-x2-j12-r2, orbit-x2-j12-r3, orbit-x2-j12-r4, orbit-x2-j12-r5, orbit-x2-j12-r6, orbit-x2-j12-r7, orbit-x2-j12-r8, orbit-x2-j12-r9, orbit-x2-j12-r10, orbit-x2-j12-r11, orbit-x2-j12-r12, orbit-x2-j13-r0, orbit-x2-j13-r1, orbit-x2-j13-r2, orbit-x2-j13-r3, orbit-x2-j13-r4, orbit-x2-j13-r5, orbit-x2-j13-r6, orbit-x2-j13-r7, orbit-x2-j13-r8, orbit-x2-j13-r9, orbit-x2-j13-r10, orbit-x2-j13-r11, orbit-x2-j13-r12, orbit-x2-j13-r13, orbit-x2-j14-r0, orbit-x2-j14-r1, orbit-x2-j14-r2, orbit-x2-j14-r3, orbit-x2-j14-r4, orbit-x2-j14-r5, orbit-x2-j14-r6, orbit-x2-j14-r7, orbit-x2-j14-r8, orbit-x2-j14-r9, orbit-x2-j14-r10, orbit-x2-j14-r11, orbit-x2-j14-r12, orbit-x2-j14-r13, orbit-x2-j14-r14, orbit-x2-j15-r0, orbit-x2-j15-r1, orbit-x2-j15-r2, orbit-x2-j15-r3, orbit-x2-j15-r4, orbit-x2-j15-r5, orbit-x2-j15-r6, orbit-x2-j15-r7, orbit-x2-j15-r8, orbit-x2-j15-r9, orbit-x2-j15-r10, orbit-x2-j15-r11, orbit-x2-j15-r12, orbit-x2-j15-r13, orbit-x2-j15-r14, orbit-x2-j15-r15, orbit-x2-j16-r0, orbit-x2-j16-r1, orbit-x2-j16-r2, orbit-x2-j16-r3, orbit-x2-j16-r4, orbit-x2-j16-r5, orbit-x2-j16-r6, orbit-x2-j16-r7, orbit-x2-j16-r8, orbit-x2-j16-r9, orbit-x2-j16-r10, orbit-x2-j16-r11, orbit-x2-j16-r12, orbit-x2-j16-r13, orbit-x2-j16-r14, orbit-x2-j16-r15, orbit-x2-j16-r16, orbit-x2-j17-r0, orbit-x2-j17-r1, orbit-x2-j17-r2, orbit-x2-j17-r3, orbit-x2-j17-r4, orbit-x2-j17-r5, orbit-x2-j17-r6, orbit-x2-j17-r7, orbit-x2-j17-r8, orbit-x2-j17-r9, orbit-x2-j17-r10, orbit-x2-j17-r11, orbit-x2-j17-r12, orbit-x2-j17-r13, orbit-x2-j17-r14, orbit-x2-j17-r15, orbit-x2-j17-r16, orbit-x2-j17-r17, orbit-x2-j18-r0, orbit-x2-j18-r1, orbit-x2-j18-r2, orbit-x2-j18-r3, orbit-x2-j18-r4, orbit-x2-j18-r5, orbit-x2-j18-r6, orbit-x2-j18-r7, orbit-x2-j18-r8, orbit-x2-j18-r9, orbit-x2-j18-r10, orbit-x2-j18-r11, orbit-x2-j18-r12, orbit-x2-j18-r13, orbit-x2-j18-r14, orbit-x2-j18-r15, orbit-x2-j18-r16, orbit-x2-j18-r17, orbit-x2-j18-r18, orbit-x2-j19-r0, orbit-x2-j19-r1, orbit-x2-j19-r2, orbit-x2-j19-r3, orbit-x2-j19-r4, orbit-x2-j19-r5, orbit-x2-j19-r6, orbit-x2-j19-r7, orbit-x2-j19-r8, orbit-x2-j19-r9, orbit-x2-j19-r10, orbit-x2-j19-r11, orbit-x2-j19-r12, orbit-x2-j19-r13, orbit-x2-j19-r14, orbit-x2-j19-r15, orbit-x2-j19-r16, orbit-x2-j19-r17, orbit-x2-j19-r18, orbit-x2-j19-r19, orbit-x2-j20-r0, orbit-x2-j20-r1, orbit-x2-j20-r2, orbit-x2-j20-r3, orbit-x2-j20-r4, orbit-x2-j20-r5, orbit-x2-j20-r6, orbit-x2-j20-r7, orbit-x2-j20-r8, orbit-x2-j20-r9, orbit-x2-j20-r10, orbit-x2-j20-r11, orbit-x2-j20-r12, orbit-x2-j20-r13, orbit-x2-j20-r14, orbit-x2-j20-r15, orbit-x2-j20-r16, orbit-x2-j20-r17, orbit-x2-j20-r18, orbit-x2-j20-r19, orbit-x2-j20-r20, orbit-x2-j21-r0, orbit-x2-j21-r1, orbit-x2-j21-r2, orbit-x2-j21-r3, orbit-x2-j21-r4, orbit-x2-j21-r5, orbit-x2-j21-r6, orbit-x2-j21-r7, orbit-x2-j21-r8, orbit-x2-j21-r9, orbit-x2-j21-r10, orbit-x2-j21-r11, orbit-x2-j21-r12, orbit-x2-j21-r13, orbit-x2-j21-r14, orbit-x2-j21-r15, orbit-x2-j21-r16, orbit-x2-j21-r17, orbit-x2-j21-r18, orbit-x2-j21-r19, orbit-x2-j21-r20, orbit-x2-j21-r21, orbit-x2-j22-r0, orbit-x2-j22-r1, orbit-x2-j22-r2, orbit-x2-j22-r3, orbit-x2-j22-r4, orbit-x2-j22-r5, orbit-x2-j22-r6, orbit-x2-j22-r7, orbit-x2-j22-r8, orbit-x2-j22-r9, orbit-x2-j22-r10, orbit-x2-j22-r11, orbit-x2-j22-r12, orbit-x2-j22-r13, orbit-x2-j22-r14, orbit-x2-j22-r15, orbit-x2-j22-r16, orbit-x2-j22-r17, orbit-x2-j22-r18, orbit-x2-j22-r19, orbit-x2-j22-r20, orbit-x2-j22-r21, orbit-x2-j22-r22]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/orbit_moments_v4.cjs "$PROOF"
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 2:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
+
+  orbit-3:
+    if: ( !cancelled() ) && needs.orbit-sample.result == 'success' && github.event_name == 'pull_request' && github.head_ref == 'm15-orbit-moments-960-20261223'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: [orbit-sample, orbit-0, orbit-1]
+    name: M15 / ${{ matrix.proof }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        proof: [orbit-x3-j8-r0, orbit-x3-j8-r1, orbit-x3-j8-r2, orbit-x3-j8-r3, orbit-x3-j8-r4, orbit-x3-j8-r5, orbit-x3-j8-r6, orbit-x3-j8-r7, orbit-x3-j8-r8, orbit-x3-j9-r0, orbit-x3-j9-r1, orbit-x3-j9-r2, orbit-x3-j9-r3, orbit-x3-j9-r4, orbit-x3-j9-r5, orbit-x3-j9-r6, orbit-x3-j9-r7, orbit-x3-j9-r8, orbit-x3-j9-r9, orbit-x3-j10-r0, orbit-x3-j10-r1, orbit-x3-j10-r2, orbit-x3-j10-r3, orbit-x3-j10-r4, orbit-x3-j10-r5, orbit-x3-j10-r6, orbit-x3-j10-r7, orbit-x3-j10-r8, orbit-x3-j10-r9, orbit-x3-j10-r10, orbit-x3-j11-r0, orbit-x3-j11-r1, orbit-x3-j11-r2, orbit-x3-j11-r3, orbit-x3-j11-r4, orbit-x3-j11-r5, orbit-x3-j11-r6, orbit-x3-j11-r7, orbit-x3-j11-r8, orbit-x3-j11-r9, orbit-x3-j11-r10, orbit-x3-j11-r11, orbit-x3-j12-r0, orbit-x3-j12-r1, orbit-x3-j12-r2, orbit-x3-j12-r3, orbit-x3-j12-r4, orbit-x3-j12-r5, orbit-x3-j12-r6, orbit-x3-j12-r7, orbit-x3-j12-r8, orbit-x3-j12-r9, orbit-x3-j12-r10, orbit-x3-j12-r11, orbit-x3-j12-r12, orbit-x3-j13-r0, orbit-x3-j13-r1, orbit-x3-j13-r2, orbit-x3-j13-r3, orbit-x3-j13-r4, orbit-x3-j13-r5, orbit-x3-j13-r6, orbit-x3-j13-r7, orbit-x3-j13-r8, orbit-x3-j13-r9, orbit-x3-j13-r10, orbit-x3-j13-r11, orbit-x3-j13-r12, orbit-x3-j13-r13, orbit-x3-j14-r0, orbit-x3-j14-r1, orbit-x3-j14-r2, orbit-x3-j14-r3, orbit-x3-j14-r4, orbit-x3-j14-r5, orbit-x3-j14-r6, orbit-x3-j14-r7, orbit-x3-j14-r8, orbit-x3-j14-r9, orbit-x3-j14-r10, orbit-x3-j14-r11, orbit-x3-j14-r12, orbit-x3-j14-r13, orbit-x3-j14-r14, orbit-x3-j15-r0, orbit-x3-j15-r1, orbit-x3-j15-r2, orbit-x3-j15-r3, orbit-x3-j15-r4, orbit-x3-j15-r5, orbit-x3-j15-r6, orbit-x3-j15-r7, orbit-x3-j15-r8, orbit-x3-j15-r9, orbit-x3-j15-r10, orbit-x3-j15-r11, orbit-x3-j15-r12, orbit-x3-j15-r13, orbit-x3-j15-r14, orbit-x3-j15-r15, orbit-x3-j16-r0, orbit-x3-j16-r1, orbit-x3-j16-r2, orbit-x3-j16-r3, orbit-x3-j16-r4, orbit-x3-j16-r5, orbit-x3-j16-r6, orbit-x3-j16-r7, orbit-x3-j16-r8, orbit-x3-j16-r9, orbit-x3-j16-r10, orbit-x3-j16-r11, orbit-x3-j16-r12, orbit-x3-j16-r13, orbit-x3-j16-r14, orbit-x3-j16-r15, orbit-x3-j16-r16, orbit-x3-j17-r0, orbit-x3-j17-r1, orbit-x3-j17-r2, orbit-x3-j17-r3, orbit-x3-j17-r4, orbit-x3-j17-r5, orbit-x3-j17-r6, orbit-x3-j17-r7, orbit-x3-j17-r8, orbit-x3-j17-r9, orbit-x3-j17-r10, orbit-x3-j17-r11, orbit-x3-j17-r12, orbit-x3-j17-r13, orbit-x3-j17-r14, orbit-x3-j17-r15, orbit-x3-j17-r16, orbit-x3-j17-r17, orbit-x3-j18-r0, orbit-x3-j18-r1, orbit-x3-j18-r2, orbit-x3-j18-r3, orbit-x3-j18-r4, orbit-x3-j18-r5, orbit-x3-j18-r6, orbit-x3-j18-r7, orbit-x3-j18-r8, orbit-x3-j18-r9, orbit-x3-j18-r10, orbit-x3-j18-r11, orbit-x3-j18-r12, orbit-x3-j18-r13, orbit-x3-j18-r14, orbit-x3-j18-r15, orbit-x3-j18-r16, orbit-x3-j18-r17, orbit-x3-j18-r18, orbit-x3-j19-r0, orbit-x3-j19-r1, orbit-x3-j19-r2, orbit-x3-j19-r3, orbit-x3-j19-r4, orbit-x3-j19-r5, orbit-x3-j19-r6, orbit-x3-j19-r7, orbit-x3-j19-r8, orbit-x3-j19-r9, orbit-x3-j19-r10, orbit-x3-j19-r11, orbit-x3-j19-r12, orbit-x3-j19-r13, orbit-x3-j19-r14, orbit-x3-j19-r15, orbit-x3-j19-r16, orbit-x3-j19-r17, orbit-x3-j19-r18, orbit-x3-j19-r19, orbit-x3-j20-r0, orbit-x3-j20-r1, orbit-x3-j20-r2, orbit-x3-j20-r3, orbit-x3-j20-r4, orbit-x3-j20-r5, orbit-x3-j20-r6, orbit-x3-j20-r7, orbit-x3-j20-r8, orbit-x3-j20-r9, orbit-x3-j20-r10, orbit-x3-j20-r11, orbit-x3-j20-r12, orbit-x3-j20-r13, orbit-x3-j20-r14, orbit-x3-j20-r15, orbit-x3-j20-r16, orbit-x3-j20-r17, orbit-x3-j20-r18, orbit-x3-j20-r19, orbit-x3-j20-r20, orbit-x3-j21-r0, orbit-x3-j21-r1, orbit-x3-j21-r2, orbit-x3-j21-r3, orbit-x3-j21-r4, orbit-x3-j21-r5, orbit-x3-j21-r6, orbit-x3-j21-r7, orbit-x3-j21-r8, orbit-x3-j21-r9, orbit-x3-j21-r10, orbit-x3-j21-r11, orbit-x3-j21-r12, orbit-x3-j21-r13, orbit-x3-j21-r14, orbit-x3-j21-r15, orbit-x3-j21-r16, orbit-x3-j21-r17, orbit-x3-j21-r18, orbit-x3-j21-r19, orbit-x3-j21-r20, orbit-x3-j21-r21, orbit-x3-j22-r0, orbit-x3-j22-r1, orbit-x3-j22-r2, orbit-x3-j22-r3, orbit-x3-j22-r4, orbit-x3-j22-r5, orbit-x3-j22-r6, orbit-x3-j22-r7, orbit-x3-j22-r8, orbit-x3-j22-r9, orbit-x3-j22-r10, orbit-x3-j22-r11, orbit-x3-j22-r12, orbit-x3-j22-r13, orbit-x3-j22-r14, orbit-x3-j22-r15, orbit-x3-j22-r16, orbit-x3-j22-r17, orbit-x3-j22-r18, orbit-x3-j22-r19, orbit-x3-j22-r20, orbit-x3-j22-r21, orbit-x3-j22-r22]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate Lean certificates
+        working-directory: lean
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          set -euo pipefail
+          node ../audits/manuscript15/orbit_moments_v4.cjs "$PROOF"
+      - name: Compile isolated proof and check its axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0-rc3'
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '0272bbe1c093d038d7257ab15306abd58245f9ff'
+          lake exe cache get
+          lake env lean OneM15Proof.lean 2>&1 | tee /tmp/one-m15.log
+          python3 - <<'PY'
+          import re, pathlib
+          log = pathlib.Path('/tmp/one-m15.log').read_text()
+          reports = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          if len(reports) + log.count('does not depend on any axioms') != 2:
+              raise SystemExit('Missing axiom report')
+          for report in reports:
+              extra = {x.strip() for x in report.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+              if extra:
+                  raise SystemExit(f'Unexpected axioms: {extra}')
+          PY
