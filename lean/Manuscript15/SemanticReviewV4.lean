@@ -5200,5 +5200,691 @@ theorem oddMoment (o : Orbit) (a b : ℕ)
     rw [← mul_assoc]
     exact hm s
 
+
+/- Integrals of the actual Riccati polynomials of FloquetCoefficientsV4.
+The odd-indexed entries of that module are polynomials in x and z.
+The even-indexed entries have one more factor H, after reducing H².
+Coefficients below are rational before embedding in the reals. -/
+section OrbitIntegrals
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 10000
+abbrev OrbitTerms := List (ℚ × ℕ × ℕ)
+
+noncomputable def alongOrbit (o : Orbit) : OrbitTerms → ℝ → ℝ
+  | [] => fun _ => 0
+  | (c,a,b) :: l => fun s => (c:ℝ) * mon o a b s + alongOrbit o l s
+
+noncomputable def onMoments (o : Orbit) : OrbitTerms → ℝ
+  | [] => 0
+  | (c,a,b) :: l => (c:ℝ) * moment o a b + onMoments o l
+
+theorem orbitContinuous (o : Orbit) (l : OrbitTerms) : Continuous (alongOrbit o l) := by
+  have hx : Continuous o.x := continuous_iff_continuousAt.mpr fun t => (o.dx t).continuousAt
+  have hz : Continuous o.z := continuous_iff_continuousAt.mpr fun t => (o.dz t).continuousAt
+  induction l with
+  | nil => exact continuous_const
+  | cons tr l ih =>
+    obtain ⟨c,a,b⟩ := tr
+    simp only [alongOrbit, mon]
+    fun_prop
+
+theorem integrateOrbit (o : Orbit) (l : OrbitTerms) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o l s) = onMoments o l := by
+  induction l with
+  | nil => simp [alongOrbit, onMoments]
+  | cons tr l ih =>
+    obtain ⟨c,a,b⟩ := tr
+    have hc : Continuous (fun s => (c:ℝ) * mon o a b s) := by
+      have hx : Continuous o.x := continuous_iff_continuousAt.mpr fun t => (o.dx t).continuousAt
+      have hz : Continuous o.z := continuous_iff_continuousAt.mpr fun t => (o.dz t).continuousAt
+      unfold mon
+      fun_prop
+    simp only [alongOrbit, onMoments]
+    rw [intervalIntegral.integral_add (hc.intervalIntegrable _ _)
+      ((orbitContinuous o l).intervalIntegrable _ _), intervalIntegral.integral_const_mul, ih] <;> rfl
+
+theorem integrateOrbitH (o : Orbit) (l : OrbitTerms)
+    (hx : ∀ s ∈ Set.uIcc (0:ℝ) o.T, 0 < o.x s) :
+    (∫ s in (0:ℝ)..o.T, o.H s * alongOrbit o l s) = 0 := by
+  have hh : Continuous o.H := continuous_iff_continuousAt.mpr fun t => (o.dH t).continuousAt
+  induction l with
+  | nil => simp [alongOrbit]
+  | cons tr l ih =>
+    obtain ⟨c,a,b⟩ := tr
+    have hc : Continuous (fun s => (c:ℝ) * (o.H s * mon o a b s)) := by
+      have hxx : Continuous o.x := continuous_iff_continuousAt.mpr fun t => (o.dx t).continuousAt
+      have hz : Continuous o.z := continuous_iff_continuousAt.mpr fun t => (o.dz t).continuousAt
+      unfold mon
+      fun_prop
+    have ht (s : ℝ) : o.H s * alongOrbit o ((c,a,b)::l) s =
+        (c:ℝ) * (o.H s * mon o a b s) + o.H s * alongOrbit o l s := by
+      simp only [alongOrbit]
+      ring
+    simp only [ht]
+    rw [intervalIntegral.integral_add (hc.intervalIntegrable _ _)
+        ((hh.mul (orbitContinuous o l)).intervalIntegrable _ _),
+      intervalIntegral.integral_const_mul, oddMoment o a b hx, ih, mul_zero, add_zero]
+
+/-- A single table of rational coefficients works for all orbits.
+No expansion for a particular choice of initial data is used. -/
+theorem rationalOrbitRow (j : ℕ) (l : OrbitTerms)
+    (hs : ∀ u ∈ l, 1 ≤ u.2.2 ∧ u.2.2 + u.2.1 ≤ j) :
+    ∃ d : ℕ → ℚ, ∀ o : Orbit,
+      onMoments o l = ∑ k ∈ Finset.Icc 1 j, (d k : ℝ) * moment o 0 k := by
+  induction l with
+  | nil => exact ⟨fun _ => 0, fun o => by simp [onMoments]⟩
+  | cons tr l ih =>
+    obtain ⟨c,a,b⟩ := tr
+    have hhead : 1 ≤ b ∧ b+a ≤ j := hs _ (List.mem_cons_self ..)
+    obtain ⟨d,hd⟩ := ih (fun u hu => hs u (List.mem_cons_of_mem _ hu))
+    obtain ⟨e,he⟩ := reduceZ_coeff a b (Finset.Icc 1 j) (by
+      intro k hk hlo
+      exact Finset.mem_Icc.mpr ⟨le_trans hhead.1 hk, le_trans hlo hhead.2⟩)
+    refine ⟨fun k => c * e k + d k, ?_⟩
+    intro o
+    rw [onMoments, hd, pureZ o a b, he, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro k _
+    push_cast
+    ring
+
+/-- Coefficients of p_1 through p_20, with the common factor H
+removed for even indices. Entries are (rational coefficient, x power, z power).
+Each entry has been compared to the Riccati identities before projection. -/
+def riccatiTerms : ℕ → OrbitTerms
+  | 1 => [(-15/2,0,1)]
+  | 2 => [(-15,0,1)]
+  | 3 => [(-102,0,1), (1143/8,0,2), (135/2,1,1)]
+  | 4 => [(-204,0,1), (459,0,2), (135/2,1,1)]
+  | 5 => [(-696,0,1), (6417/2,0,2), (-43695/16,0,3), (1107/2,1,1),
+      (-8055/4,1,2), (-135/4,2,1)]
+  | 6 => [(-1392,0,1), (9774,0,2), (-10800,0,3), (1107/2,1,1),
+      (-9045/2,1,2)]
+  | 7 => [(-3936,0,1), (40878,0,2), (-92628,0,3), (7293483/128,0,4),
+      (6723/2,1,1), (-163611/4,1,2), (915813/16,1,3), (-1107/4,2,1),
+      (15525/2,2,2)]
+  | 8 => [(-7872,0,1), (121824,0,2), (-358371,0,3), (268299,0,4),
+      (6723/2,1,1), (-179199/2,1,2), (181440,1,3), (20925/2,2,2)]
+  | 9 => [(-20352,0,1), (431208,0,2), (-1996839,0,3), (49820103/16,0,4),
+      (-394180425/256,0,5), (36099/2,1,1), (-2209059/4,1,2), (35462205/16,1,3),
+      (-63497115/32,1,4), (-6723/4,2,1), (710775/4,2,2), (-17529615/32,2,3),
+      (-22275/2,3,2)]
+  | 10 => [(-40704,0,1), (1322784,0,2), (-8284356,0,3), (16304976,0,4),
+      (-9734175,0,5), (36099/2,1,1), (-2541699/2,1,2), (7714845,1,3),
+      (-18373635/2,1,4), (1078515/4,2,2), (-3079215/2,2,3), (-70875/8,3,2)]
+  | 11 => [(-99840,0,1), (4537440,0,2), (-43073136,0,3), (1113130269/8,0,4),
+      (-11336128767/64,0,5), (78765846579/1024,0,6), (181251/2,1,1), (-27671931/4,1,2),
+      (1084517829/16,1,3), (-5503886091/32,1,4), (30916570293/256,1,5), (-36099/4,2,1),
+      (2977317,2,2), (-1019402091/32,2,3), (1607129505/32,2,4), (-338580,3,2),
+      (68298795/16,3,3), (123525/32,4,2)]
+  | 12 => [(-199680,0,1), (14964480,0,2), (-207084384,0,3), (886748310,0,4),
+      (-1408223475,0,5), (732953124,0,6), (181251/2,1,1), (-34732935/2,1,2),
+      (554941935/2,1,3), (-978983901,1,4), (879994125,1,5), (5065821,2,2),
+      (-214406595/2,2,3), (1003729725/4,2,4), (-1204875/4,3,2), (89517555/8,3,3)]
+  | 13 => [(-473088,0,1), (53288064,0,2), (-1141634160,0,3), (7410289536,0,4),
+      (-153231624369/8,0,5), (5398517050731/256,0,6), (-16940625659055/2048,0,7), (872451/2,1,1),
+      (-367762131/4,1,2), (36336418749/16,1,3), (-425195585739/32,1,4), (6529516881201/256,1,5),
+      (-7714676761785/512,1,6), (-181251/4,2,1), (189063585/4,2,2), (-48116986551/32,2,3),
+      (59672348379/8,2,4), (-4183453560825/512,2,5), (-14279571/2,3,2), (1487639925/4,3,3),
+      (-41137009515/32,3,4), (2260305/16,4,2), (-1669914225/64,4,3)]
+  | 14 => [(-946176,0,1), (190895616,0,2), (-6226042752,0,3), (54211024656,0,4),
+      (-175307900265,0,5), (231374285136,0,6), (-105708494340,0,7), (872451/2,1,1),
+      (-501167115/2,1,2), (10462919040,1,3), (-171854278155/2,1,4), (423420295779/2,1,5),
+      (-304875069345/2,1,6), (348979077/4,2,2), (-11250556317/2,2,3), (41791112055,2,4),
+      (-60759967860,2,5), (-54077625/8,3,2), (8485272045/8,3,3), (-48561028875/8,3,4),
+      (-201696075/4,4,3)]
+  | 15 => [(-2187264,0,1), (716004864,0,2), (-36191840256,0,3), (451991098782,0,4),
+      (-4238429174829/2,0,5), (142030648654929/32,0,6), (-1081107504261207/256,0,7), (48780080812094643/32768,0,8),
+      (4079619/2,1,1), (-5323348971/4,1,2), (1331499438837/16,1,3), (-32601811236507/32,1,4),
+      (1034285804132769/256,1,5), (-3125147813342541/512,1,6), (6286681604862369/2048,1,7), (-872451/4,2,1),
+      (1510160679/2,2,2), (-2140076726163/32,2,3), (25627995371223/32,2,4), (-1256976241754445/512,2,5),
+      (130299527481507/64,2,6), (-131468994,3,2), (353646805707/16,3,3), (-254388054546,3,4),
+      (60222310573725/128,3,5), (105114591/32,4,2), (-85854834225/32,4,3), (6806445059925/256,4,4),
+      (4761700425/64,5,3)]
+  | 16 => [(-4374528,0,1), (2721447936,0,2), (-209741923584,0,3), (3493523805120,0,4),
+      (-20408730008940,0,5), (51102081058653,0,6), (-56528775737091,0,7), (22702980748059,0,8),
+      (4079619/2,1,1), (-7647146415/2,1,2), (808055017065/2,1,3), (-6914631852135,1,4),
+      (35102989397070,1,5), (-64530775831797,1,6), (38201788137240,1,7), (2916466155/2,2,2),
+      (-522361999575/2,2,3), (4676449144455,2,4), (-19009846840770,2,5), (78414385004415/4,2,6),
+      (-256780125/2,3,2), (260409840705/4,3,3), (-4970945016765/4,3,4), (25573384111905/8,3,5),
+      (-42374163825/8,4,3), (417338156925/4,4,4), (1181472075/16,5,3)]
+  | 17 => [(-9928704,0,1), (10576668672,0,2), (-1246189600512,0,3), (28763786839824,0,4),
+      (-229413331905255,0,5), (6502879966553685/8,0,6), (-11262268496330145/8,0,7), (2391881319843439635/2048,0,8),
+      (-24329938743394892325/65536,0,9), (18677763/2,1,1), (-81682786755/4,1,2), (50105605778541/16,1,3),
+      (-2414379453854571/32,1,4), (141083464203889137/256,1,5), (-819654111229222341/512,1,6), (4030748816472492273/2048,1,7),
+      (-3503344192020310275/4096,1,8), (-4079619/4,2,1), (48690319131/4,2,2), (-90342720372015/32,2,3),
+      (1166871708045801/16,2,4), (-241584963898265829/512,2,5), (519899041333830591/512,2,6), (-2748714897128061015/4096,2,7),
+      (-4544449515/2,3,2), (1095895052712,3,3), (-1013326124904819/32,3,4), (2698008861728565/16,3,5),
+      (-26380023412379805/128,3,6), (507402387/8,4,2), (-10989549331335/64,4,3), (760476278334015/128,4,4),
+      (-10686083949294975/512,4,5), (509925129975/64,5,3), (-46227784033125/128,5,4), (-4709212425/128,6,3)]
+  | 18 => [(-19857408,0,1), (41449660416,0,2), (-7384200109056,0,3), (226610600444928,0,4),
+      (-2249755646812560,0,5), (9527297895379512,0,6), (-19182375913980636,0,7), (18131973983679024,0,8),
+      (-6467115142909845,0,9), (18677763/2,1,1), (-120427060851/2,1,2), (15492090061125,1,3),
+      (-1041703061314041/2,1,4), (9738361554471837/2,1,5), (-34426059159252717/2,1,6), (24915400334879067,1,7),
+      (-12453258149507700,1,8), (96033148263/4,2,2), (-22389107445657/2,2,3), (864424041129783/2,2,4),
+      (-3710192059621278,2,5), (9934363143998280,2,6), (-7846788740612895,2,7), (-18003738375/8,3,2),
+      (13061229948369/4,3,3), (-626644468069245/4,3,4), (9294580431578295/8,3,5), (-14532647994230175/8,3,6),
+      (-2733737698125/8,4,3), (23557595772510,4,4), (-987679798809075/8,4,5), (127092638925/16,5,3),
+      (-17216777344725/16,5,4)]
+  | 19 => [(-44433408,0,1), (163931185152,0,2), (-44173130821632,0,3), (1844681307496992,0,4),
+      (-24180926819383044,0,5), (546252184442970765/4,0,6), (-6145878122960113125/16,0,7), (577668353751837336771/1024,0,8),
+      (-6776840463287994807525/16384,0,9), (31313213464921521996969/262144,0,10), (84148227/2,1,1), (-1288971777627/4,1,2),
+      (1880288333561637/16,1,3), (-172315547912072763/32,1,4), (17510123416705675713/256,1,5), (-174834328114307684637/512,1,6),
+      (1583022626674446194073/2048,1,7), (-3266149733189820451899/4096,1,8), (19944824461958300403573/65536,1,9), (-18677763/4,2,1),
+      (196689652866,2,2), (-3644996284110987/32,2,3), (191389243345047837/32,2,4), (-37438472889613698525/512,2,5),
+      (78877878385620950559/256,2,6), (-2065732159196107615635/4096,2,7), (1130393433882742570143/4096,2,8), (-37982338236,3,2),
+      (780019956845235/16,3,3), (-25188905840584941/8,3,4), (4665357450194249133/128,3,5), (-7555167226013780169/64,3,6),
+      (217559699839358567865/2048,3,7), (35833417065/32,4,2), (-8814590974719,4,3), (203497102565141463/256,4,4),
+      (-2129091078268424925/256,4,5), (65744026303397704515/4096,4,6), (16614401262165/32,5,3), (-10910315459562795/128,5,4),
+      (346426311311241525/512,5,5), (-507623531175/128,6,3), (85735900031625/32,6,4)]
+  | 20 => [(-88866816,0,1), (650817110016,0,2), (-263769863159808,0,3), (14643625134223872,0,4),
+      (-239074809193134144,0,5), (1614672423831685608,0,6), (-5282518513518314712,0,7), (8842994294419261584,0,8),
+      (-7277558231340960354,0,9), (2330554163941520379,0,10), (84148227/2,1,1), (-1921152463191/2,1,2),
+      (1170379922256675/2,1,3), (-37431241238469582,1,4), (1218057698707622613/2,1,5), (-3702902588834992488,1,6),
+      (19748843396357030631/2,1,7), (-23442759616893632955/2,1,8), (10115890993528632315/2,1,9), (391336450254,2,2),
+      (-908185448704995/2,2,3), (71330479644488877/2,2,4), (-579187926597933720,2,5), (6078624117617161665/2,2,6),
+      (-5949818738193583170,2,7), (15149783611994040135/4,2,8), (-151368233625/4,3,2), (1166933687128461/8,3,3),
+      (-125287422778477935/8,3,4), (2022724330217191755/8,3,5), (-8390287558434954285/8,3,6), (9195583644609605595/8,3,7),
+      (-70378775534025/4,4,3), (50658591184196535/16,4,4), (-792052187700431295/16,4,5), (1014938228330113995/8,4,6),
+      (4148486018775/8,5,3), (-8156076797259405/32,5,4), (107523877775144625/32,5,5), (171075026595375/32,6,4)]
+  | _ => []
+
+/-- Every even coefficient has zero integral. -/
+theorem evenRiccatiZero (o : Orbit) (j : ℕ)
+    (hx : ∀ s ∈ Set.uIcc (0:ℝ) o.T, 0 < o.x s) :
+    (∫ s in (0:ℝ)..o.T, o.H s * alongOrbit o (riccatiTerms (2*j)) s) = 0 :=
+  integrateOrbitH o _ hx
+
+-- M15v4|eq|1476|325|eq:grav-nonstatic-cpoly|-|rationalRiccatiTable|Use the polynomials p1 through p19 of FloquetCoefficientsV4. One family of rational coefficients suffices for every orbit, with support in the stated range. Identification with the actual multiplier needs the analytic residual estimate.
+theorem rationalRiccatiTable (j : ℕ) (h1 : 1 ≤ j) (h2 : j ≤ 10) :
+    ∃ d : ℕ → ℚ, ∀ o : Orbit,
+      (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms (2*j-1)) s) =
+      ∑ k ∈ Finset.Icc 1 j, (d k : ℝ) * moment o 0 k := by
+  have hs : ∀ u ∈ riccatiTerms (2*j-1), 1 ≤ u.2.2 ∧ u.2.2 + u.2.1 ≤ j := by
+    interval_cases j <;> norm_num [riccatiTerms, List.forall_mem_cons]
+  obtain ⟨d,hd⟩ := rationalOrbitRow j (riccatiTerms (2*j-1)) hs
+  exact ⟨d, fun o => (integrateOrbit o _).trans (hd o)⟩
+
+private theorem monR_1_1 (o : Orbit) :
+    moment o 1 1 = (4/3) * moment o 0 1 + (-2) * moment o 0 2 := by
+  rw [orbit_step o 0 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_2 (o : Orbit) :
+    moment o 1 2 = (8/7) * moment o 0 2 + (-10/7) * moment o 0 3 := by
+  rw [orbit_step o 0 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_3 (o : Orbit) :
+    moment o 1 3 = (12/11) * moment o 0 3 + (-14/11) * moment o 0 4 := by
+  rw [orbit_step o 0 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_4 (o : Orbit) :
+    moment o 1 4 = (16/15) * moment o 0 4 + (-6/5) * moment o 0 5 := by
+  rw [orbit_step o 0 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_5 (o : Orbit) :
+    moment o 1 5 = (20/19) * moment o 0 5 + (-22/19) * moment o 0 6 := by
+  rw [orbit_step o 0 5]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_6 (o : Orbit) :
+    moment o 1 6 = (24/23) * moment o 0 6 + (-26/23) * moment o 0 7 := by
+  rw [orbit_step o 0 6]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_7 (o : Orbit) :
+    moment o 1 7 = (28/27) * moment o 0 7 + (-10/9) * moment o 0 8 := by
+  rw [orbit_step o 0 7]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_8 (o : Orbit) :
+    moment o 1 8 = (32/31) * moment o 0 8 + (-34/31) * moment o 0 9 := by
+  rw [orbit_step o 0 8]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_1_9 (o : Orbit) :
+    moment o 1 9 = (36/35) * moment o 0 9 + (-38/35) * moment o 0 10 := by
+  rw [orbit_step o 0 9]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  ring
+
+private theorem monR_2_1 (o : Orbit) :
+    moment o 2 1 = (8/3) * moment o 0 1 + (-60/7) * moment o 0 2 + (40/7) * moment o 0 3 := by
+  rw [orbit_step o 1 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_1, monR_1_2]
+  ring
+
+private theorem monR_2_2 (o : Orbit) :
+    moment o 2 2 = (48/35) * moment o 0 2 + (-1332/385) * moment o 0 3 + (112/55) * moment o 0 4 := by
+  rw [orbit_step o 1 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_2, monR_1_3]
+  ring
+
+private theorem monR_2_3 (o : Orbit) :
+    moment o 2 3 = (40/33) * moment o 0 3 + (-156/55) * moment o 0 4 + (8/5) * moment o 0 5 := by
+  rw [orbit_step o 1 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_3, monR_1_4]
+  ring
+
+private theorem monR_2_4 (o : Orbit) :
+    moment o 2 4 = (224/195) * moment o 0 4 + (-3196/1235) * moment o 0 5 + (352/247) * moment o 0 6 := by
+  rw [orbit_step o 1 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_4, monR_1_5]
+  ring
+
+private theorem monR_2_5 (o : Orbit) :
+    moment o 2 5 = (360/323) * moment o 0 5 + (-18228/7429) * moment o 0 6 + (520/391) * moment o 0 7 := by
+  rw [orbit_step o 1 5]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_5, monR_1_6]
+  ring
+
+private theorem monR_2_6 (o : Orbit) :
+    moment o 2 6 = (176/161) * moment o 0 6 + (-10300/4347) * moment o 0 7 + (80/63) * moment o 0 8 := by
+  rw [orbit_step o 1 6]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_6, monR_1_7]
+  ring
+
+private theorem monR_2_7 (o : Orbit) :
+    moment o 2 7 = (728/675) * moment o 0 7 + (-16124/6975) * moment o 0 8 + (952/775) * moment o 0 9 := by
+  rw [orbit_step o 1 7]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_7, monR_1_8]
+  ring
+
+private theorem monR_2_8 (o : Orbit) :
+    moment o 2 8 = (960/899) * moment o 0 8 + (-71412/31465) * moment o 0 9 + (1216/1015) * moment o 0 10 := by
+  rw [orbit_step o 1 8]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_1_8, monR_1_9]
+  ring
+
+private theorem monR_3_1 (o : Orbit) :
+    moment o 3 1 = (96/35) * moment o 0 2 + (-2664/385) * moment o 0 3 + (224/55) * moment o 0 4 := by
+  rw [orbit_step o 2 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_1, monR_2_2]
+  ring
+
+private theorem monR_3_2 (o : Orbit) :
+    moment o 3 2 = (64/35) * moment o 0 2 + (-8128/1155) * moment o 0 3 + (1384/165) * moment o 0 4 + (-16/5) * moment o 0 5 := by
+  rw [orbit_step o 2 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_2, monR_2_3]
+  ring
+
+private theorem monR_3_3 (o : Orbit) :
+    moment o 3 3 = (320/231) * moment o 0 3 + (-73312/15015) * moment o 0 4 + (6824/1235) * moment o 0 5 + (-3520/1729) * moment o 0 6 := by
+  rw [orbit_step o 2 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_3, monR_2_4]
+  ring
+
+private theorem monR_3_4 (o : Orbit) :
+    moment o 3 4 = (896/715) * moment o 0 4 + (-979584/230945) * moment o 0 5 + (4969080/1062347) * moment o 0 6 + (-7280/4301) * moment o 0 7 := by
+  rw [orbit_step o 2 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_4, monR_2_5]
+  ring
+
+private theorem monR_3_5 (o : Orbit) :
+    moment o 3 5 = (384/323) * moment o 0 5 + (-204320/52003) * moment o 0 6 + (104984/24633) * moment o 0 7 + (-32/21) * moment o 0 8 := by
+  rw [orbit_step o 2 5]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_5, monR_2_6]
+  ring
+
+private theorem monR_3_6 (o : Orbit) :
+    moment o 3 6 = (3520/3059) * moment o 0 6 + (-2576192/688275) * moment o 0 7 + (1241032/309225) * moment o 0 8 + (-20944/14725) * moment o 0 9 := by
+  rw [orbit_step o 2 6]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_6, monR_2_7]
+  ring
+
+private theorem monR_3_7 (o : Orbit) :
+    moment o 3 7 = (5824/5175) * moment o 0 7 + (-5612768/1550775) * moment o 0 8 + (13921704/3618475) * moment o 0 9 + (-31616/23345) * moment o 0 10 := by
+  rw [orbit_step o 2 7]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_2_7, monR_2_8]
+  ring
+
+private theorem monR_4_1 (o : Orbit) :
+    moment o 4 1 = (64/35) * moment o 0 2 + (-1776/385) * moment o 0 3 + (448/165) * moment o 0 4 := by
+  rw [orbit_step o 3 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_1, monR_3_2]
+  ring
+
+private theorem monR_4_2 (o : Orbit) :
+    moment o 4 2 = (128/35) * moment o 0 2 + (-7552/385) * moment o 0 3 + (181712/5005) * moment o 0 4 + (-7040/247) * moment o 0 5 + (14080/1729) * moment o 0 6 := by
+  rw [orbit_step o 3 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_2, monR_3_3]
+  ring
+
+private theorem monR_4_3 (o : Orbit) :
+    moment o 4 3 = (128/77) * moment o 0 3 + (-7872/1001) * moment o 0 4 + (619728/46189) * moment o 0 5 + (-73821120/7436429) * moment o 0 6 + (11648/4301) * moment o 0 7 := by
+  rw [orbit_step o 3 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_3, monR_3_4]
+  ring
+
+private theorem monR_4_4 (o : Orbit) :
+    moment o 4 4 = (1792/1287) * moment o 0 4 + (-872704/138567) * moment o 0 5 + (232816240/22309287) * moment o 0 6 + (-6148096/812889) * moment o 0 7 + (128/63) * moment o 0 8 := by
+  rw [orbit_step o 3 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_4, monR_3_5]
+  ring
+
+private theorem monR_4_5 (o : Orbit) :
+    moment o 4 5 = (5376/4199) * moment o 0 5 + (-3817920/676039) * moment o 0 6 + (1398867824/152108775) * moment o 0 7 + (-26453312/4019925) * moment o 0 8 + (335104/191425) * moment o 0 9 := by
+  rw [orbit_step o 3 5]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_5, monR_3_6]
+  ring
+
+private theorem monR_4_6 (o : Orbit) :
+    moment o 4 6 = (63360/52003) * moment o 0 6 + (-61863296/11700675) * moment o 0 7 + (29829793072/3506302275) * moment o 0 8 + (-7050423168/1168767425) * moment o 0 9 + (126464/79373) * moment o 0 10 := by
+  rw [orbit_step o 3 6]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_3_6, monR_3_7]
+  ring
+
+private theorem monR_5_1 (o : Orbit) :
+    moment o 5 1 = (320/77) * moment o 0 3 + (-37088/3003) * moment o 0 4 + (2816/247) * moment o 0 5 + (-5632/1729) * moment o 0 6 := by
+  rw [orbit_step o 4 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_4_1, monR_4_2]
+  ring
+
+private theorem monR_5_2 (o : Orbit) :
+    moment o 5 2 = (256/77) * moment o 0 3 + (-15744/1001) * moment o 0 4 + (1239456/46189) * moment o 0 5 + (-147642240/7436429) * moment o 0 6 + (23296/4301) * moment o 0 7 := by
+  rw [orbit_step o 4 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_4_2, monR_4_3]
+  ring
+
+private theorem monR_5_3 (o : Orbit) :
+    moment o 5 3 = (512/231) * moment o 0 3 + (-119552/9009) * moment o 0 4 + (4224320/138567) * moment o 0 5 + (-760916960/22309287) * moment o 0 6 + (15231488/812889) * moment o 0 7 + (-256/63) * moment o 0 8 := by
+  rw [orbit_step o 4 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_4_3, monR_4_4]
+  ring
+
+private theorem monR_5_4 (o : Orbit) :
+    moment o 5 4 = (2048/1287) * moment o 0 4 + (-1250816/138567) * moment o 0 5 + (446063360/22309287) * moment o 0 6 + (-21866923552/1003917915) * moment o 0 7 + (28274816/2411955) * moment o 0 8 + (-95744/38285) * moment o 0 9 := by
+  rw [orbit_step o 4 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_4_4, monR_4_5]
+  ring
+
+private theorem monR_5_5 (o : Orbit) :
+    moment o 5 5 = (64512/46189) * moment o 0 5 + (-3018240/391391) * moment o 0 6 + (329947456/19684665) * moment o 0 7 + (-164154029024/9116385915) * moment o 0 8 + (45781586688/4775249765) * moment o 0 9 + (-252928/124729) * moment o 0 10 := by
+  rw [orbit_step o 4 5]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_4_5, monR_4_6]
+  ring
+
+private theorem monR_6_1 (o : Orbit) :
+    moment o 6 1 = (128/77) * moment o 0 3 + (-1600/1001) * moment o 0 4 + (-256896/46189) * moment o 0 5 + (63604224/7436429) * moment o 0 6 + (-13312/4301) * moment o 0 7 := by
+  rw [orbit_step o 5 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_5_1, monR_5_2]
+  ring
+
+private theorem monR_6_2 (o : Orbit) :
+    moment o 6 2 = (512/231) * moment o 0 3 + (-10496/1001) * moment o 0 4 + (826304/46189) * moment o 0 5 + (-98428160/7436429) * moment o 0 6 + (46592/12903) * moment o 0 7 := by
+  rw [orbit_step o 5 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_5_2, monR_5_3]
+  ring
+
+private theorem monR_6_3 (o : Orbit) :
+    moment o 6 3 = (1024/231) * moment o 0 3 + (-98816/3003) * moment o 0 4 + (4483968/46189) * moment o 0 5 + (-1102029120/7436429) * moment o 0 6 + (1985547136/15935205) * moment o 0 7 + (-2106368/38285) * moment o 0 8 + (382976/38285) * moment o 0 9 := by
+  rw [orbit_step o 5 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_5_3, monR_5_4]
+  ring
+
+private theorem monR_6_4 (o : Orbit) :
+    moment o 6 4 = (4096/2145) * moment o 0 4 + (-3017728/230945) * moment o 0 5 + (38597120/1062347) * moment o 0 6 + (-843873344/15935205) * moment o 0 7 + (18613795328/434113615) * moment o 0 8 + (-87581002752/4775249765) * moment o 0 9 + (2023424/623645) * moment o 0 10 := by
+  rw [orbit_step o 5 4]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_5_4, monR_5_5]
+  ring
+
+private theorem monR_7_1 (o : Orbit) :
+    moment o 7 1 = (7168/1287) * moment o 0 4 + (-2337664/138567) * moment o 0 5 + (52352512/3187041) * moment o 0 6 + (-66560/12903) * moment o 0 7 := by
+  rw [orbit_step o 6 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_6_1, monR_6_2]
+  ring
+
+private theorem monR_7_2 (o : Orbit) :
+    moment o 7 2 = (2048/429) * moment o 0 4 + (-1132544/46189) * moment o 0 5 + (51724160/1062347) * moment o 0 6 + (-3740929792/79676025) * moment o 0 7 + (4212736/191425) * moment o 0 8 + (-765952/191425) * moment o 0 9 := by
+  rw [orbit_step o 6 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_6_2, monR_6_3]
+  ring
+
+private theorem monR_7_3 (o : Orbit) :
+    moment o 7 3 = (8192/2145) * moment o 0 4 + (-6035456/230945) * moment o 0 5 + (77194240/1062347) * moment o 0 6 + (-1687746688/15935205) * moment o 0 7 + (37227590656/434113615) * moment o 0 8 + (-175162005504/4775249765) * moment o 0 9 + (4046848/623645) * moment o 0 10 := by
+  rw [orbit_step o 6 3]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_6_3, monR_6_4]
+  ring
+
+private theorem monR_8_1 (o : Orbit) :
+    moment o 8 1 = (2048/1287) * moment o 0 4 + (345856/138567) * moment o 0 5 + (-65259520/3187041) * moment o 0 6 + (782344192/26558675) * moment o 0 7 + (-3063808/191425) * moment o 0 8 + (557056/191425) * moment o 0 9 := by
+  rw [orbit_step o 7 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_7_1, monR_7_2]
+  ring
+
+private theorem monR_8_2 (o : Orbit) :
+    moment o 8 2 = (4096/2145) * moment o 0 4 + (-1404928/230945) * moment o 0 5 + (224000/1062347) * moment o 0 6 + (1615622144/79676025) * moment o 0 7 + (-65420361728/2170568075) * moment o 0 8 + (2930021548032/167133741775) * moment o 0 9 + (-16187392/4365515) * moment o 0 10 := by
+  rw [orbit_step o 7 2]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_7_2, monR_7_3]
+  ring
+
+private theorem monR_9_1 (o : Orbit) :
+    moment o 9 1 = (322560/46189) * moment o 0 5 + (-20252160/1062347) * moment o 0 6 + (923705344/79676025) * moment o 0 7 + (18255183872/2170568075) * moment o 0 8 + (-1804908331008/167133741775) * moment o 0 9 + (2490368/873103) * moment o 0 10 := by
+  rw [orbit_step o 8 1]
+  simp only [Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, Nat.reduceAdd]
+  rw [monR_8_1, monR_8_2]
+  ring
+
+-- M15v4|eq|1492|328|eq:grav-floquet20-c1|-|orbitCoeffC1|Integrate the actual rational polynomial p1 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC1 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 1) s) =
+      (-15/2) * moment o 0 1 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  push_cast <;> ring
+
+-- M15v4|eq|1493|328|eq:grav-floquet20-c3|-|orbitCoeffC3|Integrate the actual rational polynomial p3 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC3 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 3) s) =
+      (-12) * moment o 0 1 + (63/8) * moment o 0 2 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1]
+  push_cast <;> ring
+
+-- M15v4|eq|1494|328|eq:grav-floquet20-c5|-|orbitCoeffC5|Integrate the actual rational polynomial p5 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC5 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 5) s) =
+      (-48) * moment o 0 1 + (1251/14) * moment o 0 2 + (-5265/112) * moment o 0 3 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_2_1]
+  push_cast <;> ring
+
+-- M15v4|eq|1495|328|eq:grav-floquet20-c7|-|orbitCoeffC7|Integrate the actual rational polynomial p7 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC7 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 7) s) =
+      (-192) * moment o 0 1 + (2988/7) * moment o 0 2 + (-58941/308) * moment o 0 3 + (-86103/1408) * moment o 0 4 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_2_1, monR_2_2]
+  push_cast <;> ring
+
+-- M15v4|eq|1496|328|eq:grav-floquet20-c9|-|orbitCoeffC9|Integrate the actual rational polynomial p9 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC9 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 9) s) =
+      (-768) * moment o 0 1 + (11790/7) * moment o 0 2 + (-1053/77) * moment o 0 3 + (-260631/176) * moment o 0 4 + (136647/256) * moment o 0 5 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_2_1, monR_2_2, monR_2_3, monR_3_2]
+  push_cast <;> ring
+
+-- M15v4|eq|1497|329|eq:grav-floquet20-c11|-|orbitCoeffC11|Integrate the actual rational polynomial p11 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC11 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 11) s) =
+      (-3072) * moment o 0 1 + (190926/35) * moment o 0 2 + (3205656/385) * moment o 0 3 + (-849278277/40040) * moment o 0 4 + (66246417/4940) * moment o 0 5 + (-5496074613/1770496) * moment o 0 6 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_1_5, monR_2_1, monR_2_2, monR_2_3, monR_2_4, monR_3_2, monR_3_3, monR_4_2]
+  push_cast <;> ring
+
+-- M15v4|eq|1498|329|eq:grav-floquet20-c13|-|orbitCoeffC13|Integrate the actual rational polynomial p13 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC13 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 13) s) =
+      (-12288) * moment o 0 1 + (418158/35) * moment o 0 2 + (35260488/385) * moment o 0 3 + (-3947314923/20020) * moment o 0 4 + (561180215043/3695120) * moment o 0 5 + (-109048820902821/1903725824) * moment o 0 6 + (103556582325/8808448) * moment o 0 7 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_1_5, monR_1_6, monR_2_1, monR_2_2, monR_2_3, monR_2_4, monR_2_5, monR_3_2, monR_3_3, monR_3_4, monR_4_2, monR_4_3]
+  push_cast <;> ring
+
+-- M15v4|eq|1499|329|eq:grav-floquet20-c15|-|orbitCoeffC15|Integrate the actual rational polynomial p15 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC15 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 15) s) =
+      (-49152) * moment o 0 1 + (-373266/35) * moment o 0 2 + (268933284/385) * moment o 0 3 + (-4086735957/2860) * moment o 0 4 + (1126378241091/923780) * moment o 0 5 + (-49289064212871/67990208) * moment o 0 6 + (1145296383417/2202112) * moment o 0 7 + (-7857738477/32768) * moment o 0 8 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_1_5, monR_1_6, monR_1_7, monR_2_1, monR_2_2, monR_2_3, monR_2_4, monR_2_5, monR_2_6, monR_3_2, monR_3_3, monR_3_4, monR_3_5, monR_4_2, monR_4_3, monR_4_4, monR_5_3]
+  push_cast <;> ring
+
+-- M15v4|eq|1500|329|eq:grav-floquet20-c17|-|orbitCoeffC17|Integrate the actual rational polynomial p17 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC17 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 17) s) =
+      (-196608) * moment o 0 1 + (-12331026/35) * moment o 0 2 + (156361104/35) * moment o 0 3 + (-174717270459/20020) * moment o 0 4 + (7620781924341/923780) * moment o 0 5 + (-697830746013711/67990208) * moment o 0 6 + (51280125427386/2860165) * moment o 0 7 + (-776304767028447/42219520) * moment o 0 8 + (1478566157293179/193003520) * moment o 0 9 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_1_5, monR_1_6, monR_1_7, monR_1_8, monR_2_1, monR_2_2, monR_2_3, monR_2_4, monR_2_5, monR_2_6, monR_2_7, monR_3_2, monR_3_3, monR_3_4, monR_3_5, monR_3_6, monR_4_2, monR_4_3, monR_4_4, monR_4_5, monR_5_3, monR_5_4, monR_6_3]
+  push_cast <;> ring
+
+-- M15v4|eq|1501|329|eq:grav-floquet20-c19|-|orbitCoeffC19|Integrate the actual rational polynomial p19 on a closed orbit, reducing each mixed moment by (1482). This checks the coefficient of the formal expansion independently of the large-index remainder.
+theorem orbitCoeffC19 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 19) s) =
+      (-786432) * moment o 0 1 + (-103292946/35) * moment o 0 2 + (9828312444/385) * moment o 0 3 + (-942562038699/20020) * moment o 0 4 + (56356040722851/923780) * moment o 0 5 + (-91806873429270177/475931456) * moment o 0 6 + (20871597271679829/38630800) * moment o 0 7 + (-1923279978334722072201/2222661708800) * moment o 0 8 + (148403828377562311394001/195594230374400) * moment o 0 9 + (-47215471353048375651/163484794880) * moment o 0 10 := by
+  rw [integrateOrbit]
+  simp only [riccatiTerms, onMoments]
+  simp only [monR_1_1, monR_1_2, monR_1_3, monR_1_4, monR_1_5, monR_1_6, monR_1_7, monR_1_8, monR_1_9, monR_2_1, monR_2_2, monR_2_3, monR_2_4, monR_2_5, monR_2_6, monR_2_7, monR_2_8, monR_3_2, monR_3_3, monR_3_4, monR_3_5, monR_3_6, monR_3_7, monR_4_2, monR_4_3, monR_4_4, monR_4_5, monR_4_6, monR_5_3, monR_5_4, monR_5_5, monR_6_3, monR_6_4]
+  push_cast <;> ring
+
+-- M15v4|eq|1477|325|eq:grav-nonstatic-c1|-|leadingRiccatiC1|The same value is repeated in (1492). The integral is taken before passing to the closed expression in pure moments.
+theorem leadingRiccatiC1 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 1) s) =
+      (-15/2) * moment o 0 1 :=
+  orbitCoeffC1 o
+
+-- M15v4|eq|1478|325|eq:grav-nonstatic-c3|-|leadingRiccatiC3|The same value is repeated in (1493). The integral is taken before passing to the closed expression in pure moments.
+theorem leadingRiccatiC3 (o : Orbit) :
+    (∫ s in (0:ℝ)..o.T, alongOrbit o (riccatiTerms 3) s) =
+      (-12) * moment o 0 1 + (63/8) * moment o 0 2 :=
+  orbitCoeffC3 o
+
+
+/-- Truncation in pairs. At m = 10 this is p^[20], before any integration. -/
+noncomputable def pairedTerms (o : Orbit) (n : ℝ) (j : ℕ) (s : ℝ) : ℝ :=
+  (1 / n^(2*j+1)) * alongOrbit o (riccatiTerms (2*j+1)) s +
+  (1 / n^(2*(j+1))) * (o.H s * alongOrbit o (riccatiTerms (2*(j+1))) s)
+
+noncomputable def partialRiccati (o : Orbit) (n : ℝ) : ℕ → ℝ → ℝ
+  | 0 => fun _ => n
+  | j+1 => fun s => partialRiccati o n j s + pairedTerms o n j s
+
+theorem pairContinuous (o : Orbit) (n : ℝ) (j : ℕ) : Continuous (pairedTerms o n j) := by
+  have hh : Continuous o.H := continuous_iff_continuousAt.mpr fun t => (o.dH t).continuousAt
+  have h₁ := orbitContinuous o (riccatiTerms (2*j+1))
+  have h₂ := orbitContinuous o (riccatiTerms (2*(j+1)))
+  unfold pairedTerms
+  fun_prop
+
+theorem partialContinuous (o : Orbit) (n : ℝ) (m : ℕ) : Continuous (partialRiccati o n m) := by
+  induction m with
+  | zero => exact continuous_const
+  | succ j ih => exact ih.add (pairContinuous o n j)
+
+/-- Integral of the concrete paired truncation. In the application m ≤ 10.
+The cancellation is obtained by the orbit equation for every monomial. -/
+theorem partialIntegral (o : Orbit) (n : ℝ) (m : ℕ)
+    (hx : ∀ s ∈ Set.uIcc (0:ℝ) o.T, 0 < o.x s) :
+    (∫ s in (0:ℝ)..o.T, partialRiccati o n m s) =
+      n * o.T + ∑ j ∈ Finset.range m,
+        (1 / n^(2*j+1)) * onMoments o (riccatiTerms (2*j+1)) := by
+  have hh : Continuous o.H := continuous_iff_continuousAt.mpr fun t => (o.dH t).continuousAt
+  induction m with
+  | zero =>
+    simp [partialRiccati, intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+  | succ j ih =>
+    have ho : Continuous (fun s => (1 / n^(2*j+1)) *
+        alongOrbit o (riccatiTerms (2*j+1)) s) :=
+      continuous_const.mul (orbitContinuous o _)
+    have he : Continuous (fun s => (1 / n^(2*(j+1))) *
+        (o.H s * alongOrbit o (riccatiTerms (2*(j+1))) s)) :=
+      continuous_const.mul (hh.mul (orbitContinuous o _))
+    have hp : (∫ s in (0:ℝ)..o.T, pairedTerms o n j s) =
+        (1 / n^(2*j+1)) * onMoments o (riccatiTerms (2*j+1)) := by
+      unfold pairedTerms
+      rw [intervalIntegral.integral_add (ho.intervalIntegrable _ _) (he.intervalIntegrable _ _),
+          intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+          integrateOrbit, integrateOrbitH o _ hx, mul_zero, add_zero]
+    simp only [partialRiccati]
+    rw [intervalIntegral.integral_add ((partialContinuous o n j).intervalIntegrable _ _)
+      ((pairContinuous o n j).intervalIntegrable _ _), ih, hp, Finset.sum_range_succ, add_assoc]
+
+end OrbitIntegrals
+
+#print axioms Manuscript15.ReviewV4.orbitContinuous
+#print axioms Manuscript15.ReviewV4.integrateOrbit
+#print axioms Manuscript15.ReviewV4.integrateOrbitH
+#print axioms Manuscript15.ReviewV4.rationalOrbitRow
+#print axioms Manuscript15.ReviewV4.evenRiccatiZero
+#print axioms Manuscript15.ReviewV4.rationalRiccatiTable
+#print axioms Manuscript15.ReviewV4.orbitCoeffC1
+#print axioms Manuscript15.ReviewV4.orbitCoeffC3
+#print axioms Manuscript15.ReviewV4.orbitCoeffC5
+#print axioms Manuscript15.ReviewV4.orbitCoeffC7
+#print axioms Manuscript15.ReviewV4.orbitCoeffC9
+#print axioms Manuscript15.ReviewV4.orbitCoeffC11
+#print axioms Manuscript15.ReviewV4.orbitCoeffC13
+#print axioms Manuscript15.ReviewV4.orbitCoeffC15
+#print axioms Manuscript15.ReviewV4.orbitCoeffC17
+#print axioms Manuscript15.ReviewV4.orbitCoeffC19
+#print axioms Manuscript15.ReviewV4.leadingRiccatiC1
+#print axioms Manuscript15.ReviewV4.leadingRiccatiC3
+#print axioms Manuscript15.ReviewV4.pairContinuous
+#print axioms Manuscript15.ReviewV4.partialContinuous
+#print axioms Manuscript15.ReviewV4.partialIntegral
+
 end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.oddMoment
