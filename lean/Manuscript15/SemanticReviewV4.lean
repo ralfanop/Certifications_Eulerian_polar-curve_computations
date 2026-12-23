@@ -5355,6 +5355,7 @@ theorem ridgeVelocityFormula (t : ℝ) (ht : t ≠ 0) :
     ridgePlanarVelocity t = EulerianCert.Corner.polarVel (rE t) (EulerianCert.Corner.rE' t) t := by
   have hd := eulerian_kernel_hasDerivAt_nonzero ht
   unfold ridgePlanarVelocity EulerianCert.Corner.polarVel
+  change (deriv (rE * Real.cos) t, deriv (rE * Real.sin) t) = _
   rw [(hd.mul (Real.hasDerivAt_cos t)).deriv, (hd.mul (Real.hasDerivAt_sin t)).deriv]
   congr 1 <;> ring
 
@@ -5527,7 +5528,7 @@ theorem spinFactorGeometric (r C : ℝ) (w m : ℕ) (hw : 0 < w)
 -- M15v4|eq|1690|388|eq:m15-action-fixedflux|-|spinEliminateScale|For B equal to the positive radial scale, (1688) eliminates B from (1689). Nonnegativity of the radicand follows from the charge constraint.
 theorem spinEliminateScale (B Q Ω C : ℝ) (w m : ℕ) (hB : 0 < B)
     (hQ : Q^2 = B^2*circuitXi w m C) :
-    π*Ω*Q^2/B = π*Ω*|Q|*Real.sqrt (circuitXi w m C) := by
+    π*Ω*Q^2/B = π*Ω*|Q| * Real.sqrt (circuitXi w m C) := by
   have hX : 0 ≤ circuitXi w m C := by
     by_contra! hn
     have hn' := mul_neg_of_pos_of_neg (pow_pos hB 2) hn
@@ -5656,7 +5657,7 @@ theorem eq354 (hμ : Integrable (fun x : ℝ => x) μ)
   rw [← mul_sub, sq_sub_sq, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (show 0 ≤ a*t^2/2 by positivity)]
   calc
-    _ ≤ (a*t^2/2) * (2*(|t|*wasserstein1 μ ν)) :=
+    _ ≤ (a*t^2/2) * (2*(|t| * wasserstein1 μ ν)) :=
       mul_le_mul_of_nonneg_left
         (mul_le_mul hp (eq355 μ ν hμ hν t) (norm_nonneg _) (by norm_num)) (by positivity)
     _ = _ := by rw [← sq_abs t]; ring
@@ -5824,8 +5825,10 @@ theorem eq406 (x : ℝ) :
 theorem eq411 (s x : ℝ) :
     HasDerivAt (versiera s) ((-2*s)*x/(1+x^2)^2) x := by
   have h : 1+x^2 ≠ 0 := by positivity
-  have hd := (((hasDerivAt_const x s).div (((hasDerivAt_id' x).pow 2).const_add 1) h).sub_const (s/2))
-  convert hd using 1 <;> simp [versiera, Pi.div_apply, Pi.sub_apply, Pi.pow_apply] <;> ring
+  have dq : HasDerivAt (fun y : ℝ => 1+y^2) (2*x) x := by
+    simpa using ((hasDerivAt_id' x).pow 2).const_add 1
+  rw [show (-2*s)*x/(1+x^2)^2 = (0*(1+x^2) - s*(2*x))/(1+x^2)^2 by ring]
+  exact ((hasDerivAt_const x s).div dq h).sub_const (s/2)
 
 -- M15v4|eq|412|93|eq:agnesi-second-derivative|-|eq412|Differentiate the first derivative as a function, before evaluating at either endpoint.
 theorem eq412 (s x : ℝ) :
@@ -6192,7 +6195,8 @@ theorem eq678 (u : ℝ) :
   by_cases h : u = 0
   · subst u
     simp [EWGlobalGeometry.throat]
-  · rw [if_neg h, EWGlobalGeometry.h, EWGlobalGeometry.weight, if_neg h]
+  · rw [if_neg h, EWGlobalGeometry.h, EWGlobalGeometry.weight, if_neg h,
+      show (2 : ℕ) * 2 = 4 by rfl, div_pow]
     field_simp [h] <;> ring
 
 -- M15v4|eq|679|157|eq:ew-h3|-|eq679|Third profile including its removable value at zero.
@@ -6202,7 +6206,8 @@ theorem eq679 (u : ℝ) :
   by_cases h : u = 0
   · subst u
     simp [EWGlobalGeometry.throat]
-  · rw [if_neg h, EWGlobalGeometry.h, EWGlobalGeometry.weight, if_neg h]
+  · rw [if_neg h, EWGlobalGeometry.h, EWGlobalGeometry.weight, if_neg h,
+      show (2 : ℕ) * 3 = 6 by rfl, div_pow]
     field_simp [h] <;> ring
 
 -- M15v4|eq|696|159|eq:ew-curv-a|-|eq696|Substitute (672),(683) with positive profile and strictly positive second axial derivative.
@@ -6226,8 +6231,8 @@ theorem eq731 (a h p : ℝ) :
 theorem eq700 (a h p q : ℝ) (ha : 0 < a) (hh : 0 < h) :
     (1 - EWGlobalGeometry.properSlope p ^ 2)/(a*h)^2 -
       q/(a*(1+p^2)^2)/(a*h) = (1+p^2-h*q)/(a^2*h^2*(1+p^2)^2) := by
-  rw [eq731, ← mul_pow]
-  exact EWRadialDifferential.curvature_quotient a h p q ha hh
+  rw [eq731]
+  simpa only [mul_pow] using EWRadialDifferential.curvature_quotient a h p q ha hh
 
 -- M15v4|eq|701|160|eq:ew-invariant-a|-|eq701|Use the explicit scalar curvature at the throat from (707).
 theorem eq701 (a : ℝ) (ha : 0 < a) :
@@ -6279,8 +6284,8 @@ theorem eq798 (a n L : ℝ) (ha : 0 < a) (R p V : ℝ → ℝ)
       fun x => deriv (fun y => L / (R y)^2) x + deriv V x := by
     funext x
     exact deriv_add (firstAngularDerivative L R p hR hpos x).differentiableAt (hV x)
-  rw [he, ((eq799 a L ha R p hR hpos h0 h1 h2).add hV2).deriv]
-  ring
+  rw [he]
+  exact ((eq799 a L ha R p hR hpos h0 h1 h2).add hV2).deriv.trans (by ring)
 
 -- M15v4|eq|818|186|eq:ew-st-K|-|eq818|Radial equation solved for the Jordan kinetic coefficient at a positive scale.
 theorem eq818 (a F V F₂ K : ℝ) (ha : 0 < a)
