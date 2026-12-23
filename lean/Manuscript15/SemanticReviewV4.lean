@@ -3531,10 +3531,10 @@ theorem axialSpin_action (s : ℂ) (hs : s^2 = 1) (j : ℕ) :
       Complex.I_sq]
     norm_num
   refine ⟨?_,h4,?_⟩
-  · dsimp only
+  · refine Prod.ext rfl ?_
+    change s * axialPhase * Complex.I^j = s * axialPhase⁻¹ * Complex.I^(j+1)
     rw [pow_succ, ← axialPhase_sq]
-    congr 1
-    field_simp <;> ring
+    field_simp [hw] <;> ring
   · change (s * axialPhase⁻¹)^8 = 1
     rw [show (8:ℕ) = 4 * 2 by decide, pow_mul, h4]
     norm_num
