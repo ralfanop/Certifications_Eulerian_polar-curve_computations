@@ -203,7 +203,9 @@ theorem series_cont (K : ℕ) (p : ℝ → ℕ → ℝ) (u : ℝ)
     (hp : ∀ i, Continuous (fun t => p t i)) :
     Continuous (fun t => series K (p t) u) := by
   induction K with
-  | zero => simp [series]
+  | zero =>
+    simp only [series, range_zero, sum_empty]
+    exact continuous_const
   | succ K ih =>
     have h (t : ℝ) : series (K+1) (p t) u = series K (p t) u + p t K*u^K :=
       Finset.sum_range_succ _ _
@@ -245,7 +247,7 @@ theorem recurrenceToFloquet (T n B R : ℝ) (p d v : ℝ → ℕ → ℝ) (V : �
   let E := fun t => (1/n)*series 20 (d t) (1/n) + P t ^ 2 - V t
   have hP : Continuous P :=
     continuous_const.add (continuous_const.mul (series_cont 20 p (1/n) hp))
-  have hP2 : Continuous (fun t => P t^2) := by simpa only [pow_two] using hP.mul hP
+  have hP2 : Continuous (fun t => P t^2) := by fun_prop
   have hE : Continuous E := ((continuous_const.mul
     (series_cont 20 d (1/n) hd)).add hP2).sub hc
   refine residualToFloquet T n (B+R) P E V hT (by linarith) (add_nonneg hB hR)
