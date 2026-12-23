@@ -8,6 +8,7 @@ import Manuscript15.CanonicalTensorV4
 import Manuscript15.FloquetReductionV4
 import Manuscript15.PeriodicIntegralV4
 import Manuscript15.GravSectionsSixThirteen20261201
+import Manuscript15.ModularRabotnov20261129
 import Manuscript15.CycloidalReconstruction
 import Manuscript15.CycloidSpeedCurvature
 import Manuscript15.CharacteristicMeasureUniqueness
@@ -3862,6 +3863,350 @@ theorem eq1405 (G L Z : ℝ) (hg : G=Real.sqrt 2) (hz : 0 < Z) (hl : L=(1-1/2^3)
 -- end-independent-proof
 
 end Manuscript15.ReviewV4
+
+/- M15 §8.4. Port of the separate M15Cert.Catenoid fundamental-form
+calculation. The complex ordinate is matched to the real reconstruction
+and the removable profile is the same complex function as in §7. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+namespace Catenary
+open Complex Real
+set_option maxHeartbeats 2000000
+
+abbrev rEc := Manuscript15.ModularRabotnov20261129.rE
+def rEi (u : ℝ) : ℝ := if u = 0 then 1 else Real.sinh (u / 2) / (u / 2)
+
+theorem rEc_I_mul (u : ℝ) : rEc (I * u) = (rEi u : ℂ) := by
+  unfold rEc Manuscript15.ModularRabotnov20261129.rE rEi
+  by_cases h : u = 0
+  · simp [h]
+  · have h' : I * (u : ℂ) ≠ 0 := mul_ne_zero I_ne_zero (by exact_mod_cast h)
+    simp only [h', h, ↓reduceIte]
+    have hs : Complex.sin (I * u / 2) = Complex.sinh (u / 2) * I := by
+      rw [show I * (u : ℂ) / 2 = (u / 2 : ℂ) * I by ring, Complex.sin_mul_I]
+    rw [hs, show I * (u : ℂ) / 2 = (u / 2 : ℂ) * I by ring,
+      mul_div_mul_right _ _ I_ne_zero]
+    push_cast <;> ring
+
+theorem sq_mul_rEi_sq (u : ℝ) : u ^ 2 / 2 * rEi u ^ 2 = Real.cosh u - 1 := by
+  unfold rEi
+  by_cases h : u = 0
+  · simp [h]
+  · simp only [h, ↓reduceIte]
+    have hc : Real.cosh u = Real.cosh (2 * (u / 2)) := by ring_nf
+    rw [hc, Real.cosh_two_mul, Real.cosh_sq]
+    field_simp <;> ring
+
+noncomputable def cycY (a : ℝ) (t : ℂ) : ℂ := a * (1 - Complex.cos t)
+
+theorem catenoid_radius (a u : ℝ) : (a : ℂ) - cycY a (I * u) = ((a * Real.cosh u : ℝ) : ℂ) := by
+  unfold cycY
+  rw [show I * (u : ℂ) = (u : ℂ) * I by ring, Complex.cos_mul_I]
+  push_cast <;> ring
+
+theorem catenoid_radius_eulerian (a u : ℝ) :
+    ((a * Real.cosh u : ℝ) : ℂ) = (a : ℂ) * (1 + (u : ℂ) ^ 2 / 2 * rEc (I * u) ^ 2) := by
+  rw [rEc_I_mul]
+  have h := sq_mul_rEi_sq u
+  have : ((u : ℂ) ^ 2 / 2 * (rEi u : ℂ) ^ 2) = ((Real.cosh u - 1 : ℝ) : ℂ) := by
+    rw [← h]; push_cast <;> ring
+  rw [this]; push_cast <;> ring
+
+/-! ### The catenoid and its fundamental forms -/
+
+def dot3 (p q : ℝ × ℝ × ℝ) : ℝ := p.1 * q.1 + p.2.1 * q.2.1 + p.2.2 * q.2.2
+
+noncomputable def catenoid (a u v : ℝ) : ℝ × ℝ × ℝ :=
+  (a * Real.cosh u * Real.cos v, a * Real.cosh u * Real.sin v, a * u)
+
+theorem catenoid_circle_radius (a u v : ℝ) (ha : 0 ≤ a) :
+    Real.sqrt ((catenoid a u v).1 ^ 2 + (catenoid a u v).2.1 ^ 2) = a * Real.cosh u := by
+  unfold catenoid
+  have h : (a * Real.cosh u * Real.cos v) ^ 2 + (a * Real.cosh u * Real.sin v) ^ 2 =
+      (a * Real.cosh u) ^ 2 := by
+    linear_combination (a^2 * Real.cosh u^2) * (Real.sin_sq_add_cos_sq v)
+  simp only
+  rw [h, Real.sqrt_sq (mul_nonneg ha (Real.cosh_pos u).le)]
+
+noncomputable def catU (a u v : ℝ) : ℝ × ℝ × ℝ :=
+  (a * Real.sinh u * Real.cos v, a * Real.sinh u * Real.sin v, a)
+noncomputable def catV (a u v : ℝ) : ℝ × ℝ × ℝ :=
+  (-(a * Real.cosh u * Real.sin v), a * Real.cosh u * Real.cos v, 0)
+noncomputable def catUU (a u v : ℝ) : ℝ × ℝ × ℝ :=
+  (a * Real.cosh u * Real.cos v, a * Real.cosh u * Real.sin v, 0)
+noncomputable def catUV (a u v : ℝ) : ℝ × ℝ × ℝ :=
+  (-(a * Real.sinh u * Real.sin v), a * Real.sinh u * Real.cos v, 0)
+noncomputable def catVV (a u v : ℝ) : ℝ × ℝ × ℝ :=
+  (-(a * Real.cosh u * Real.cos v), -(a * Real.cosh u * Real.sin v), 0)
+
+theorem hasDerivAt_catenoid_u (a u v : ℝ) :
+    HasDerivAt (fun u => catenoid a u v) (catU a u v) u := by
+  unfold catenoid catU
+  refine HasDerivAt.prodMk ?_ (HasDerivAt.prodMk ?_ ?_)
+  · simpa using ((Real.hasDerivAt_cosh u).const_mul a).mul_const (Real.cos v)
+  · simpa using ((Real.hasDerivAt_cosh u).const_mul a).mul_const (Real.sin v)
+  · simpa using (hasDerivAt_id u).const_mul a
+
+theorem hasDerivAt_catenoid_v (a u v : ℝ) :
+    HasDerivAt (fun v => catenoid a u v) (catV a u v) v := by
+  unfold catenoid catV
+  refine HasDerivAt.prodMk ?_ (HasDerivAt.prodMk ?_ ?_)
+  · simpa using (Real.hasDerivAt_cos v).const_mul (a * Real.cosh u)
+  · simpa using (Real.hasDerivAt_sin v).const_mul (a * Real.cosh u)
+  · exact hasDerivAt_const v (a * u)
+
+theorem hasDerivAt_catU_u (a u v : ℝ) : HasDerivAt (fun u => catU a u v) (catUU a u v) u := by
+  unfold catU catUU
+  refine HasDerivAt.prodMk ?_ (HasDerivAt.prodMk ?_ ?_)
+  · simpa using ((Real.hasDerivAt_sinh u).const_mul a).mul_const (Real.cos v)
+  · simpa using ((Real.hasDerivAt_sinh u).const_mul a).mul_const (Real.sin v)
+  · exact hasDerivAt_const u a
+
+theorem hasDerivAt_catU_v (a u v : ℝ) : HasDerivAt (fun v => catU a u v) (catUV a u v) v := by
+  unfold catU catUV
+  refine HasDerivAt.prodMk ?_ (HasDerivAt.prodMk ?_ ?_)
+  · simpa using (Real.hasDerivAt_cos v).const_mul (a * Real.sinh u)
+  · simpa using (Real.hasDerivAt_sin v).const_mul (a * Real.sinh u)
+  · exact hasDerivAt_const v a
+
+theorem hasDerivAt_catV_u (a u v : ℝ) : HasDerivAt (fun u => catV a u v) (catUV a u v) u := by
+  unfold catV catUV
+  refine HasDerivAt.prodMk ?_ (HasDerivAt.prodMk ?_ ?_)
+  · have h := (((Real.hasDerivAt_cosh u).const_mul a).mul_const (Real.sin v)).neg
+    exact h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => by simp)
+  · simpa using ((Real.hasDerivAt_cosh u).const_mul a).mul_const (Real.cos v)
+  · exact hasDerivAt_const u (0 : ℝ)
+
+theorem hasDerivAt_catV_v (a u v : ℝ) : HasDerivAt (fun v => catV a u v) (catVV a u v) v := by
+  unfold catV catVV
+  refine HasDerivAt.prodMk ?_ (HasDerivAt.prodMk ?_ ?_)
+  · have h := ((Real.hasDerivAt_sin v).const_mul (a * Real.cosh u)).neg
+    have h' : HasDerivAt (fun y => -(a * Real.cosh u * Real.sin y))
+        (-(a * Real.cosh u * Real.cos v)) v :=
+      h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => by simp)
+    simpa [neg_mul] using h'
+  · simpa using (Real.hasDerivAt_cos v).const_mul (a * Real.cosh u)
+  · exact hasDerivAt_const v (0 : ℝ)
+
+theorem deriv_catenoid_u (a u v : ℝ) : deriv (fun u => catenoid a u v) u = catU a u v :=
+  (hasDerivAt_catenoid_u a u v).deriv
+theorem deriv_catenoid_v (a u v : ℝ) : deriv (fun v => catenoid a u v) v = catV a u v :=
+  (hasDerivAt_catenoid_v a u v).deriv
+theorem deriv_deriv_catenoid_uu (a u v : ℝ) :
+    deriv (fun u => deriv (fun u => catenoid a u v) u) u = catUU a u v := by
+  simp only [deriv_catenoid_u]; exact (hasDerivAt_catU_u a u v).deriv
+theorem deriv_deriv_catenoid_uv (a u v : ℝ) :
+    deriv (fun v => deriv (fun u => catenoid a u v) u) v = catUV a u v := by
+  simp only [deriv_catenoid_u]; exact (hasDerivAt_catU_v a u v).deriv
+theorem deriv_deriv_catenoid_vu (a u v : ℝ) :
+    deriv (fun u => deriv (fun v => catenoid a u v) v) u = catUV a u v := by
+  simp only [deriv_catenoid_v]; exact (hasDerivAt_catV_u a u v).deriv
+theorem deriv_deriv_catenoid_vv (a u v : ℝ) :
+    deriv (fun v => deriv (fun v => catenoid a u v) v) v = catVV a u v := by
+  simp only [deriv_catenoid_v]; exact (hasDerivAt_catV_v a u v).deriv
+
+noncomputable def catNormal (u v : ℝ) : ℝ × ℝ × ℝ :=
+  (Real.cos v / Real.cosh u, Real.sin v / Real.cosh u, -Real.sinh u / Real.cosh u)
+
+noncomputable def firstE (a u v : ℝ) : ℝ := dot3 (deriv (fun u => catenoid a u v) u) (deriv (fun u => catenoid a u v) u)
+noncomputable def firstF (a u v : ℝ) : ℝ := dot3 (deriv (fun u => catenoid a u v) u) (deriv (fun v => catenoid a u v) v)
+noncomputable def firstG (a u v : ℝ) : ℝ := dot3 (deriv (fun v => catenoid a u v) v) (deriv (fun v => catenoid a u v) v)
+
+noncomputable def secondL (a u v : ℝ) : ℝ :=
+  dot3 (deriv (fun u => deriv (fun u => catenoid a u v) u) u) (catNormal u v)
+noncomputable def secondM (a u v : ℝ) : ℝ :=
+  dot3 (deriv (fun v => deriv (fun u => catenoid a u v) u) v) (catNormal u v)
+noncomputable def secondN (a u v : ℝ) : ℝ :=
+  dot3 (deriv (fun v => deriv (fun v => catenoid a u v) v) v) (catNormal u v)
+
+noncomputable def gaussK (a u v : ℝ) : ℝ :=
+  (secondL a u v * secondN a u v - secondM a u v ^ 2) /
+    (firstE a u v * firstG a u v - firstF a u v ^ 2)
+noncomputable def meanH (a u v : ℝ) : ℝ :=
+  (firstE a u v * secondN a u v - 2 * firstF a u v * secondM a u v + firstG a u v * secondL a u v) /
+    (2 * (firstE a u v * firstG a u v - firstF a u v ^ 2))
+
+theorem catenoid_first_form (a u v : ℝ) :
+    firstE a u v = a ^ 2 * Real.cosh u ^ 2 ∧ firstF a u v = 0 ∧
+      firstG a u v = a ^ 2 * Real.cosh u ^ 2 := by
+  unfold firstE firstF firstG
+  rw [deriv_catenoid_u, deriv_catenoid_v]
+  unfold catU catV dot3
+  have hc := Real.cosh_sq u
+  have hs := Real.sin_sq_add_cos_sq v
+  refine ⟨?_, ?_, ?_⟩
+  · simp only; linear_combination (a ^ 2 * Real.sinh u ^ 2) * hs - a ^ 2 * hc
+  · simp only; ring
+  · simp only; linear_combination (a ^ 2 * Real.cosh u ^ 2) * hs
+
+theorem catenoid_metric (a u v du dv : ℝ) :
+    firstE a u v * du ^ 2 + 2 * firstF a u v * du * dv + firstG a u v * dv ^ 2 =
+      a ^ 2 * Real.cosh u ^ 2 * (du ^ 2 + dv ^ 2) := by
+  obtain ⟨hE, hF, hG⟩ := catenoid_first_form a u v
+  rw [hE, hF, hG]; ring
+
+theorem catNormal_unit_orthogonal (a u v : ℝ) :
+    dot3 (catNormal u v) (catNormal u v) = 1 ∧
+      dot3 (deriv (fun u => catenoid a u v) u) (catNormal u v) = 0 ∧
+      dot3 (deriv (fun v => catenoid a u v) v) (catNormal u v) = 0 := by
+  rw [deriv_catenoid_u, deriv_catenoid_v]
+  unfold catNormal catU catV dot3
+  have hc : Real.cosh u ≠ 0 := (Real.cosh_pos u).ne'
+  have hc2 := Real.cosh_sq u
+  have hs := Real.sin_sq_add_cos_sq v
+  refine ⟨?_, ?_, ?_⟩
+  · simp only
+    have e : Real.cos v / Real.cosh u * (Real.cos v / Real.cosh u) +
+        Real.sin v / Real.cosh u * (Real.sin v / Real.cosh u) +
+        -Real.sinh u / Real.cosh u * (-Real.sinh u / Real.cosh u) =
+        (Real.sin v ^ 2 + Real.cos v ^ 2 + Real.sinh u ^ 2) / Real.cosh u ^ 2 := by ring
+    rw [e, hs, add_comm, ← hc2, div_self (pow_ne_zero 2 hc)]
+  · simp only
+    have e : a * Real.sinh u * Real.cos v * (Real.cos v / Real.cosh u) +
+        a * Real.sinh u * Real.sin v * (Real.sin v / Real.cosh u) +
+        a * (-Real.sinh u / Real.cosh u) =
+        a * Real.sinh u * (Real.sin v ^ 2 + Real.cos v ^ 2 - 1) / Real.cosh u := by ring
+    rw [e, hs]; simp
+  · simp only; ring
+
+theorem catenoid_second_form (a u v : ℝ) :
+    secondL a u v = a ∧ secondM a u v = 0 ∧ secondN a u v = -a := by
+  unfold secondL secondM secondN
+  rw [deriv_deriv_catenoid_uu, deriv_deriv_catenoid_uv, deriv_deriv_catenoid_vv]
+  unfold catUU catUV catVV catNormal dot3
+  have hc : Real.cosh u ≠ 0 := (Real.cosh_pos u).ne'
+  have hs := Real.sin_sq_add_cos_sq v
+  refine ⟨?_, ?_, ?_⟩
+  · simp only
+    have e : a * Real.cosh u * Real.cos v * (Real.cos v / Real.cosh u) +
+        a * Real.cosh u * Real.sin v * (Real.sin v / Real.cosh u) +
+        0 * (-Real.sinh u / Real.cosh u) =
+        a * (Real.sin v ^ 2 + Real.cos v ^ 2) * (Real.cosh u / Real.cosh u) := by ring
+    rw [e, hs, div_self hc]; ring
+  · simp only; ring
+  · simp only
+    have e : -(a * Real.cosh u * Real.cos v) * (Real.cos v / Real.cosh u) +
+        -(a * Real.cosh u * Real.sin v) * (Real.sin v / Real.cosh u) +
+        0 * (-Real.sinh u / Real.cosh u) =
+        -a * (Real.sin v ^ 2 + Real.cos v ^ 2) * (Real.cosh u / Real.cosh u) := by ring
+    rw [e, hs, div_self hc]; ring
+
+theorem catenoid_gaussian_curvature (a u v : ℝ) (ha : a ≠ 0) :
+    gaussK a u v = -1 / (a ^ 2 * Real.cosh u ^ 4) := by
+  unfold gaussK
+  obtain ⟨hE, hF, hG⟩ := catenoid_first_form a u v
+  obtain ⟨hL, hM, hN⟩ := catenoid_second_form a u v
+  rw [hE, hF, hG, hL, hM, hN, zero_pow (by decide : (2 : ℕ) ≠ 0), sub_zero, sub_zero]
+  have hc : Real.cosh u ≠ 0 := (Real.cosh_pos u).ne'
+  field_simp <;> ring
+
+theorem catenoid_mean_curvature (a u v : ℝ) : meanH a u v = 0 := by
+  unfold meanH
+  obtain ⟨hE, hF, hG⟩ := catenoid_first_form a u v
+  obtain ⟨hL, hM, hN⟩ := catenoid_second_form a u v
+  rw [hE, hF, hG, hL, hM, hN]
+  ring
+
+
+theorem entireOrdinate (a : ℝ) :
+    Differentiable ℂ (cycY a) ∧ ∀ t : ℝ, cycY a t = (Y a eulerianSinc t : ℂ) := by
+  refine ⟨?_, ?_⟩
+  · unfold cycY
+    exact differentiable_const.mul (differentiable_const.sub Complex.differentiable_cos)
+  · intro t
+    rw [cycY, eulerian_Y_eq_cycloid, Complex.ofReal_mul, Complex.ofReal_sub,
+      Complex.ofReal_one, Complex.ofReal_cos]
+
+theorem regular (a u v : ℝ) (ha : 0 < a) :
+    0 < firstE a u v * firstG a u v - firstF a u v ^ 2 := by
+  obtain ⟨hE,hF,hG⟩ := catenoid_first_form a u v
+  rw [hE,hF,hG,zero_pow (by decide : (2:ℕ) ≠ 0), sub_zero]
+  have hc := Real.cosh_pos u
+  positivity
+
+end Catenary
+open Catenary
+
+-- M15v4|eq|429|97|eq:catenoid-radius|-|eq429|The complex ordinate is entire and agrees on the real line with the ordinate of (61).
+theorem eq429 (a u : ℝ) :
+    Differentiable ℂ (cycY a) ∧ (∀ t : ℝ, cycY a t = (Y a eulerianSinc t : ℂ)) ∧
+    (a:ℂ) - cycY a (Complex.I*u) = ((a * Real.cosh u : ℝ):ℂ) :=
+  ⟨(entireOrdinate a).1,(entireOrdinate a).2,catenoid_radius a u⟩
+
+-- M15v4|eq|430|97|eq:catenoid-eulerian-radius|-|eq430|Substitute the imaginary-axis Eulerian kernel, including the origin.
+theorem eq430 (a u : ℝ) :
+    (a:ℂ) - cycY a (Complex.I*u) =
+      (a:ℂ)*(1+(u:ℂ)^2/2*Manuscript15.ModularRabotnov20261129.rE (Complex.I*u)^2) :=
+  (catenoid_radius a u).trans (catenoid_radius_eulerian a u)
+
+-- M15v4|eq|431|97|eq:catenoid-param|-|eq431|The revolution map has the stated coordinates, exact circumferential radius, and regular differential for every longitude.
+theorem eq431 (a u v : ℝ) (ha : 0 < a) :
+    catenoid a u v = (a * Real.cosh u * Real.cos v, a * Real.cosh u * Real.sin v, a*u) ∧
+    Real.sqrt ((catenoid a u v).1^2 + (catenoid a u v).2.1^2) = a * Real.cosh u ∧
+    0 < firstE a u v * firstG a u v - firstF a u v^2 :=
+  ⟨rfl, catenoid_circle_radius a u v ha.le, regular a u v ha⟩
+
+-- M15v4|eq|432|97|eq:catenoid-metric|-|eq432|The metric coefficients are Euclidean dot products of the actual first partial derivatives.
+theorem eq432 (a u v : ℝ) (ha : 0 < a) :
+    (∀ du dv : ℝ, firstE a u v * du^2 + 2*firstF a u v*du*dv + firstG a u v * dv^2 =
+      a^2 * Real.cosh u^2 * (du^2 + dv^2)) ∧
+    0 < firstE a u v * firstG a u v - firstF a u v^2 :=
+  ⟨catenoid_metric a u v, regular a u v ha⟩
+
+-- M15v4|eq|433|97|eq:catenoid-curvature|-|eq433|Apply the two fundamental forms to the Gaussian and mean curvature quotients with a positive metric determinant.
+theorem eq433 (a u v : ℝ) (ha : 0 < a) :
+    gaussK a u v = -1/(a^2 * Real.cosh u^4) ∧ meanH a u v = 0 :=
+  ⟨catenoid_gaussian_curvature a u v ha.ne', catenoid_mean_curvature a u v⟩
+
+-- M15v4|result|8.4|97|prop:eulerian-catenoid|-|prop8_4|Entire continuation of the real ordinate, Eulerian profile, revolution map, regular metric, Gaussian and mean curvatures. Results hold for every longitude and hence on the stated chart.
+theorem prop8_4 (a u v : ℝ) (ha : 0 < a) :
+    Differentiable ℂ (cycY a) ∧ (∀ t : ℝ, cycY a t = (Y a eulerianSinc t : ℂ)) ∧
+    (a:ℂ) - cycY a (Complex.I*u) = ((a * Real.cosh u : ℝ):ℂ) ∧
+    ((a * Real.cosh u : ℝ):ℂ) = (a:ℂ) * (1+(u:ℂ)^2/2*rEc (Complex.I*u)^2) ∧
+    catenoid a u v = (a * Real.cosh u * Real.cos v, a * Real.cosh u * Real.sin v, a*u) ∧
+    Real.sqrt ((catenoid a u v).1^2 + (catenoid a u v).2.1^2) = a * Real.cosh u ∧
+    0 < firstE a u v * firstG a u v - firstF a u v^2 ∧
+    (∀ du dv : ℝ, firstE a u v * du^2 + 2*firstF a u v*du*dv + firstG a u v * dv^2 =
+      a^2 * Real.cosh u^2 * (du^2 + dv^2)) ∧
+    gaussK a u v = -1/(a^2 * Real.cosh u^4) ∧ meanH a u v = 0 :=
+  ⟨(entireOrdinate a).1,(entireOrdinate a).2,catenoid_radius a u,catenoid_radius_eulerian a u,
+    rfl,catenoid_circle_radius a u v ha.le,regular a u v ha,catenoid_metric a u v,eq433 a u v ha⟩
+
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.Catenary.rEc_I_mul
+#print axioms Manuscript15.ReviewV4.Catenary.sq_mul_rEi_sq
+#print axioms Manuscript15.ReviewV4.Catenary.catenoid_radius
+#print axioms Manuscript15.ReviewV4.Catenary.catenoid_radius_eulerian
+#print axioms Manuscript15.ReviewV4.Catenary.catenoid_circle_radius
+#print axioms Manuscript15.ReviewV4.Catenary.hasDerivAt_catenoid_u
+#print axioms Manuscript15.ReviewV4.Catenary.hasDerivAt_catenoid_v
+#print axioms Manuscript15.ReviewV4.Catenary.hasDerivAt_catU_u
+#print axioms Manuscript15.ReviewV4.Catenary.hasDerivAt_catU_v
+#print axioms Manuscript15.ReviewV4.Catenary.hasDerivAt_catV_u
+#print axioms Manuscript15.ReviewV4.Catenary.hasDerivAt_catV_v
+#print axioms Manuscript15.ReviewV4.Catenary.deriv_catenoid_u
+#print axioms Manuscript15.ReviewV4.Catenary.deriv_catenoid_v
+#print axioms Manuscript15.ReviewV4.Catenary.deriv_deriv_catenoid_uu
+#print axioms Manuscript15.ReviewV4.Catenary.deriv_deriv_catenoid_uv
+#print axioms Manuscript15.ReviewV4.Catenary.deriv_deriv_catenoid_vu
+#print axioms Manuscript15.ReviewV4.Catenary.deriv_deriv_catenoid_vv
+#print axioms Manuscript15.ReviewV4.Catenary.catenoid_first_form
+#print axioms Manuscript15.ReviewV4.Catenary.catenoid_metric
+#print axioms Manuscript15.ReviewV4.Catenary.catNormal_unit_orthogonal
+#print axioms Manuscript15.ReviewV4.Catenary.catenoid_second_form
+#print axioms Manuscript15.ReviewV4.Catenary.catenoid_gaussian_curvature
+#print axioms Manuscript15.ReviewV4.Catenary.catenoid_mean_curvature
+#print axioms Manuscript15.ReviewV4.Catenary.entireOrdinate
+#print axioms Manuscript15.ReviewV4.Catenary.regular
+#print axioms Manuscript15.ReviewV4.eq429
+#print axioms Manuscript15.ReviewV4.eq430
+#print axioms Manuscript15.ReviewV4.eq431
+#print axioms Manuscript15.ReviewV4.eq432
+#print axioms Manuscript15.ReviewV4.eq433
+#print axioms Manuscript15.ReviewV4.prop8_4
+
 
 /- Parametric orbit reduction and cross-section review, M15 v4.
 The single-step argument from orbit_moments_v4.cjs now lives in Lean.
