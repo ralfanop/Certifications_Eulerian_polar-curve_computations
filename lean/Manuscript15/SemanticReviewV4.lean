@@ -3030,6 +3030,78 @@ end
 #print axioms Manuscript15.ReviewV4.eq1259
 #print axioms Manuscript15.ReviewV4.eq1261
 #print axioms Manuscript15.ReviewV4.eq1265
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real Set Filter Topology
+set_option maxHeartbeats 1600000
+
+/- M15 §15.9. Separate the local special-function input from the ODE argument.
+The Wronskian uses the derivative asymptotic explicitly, not by differentiating o(1). -/
+theorem periodExpRatio (s t : ℝ) (hs : 0 < s) (ht : s < 1) :
+    exp (2*t) / (432/(s*(1-s))) = s * exp (2*(t-1/2*log (432/(1-s)))) := by
+  have hm : 0 < 1-s := by linarith
+  rw [show 2*(t-1/2*log (432/(1-s))) = 2*t-log (432/(1-s)) by ring,
+    Real.exp_sub,Real.exp_log (by positivity : 0 < 432/(1-s))]
+  field_simp <;> ring
+
+-- M15v4|eq|1327|297|eq:grav-period-j-asymptotic|-|periodExpLimit|Use j in the normalized coordinate of (1286). The quoted zero-balanced logarithmic expansion is the input, with its error tending to zero from the left.
+theorem periodExpLimit (L : ℝ → ℝ)
+    (hL : Tendsto (fun s => L s - 1/2*log (432/(1-s))) (𝓝[<] 1) (𝓝 0)) :
+    Tendsto (fun s => exp (2*L s) / (432/(s*(1-s)))) (𝓝[<] 1) (𝓝 1) := by
+  have hi : Tendsto (fun s : ℝ => s) (𝓝[<] 1) (𝓝 1) := nhdsWithin_le_nhds
+  have hex := Real.continuous_exp.continuousAt.tendsto.comp (hL.const_mul (2:ℝ))
+  have h := hi.mul hex
+  rw [mul_zero,Real.exp_zero,mul_one] at h
+  apply h.congr'
+  filter_upwards [self_mem_nhdsWithin,hi.eventually (Ioi_mem_nhds (by norm_num : (0:ℝ)<1))] with s hs h0
+  exact (periodExpRatio s (L s) h0 hs).symm
+
+def pfSolutionV4 (f : ℝ → ℝ) : Prop :=
+  ∀ s ∈ Ioo (0:ℝ) 1, DifferentiableAt ℝ f s ∧ DifferentiableAt ℝ (deriv f) s ∧
+    s*(1-s)*deriv (deriv f) s+(1-2*s)*deriv f s-5/36*f s=0
+
+theorem pfFluxConstant (L E : ℝ → ℝ) (hL : pfSolutionV4 L) (hE : pfSolutionV4 E) :
+    ∃ q : ℝ, ∀ s ∈ Ioo (0:ℝ) 1, s*(1-s)*(E s*deriv L s-L s*deriv E s) = q := by
+  let W := fun s => s*(1-s)*(E s*deriv L s-L s*deriv E s)
+  have hW : ∀ s ∈ Ioo (0:ℝ) 1, HasDerivAt W 0 s := by
+    intro s hs
+    obtain ⟨a,b,c⟩ := hL s hs
+    obtain ⟨d,e,f⟩ := hE s hs
+    exact pfAbelDerivative L E s a d b e c f
+  have hd : DifferentiableOn ℝ W (Ioo 0 1) :=
+    fun s hs => (hW s hs).differentiableAt.differentiableWithinAt
+  have hz : Set.EqOn (deriv W) 0 (Ioo 0 1) := fun s hs => (hW s hs).deriv
+  exact isOpen_Ioo.exists_is_const_of_deriv_eq_zero (convex_Ioo (0:ℝ) 1).isPreconnected hd hz
+
+-- M15v4|eq|1328|297|eq:grav-wronskian|-|pfWronskianV4|Both periods solve the normalized equation. The three one-sided endpoint data fix the integration constant, including the orientation of the Wronskian.
+theorem pfWronskianV4 (L E : ℝ → ℝ) (hL : pfSolutionV4 L) (hE : pfSolutionV4 E)
+    (e : Tendsto E (𝓝[<] 1) (𝓝 π))
+    (l : Tendsto (fun s => (1-s)*deriv L s) (𝓝[<] 1) (𝓝 (1/2)))
+    (m : Tendsto (fun s => (1-s)*L s*deriv E s) (𝓝[<] 1) (𝓝 0)) :
+    ∀ s ∈ Ioo (0:ℝ) 1, E s*deriv L s-L s*deriv E s = π/(2*s*(1-s)) := by
+  obtain ⟨q,hq⟩ := pfFluxConstant L E hL hE
+  have hi : Tendsto (fun s : ℝ => s) (𝓝[<] 1) (𝓝 1) := nhdsWithin_le_nhds
+  have lim : Tendsto (fun _ : ℝ => q) (𝓝[<] 1) (𝓝 (1*(π*(1/2)-0))) := by
+    apply (hi.mul ((e.mul l).sub m)).congr'
+    filter_upwards [self_mem_nhdsWithin,hi.eventually (Ioi_mem_nhds (by norm_num : (0:ℝ)<1))] with s hs h0
+    rw [← hq s ⟨h0,hs⟩]
+    ring
+  have hq' : q = 1*(π*(1/2)-0) := tendsto_nhds_unique tendsto_const_nhds lim
+  intro s hs
+  have h := hq s hs
+  rw [hq'] at h
+  apply (eq_div_iff (mul_ne_zero (mul_ne_zero (by norm_num) hs.1.ne') (sub_pos.mpr hs.2).ne')).mpr
+  linear_combination 2*h
+
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.periodExpRatio
+#print axioms Manuscript15.ReviewV4.periodExpLimit
+#print axioms Manuscript15.ReviewV4.pfFluxConstant
+#print axioms Manuscript15.ReviewV4.pfWronskianV4
+
 #print axioms Manuscript15.ReviewV4.eq1266
 #print axioms Manuscript15.ReviewV4.eq1268
 #print axioms Manuscript15.ReviewV4.eq1269
