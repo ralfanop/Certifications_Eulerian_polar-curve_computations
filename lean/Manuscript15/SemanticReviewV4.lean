@@ -1,5 +1,6 @@
 import Manuscript15.DirectedTransportRigidity20261116
 import Manuscript15.Section27PrimalWassersteinMetric
+import Mathlib
 
 import Manuscript15.EBInverseReconstruction
 import Manuscript15.OrbitScale
@@ -4368,6 +4369,108 @@ theorem throatMassError (l x y e f : ℝ) (hl : 1 ≤ l) (hx : |x| ≤ e) (hy : 
   rw [abs_mul, abs_of_nonneg hp]
   exact mul_le_mul_of_nonneg_left ((abs_sub _ _).trans (add_le_add hx hy)) hp
 end Manuscript15.ReviewV4
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Filter Topology
+set_option maxHeartbeats 1800000
+
+/-- Exact radius in terms of convergence on the open complex disk and
+divergence outside its closure. No assertion about boundary convergence. -/
+def cuspQuarterDisk (a : ℕ → ℝ) : Prop :=
+  ∀ z : ℂ, (‖z‖ < 1/4 → Summable (fun n : ℕ => (a n : ℂ) * z^n)) ∧
+    (1/4 < ‖z‖ → ¬ Summable (fun n : ℕ => (a n : ℂ) * z^n))
+
+theorem cuspRatioDisk (a : ℕ → ℝ) (d : ℝ) (hd : 0 < d)
+    (ha : ∀ n, 0 < a n)
+    (hr : ∀ n : ℕ, ((n:ℝ) + d) * a (n+1) = 2 * (2*(n:ℝ)+1) * a n) :
+    cuspQuarterDisk a := by
+  intro z
+  by_cases hz : z = 0
+  · subst z
+    constructor
+    · intro _
+      rw [← summable_nat_add_iff 1]
+      simpa [pow_succ] using (summable_zero : Summable (fun _ : ℕ => (0:ℂ)))
+    · norm_num
+  have hn : 0 < ‖z‖ := norm_pos_iff.mpr hz
+  have htop : Tendsto (fun n : ℕ => (n:ℝ) + d) atTop atTop :=
+    tendsto_atTop_mono (fun n => le_add_of_nonneg_right hd.le)
+      (tendsto_natCast_atTop_atTop (R := ℝ))
+  have he : Tendsto (fun n : ℕ => (2 - 4*d) / ((n:ℝ) + d)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop htop
+  have limit : Tendsto (fun n : ℕ => ‖(a (n+1) : ℂ) * z^(n+1)‖ /
+      ‖(a n : ℂ) * z^n‖) atTop (𝓝 (4*‖z‖)) := by
+    have h := ((tendsto_const_nhds (x := (4:ℝ))).add he).mul
+      (tendsto_const_nhds (x := ‖z‖))
+    rw [add_zero] at h
+    refine h.congr' (Eventually.of_forall ?_)
+    intro n
+    have hpos : 0 < (n:ℝ) + d := by positivity
+    have hstep : a (n+1) = (4 + (2-4*d)/((n:ℝ)+d)) * a n := by
+      apply mul_left_cancel₀ hpos.ne'
+      rw [hr n]
+      field_simp <;> ring
+    rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real,
+      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (ha (n+1)), abs_of_pos (ha n),
+      norm_pow, norm_pow, pow_succ, hstep]
+    have hna := ha n
+    field_simp <;> ring
+  constructor
+  · intro h
+    apply summable_of_ratio_test_tendsto_lt_one (l := 4*‖z‖) (by linarith) _ limit
+    exact Eventually.of_forall fun n => mul_ne_zero
+      (Complex.ofReal_ne_zero.mpr (ha n).ne') (pow_ne_zero _ hz)
+  · intro h
+    exact not_summable_of_ratio_test_tendsto_gt_one (l := 4*‖z‖) (by linarith) limit
+
+theorem cuspBinomialDisk : cuspQuarterDisk (fun n => (Nat.centralBinom n : ℝ)) := by
+  refine cuspRatioDisk _ 1 (by norm_num) ?_ ?_
+  · intro n
+    exact_mod_cast Nat.centralBinom_pos n
+  · intro n
+    exact_mod_cast Nat.succ_mul_centralBinom_succ n
+
+theorem cuspCatalanDisk : cuspQuarterDisk (fun n => (catalan n : ℝ)) := by
+  have hcat (n : ℕ) : ((n:ℝ) + 1) * (catalan n : ℝ) = Nat.centralBinom n := by
+    exact_mod_cast succ_mul_catalan_eq_centralBinom n
+  refine cuspRatioDisk _ 2 (by norm_num) ?_ ?_
+  · intro n
+    have h : 0 < (Nat.centralBinom n : ℝ) := by exact_mod_cast Nat.centralBinom_pos n
+    rw [← hcat] at h
+    exact pos_of_mul_pos_right h (by positivity)
+  · intro n
+    have h : ((n:ℝ) + 1) * (Nat.centralBinom (n+1) : ℝ) =
+        2 * (2*(n:ℝ)+1) * (Nat.centralBinom n : ℝ) := by
+      exact_mod_cast Nat.succ_mul_centralBinom_succ n
+    rw [← hcat (n+1), ← hcat n, Nat.cast_add, Nat.cast_one] at h
+    apply mul_left_cancel₀ (by positivity : (n:ℝ) + 1 ≠ 0)
+    linear_combination h
+
+-- M15v4|result|7.21|81|prop:cardioid-special-point|-|cardioidPointAndRadii|The one-sample converse uses a nontrivial phase. Prove both complex radii by convergence inside and divergence outside the common circle.
+theorem cardioidPointAndRadii :
+    (∀ x : ℝ, mand x - 1/4 = pointZero^2/2 * (unitPhase x-1)^2) ∧
+    (∀ (x : ℝ) (z : ℂ), unitPhase x ≠ 1 →
+      (mand x - 1/4 = z^2/2 * (unitPhase x-1)^2 ↔ z = pointZero ∨ z = -pointZero)) ∧
+    -pointZero^2/4 = (1/8 : ℂ) ∧ 2*(-pointZero^2/4) = (1/4 : ℂ) ∧
+    cuspQuarterDisk (fun n => (catalan n : ℝ)) ∧
+    cuspQuarterDisk (fun n => (Nat.centralBinom n : ℝ)) := by
+  refine ⟨eq367, ?_, ?_, ?_, cuspCatalanDisk, cuspBinomialDisk⟩
+  · intro x z hx
+    refine ⟨unique_point x z hx, ?_⟩
+    rintro (rfl|rfl)
+    · exact eq367 x
+    · rw [neg_sq]; exact eq367 x
+  · rw [z0_sq]; norm_num
+  · rw [z0_sq]; norm_num
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.cuspRatioDisk
+#print axioms Manuscript15.ReviewV4.cuspBinomialDisk
+#print axioms Manuscript15.ReviewV4.cuspCatalanDisk
+#print axioms Manuscript15.ReviewV4.cardioidPointAndRadii
+
 
 namespace Manuscript15.ReviewV4
 
