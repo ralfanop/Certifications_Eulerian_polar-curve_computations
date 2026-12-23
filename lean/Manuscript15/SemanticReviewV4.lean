@@ -3059,6 +3059,144 @@ end
 #print axioms Manuscript15.ReviewV4.compactChartN_range
 #print axioms Manuscript15.ReviewV4.compactCardioidHomeo
 #print axioms Manuscript15.ReviewV4.compactCardioidHomeo_spec
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Finset
+set_option maxHeartbeats 2400000
+
+/- M15 §10.25. Write z = u². The squared generator W(u)² is
+2(cosh u - 1)/u². Its formal coefficient of z^j is 2/(2j+2)!.
+profileColumn n j computes [z^j] W^(2n)/2 by finite Cauchy products.
+The shift by one recovers C_{j+1}(n) in h_n = 1 + z W^(2n)/2.
+All computations are in the rational coefficient ring. -/
+theorem profileSquare (u : ℝ) (hu : u ≠ 0) :
+    (2 * Real.sinh (u/2) / u)^2 = 2 * (Real.cosh u - 1) / u^2 := by
+  have h : Real.cosh u = 2 * Real.sinh (u/2)^2 + 1 := by
+    have ht := Real.cosh_two_mul (u/2)
+    rw [show 2*(u/2) = u by ring, Real.cosh_sq] at ht
+    linarith
+  rw [h]
+  field_simp <;> ring
+
+def profileColumn : ℕ → ℕ → ℚ
+  | 0, j => if j = 0 then 1/2 else 0
+  | n+1, j => ∑ i ∈ range (j+1),
+      2 / ((2*i+2).factorial : ℚ) * profileColumn n (j-i)
+
+theorem profileColumn_one (j : ℕ) : profileColumn 1 j = 1 / ((2*j+2).factorial : ℚ) := by
+  rw [profileColumn, sum_range_succ]
+  have hz : (∑ i ∈ range j, 2 / ((2*i+2).factorial : ℚ) * profileColumn 0 (j-i)) = 0 := by
+    apply sum_eq_zero
+    intro i hi
+    have hij := mem_range.mp hi
+    rw [profileColumn, if_neg (by omega), mul_zero]
+  rw [hz, zero_add, Nat.sub_self, profileColumn, if_pos rfl]
+  ring
+
+-- M15v4|eq|842|193|eq:ew-jg-initial|-|eq842|The constant coefficient of the normalized generator power is one half for every order.
+theorem eq842 (n : ℕ) : profileColumn n 0 =
+    1/2 := by
+  induction n with
+  | zero => norm_num [profileColumn]
+  | succ n ih =>
+    rw [profileColumn]
+    norm_num [Finset.sum_range_succ, Nat.factorial, ih] <;> ring
+
+theorem profileC2 (n : ℕ) : profileColumn n 1 =
+    (n:ℚ)/24 := by
+  induction n with
+  | zero => norm_num [profileColumn]
+  | succ n ih =>
+    rw [profileColumn]
+    norm_num [Finset.sum_range_succ, Nat.factorial, ih, eq842] <;> ring
+
+theorem profileC3 (n : ℕ) : profileColumn n 2 =
+    (n:ℚ) * (5*(n:ℚ) - 1) / 2880 := by
+  induction n with
+  | zero => norm_num [profileColumn]
+  | succ n ih =>
+    rw [profileColumn]
+    norm_num [Finset.sum_range_succ, Nat.factorial, ih, profileC2, eq842] <;> ring
+
+-- M15v4|eq|846|193|eq:ew-jg-c4|-|eq846|Exact coefficient C4 of degree 8 in the profile. Induction on n via finite convolution with the squared generator.
+theorem eq846 (n : ℕ) : profileColumn n 3 =
+    (n:ℚ) * (35*(n:ℚ)^2 - 21*(n:ℚ) + 4) / 725760 := by
+  induction n with
+  | zero => norm_num [profileColumn]
+  | succ n ih =>
+    rw [profileColumn]
+    norm_num [Finset.sum_range_succ, Nat.factorial, ih, profileC3, profileC2, eq842] <;> ring
+
+-- M15v4|eq|847|193|eq:ew-jg-c5|-|eq847|Exact coefficient C5 of degree 10 in the profile. Induction on n via finite convolution with the squared generator.
+theorem eq847 (n : ℕ) : profileColumn n 4 =
+    (n:ℚ) * (5*(n:ℚ) - 2) * (35*(n:ℚ)^2 - 28*(n:ℚ) + 9) / 174182400 := by
+  induction n with
+  | zero => norm_num [profileColumn]
+  | succ n ih =>
+    rw [profileColumn]
+    norm_num [Finset.sum_range_succ, Nat.factorial, ih, eq846, profileC3, profileC2, eq842] <;> ring
+
+-- M15v4|eq|848|193|eq:ew-jg-c6|-|eq848|Exact coefficient C6 of degree 12 in the profile. Induction on n via finite convolution with the squared generator.
+theorem eq848 (n : ℕ) : profileColumn n 5 =
+    (n:ℚ) * (385*(n:ℚ)^4 - 770*(n:ℚ)^3 + 671*(n:ℚ)^2 - 286*(n:ℚ) + 48) / 22992076800 := by
+  induction n with
+  | zero => norm_num [profileColumn]
+  | succ n ih =>
+    rw [profileColumn]
+    norm_num [Finset.sum_range_succ, Nat.factorial, ih, eq847, eq846, profileC3, profileC2, eq842] <;> ring
+
+-- M15v4|eq|849|194|eq:ew-jg-c7|-|eq849|Exact coefficient C7 of degree 14 in the profile. Induction on n via finite convolution with the squared generator.
+theorem eq849 (n : ℕ) : profileColumn n 6 =
+    (n:ℚ) * (175175*(n:ℚ)^5 - 525525*(n:ℚ)^4 + 715715*(n:ℚ)^3 - 531531*(n:ℚ)^2 + 207974*(n:ℚ) - 33168) / 753220435968000 := by
+  induction n with
+  | zero => norm_num [profileColumn]
+  | succ n ih =>
+    rw [profileColumn]
+    norm_num [Finset.sum_range_succ, Nat.factorial, ih, eq848, eq847, eq846, profileC3, profileC2, eq842] <;> ring
+
+-- M15v4|eq|850|194|eq:ew-jg-c8|-|eq850|Exact coefficient C8 of degree 16 in the profile. Induction on n via finite convolution with the squared generator.
+theorem eq850 (n : ℕ) : profileColumn n 7 =
+    (n:ℚ) * (25025*(n:ℚ)^6 - 105105*(n:ℚ)^5 + 205205*(n:ℚ)^4 - 231231*(n:ℚ)^3 + 154466*(n:ℚ)^2 - 56568*(n:ℚ) + 8640) / 9038645231616000 := by
+  induction n with
+  | zero => norm_num [profileColumn]
+  | succ n ih =>
+    rw [profileColumn]
+    norm_num [Finset.sum_range_succ, Nat.factorial, ih, eq849, eq848, eq847, eq846, profileC3, profileC2, eq842] <;> ring
+
+-- M15v4|eq|851|194|eq:ew-jg-c9|-|eq851|Exact coefficient C9 of degree 18 in the profile. Induction on n via finite convolution with the squared generator.
+theorem eq851 (n : ℕ) : profileColumn n 8 =
+    (n:ℚ) * (2127125*(n:ℚ)^7 - 11911900*(n:ℚ)^6 + 31481450*(n:ℚ)^5 - 49689640*(n:ℚ)^4 + 49534277*(n:ℚ)^3 - 30582796*(n:ℚ)^2 + 10615548*(n:ℚ) - 1562544) / 73755345089986560000 := by
+  induction n with
+  | zero => norm_num [profileColumn]
+  | succ n ih =>
+    rw [profileColumn]
+    norm_num [Finset.sum_range_succ, Nat.factorial, ih, eq850, eq849, eq848, eq847, eq846, profileC3, profileC2, eq842] <;> ring
+
+-- M15v4|eq|852|194|eq:ew-jg-c10|-|eq852|Exact coefficient C10 of degree 20 in the profile. Induction on n via finite convolution with the squared generator.
+theorem eq852 (n : ℕ) : profileColumn n 9 =
+    (n:ℚ) * (282907625*(n:ℚ)^8 - 2036934900*(n:ℚ)^7 + 6993476490*(n:ℚ)^6 - 14665931280*(n:ℚ)^5 + 20197488129*(n:ℚ)^4 - 18411042636*(n:ℚ)^3 + 10680107404*(n:ℚ)^2 - 3544983216*(n:ℚ) + 505347840) / 1059421776872566947840000 := by
+  induction n with
+  | zero => norm_num [profileColumn]
+  | succ n ih =>
+    rw [profileColumn]
+    norm_num [Finset.sum_range_succ, Nat.factorial, ih, eq851, eq850, eq849, eq848, eq847, eq846, profileC3, profileC2, eq842] <;> ring
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.profileSquare
+#print axioms Manuscript15.ReviewV4.profileColumn_one
+#print axioms Manuscript15.ReviewV4.eq842
+#print axioms Manuscript15.ReviewV4.profileC2
+#print axioms Manuscript15.ReviewV4.profileC3
+#print axioms Manuscript15.ReviewV4.eq846
+#print axioms Manuscript15.ReviewV4.eq847
+#print axioms Manuscript15.ReviewV4.eq848
+#print axioms Manuscript15.ReviewV4.eq849
+#print axioms Manuscript15.ReviewV4.eq850
+#print axioms Manuscript15.ReviewV4.eq851
+#print axioms Manuscript15.ReviewV4.eq852
+
 #print axioms Manuscript15.ReviewV4.uniform_integralN
 #print axioms Manuscript15.ReviewV4.uniform_productN
 #print axioms Manuscript15.ReviewV4.eq1262
