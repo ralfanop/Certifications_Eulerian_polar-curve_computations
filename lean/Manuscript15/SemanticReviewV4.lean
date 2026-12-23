@@ -12,6 +12,7 @@ import Manuscript15.CycloidalReconstruction
 import Manuscript15.CycloidSpeedCurvature
 import Manuscript15.CharacteristicMeasureUniqueness
 import Manuscript15.CuspQuotientLimit
+import Manuscript13.EllisGeometricReduction20261218
 import Manuscript15.GravitationalEllipticAlgebra20261201
 import Manuscript15.GravConformalFriedmann20261201
 import Manuscript15.GravRootsPeriodsContact20261201
@@ -5158,6 +5159,109 @@ theorem directedRigidity (l : ℝ) (hl : 0 < l)
   exact ⟨h₁, h₁.trans ((congrArg (fun x : ℝ => (l+1)/2*x) (wasserstein1_symm μ ν)).trans h₂.symm)⟩
 
 end Manuscript15.ReviewV4
+
+/- M15 v4 §19.5. Complex amplitudes on the real radial line.
+   The separated divergence operator and warped-product Ricci block
+   are the geometric inputs. The flux derivatives are computed here. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Manuscript13.EllisBronnikov20261124
+open Manuscript13.EllisGeometricReduction20261218
+open MeasureTheory
+set_option maxHeartbeats 2000000
+
+def throatComplexFlux (a : ℝ) (ψ : ℝ → ℂ) (u : ℝ) : ℂ :=
+  (radius a u : ℂ)^2 * deriv (ψ / fun x : ℝ => (radius a x : ℂ)) u
+
+theorem throatComplexFlux_identity (a : ℝ) (ha : 0 < a) (ψ : ℝ → ℂ)
+    (hψ : Differentiable ℝ ψ) (u : ℝ) :
+    throatComplexFlux a ψ u =
+      (radius a u : ℂ)*deriv ψ u - ((u/radius a u : ℝ) : ℂ)*ψ u := by
+  have hr : (radius a u : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (radius_pos a u ha).ne'
+  have hd := (hψ u).hasDerivAt.div (radius_derivative a u ha).ofReal_comp hr
+  unfold throatComplexFlux
+  rw [hd.deriv]
+  field_simp [hr] <;> ring
+
+theorem throatComplexFlux_deriv (a : ℝ) (ha : 0 < a) (ψ : ℝ → ℂ)
+    (hψ : Differentiable ℝ ψ) (hd : Differentiable ℝ (deriv ψ)) (u : ℝ) :
+    HasDerivAt (throatComplexFlux a ψ)
+      ((radius a u : ℂ)*deriv (deriv ψ) u - ((a^2 / radius a u ^ 3 : ℝ) : ℂ)*ψ u) u := by
+  have he : throatComplexFlux a ψ = fun x =>
+      (radius a x : ℂ)*deriv ψ x - ((x / radius a x : ℝ) : ℂ)*ψ x :=
+    funext (throatComplexFlux_identity a ha ψ hψ)
+  rw [he]
+  convert ((radius_derivative a u ha).ofReal_comp.mul (hd u).hasDerivAt).sub
+    ((radius_slope_derivative a u ha).ofReal_comp.mul (hψ u).hasDerivAt) using 1 <;> ring
+
+-- M15v4|eq|1801|417|eq:ellis-scalar-radial-operator|-|throatComplex_radial|For complex radial amplitudes on the real line, starting with the separated warped-product divergence operator and the given spherical eigenvalue.
+theorem throatComplex_radial (a : ℝ) (ha : 0 < a) (l : ℕ) (ω : ℝ) (ψ : ℝ → ℂ)
+    (hψ : Differentiable ℝ ψ) (hd : Differentiable ℝ (deriv ψ)) (u : ℝ) :
+    let L : ℝ := (l:ℝ)*((l:ℝ)+1);
+    -(deriv (throatComplexFlux a ψ) u / (radius a u : ℂ)^2) +
+        (L:ℂ)/(radius a u : ℂ)^2 * (ψ u / (radius a u : ℂ)) =
+        (ω:ℂ)^2 * (ψ u / (radius a u : ℂ)) ↔
+    -deriv (deriv ψ) u + ((L/(u^2+a^2) + potential a u : ℝ) : ℂ)*ψ u =
+        (ω:ℂ)^2 * ψ u := by
+  have hr : (radius a u : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (radius_pos a u ha).ne'
+  dsimp only
+  rw [(throatComplexFlux_deriv a ha ψ hψ hd u).deriv,
+    ← radius_sq a u, ← radial_potential_identity a u ha]
+  push_cast
+  have he (L : ℝ) : (radius a u : ℂ) *
+      (-(((radius a u : ℂ)*deriv (deriv ψ) u -
+        ((a:ℂ)^2 / (radius a u : ℂ)^3)*ψ u) / (radius a u : ℂ)^2) +
+      (L:ℂ)/(radius a u : ℂ)^2 * (ψ u / (radius a u : ℂ))) =
+      -deriv (deriv ψ) u + ((L:ℂ)/(radius a u : ℂ)^2 +
+        ((a:ℂ)^2 / (radius a u : ℂ)^3)/(radius a u : ℂ))*ψ u := by
+    field_simp [hr] <;> ring
+  have hs : (radius a u : ℂ) * ((ω:ℂ)^2 * (ψ u / (radius a u : ℂ))) =
+      (ω:ℂ)^2 * ψ u := by field_simp [hr] <;> ring
+  have hc := he ((l:ℝ)*((l:ℝ)+1))
+  push_cast at hc
+  rw [← hc, ← hs]
+  exact ⟨fun h => congrArg ((radius a u : ℂ) * ·) h, fun h => mul_left_cancel₀ hr h⟩
+
+-- M15v4|eq|1802|417|eq:ellis-throat-potential|-|throatPotential_secondDerivative|The second derivative is the derivative of the slope of the actual positive radius on the whole radial line.
+theorem throatPotential_secondDerivative (a u : ℝ) (ha : 0 < a) :
+    deriv (deriv (radius a)) u / radius a u = potential a u ∧
+    potential a u = a^2/(a^2+u^2)^2 := by
+  have h : deriv (radius a) = fun x => x / radius a x :=
+    funext (fun x => (radius_derivative a x ha).deriv)
+  rw [h,(radius_slope_derivative a u ha).deriv,radial_potential_identity a u ha]
+  exact ⟨rfl, by unfold potential; rw [add_comm]⟩
+
+-- M15v4|eq|1803|417|eq:ellis-null-energy-potential|-|throatRadial_null|Use the warped-product radial Ricci block and contract with (1,1). The scalar curvature contribution drops out for every value of that scalar.
+theorem throatRadial_null (a u S G : ℝ) (ha : 0 < a) (hG : 0 < G) :
+    contraction radialMetric = 0 ∧
+    contraction (radialEffective a u S G) =
+      -2*(8*Real.pi*G)⁻¹*potential a u ∧
+    contraction (radialEffective a u S G) = -potential a u / (4*Real.pi*G) ∧
+    contraction (radialEffective a u S G) < 0 := by
+  refine ⟨metric_null, ?_, effective_null a u S G ha hG, effective_null_strict a u S G ha hG⟩
+  rw [effective_null a u S G ha hG]
+  field_simp [Real.pi_ne_zero, hG.ne'] <;> ring
+
+-- M15v4|eq|1805|418|eq:ellis-eulerian-definition|-|throatEulerian_nullIntegral|The real Eulerian profile at twice p times u equals sinc(p*u). Contract the actual effective radial block before integrating, for arbitrary scalar curvature.
+theorem throatEulerian_nullIntegral (a G p : ℝ) (S : ℝ → ℝ) (ha : 0 < a) (hG : 0 < G) :
+    (∫ u : ℝ, potential a u * Real.sinc (p*u)) =
+      -(1/(2*(8*Real.pi*G)⁻¹)) *
+      ∫ u : ℝ, contraction (radialEffective a u (S u) G) * Real.sinc (p*u) := by
+  rw [← integral_const_mul]
+  apply integral_congr_ae
+  filter_upwards with u
+  rw [effective_null a u (S u) G ha hG]
+  field_simp [Real.pi_ne_zero, hG.ne'] <;> ring
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.throatComplexFlux_identity
+#print axioms Manuscript15.ReviewV4.throatComplexFlux_deriv
+#print axioms Manuscript15.ReviewV4.throatComplex_radial
+#print axioms Manuscript15.ReviewV4.throatPotential_secondDerivative
+#print axioms Manuscript15.ReviewV4.throatRadial_null
+#print axioms Manuscript15.ReviewV4.throatEulerian_nullIntegral
+
 #print axioms Manuscript15.ReviewV4.directedCostSplit
 #print axioms Manuscript15.ReviewV4.directedExact
 #print axioms Manuscript15.ReviewV4.directedRigidity
