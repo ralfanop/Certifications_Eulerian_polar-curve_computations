@@ -4,6 +4,7 @@ import Manuscript15.Section27PrimalWassersteinMetric
 import Manuscript15.EBInverseReconstruction
 import Manuscript15.OrbitScale
 import Manuscript15.QuarticChart
+import Mathlib
 import Manuscript15.CanonicalTensorV4
 import Manuscript15.FloquetReductionV4
 import Manuscript15.PeriodicIntegralV4
@@ -4824,6 +4825,227 @@ theorem review1491 (x z : ℝ) :
   simpa only [potentialColumn, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, zero_mul, add_zero] using eq1491 x z
 
 end Manuscript15.ReviewV4
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Filter Topology
+open scoped Real
+set_option maxHeartbeats 2200000
+
+def triangleHarmonic (n : ℕ) (x : ℝ) : ℝ :=
+  if Odd n then 1/(n:ℝ)^2 * Real.cos (4*π*n*x) else 0
+
+def triangleSum (x : ℝ) : ℝ := ∑' n, triangleHarmonic n x
+def trianglePeriod (x : ℝ) : ℝ := 5/12 + 2/π^2 * triangleSum x
+
+theorem triangleMajorant (n : ℕ) (x : ℝ) :
+    ‖triangleHarmonic n x‖ ≤ 1/(n:ℝ)^2 := by
+  rw [triangleHarmonic, Real.norm_eq_abs]
+  have h : 0 ≤ 1/(n:ℝ)^2 := by positivity
+  split
+  · rw [abs_mul, abs_of_nonneg h]
+    exact mul_le_of_le_one_right h (Real.abs_cos_le_one _)
+  · rwa [abs_zero]
+
+theorem triangleBernoulli (u : ℝ) (h : u ∈ Set.Icc (0:ℝ) 1) :
+    HasSum (fun n : ℕ => 1/(n:ℝ)^2 * Real.cos (2*π*n*u)) (π^2*(u^2-u+1/6)) := by
+  have hp : (Polynomial.map (algebraMap ℚ ℝ) (Polynomial.bernoulli 2)).eval u =
+      u^2-u+1/6 := by
+    have hb : bernoulli 2 = 1/6 := by
+      rw [bernoulli_eq_bernoulli'_of_ne_one (by decide : 2 ≠ 1), bernoulli'_two]
+    norm_num [Polynomial.bernoulli, Finset.sum_range_succ, Polynomial.map_add, Polynomial.map_monomial,
+      Polynomial.eval_add, Polynomial.eval_monomial, hb, bernoulli_zero, bernoulli_one, Nat.choose]
+    <;> ring
+  have h' := hasSum_one_div_nat_pow_mul_cos (k := 1) one_ne_zero h
+  rw [Nat.mul_one, hp] at h'
+  convert h' using 1 <;> norm_num [Nat.factorial] <;> ring
+
+theorem triangleQuarter (x : ℝ) (hl : 0 ≤ x) (hr : x ≤ 1/4) :
+    trianglePeriod x = 2/3-2*x := by
+  have h := ((triangleBernoulli (2*x) ⟨by linarith, by linarith⟩).sub
+    (triangleBernoulli (2*x+1/2) ⟨by linarith, by linarith⟩)).div_const 2
+  have hrw : triangleSum x =
+      (π^2*((2*x)^2-2*x+1/6)-π^2*((2*x+1/2)^2-(2*x+1/2)+1/6))/2 := by
+    rw [← h.tsum_eq, triangleSum]
+    apply tsum_congr
+    intro n
+    rw [triangleHarmonic, show 2*π*(n:ℝ)*(2*x+1/2) = 4*π*n*x+n*π by ring,
+      Real.cos_add_nat_mul_pi, show 2*π*(n:ℝ)*(2*x) = 4*π*n*x by ring]
+    rcases Nat.even_or_odd n with hn|hn
+    · rw [if_neg (Nat.not_odd_iff_even.mpr hn), hn.neg_one_pow]
+      ring
+    · rw [if_pos hn, hn.neg_one_pow]
+      ring
+  rw [trianglePeriod, hrw]
+  field_simp [Real.pi_ne_zero] <;> ring
+
+theorem triangleSymmetries :
+    Function.Periodic trianglePeriod (1/2) ∧ (∀ x, trianglePeriod (-x) = trianglePeriod x) := by
+  constructor
+  · intro x
+    have h : triangleSum (x+1/2) = triangleSum x := by
+      apply tsum_congr
+      intro n
+      rw [triangleHarmonic, triangleHarmonic,
+        show 4*π*(n:ℝ)*(x+1/2) = 4*π*n*x+n*(2*π) by ring, Real.cos_add_nat_mul_two_pi]
+    rw [trianglePeriod, trianglePeriod, h]
+  · intro x
+    have h : triangleSum (-x) = triangleSum x := by
+      apply tsum_congr
+      intro n
+      simp [triangleHarmonic, mul_neg, Real.cos_neg]
+    rw [trianglePeriod, trianglePeriod, h]
+
+theorem triangleCentered (x : ℝ) (hl : -(1/4) ≤ x) (hr : x ≤ 1/4) :
+    trianglePeriod x = 2/3-2*|x| := by
+  rcases le_total x 0 with h|h
+  · rw [abs_of_nonpos h, ← triangleSymmetries.2 x, triangleQuarter (-x) (by linarith) (by linarith)]
+  · rw [abs_of_nonneg h, triangleQuarter x h hr]
+
+/-- Interpolation of the three normalized ordinates 1/6, 4/6, 1/6. -/
+def triangleRow (x : ℝ) : ℝ :=
+  if x ≤ 1/2 then 1/6+(x-1/4)*(4/6-1/6)/(1/2-1/4)
+  else 4/6+(x-1/2)*(1/6-4/6)/(3/4-1/2)
+
+-- M15v4|eq|350|78|eq:eulerian-triangle-profile|-|triangleInterpolation|Linear interpolation of the three n = 3 ordinates agrees with the periodized Fourier sum including all three corners.
+theorem triangleInterpolation (x : ℝ) (hx : x ∈ Set.Icc (1/4:ℝ) (3/4)) :
+    triangleRow x = 2*(1/3-|x-1/2|) ∧ trianglePeriod x = triangleRow x := by
+  have h : triangleRow x = 2*(1/3-|x-1/2|) := by
+    unfold triangleRow
+    split
+    · rename_i h
+      rw [abs_of_nonpos (by linarith : x-1/2 ≤ 0)]
+      ring
+    · rename_i h
+      rw [abs_of_pos (by linarith : 0 < x-1/2)]
+      ring
+  refine ⟨h, ?_⟩
+  rw [h, ← triangleSymmetries.1.sub_eq x,
+    triangleCentered (x-1/2) (by linarith [hx.1]) (by linarith [hx.2])]
+  ring
+
+-- M15v4|eq|351|78|eq:eulerian-triangle-fourier|-|triangleOddModeSeries|The odd cosine sum is absolutely and uniformly convergent by the zeta-two bound. Its continuous half-periodic extension agrees with the prescribed interpolation on the full interval.
+theorem triangleOddModeSeries :
+    Function.Periodic trianglePeriod (1/2) ∧ Continuous trianglePeriod ∧
+    (∀ x ∈ Set.Icc (1/4:ℝ) (3/4), trianglePeriod x = triangleRow x) ∧
+    (∀ x, Summable (fun n => ‖triangleHarmonic n x‖)) ∧
+    TendstoUniformly (fun N x => ∑ n ∈ Finset.range N, triangleHarmonic n x)
+      triangleSum atTop := by
+  have h := hasSum_zeta_two.summable
+  have hc : Continuous triangleSum := by
+    refine continuous_tsum ?_ h triangleMajorant
+    intro n
+    unfold triangleHarmonic
+    by_cases hn : Odd n
+    · simp only [if_pos hn]; fun_prop
+    · simp only [if_neg hn]; fun_prop
+  refine ⟨triangleSymmetries.1, ?_, fun x hx => (triangleInterpolation x hx).2, ?_,
+    tendstoUniformly_tsum_nat h triangleMajorant⟩
+  · unfold trianglePeriod; fun_prop
+  · intro x
+    exact Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => triangleMajorant n x) h
+
+theorem triangleReflectionSlope (x : ℝ) (m : ℤ) (hm : 2*x = (m:ℝ)*(1/2))
+    (hd : DifferentiableAt ℝ trianglePeriod x) : deriv trianglePeriod x = 0 := by
+  have ha : HasDerivAt (fun y : ℝ => 2*x-y) (-1) x := (hasDerivAt_id' x).const_sub _
+  have hb : HasDerivAt trianglePeriod (deriv trianglePeriod x) (2*x-x) := by
+    rw [show 2*x-x = x by ring]
+    exact hd.hasDerivAt
+  have he : trianglePeriod ∘ (fun y : ℝ => 2*x-y) = trianglePeriod := by
+    funext y
+    rw [Function.comp_apply, hm, triangleSymmetries.1.int_mul_sub_eq, triangleSymmetries.2]
+  have hh := (hb.comp x ha).deriv
+  rw [he] at hh
+  linarith
+
+-- M15v4|eq|352|78|eq:eulerian-triangle-sign|-|triangleSlopeSign|Translate to a centred fundamental interval. Differentiate the local affine branch, and use reflection if the point lies on the symmetry lattice.
+theorem triangleSlopeSign (x : ℝ) (hd : DifferentiableAt ℝ trianglePeriod x) :
+    deriv trianglePeriod x = -2*Real.sign (Real.sin (4*π*x)) := by
+  let k : ℤ := ⌊2*x+1/2⌋
+  let c : ℝ := (k:ℝ)*(1/2)
+  have hl : -(1/4) ≤ x-c := by
+    dsimp [c,k]
+    linarith [Int.floor_le (2*x+1/2)]
+  have hr : x-c < 1/4 := by
+    dsimp [c,k]
+    linarith [Int.lt_floor_add_one (2*x+1/2)]
+  have ht (t : ℝ) (h1 : -(1/4) ≤ t-c) (h2 : t-c ≤ 1/4) :
+      trianglePeriod t = 2/3-2*|t-c| := by
+    rw [← triangleCentered (t-c) h1 h2]
+    exact (triangleSymmetries.1.sub_int_mul_eq (x := t) k).symm
+  have hp : Real.sin (4*π*x) = Real.sin (4*π*(x-c)) := by
+    rw [show 4*π*x = 4*π*(x-c)+k*(2*π) by dsimp [c]; ring, Real.sin_add_int_mul_two_pi]
+  rw [hp]
+  rcases hl.eq_or_lt with he|hl'
+  · have hm : 2*x = ((2*k-1:ℤ):ℝ)*(1/2) := by
+      push_cast
+      dsimp [c] at he
+      linarith
+    rw [triangleReflectionSlope x _ hm hd, ← he,
+      show 4*π*(-(1/4)) = -π by ring, Real.sin_neg, Real.sin_pi]
+    simp
+  rcases lt_trichotomy (x-c) 0 with hn|hz|hpos
+  · have hs := Real.sin_neg_of_neg_of_neg_pi_lt
+      (mul_neg_of_pos_of_neg (by positivity : 0 < 4*π) hn)
+      (by nlinarith [mul_pos Real.pi_pos (sub_pos.mpr hl')])
+    rw [Real.sign_of_neg hs]
+    have ha : HasDerivAt (fun t : ℝ => 2/3+2*(t-c)) 2 x := by
+      simpa using (((hasDerivAt_id' x).sub_const c).const_mul 2).const_add (2/3)
+    have hb : HasDerivAt trianglePeriod 2 x := by
+      apply ha.congr_of_eventuallyEq
+      filter_upwards [Ioo_mem_nhds (show c-1/4 < x by linarith) (show x < c by linarith)]
+        with y hy
+      rw [ht y (by linarith [hy.1]) (by linarith [hy.2]),
+        abs_of_neg (show y-c < 0 by linarith [hy.2])]
+      ring
+    rw [hb.deriv]; ring
+  · have hm : 2*x = ((2*k:ℤ):ℝ)*(1/2) := by
+      push_cast
+      dsimp [c] at hz
+      linarith
+    rw [triangleReflectionSlope x _ hm hd, hz]
+    simp
+  · have hs := Real.sin_pos_of_pos_of_lt_pi
+      (mul_pos (by positivity : 0 < 4*π) hpos)
+      (by nlinarith [mul_pos Real.pi_pos (sub_pos.mpr hr)])
+    rw [Real.sign_of_pos hs]
+    have ha : HasDerivAt (fun t : ℝ => 2/3-2*(t-c)) (-2) x := by
+      simpa using (((hasDerivAt_id' x).sub_const c).const_mul 2).const_sub (2/3)
+    have hb : HasDerivAt trianglePeriod (-2) x := by
+      apply ha.congr_of_eventuallyEq
+      filter_upwards [Ioo_mem_nhds (show c < x by linarith) (show x < c+1/4 by linarith)]
+        with y hy
+      rw [ht y (by linarith [hy.1]) (by linarith [hy.2]),
+        abs_of_pos (show 0 < y-c by linarith [hy.1])]
+    rw [hb.deriv, mul_one]
+
+-- M15v4|result|7.17|78|lem:eulerian-triangle-fourier|-|triangleComplete|The odd Fourier series gives the half-periodic extension of the n = 3 polygonal row, with absolute and uniform convergence and the exact derivative wherever differentiable.
+theorem triangleComplete :
+    (∀ x ∈ Set.Icc (1/4:ℝ) (3/4), trianglePeriod x = triangleRow x ∧
+      triangleRow x = 2*(1/3-|x-1/2|)) ∧
+    Function.Periodic trianglePeriod (1/2) ∧ Continuous trianglePeriod ∧
+    (∀ x, Summable (fun n => ‖triangleHarmonic n x‖)) ∧
+    TendstoUniformly (fun N x => ∑ n ∈ Finset.range N, triangleHarmonic n x)
+      triangleSum atTop ∧
+    (∀ x : ℝ, DifferentiableAt ℝ trianglePeriod x →
+      deriv trianglePeriod x = -2*Real.sign (Real.sin (4*π*x))) := by
+  obtain ⟨hp,hc,hi,ha,hu⟩ := triangleOddModeSeries
+  exact ⟨fun x hx => ⟨hi x hx, (triangleInterpolation x hx).1⟩,
+    hp, hc, ha, hu, triangleSlopeSign⟩
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.triangleMajorant
+#print axioms Manuscript15.ReviewV4.triangleBernoulli
+#print axioms Manuscript15.ReviewV4.triangleQuarter
+#print axioms Manuscript15.ReviewV4.triangleSymmetries
+#print axioms Manuscript15.ReviewV4.triangleCentered
+#print axioms Manuscript15.ReviewV4.triangleInterpolation
+#print axioms Manuscript15.ReviewV4.triangleOddModeSeries
+#print axioms Manuscript15.ReviewV4.triangleReflectionSlope
+#print axioms Manuscript15.ReviewV4.triangleSlopeSign
+#print axioms Manuscript15.ReviewV4.triangleComplete
+
 
 #print axioms Manuscript15.ReviewV4.finiteTransmissionError
 #print axioms Manuscript15.ReviewV4.stabilityAndRecovery
