@@ -15,6 +15,10 @@ import Manuscript15.CuspQuotientLimit
 import Manuscript15.GravitationalEllipticAlgebra20261201
 import Manuscript15.GravConformalFriedmann20261201
 import Manuscript15.GravRootsPeriodsContact20261201
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.FinCases
 import Manuscript15.UniformProbabilityLaw
 import Manuscript15.EulerianCharacteristicIntegral
 import Mathlib.Topology.Compactification.OnePoint.Basic
@@ -3499,6 +3503,197 @@ end
 #print axioms Manuscript15.ReviewV4.eq_square_image
 #print axioms Manuscript15.ReviewV4.eq_square_inj
 #print axioms Manuscript15.ReviewV4.eq_period_square
+
+/- M15 v4 §17.3. The input frame consists of four horizontal lines indexed
+   by J^j (1,0), with Pauli representatives (1,i^j). The endpoint spin lift
+   acts diagonally in the two chiral components. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+set_option maxHeartbeats 1600000
+
+def axialPhase : ℂ := Complex.exp ((Real.pi:ℂ)/4 * Complex.I)
+
+theorem axialPhase_sq : axialPhase^2 = Complex.I := by
+  unfold axialPhase
+  rw [← Complex.exp_nat_mul]
+  refine Eq.trans ?_ Complex.exp_pi_div_two_mul_I
+  congr 1
+  push_cast
+  ring
+
+theorem axialSpin_action (s : ℂ) (hs : s^2 = 1) (j : ℕ) :
+    let u := s * axialPhase⁻¹
+    (u, s * axialPhase * Complex.I^j) = (u, u * Complex.I^(j+1)) ∧
+    u^4 = -1 ∧ u^8 = 1 := by
+  have hw : axialPhase ≠ 0 := Complex.exp_ne_zero _
+  have h4 : (s * axialPhase⁻¹)^4 = -1 := by
+    rw [mul_pow, inv_pow, show (4:ℕ) = 2 * 2 by decide, pow_mul, pow_mul, hs, axialPhase_sq,
+      Complex.I_sq]
+    norm_num
+  refine ⟨?_,h4,?_⟩
+  · dsimp only
+    rw [pow_succ, ← axialPhase_sq]
+    congr 1
+    field_simp <;> ring
+  · change (s * axialPhase⁻¹)^8 = 1
+    rw [show (8:ℕ) = 4 * 2 by decide, pow_mul, h4]
+    norm_num
+
+def axialHolonomy : Matrix (Fin 4) (Fin 4) ℂ :=
+  !![0,0,0,-1; 1,0,0,0; 0,1,0,0; 0,0,1,0]
+
+def axialShift (u : ℂ) (v : Fin 4 → ℂ) : Fin 4 → ℂ :=
+  ![u*v 3, u*v 0, u*v 1, u*v 2]
+
+def axialBasis (u : ℂ) (v : Fin 4 → ℂ) : Fin 4 → ℂ :=
+  fun i => u^i.val * v i
+
+theorem axialHolonomy_apply (v : Fin 4 → ℂ) :
+    axialHolonomy.mulVec v = ![-v 3,v 0,v 1,v 2] := by
+  funext i
+  fin_cases i <;> simp [axialHolonomy, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+
+-- M15v4|eq|1665|377|eq:ph-cyclic|-|axialSpin_cyclic|The four endpoint phases are absorbed by an invertible diagonal basis change, leaving precisely the displayed signed cyclic matrix.
+theorem axialSpin_cyclic (u : ℂ) (hu : u^4 = -1) :
+    Function.Bijective (axialBasis u) ∧
+    ∀ v, axialShift u (axialBasis u v) = axialBasis u (axialHolonomy.mulVec v) := by
+  have hn : u ≠ 0 := by
+    intro hz
+    rw [hz] at hu
+    norm_num at hu
+  constructor
+  · constructor
+    · intro x y h
+      funext i
+      exact mul_left_cancel₀ (pow_ne_zero i.val hn) (congrFun h i)
+    · intro y
+      refine ⟨fun i => y i / u^i.val, ?_⟩
+      funext i
+      unfold axialBasis
+      exact mul_div_cancel₀ _ (pow_ne_zero i.val hn)
+  · intro v
+    rw [axialHolonomy_apply]
+    funext i
+    fin_cases i <;> simp [axialBasis, axialShift]
+    · change u * (u^3 * v 3) = -v 3
+      linear_combination v 3 * hu
+    all_goals ring
+
+-- M15v4|eq|1666|377|eq:ph-hol-poly|-|axialSpin_det|Direct cofactor expansion of det(zI minus the cyclic transport) at every complex z.
+theorem axialSpin_det (z : ℂ) :
+    (z • (1 : Matrix (Fin 4) (Fin 4) ℂ) - axialHolonomy).det = z^4 + 1 := by
+  have hm : z • (1 : Matrix (Fin 4) (Fin 4) ℂ) - axialHolonomy =
+      !![z,0,0,1; -1,z,0,0; 0,-1,z,0; 0,0,-1,z] := by
+    ext i j : 1
+    fin_cases i <;> fin_cases j <;> simp [axialHolonomy, Matrix.one_apply]
+  rw [hm, Matrix.det_succ_row_zero, Fin.sum_univ_four]
+  change (-1:ℂ)^0 * z * _ + (-1:ℂ)^1 * 0 * _ + (-1:ℂ)^2 * 0 * _ +
+    (-1:ℂ)^3 * 1 * _ = z^4 + 1
+  simp only [mul_zero, zero_mul, add_zero, Matrix.det_fin_three]
+  change (-1:ℂ)^0 * z * (z*z*z - z*0*(-1) - 0*(-1)*z + 0*0*0 + 0*(-1)*(-1) - 0*z*0) +
+    (-1:ℂ)^3 * 1 * ((-1)*(-1)*(-1) - (-1)*z*0 - z*0*(-1) + z*z*0 + 0*0*0 - 0*(-1)*0)
+    = z^4+1
+  ring
+
+theorem axialSpin_eigen (z : ℂ) :
+    (∃ v : Fin 4 → ℂ, v ≠ 0 ∧ axialHolonomy.mulVec v = z • v) ↔ z^4 = -1 := by
+  constructor
+  · rintro ⟨v, hv, h⟩
+    rw [axialHolonomy_apply] at h
+    have h0 : -v 3 = z * v 0 := congrFun h 0
+    have h1 : v 0 = z * v 1 := congrFun h 1
+    have h2 : v 1 = z * v 2 := congrFun h 2
+    have h3 : v 2 = z * v 3 := congrFun h 3
+    have hv3 : v 3 ≠ 0 := by
+      intro hz
+      apply hv
+      funext i
+      fin_cases i <;> simp [h1,h2,h3,hz]
+    rw [h1,h2,h3] at h0
+    apply mul_right_cancel₀ hv3
+    linear_combination -h0
+  · intro h
+    refine ⟨![z^3,z^2,z,1], ?_, ?_⟩
+    · intro hz
+      exact one_ne_zero (show (1:ℂ) = 0 from congrFun hz 3)
+    · rw [axialHolonomy_apply]
+      funext i
+      fin_cases i <;> simp
+      · linear_combination -h
+      all_goals ring
+
+theorem axialSpin_roots (z : ℂ) :
+    (z^4 = -1 ↔ z^8 = 1 ∧ z^4 ≠ 1) ∧
+    (z^4 = -1 ↔ z = axialPhase ∨ z = -axialPhase ∨
+      z = axialPhase * Complex.I ∨ z = -(axialPhase * Complex.I)) := by
+  have h4 : axialPhase^4 = -1 := by
+    rw [show (4:ℕ) = 2 * 2 by decide, pow_mul, axialPhase_sq, Complex.I_sq]
+  have hI4 : Complex.I^4 = 1 := by
+    rw [show (4:ℕ) = 2 * 2 by decide, pow_mul, Complex.I_sq]
+    norm_num
+  constructor
+  · constructor
+    · intro h
+      rw [show (8:ℕ) = 4 * 2 by decide, pow_mul, h]
+      norm_num
+    · rintro ⟨h,hn⟩
+      have hq : (z^4)^2 = (1:ℂ)^2 := by rw [← pow_mul, one_pow]; exact h
+      exact ((sq_eq_sq_iff_eq_or_eq_neg).mp hq).resolve_left hn
+  · constructor
+    · intro h
+      have hq : (z^2)^2 = (axialPhase^2)^2 := by
+        rw [← pow_mul, ← pow_mul]
+        exact h.trans h4.symm
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hq with hp | hm
+      · rcases sq_eq_sq_iff_eq_or_eq_neg.mp hp with h' | h'
+        · exact Or.inl h'
+        · exact Or.inr (Or.inl h')
+      · right
+        right
+        apply sq_eq_sq_iff_eq_or_eq_neg.mp
+        rw [mul_pow, Complex.I_sq, hm, mul_neg_one]
+    · rintro (rfl|rfl|rfl|rfl) <;> simp [show ∀ w : ℂ, (-w)^4 = w^4 by intro w; ring, mul_pow, h4, hI4]
+
+-- M15v4|result|17.3|376|prop:ph-J-holonomy|-|axialSpin_characteristic|In horizontal axial coordinates the two signs of the quarter-turn spin lift yield a conjugate signed cycle, characteristic polynomial z fourth plus one and precisely the odd eighth roots as eigenvalues.
+theorem axialSpin_characteristic (s : ℂ) (hs : s^2 = 1) :
+    let u := s * axialPhase⁻¹
+    Function.Bijective (axialBasis u) ∧
+    (∀ v, axialShift u (axialBasis u v) = axialBasis u (axialHolonomy.mulVec v)) ∧
+    (∀ z : ℂ, (z • (1 : Matrix (Fin 4) (Fin 4) ℂ) - axialHolonomy).det = z^4 + 1) ∧
+    ∀ z : ℂ, (∃ v : Fin 4 → ℂ, v ≠ 0 ∧ axialShift u v = z • v) ↔ z^8 = 1 ∧ z^4 ≠ 1 := by
+  let u := s * axialPhase⁻¹
+  have hu : u^4 = -1 := (axialSpin_action s hs 0).2.1
+  obtain ⟨hb,hc⟩ := axialSpin_cyclic u hu
+  refine ⟨hb,hc,axialSpin_det,?_⟩
+  intro z
+  have h0 : axialBasis u 0 = 0 := by funext i; simp [axialBasis]
+  have hz (v : Fin 4 → ℂ) : axialBasis u (z • v) = z • axialBasis u v := by
+    funext i
+    simp only [axialBasis, Pi.smul_apply, smul_eq_mul]
+    ring
+  rw [← (axialSpin_roots z).1, ← axialSpin_eigen z]
+  constructor
+  · rintro ⟨v,hv,h⟩
+    obtain ⟨w,rfl⟩ := hb.2 v
+    refine ⟨w,fun hw => hv (hw ▸ h0),hb.1 ?_⟩
+    rw [← hc, hz]
+    exact h
+  · rintro ⟨v,hv,h⟩
+    refine ⟨axialBasis u v, fun hw => hv (hb.1 (hw.trans h0.symm)),?_⟩
+    change axialShift u (axialBasis u v) = z • axialBasis u v
+    rw [hc, h, hz]
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.axialPhase_sq
+#print axioms Manuscript15.ReviewV4.axialSpin_action
+#print axioms Manuscript15.ReviewV4.axialHolonomy_apply
+#print axioms Manuscript15.ReviewV4.axialSpin_cyclic
+#print axioms Manuscript15.ReviewV4.axialSpin_det
+#print axioms Manuscript15.ReviewV4.axialSpin_eigen
+#print axioms Manuscript15.ReviewV4.axialSpin_roots
+#print axioms Manuscript15.ReviewV4.axialSpin_characteristic
+
 #print axioms Manuscript15.ReviewV4.eq_smooth_period_limit
 #print axioms Manuscript15.ReviewV4.eq_exterior_period_limit
 #print axioms Manuscript15.ReviewV4.eq1297
