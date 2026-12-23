@@ -1,4 +1,5 @@
 import Manuscript15.DirectedTransportRigidity20261116
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Manuscript15.Section27PrimalWassersteinMetric
 
 import Manuscript15.EBInverseReconstruction
@@ -4317,6 +4318,110 @@ theorem penroseAngle (F : ℝ) :
   rw [show 2 * (2 * arctan F / 4) = arctan F by ring, cos_arctan] at h
   linarith [sin_sq_add_cos_sq ((2 * arctan F)/4)]
 end Manuscript15.ReviewV4
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real Filter Topology
+set_option maxHeartbeats 1300000
+
+-- M15v4|eq|73|25|eq:conformal-boundary-limit|-|boundaryEulerianBoth|Both limits use the same continuous Fourier profile, at the two distinct ends of the chart.
+theorem boundaryEulerianBoth :
+    Tendsto (fun q : ℝ => eulerianSinc (2 * arctan q)) atTop (𝓝 (2 / π)) ∧
+    Tendsto (fun q : ℝ => eulerianSinc (2 * arctan q)) atBot (𝓝 (2 / π)) := by
+  have hp : Tendsto arctan atTop (𝓝 (π / 2)) :=
+    Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds
+  have hn : Tendsto arctan atBot (𝓝 (-(π / 2))) :=
+    Real.tendsto_arctan_atBot.mono_right nhdsWithin_le_nhds
+  have hc : Continuous eulerianSinc := EulerianCert.FourierModes.continuous_rE
+  have hm : eulerianSinc (-π) = 2 / π := (EulerianCert.FourierModes.rE_neg π).trans atPi
+  constructor
+  · have ht : Tendsto (fun q : ℝ => 2 * arctan q) atTop (𝓝 (2 * (π / 2))) :=
+      tendsto_const_nhds.mul hp
+    rw [show 2 * (π / 2) = π by ring] at ht
+    rw [← atPi]
+    exact (hc.tendsto _).comp ht
+  · have ht : Tendsto (fun q : ℝ => 2 * arctan q) atBot (𝓝 (2 * (-(π / 2)))) :=
+      tendsto_const_nhds.mul hn
+    rw [show 2 * (-(π / 2)) = -π by ring] at ht
+    rw [← hm]
+    exact (hc.tendsto _).comp ht
+
+def cayleyMatrixOnOrigin (q : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  (((q : ℂ) - Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) *
+    (((q : ℂ) + Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ))⁻¹
+
+private theorem cayleyDenomNonzero (q : ℝ) : (q : ℂ) + Complex.I ≠ 0 := by
+  intro h
+  have h' := congrArg Complex.im h
+  simp at h'
+
+theorem cayleyLiftedScalar (q : ℝ) :
+    ((q : ℂ) - Complex.I) / ((q : ℂ) + Complex.I) =
+      -Complex.exp (Complex.I * ((2 * arctan q : ℝ) : ℂ)) := by
+  let t := 2 * arctan q
+  have h : -π < t := by unfold t; linarith [neg_pi_div_two_lt_arctan q]
+  have k : t < π := by unfold t; linarith [arctan_lt_pi_div_two q]
+  have ht : sin t / (cos t + 1) = q := by
+    rw [chartHalfAngle t h k, show t / 2 = arctan q by unfold t; ring, tan_arctan]
+  have he := chartExponential t h k
+  change Complex.exp (Complex.I * (t : ℂ)) = (1 + Complex.I * ((sin t / (cos t + 1) : ℝ) : ℂ)) /
+    (1 - Complex.I * ((sin t / (cos t + 1) : ℝ) : ℂ)) at he
+  rw [ht] at he
+  have hd : 1 - Complex.I * (q : ℂ) ≠ 0 := by
+    intro hz
+    have hp := congrArg Complex.re hz
+    simp at hp
+  change _ = -Complex.exp (Complex.I * (t : ℂ))
+  rw [he, ← neg_div, div_eq_div_iff (cayleyDenomNonzero q) hd]
+  linear_combination 2 * (q : ℂ) * Complex.I_sq
+
+-- M15v4|eq|77|25|eq:cayley-matrix|-|cayleyOriginMatrix|Invert the shifted scalar matrix and identify its angle on the open chart for all real q.
+theorem cayleyOriginMatrix (q : ℝ) :
+    cayleyMatrixOnOrigin q =
+      (((q : ℂ) - Complex.I) / ((q : ℂ) + Complex.I)) • (1 : Matrix (Fin 2) (Fin 2) ℂ) ∧
+    cayleyMatrixOnOrigin q =
+      (-Complex.exp (Complex.I * ((2 * arctan q : ℝ) : ℂ))) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  have hi : (((q : ℂ) + Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ))⁻¹ =
+      ((q : ℂ) + Complex.I)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    apply Matrix.inv_eq_right_inv
+    rw [smul_mul_assoc, one_mul, smul_smul, mul_inv_cancel₀ (cayleyDenomNonzero q), one_smul]
+  rw [← cayleyLiftedScalar, and_self]
+  unfold cayleyMatrixOnOrigin
+  rw [hi, smul_mul_assoc, one_mul, smul_smul, div_eq_mul_inv]
+
+-- M15v4|eq|78|25|eq:cayley-matrix-apex|-|cayleyOriginApex|The exponential and rational values coincide as two by two matrices at the apex.
+theorem cayleyOriginApex :
+    cayleyMatrixOnOrigin (1/2) =
+      (-(3 + 4 * Complex.I) / 5) • (1 : Matrix (Fin 2) (Fin 2) ℂ) ∧
+    cayleyMatrixOnOrigin (1/2) =
+      (-Complex.exp (Complex.I * (apex : ℂ))) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  refine ⟨?_, (cayleyOriginMatrix (1/2)).2⟩
+  have hh : (((1/2:ℝ):ℂ) - Complex.I) / (((1/2:ℝ):ℂ) + Complex.I) =
+      -(3 + 4 * Complex.I) / 5 := by
+    rw [div_eq_div_iff (cayleyDenomNonzero _) (by norm_num : (5:ℂ) ≠ 0)]
+    push_cast
+    linear_combination 4 * Complex.I_sq
+  rw [(cayleyOriginMatrix _).1, hh]
+
+-- M15v4|eq|79|26|eq:unitime-factor|-|unitimeFactorAtApex|Compute the conformal factor and square the half-angle cosine. The period quotient is independent of the positive radius.
+theorem unitimeFactorAtApex (R : ℝ) (hR : 0 < R) :
+    (1:ℝ)/(1 + 1/4) = 4/5 ∧ 4/5 = (cos (apex / 2))^2 ∧
+    R * apex / (2 * π * R) = 1 / π * arctan (1/2) := by
+  refine ⟨by norm_num, ?_, ?_⟩
+  · rw [apexHalf.1, div_pow, sq_sqrt (by norm_num : (0:ℝ) ≤ 5)]
+    norm_num
+  · unfold apex
+    have hp := Real.pi_pos
+    field_simp <;> ring
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.boundaryEulerianBoth
+#print axioms Manuscript15.ReviewV4.cayleyLiftedScalar
+#print axioms Manuscript15.ReviewV4.cayleyOriginMatrix
+#print axioms Manuscript15.ReviewV4.cayleyOriginApex
+#print axioms Manuscript15.ReviewV4.unitimeFactorAtApex
+
 
 namespace Manuscript15.ReviewV4
 open Real
