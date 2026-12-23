@@ -53,7 +53,7 @@ namespace Manuscript15.OrbitMomentsV4
 
 def mon (o : Orbit) (a b : ℕ) (s : ℝ) := o.x s ^ a * o.z s ^ b
 
-def moment (o : Orbit) (a b : ℕ) : ℝ := ∫ s in (0:ℝ)..o.T, mon o a b s
+noncomputable def moment (o : Orbit) (a b : ℕ) : ℝ := ∫ s in (0:ℝ)..o.T, mon o a b s
 
 theorem orbit_step (o : Orbit) (a b : ℕ) :
     moment o (a+1) b = ((4*(b:ℝ)-2*(a:ℝ))*moment o a b -
