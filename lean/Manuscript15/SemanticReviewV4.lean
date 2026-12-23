@@ -1,3 +1,27 @@
+import Manuscript15.EulerianRootDerivatives
+import EulerianCert.Turning
+import EulerianCert.FourierSeries
+import Manuscript15.Sections9To12Geometry20261125
+import Manuscript15.GeometryAnalysis20261126
+import Manuscript15.MaxwellRadiativeKernel20261127
+import Manuscript15.LipschitzDisk20261116
+import Manuscript15.CircuitActionReduction
+import Manuscript15.FermionicCostReduction
+import Manuscript15.OrbitCrease
+import Manuscript15.ConvolutionTerminalDerivatives
+import Manuscript15.Section27PrimalWasserstein
+import Manuscript15.GlobalRabotnovConvexity20261129
+import EulerianGrothendieck.ModularImaginaryLength20261129
+import Manuscript15.ToroidalPhase
+import Manuscript15.EBJacobiCubical
+import Manuscript15.EBDilogarithm
+import Manuscript15.EBPhaseStrip
+import Manuscript15.EWGlobalGeometry
+import Manuscript15.EWRadialDifferential
+import Manuscript15.EWIntrinsicJets
+import Manuscript15.EWInverseLaw
+import Manuscript15.EWScalarTensor
+import Manuscript15.EWAngularThreshold
 import Manuscript15.DirectedTransportRigidity20261116
 import Manuscript15.Section27PrimalWassersteinMetric
 
@@ -5202,3 +5226,1139 @@ theorem oddMoment (o : Orbit) (a b : ℕ)
 
 end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.oddMoment
+
+/- Sections 11 to 14.
+   M15 v4, 15.tex SHA-256 8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05 -/
+namespace Manuscript15.ReviewV4
+noncomputable section
+open Real
+set_option maxHeartbeats 800000
+
+-- M15v4|eq|916|208|eq:ew-kretschmann-poly|-|kretschmannDeficit|Exact numerator of the deficit in the subcritical comparison, with no restriction on the polynomial variable.
+theorem kretschmannDeficit (v : ℝ) :
+    3*(1+v/2)^4*(1+v)^4 - 2*(1+v/2)^2*(1+7*v/2+49*v^2/72)^2 - (1+v)^2 =
+      v^2/10368*(1944*v^6+23328*v^5+118127*v^4+315620*v^3+
+        445076*v^2+282528*v+39168) := by ring
+
+theorem kretschmannStrict (v : ℝ) (hv : 0 < v) :
+    8*(1+7*v/2+49*v^2/72)^2/((1+v/2)^2*(1+v)^4) +
+      4/((1+v/2)^4*(1+v)^2) < 12 := by
+  have h : 0 < 3*(1+v/2)^4*(1+v)^4 - 2*(1+v/2)^2*(1+7*v/2+49*v^2/72)^2 - (1+v)^2 := by
+    rw [kretschmannDeficit]
+    positivity
+  have h₁ : 0 < 1+v/2 := by positivity
+  have h₂ : 0 < 1+v := by positivity
+  have clearDen (a b c : ℝ) (ha : 0 < a) (hb : 0 < b)
+      (hk : 0 < 3*a^4*b^4 - 2*a^2*c^2 - b^2) :
+      8*c^2/(a^2*b^4)+4/(a^4*b^2)<12 := by
+    have e : 8*c^2/(a^2*b^4)+4/(a^4*b^2) =
+        (8*c^2*a^2 + 4*b^2)/(a^4*b^4) := by
+      field_simp [ha.ne', hb.ne'] <;> ring
+    rw [e]
+    apply (div_lt_iff₀ (by positivity : 0 < a^4*b^4)).mpr
+    linarith only [hk]
+  exact clearDen _ _ _ h₁ h₂ h
+
+-- M15v4|eq|964|221|eq:cat-lipschitz-bound|-|lipschitzDiscChain|Closed disc in the real coordinates u,v of z. All three inequalities include the boundary.
+theorem lipschitzDiscChain (z : ℂ) (hz : z.re^2+(z.im-1)^2 ≤ 1/4) :
+    1-z.re^2+z.im^2 ≤ ‖1-z^2‖ ∧
+    5/4+2*(z.im-1/2)^2 ≤ 1-z.re^2+z.im^2 ∧
+    (5:ℝ)/4 ≤ 5/4+2*(z.im-1/2)^2 := by
+  refine ⟨?_, Manuscript15.LipschitzDisk20261116.disk_quadratic_bound _ _ hz, ?_⟩
+  · have hr : (1-z^2).re = 1-z.re^2+z.im^2 := by
+      simp [pow_two, Complex.mul_re] <;> ring
+    rw [← hr]
+    exact (le_abs_self _).trans (Complex.abs_re_le_norm _)
+  · nlinarith [sq_nonneg (z.im-1/2)]
+
+-- M15v4|eq|978|224|eq:oct-square-mod-intersections|-|octagonBoundaryPair|Exactly the two common points in Cartesian coordinates of the closed-disc boundary and the horocircle.
+theorem octagonBoundaryPair (x y : ℝ) :
+    x^2+(y-1)^2=1/4 ∧ x^2+(y-1/3)^2=1/9 ↔
+      (x=√15/16 ∨ x= -(√15/16)) ∧ y=9/16 := by
+  have hs : (√15:ℝ)^2 = 15 := Real.sq_sqrt (by norm_num)
+  constructor
+  · rintro ⟨h,k⟩
+    have hy : y=9/16 := by linarith
+    subst y
+    have e : (x-√15/16)*(x+√15/16) = 0 := by nlinarith [h]
+    refine ⟨?_, rfl⟩
+    rcases mul_eq_zero.mp e with h₁ | h₂
+    · exact Or.inl (sub_eq_zero.mp h₁)
+    · right
+      linarith
+  · rintro ⟨ha,rfl⟩
+    rcases ha with rfl | rfl <;> constructor <;> nlinarith [hs]
+
+def arcTransportU (x : ℝ) := 2/π*(1-Real.cos (π*x/2))
+
+-- M15v4|eq|1016|231|eq:arcsine-transport-potential|-|arcTransportGradient|The displayed potential differentiates to the sine transport on the whole real line.
+theorem arcTransportGradient (x : ℝ) :
+    HasDerivAt arcTransportU (Real.sin (π*x/2)) x := by
+  have ht : HasDerivAt (fun t : ℝ => π*t/2) (π/2) x := by
+    simpa using ((hasDerivAt_id' x).const_mul π).div_const 2
+  unfold arcTransportU
+  convert ((ht.cos.const_sub 1).const_mul (2/π)) using 1 <;>
+    field_simp [Real.pi_ne_zero] <;> ring
+
+-- M15v4|eq|1017|231|eq:arcsine-transport-potential-convexity|-|arcTransportConvex|The positivity interval is exactly the open support interval used in the transport argument.
+theorem arcTransportConvex (x : ℝ) (hl : -1 < x) (hr : x < 1) :
+    deriv (deriv arcTransportU) x = π/2*Real.cos (π*x/2) ∧ 0 < π/2*Real.cos (π*x/2) := by
+  have ht : HasDerivAt (fun t : ℝ => π*t/2) (π/2) x := by
+    simpa using ((hasDerivAt_id' x).const_mul π).div_const 2
+  have hu : deriv arcTransportU = fun t => Real.sin (π*t/2) :=
+    funext fun t => (arcTransportGradient t).deriv
+  have hp := Real.pi_pos
+  have hc : 0 < Real.cos (π*x/2) := Real.cos_pos_of_mem_Ioo
+    ⟨by linarith [mul_lt_mul_of_pos_left hl hp], by linarith [mul_lt_mul_of_pos_left hr hp]⟩
+  constructor
+  · rw [hu]
+    exact ht.sin.deriv.trans (mul_comm _ _)
+  · positivity
+
+-- M15v4|eq|1020|232|eq:arcsine-monge-ampere|-|arcTransportJacobian|The arcsine density at the actual gradient times the second derivative equals the uniform density.
+theorem arcTransportJacobian (x : ℝ) (hl : -1 < x) (hr : x < 1) :
+    1/(π*√(1-(deriv arcTransportU x)^2))*deriv (deriv arcTransportU) x = 1/2 := by
+  obtain ⟨h,k⟩ := arcTransportConvex x hl hr
+  have hc : 0 < Real.cos (π*x/2) := pos_of_mul_pos_right k (by positivity)
+  rw [h, (arcTransportGradient x).deriv,
+    show 1-Real.sin (π*x/2)^2 = Real.cos (π*x/2)^2 by
+      linarith [Real.sin_sq_add_cos_sq (π*x/2)], Real.sqrt_sq hc.le]
+  field_simp [Real.pi_ne_zero, hc.ne'] <;> ring
+
+section Junction
+open EulerianCert.FourierModes
+
+-- M15v4|eq|1117|248|eq:ridge-jump|-|ridgeJunctionJump|Endpoint derivatives of the original smooth sinc branch give the right and left derivatives at the periodic junction.
+theorem ridgeJunctionJump :
+    deriv rE (-π) - deriv rE π = 4/π^2 ∧ 4/π^2 = (rE π)^2 := by
+  rw [(eulerian_kernel_hasDerivAt_nonzero (neg_ne_zero.mpr Real.pi_ne_zero)).deriv,
+    (eulerian_kernel_hasDerivAt_nonzero Real.pi_ne_zero).deriv,
+    EulerianCert.Turning.rE'_neg, EulerianCert.Corner.rE'_pi, rE_pi]
+  constructor <;> ring
+
+-- M15v4|eq|1118|248|eq:ridge-fourier|-|ridgeSineCoefficients|A is the cosine integral on the whole principal interval divided by pi. Si is the sine integral.
+theorem ridgeSineCoefficients (n : ℕ) (hn : 1 ≤ n) :
+    A n = 2/π*(Si ((n:ℝ)*π+π/2)-Si ((n:ℝ)*π-π/2)) := by
+  rw [A_succ_eq_Si n hn,
+    show π/2*(2*(n:ℝ)+1)=(n:ℝ)*π+π/2 by ring,
+    show π/2*(2*(n:ℝ)-1)=(n:ℝ)*π-π/2 by ring]
+
+-- M15v4|eq|1119|249|eq:ridge-tail|-|ridgeExplicitTail|The constant in the fourth-order remainder is explicit and valid for every positive index.
+theorem ridgeExplicitTail (n : ℕ) (hn : 1 ≤ n) :
+    |A n - (-1:ℝ)^(n+1)*(4/(π^3*(n:ℝ)^2))| ≤ 4/(3*π^3)*(1/(n:ℝ)^4) :=
+  A_asymptotic n hn
+
+def ridgePlanarVelocity (t : ℝ) : ℝ × ℝ :=
+  (deriv (fun u => rE u * Real.cos u) t, deriv (fun u => rE u * Real.sin u) t)
+
+theorem ridgeVelocityFormula (t : ℝ) (ht : t ≠ 0) :
+    ridgePlanarVelocity t = EulerianCert.Corner.polarVel (rE t) (EulerianCert.Corner.rE' t) t := by
+  have hd := eulerian_kernel_hasDerivAt_nonzero ht
+  unfold ridgePlanarVelocity EulerianCert.Corner.polarVel
+  change (deriv (rE * Real.cos) t, deriv (rE * Real.sin) t) = _
+  rw [(hd.mul (Real.hasDerivAt_cos t)).deriv, (hd.mul (Real.hasDerivAt_sin t)).deriv]
+  congr 1 <;> ring
+
+/-- Both velocities lie in the open lower half plane, so their angles
+    from the downward vertical use a single continuous arctangent chart. -/
+def ridgeBearing (v : ℝ × ℝ) := Real.arctan (v.1/(-v.2))
+
+theorem ridgeTangentAngle :
+    (ridgePlanarVelocity π).2 < 0 ∧ (ridgePlanarVelocity (-π)).2 < 0 ∧
+    ridgeBearing (ridgePlanarVelocity π) - ridgeBearing (ridgePlanarVelocity (-π)) =
+      EulerianCert.Corner.varthetaE := by
+  rw [ridgeVelocityFormula π Real.pi_ne_zero, ridgeVelocityFormula (-π) (neg_ne_zero.mpr Real.pi_ne_zero),
+    rE_neg, eulerian_kernel_nonzero_eq_corner Real.pi_ne_zero,
+    EulerianCert.Turning.rE'_neg, EulerianCert.Corner.tangent_minus, EulerianCert.Corner.tangent_plus]
+  simp only [ridgeBearing, neg_neg, neg_div, EulerianCert.Corner.half_angle_ratio,
+    Real.arctan_neg, EulerianCert.Corner.varthetaE]
+  have hp : 0 < (2:ℝ)/π := by positivity
+  exact ⟨by linarith, by linarith, by ring⟩
+
+-- M15v4|result|13.1|248|prop:ridge-fourier|-|ridgeJunctionAndTail|The actual oriented planar tangents have downward components. Their angular separation, jump, Fourier reconstruction, exact coefficients and explicit tail use the same sinc.
+theorem ridgeJunctionAndTail :
+    (deriv rE (-π) - deriv rE π = 4/π^2 ∧ 4/π^2 = (rE π)^2) ∧
+    ((ridgePlanarVelocity π).2 < 0 ∧ (ridgePlanarVelocity (-π)).2 < 0 ∧
+      ridgeBearing (ridgePlanarVelocity π) - ridgeBearing (ridgePlanarVelocity (-π)) =
+        EulerianCert.Corner.varthetaE) ∧
+    (∀ θ ∈ Set.Icc (-π) π, HasSum (fun n : ℕ => A (n+1)*Real.cos ((n+1 : ℕ)*θ))
+      (rE θ - A 0/2)) ∧
+    ∀ n : ℕ, 1 ≤ n →
+      (A n = 2/π*(Si ((n:ℝ)*π+π/2)-Si ((n:ℝ)*π-π/2)) ∧
+      |A n - (-1:ℝ)^(n+1)*(4/(π^3*(n:ℝ)^2))| ≤ 4/(3*π^3)*(1/(n:ℝ)^4)) :=
+  ⟨ridgeJunctionJump, ridgeTangentAngle, fun _ h => EulerianCert.FourierSeries.fourier_series_rE h,
+    fun n hn => ⟨ridgeSineCoefficients n hn, ridgeExplicitTail n hn⟩⟩
+end Junction
+
+section Guide
+open Manuscript15.Sections9To12
+
+-- M15v4|eq|1161|256|eq:sabin-agnesi|-|sabinEnvelope|Use X = sinh(z/b₀) and sech = 1/cosh. The identity holds for every argument.
+theorem sabinEnvelope (z b : ℝ) :
+    (1/Real.cosh (z/b))^2 = 1/(1+Real.sinh (z/b)^2) := by
+  rw [div_pow, one_pow, show Real.cosh (z/b)^2 = 1+Real.sinh (z/b)^2 by
+    linarith [Real.cosh_sq_sub_sinh_sq (z/b)]]
+
+def ridgeRadius (a b : ℝ) := √(a^2+b^2)
+def ridgeThroatDet (a b t : ℝ) :=
+  (t • (1 : Matrix (Fin 3) (Fin 3) ℝ) - tensor 1 (-b) a).det
+def ridgeGolden := (1+√5)/2
+
+-- M15v4|eq|1170|258|eq:ridge-tensor-polynomial|-|ridgeThroatPolynomial|At the throat v = J y with y = (a,b), s = q = 1, h = 0. The characteristic polynomial is evaluated as a matrix determinant.
+theorem ridgeThroatPolynomial (a b t : ℝ) :
+    ridgeThroatDet a b t = (t-1)*(t^2-(2+ridgeRadius a b^2)*t+1) := by
+  unfold ridgeThroatDet ridgeRadius
+  rw [throat_characteristic, Real.sq_sqrt (by positivity)]
+  ring
+
+-- M15v4|eq|1172|258|eq:ridge-golden-spectrum|-|ridgeGoldenSpectrum|The real spectrum is expressed by the vanishing of det(tI−T). The iff includes all and only the three displayed values.
+theorem ridgeGoldenSpectrum (a b : ℝ) (hr : ridgeRadius a b=1) (t : ℝ) :
+    ridgeThroatDet a b t=0 ↔ t=1 ∨ t=ridgeGolden^2 ∨ t=1/ridgeGolden^2 := by
+  have hg : ridgeGolden^2+1/ridgeGolden^2=3 ∧ ridgeGolden^2*(1/ridgeGolden^2)=1 :=
+    golden_throat_roots
+  have h : t^2-(2+(1:ℝ)^2)*t+1 = (t-ridgeGolden^2)*(t-1/ridgeGolden^2) := by
+    linear_combination t * hg.1 - hg.2
+  rw [ridgeThroatPolynomial, hr, h, mul_eq_zero, mul_eq_zero, sub_eq_zero, sub_eq_zero, sub_eq_zero]
+
+/-- In the orthonormal frame rotated by the throat angle, the longitudinal
+    column of the displayed Jacobian is (J y,1) = (−b,a,1). -/
+def ridgeAxialCosine (a b : ℝ) := 1/√((-b)^2+a^2+1^2)
+
+theorem ridgeHalfCosine (a b : ℝ) (hr : ridgeRadius a b=1/2) :
+    ridgeAxialCosine a b = 2/√5 := by
+  have hs := congrArg (fun z : ℝ => z^2) hr
+  change (√(a^2+b^2))^2 = ((1:ℝ)/2)^2 at hs
+  rw [Real.sq_sqrt (by positivity)] at hs
+  unfold ridgeAxialCosine
+  rw [show (-b)^2+a^2+1^2 = (5:ℝ)/2^2 by nlinarith,
+    Real.sqrt_div (by norm_num : (0:ℝ) ≤ 5), Real.sqrt_sq (by norm_num : (0:ℝ) ≤ 2)]
+  field_simp [show (√5:ℝ) ≠ 0 by positivity] <;> ring
+
+-- M15v4|result|14.3|257|prop:ridge-maxwell|-|ridgeTransformationTensor|Two inverse products, determinant, characteristic roots at all radii, golden spectrum, and axial cosine in the rotating orthonormal frame from the guide Jacobian.
+theorem ridgeTransformationTensor (s u v a b : ℝ) (hs : 0 < s) :
+    tensor s u v * inverseTensor s u v = 1 ∧ inverseTensor s u v * tensor s u v = 1 ∧
+    (tensor s u v).det = s^2 ∧
+    (∀ t, ridgeThroatDet a b t = (t-1)*(t^2-(2+ridgeRadius a b^2)*t+1)) ∧
+    (∀ t, ridgeThroatDet a b t=0 ↔ t=1 ∨
+      t=(2+ridgeRadius a b^2+ridgeRadius a b*√(ridgeRadius a b^2+4))/2 ∨
+      t=(2+ridgeRadius a b^2-ridgeRadius a b*√(ridgeRadius a b^2+4))/2) ∧
+    (ridgeRadius a b=1 → ∀ t, ridgeThroatDet a b t=0 ↔
+      t=1 ∨ t=ridgeGolden^2 ∨ t=1/ridgeGolden^2) ∧
+    (ridgeRadius a b=1/2 → ridgeAxialCosine a b = 2/√5) := by
+  refine ⟨tensor_inverse_right s u v hs.ne', tensor_inverse_left s u v hs.ne',
+    tensor_det s u v, ridgeThroatPolynomial a b, ?_, ridgeGoldenSpectrum a b, ridgeHalfCosine a b⟩
+  intro t
+  rw [ridgeThroatPolynomial, mul_eq_zero, sub_eq_zero, tensorQuadraticRoots]
+
+-- M15v4|eq|1192|263|eq:m15-recovery-isometry|-|ridgeRecoveryIsometry|Use flux conservation on incident amplitudes, with the inclusion of U absorbed into the two channel maps.
+theorem ridgeRecoveryIsometry {E F G : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
+    [NormedAddCommGroup G] [NormedSpace ℂ G] (T : E →ₗ[ℂ] F) (R : E →ₗ[ℂ] G)
+    (h : ∀ w, ‖T w‖^2+‖R w‖^2=‖w‖^2) (u v : E) :
+    ‖u-v‖^2 = ‖T (u-v)‖^2+‖R (u-v)‖^2 := by
+  simpa only [map_sub] using Manuscript15.GeometryAnalysis20261126.flux_difference T R h u v
+
+-- M15v4|eq|1217|270|eq:ridge-kernel-new|-|ridgeKernelIdentity|The intersection identity uses only the decomposition (1216) and Hermitian B in the Riesz realization. No PDE existence or physical trace theorem is inferred.
+theorem ridgeKernelIdentity {E F : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+    (B : E →L[ℂ] E) (C : E →L[ℂ] F) (hB : B.adjoint=B) :
+    (B - Complex.I • C.adjoint.comp C).ker = B.ker ⊓ C.ker :=
+  Manuscript15.MaxwellRadiativeKernel20261127.radiative_kernel_intersection B C hB
+
+end Guide
+end
+end Manuscript15.ReviewV4
+
+#print axioms Manuscript15.ReviewV4.kretschmannDeficit
+#print axioms Manuscript15.ReviewV4.kretschmannStrict
+#print axioms Manuscript15.ReviewV4.lipschitzDiscChain
+#print axioms Manuscript15.ReviewV4.octagonBoundaryPair
+#print axioms Manuscript15.ReviewV4.arcTransportGradient
+#print axioms Manuscript15.ReviewV4.arcTransportConvex
+#print axioms Manuscript15.ReviewV4.arcTransportJacobian
+#print axioms Manuscript15.ReviewV4.ridgeJunctionJump
+#print axioms Manuscript15.ReviewV4.ridgeSineCoefficients
+#print axioms Manuscript15.ReviewV4.ridgeExplicitTail
+#print axioms Manuscript15.ReviewV4.ridgeVelocityFormula
+#print axioms Manuscript15.ReviewV4.ridgeTangentAngle
+#print axioms Manuscript15.ReviewV4.ridgeJunctionAndTail
+#print axioms Manuscript15.ReviewV4.sabinEnvelope
+#print axioms Manuscript15.ReviewV4.ridgeThroatPolynomial
+#print axioms Manuscript15.ReviewV4.ridgeGoldenSpectrum
+#print axioms Manuscript15.ReviewV4.ridgeHalfCosine
+#print axioms Manuscript15.ReviewV4.ridgeTransformationTensor
+#print axioms Manuscript15.ReviewV4.ridgeRecoveryIsometry
+#print axioms Manuscript15.ReviewV4.ridgeKernelIdentity
+
+namespace Manuscript15.ReviewV4
+open Real Filter Topology
+open Manuscript15.CircuitActionReduction
+
+-- M15v4|eq|1619|366|eq:ph-frame-return-radius|-|spinRadiusSingle|Single positive traversal. Solve the phase equation (1620) with the spin sign reversal for each nonnegative integral index, in both directions.
+theorem spinRadiusSingle (r : ℝ) (m : ℕ) :
+    π / 2 * (2 * Real.cosh r - 1) = (2 * (m:ℝ) + 1) * π ↔
+    Real.cosh r = (4 * (m:ℝ) + 3) / 2 := by
+  constructor
+  · intro h
+    have ht := spin_phase_radius 1 m (Real.cosh r) (by norm_num) (by linarith)
+    linarith
+  · intro h
+    rw [h]
+    ring
+
+-- M15v4|eq|1686|388|eq:m15-action-radius|-|spinRadiusWinding|Invert the multiplied positive phase and characterize the admissible windings by strict excess of cosh over one.
+theorem spinRadiusWinding (r : ℝ) (w m : ℕ) (hw : 0 < w)
+    (h : (w:ℝ)*π*(2*Real.cosh r-1)/2=(2*(m:ℝ)+1)*π) :
+    Real.cosh r = 1/2 + (2*(m:ℝ)+1)/(w:ℝ) ∧
+    (1 < Real.cosh r ↔ (w:ℝ) < 4*(m:ℝ)+2) := by
+  have hp : 0 < (w:ℝ) := by exact_mod_cast hw
+  have he := spin_phase_radius w m (Real.cosh r) hp h
+  exact ⟨he, by rw [he]; exact admissible_radius_iff w m hp⟩
+
+-- M15v4|eq|1693|388|eq:m15-action-factor-geometric|-|spinFactorGeometric|Use the spin phase, rather than assuming the geometric expression for Xi. The polynomial is exactly the one in (1687).
+theorem spinFactorGeometric (r C : ℝ) (w m : ℕ) (hw : 0 < w)
+    (h : (w:ℝ)*π*(2*Real.cosh r-1)/2=(2*(m:ℝ)+1)*π) :
+    circuitXi w m C = 4*(w:ℝ)^2*(2*Real.cosh r^2-1)+C^2 := by
+  have hp : 0 < (w:ℝ) := by exact_mod_cast hw
+  rw [(spinRadiusWinding r w m hw h).1]
+  unfold circuitXi
+  field_simp [ne_of_gt hp] <;> ring
+
+-- M15v4|eq|1690|388|eq:m15-action-fixedflux|-|spinEliminateScale|For B equal to the positive radial scale, (1688) eliminates B from (1689). Nonnegativity of the radicand follows from the charge constraint.
+theorem spinEliminateScale (B Q Ω C : ℝ) (w m : ℕ) (hB : 0 < B)
+    (hQ : Q^2 = B^2*circuitXi w m C) :
+    π*Ω*Q^2/B = π*Ω*|Q| * Real.sqrt (circuitXi w m C) := by
+  have hX : 0 ≤ circuitXi w m C := by
+    by_contra! hn
+    have hn' := mul_neg_of_pos_of_neg (pow_pos hB 2) hn
+    rw [← hQ] at hn'
+    exact (not_lt_of_ge (sq_nonneg Q)) hn'
+  exact fixed_flux_eliminate_scale B Q Ω (circuitXi w m C) hB hX hQ
+
+-- M15v4|eq|1697|389|eq:m15-action-six-flux|-|spinFluxSix|Insert the minimizing indices in (1688), with B equal to four times the fourth power of the throat radius and the stated six-dimensional value of the square of C.
+theorem spinFluxSix (a Q C : ℝ) (ha : 0 < a) (hC : C^2 = 5/2)
+    (hQ : Q^2=(4*a^4)^2*circuitXi 1 0 C) : |Q|=2*Real.sqrt 66*a^4 := by
+  apply six_dimensional_flux a Q ha
+  rw [hQ, dim_factor_six]
+  unfold circuitXi
+  rw [hC]
+  ring
+
+-- M15v4|eq|1713|395|eq:ph-F-inertia|-|fermionInertiaUnique|Identify the unique inertia by matching the quadratic term of (1712) for all real velocities.
+theorem fermionInertiaUnique (Irel Δ : ℝ) (hΔ : 0 < Δ) :
+    (∀ w : ℝ, Irel*w^2/2=w^2/(8*Δ)) ↔ Irel = 1/(4*Δ) := by
+  constructor
+  · intro h
+    have ht := h 1
+    have hu := FermionicCostReduction.inertia_quadratic_term Δ 1 hΔ
+    linarith
+  · intro h
+    rw [h]
+    exact fun w => FermionicCostReduction.inertia_quadratic_term Δ w hΔ
+
+-- M15v4|eq|1714|395|eq:ph-F-gap-inertia|-|fermionGapProduct|Deduce the invariant product with the two-level gap from the quadratic energy coefficient, for every positive Delta.
+theorem fermionGapProduct (Irel Δ : ℝ) (hΔ : 0 < Δ)
+    (h : ∀ w : ℝ, Irel*w^2/2=w^2/(8*Δ)) : Irel*(2*Δ)=1/2 := by
+  rw [(fermionInertiaUnique Irel Δ hΔ).mp h]
+  exact FermionicCostReduction.induced_inertia_gap Δ hΔ
+
+-- M15v4|eq|1798|417|eq:cross-creaseSelf|-|creaseSelfRemainder|The self-dual geodesic primitive is evaluated at sinh u. The explicit sixth-order bound proves the stated local big-O estimate.
+theorem creaseSelfRemainder (u : ℝ) (hu : |u| ≤ 1/8) :
+    |OrbitCrease.D 1 u - u^4/6| ≤ (81920/3:ℝ)*|u|^6 :=
+  OrbitCrease.actual_self_dual u hu
+
+-- M15v4|eq|1799|417|eq:cross-creaseLim|-|creaseUniformScaled|For epsilon equal to M to the minus one quarter, the radicand becomes positive and the rescaled error tends uniformly to zero on each bounded box.
+theorem creaseUniformScaled (V L : ℝ) (hV : 0 ≤ V) (hL : 0 ≤ L) (η : ℝ) (hη : 0 < η) :
+    ∀ᶠ m : ℕ in atTop, ∀ l v : ℝ, |v| ≤ V → |l| ≤ L →
+    0 < 1-80*l*OrbitCrease.eps m ^ 2 ∧
+    |3*OrbitCrease.D (√(1-80*l*OrbitCrease.eps m ^ 2)) (OrbitCrease.eps m*v)/
+      (20*OrbitCrease.eps m ^ 4)-(v^4/40+6*l*v^2)| < η :=
+  OrbitCrease.tuned_uniform V L hV hL η hη
+
+end Manuscript15.ReviewV4
+#print axioms Manuscript15.ReviewV4.spinRadiusSingle
+#print axioms Manuscript15.ReviewV4.spinRadiusWinding
+#print axioms Manuscript15.ReviewV4.spinFactorGeometric
+#print axioms Manuscript15.ReviewV4.spinEliminateScale
+#print axioms Manuscript15.ReviewV4.spinFluxSix
+#print axioms Manuscript15.ReviewV4.fermionInertiaUnique
+#print axioms Manuscript15.ReviewV4.fermionGapProduct
+#print axioms Manuscript15.ReviewV4.creaseSelfRemainder
+#print axioms Manuscript15.ReviewV4.creaseUniformScaled
+
+/-! Manual restatements for M15 v4 (15.tex SHA-256
+8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05).
+Indices in the Rabotnov majorant start at zero, corresponding to n=2.
+The complex transport estimates do not require reflection symmetry. -/
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real MeasureTheory
+
+-- M15v4|eq|135|36|eq:hierarchy|-|eq135|Reconstruct X with the Mth power of the Eulerian kernel. The probability claim in (134) is separate.
+theorem eq135 (a : ℝ) (M : ℕ) (t : ℝ) :
+    X a (fun x => eulerianKernel x ^ M) t = XConv a M t ∧
+    XConv a M t = a * t * (1 - eulerianKernel (2*t) ^ M) := ⟨rfl, rfl⟩
+
+-- M15v4|eq|136|36|eq:hierarchy-Y|-|eq136|The squared Mth power in the reconstruction has exponent 2M, including at a kernel zero.
+theorem eq136 (a : ℝ) (M : ℕ) (t : ℝ) :
+    Y a (fun x => eulerianKernel x ^ M) t = YConv a M t ∧
+    YConv a M t = a * t^2 / 2 * eulerianKernel t ^ (2*M) := by
+  refine ⟨?_, rfl⟩
+  simp only [Y, YConv, Nat.mul_comm 2 M, pow_mul]
+  <;> ring
+
+-- M15v4|eq|140|36|eq:endpoint-derivatives|-|eq140|The actual endpoint and both components of its velocity, for every positive order.
+theorem eq140 (a : ℝ) (M : ℕ) (hM : 1 ≤ M) :
+    (XConv a M (2*π), YConv a M (2*π)) = (2*π*a, 0) ∧
+    (deriv (XConv a M) (2*π), deriv (YConv a M) (2*π)) =
+      (if M = 1 then (0, 0) else (a, 0)) := by
+  refine ⟨Prod.ext (convolution_endpoint_X a M hM) (convolution_endpoint_Y a M hM), ?_⟩
+  rw [convolution_terminal_velocity_classification a M hM]
+  split <;> rfl
+
+section Transport
+open Manuscript15.Section27.Primal
+
+def transportX (a : ℝ) (μ : Measure ℝ) (t : ℝ) : ℂ :=
+  ((a*t : ℝ) : ℂ) * (1 - charFun μ (2*t))
+def transportY (a : ℝ) (μ : Measure ℝ) (t : ℝ) : ℂ :=
+  ((a*t^2/2 : ℝ) : ℂ) * (charFun μ t)^2
+
+variable (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+
+-- M15v4|eq|355|79|eq:transport-coupling|-|eq355|Primal distance from an infimum over couplings, without an optimizer assumption.
+theorem eq355 (hμ : Integrable (fun x : ℝ => x) μ)
+    (hν : Integrable (fun x : ℝ => x) ν) (t : ℝ) :
+    ‖charFun μ t - charFun ν t‖ ≤ |t| * wasserstein1 μ ν :=
+  charFun_sub_le_wasserstein1 μ ν hμ hν t
+
+-- M15v4|eq|353|79|eq:wasserstein|-|eq353|Full complex characteristic functions, including the symmetric case.
+theorem eq353 (hμ : Integrable (fun x : ℝ => x) μ)
+    (hν : Integrable (fun x : ℝ => x) ν) (a : ℝ) (ha : 0 < a) (t : ℝ) :
+    ‖transportX a μ t - transportX a ν t‖ ≤ 2*a*t^2*wasserstein1 μ ν := by
+  unfold transportX
+  rw [← mul_sub, show (1 - charFun μ (2*t)) - (1 - charFun ν (2*t)) = charFun ν (2*t) - charFun μ (2*t) by ring, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_mul, abs_of_pos ha, norm_sub_rev]
+  calc
+    _ ≤ a*|t| * (|2*t| * wasserstein1 μ ν) :=
+      mul_le_mul_of_nonneg_left (eq355 μ ν hμ hν (2*t)) (by positivity)
+    _ = _ := by rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2), ← sq_abs t]; ring
+
+-- M15v4|eq|354|79|eq:wasserstein-Y|-|eq354|The factor of two from the square cancels the half in Y. No division by the characteristic function.
+theorem eq354 (hμ : Integrable (fun x : ℝ => x) μ)
+    (hν : Integrable (fun x : ℝ => x) ν) (a : ℝ) (ha : 0 < a) (t : ℝ) :
+    ‖transportY a μ t - transportY a ν t‖ ≤ a*|t|^3*wasserstein1 μ ν := by
+  have hp : ‖charFun μ t + charFun ν t‖ ≤ 2 := by
+    exact (norm_add_le _ _).trans ((add_le_add (norm_charFun_le_one (μ := μ) t)
+      (norm_charFun_le_one (μ := ν) t)).trans (by norm_num))
+  unfold transportY
+  rw [← mul_sub, sq_sub_sq, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (show 0 ≤ a*t^2/2 by positivity)]
+  calc
+    _ ≤ (a*t^2/2) * (2*(|t| * wasserstein1 μ ν)) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul hp (eq355 μ ν hμ hν t) (norm_nonneg _) (by norm_num)) (by positivity)
+    _ = _ := by rw [← sq_abs t]; ring
+
+end Transport
+
+open Manuscript15.Section27.Primal in
+-- M15v4|result|7.18|79|thm:wasserstein|-|thm7_18|Both sharp pointwise estimates, continuity of each curve and one modulus uniform over all input laws on every bounded time interval.
+theorem thm7_18 (a : ℝ) (ha : 0 < a) :
+    (∀ (μ : Measure ℝ) [IsProbabilityMeasure μ],
+      Continuous (transportX a μ) ∧ Continuous (transportY a μ)) ∧
+    (∀ (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν],
+      Integrable (fun x : ℝ => x) μ → Integrable (fun x : ℝ => x) ν → ∀ t : ℝ,
+      ‖transportX a μ t - transportX a ν t‖ ≤ 2*a*t^2*wasserstein1 μ ν ∧
+      ‖transportY a μ t - transportY a ν t‖ ≤ a*|t|^3*wasserstein1 μ ν) ∧
+    (∀ R : ℝ, 0 < R → ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
+      ∀ (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν],
+      Integrable (fun x : ℝ => x) μ → Integrable (fun x : ℝ => x) ν →
+      wasserstein1 μ ν < δ → ∀ t : ℝ, |t| ≤ R →
+      max ‖transportX a μ t - transportX a ν t‖ ‖transportY a μ t - transportY a ν t‖ < ε) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro μ inst
+    have hc : Continuous (charFun μ) := continuous_charFun (μ := μ)
+    constructor
+    · unfold transportX
+      fun_prop
+    · unfold transportY
+      fun_prop
+  · intro μ ν iμ iν hμ hν t
+    exact ⟨eq353 μ ν hμ hν a ha t, eq354 μ ν hμ hν a ha t⟩
+  · intro R hR ε hε
+    let L := 2*a*R^2 + a*R^3
+    have hL : 0 < L := by unfold L; positivity
+    refine ⟨ε/L, div_pos hε hL, ?_⟩
+    intro μ ν iμ iν hμ hν hw t ht
+    have hW := wasserstein1_nonneg μ ν
+    have hb : L * wasserstein1 μ ν < ε := (lt_div_iff₀' hL).mp hw
+    have hx : 2*a*t^2 ≤ L := by
+      rw [← sq_abs t]
+      exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) ht 2)
+        (by positivity : 0 ≤ 2*a)).trans (le_add_of_nonneg_right (by positivity))
+    have hy : a*|t|^3 ≤ L :=
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) ht 3) ha.le).trans
+        (le_add_of_nonneg_left (by positivity))
+    exact max_lt ((eq353 μ ν hμ hν a ha t).trans_lt
+      ((mul_le_mul_of_nonneg_right hx hW).trans_lt hb))
+      ((eq354 μ ν hμ hν a ha t).trans_lt ((mul_le_mul_of_nonneg_right hy hW).trans_lt hb))
+
+section Rabotnov
+open Manuscript15.ModularRabotnov20261129
+open Manuscript15.GlobalRabotnovConvexity20261129
+open M12.ModularImaginaryLength (z0 z1)
+
+-- M15v4|eq|396|89|eq:mm-rabotnov-F|-|eq396|Every square root gives the same coefficient series, including at zero.
+theorem eq396 (w t : ℂ) (ht : t^2 = w) :
+    FE w = w * rE (Complex.I*t) ∧ FE w = 2*t*Complex.sinh (t/2) := by
+  subst w
+  exact ⟨FE_profile t, FE_square t⟩
+
+-- M15v4|eq|397|90|eq:mm-rabotnov-half|-|eq397|The modular argument is z0 = i divided by sqrt 2.
+theorem eq397 : FE (1/2) = rE z0/2 := FE_half
+
+-- M15v4|eq|398|90|eq:mm-rabotnov-two|-|eq398|The second argument is z1 = i times sqrt 2.
+theorem eq398 : FE 2 = 2*rE z1 := FE_two
+
+-- M15v4|eq|399|90|eq:mm-rabotnov-dilation|-|eq399|The cosh multiplier is independent of the chosen square root.
+theorem eq399 (w t : ℂ) (ht : t^2 = w) :
+    FE (4*w) = 4*FE w*Complex.cosh (t/2) := by
+  rw [FE_dilation, ← ht, CH_square]
+
+-- M15v4|eq|400|90|eq:mm-rabotnov-ratio|-|eq400|Both quotients agree and their denominators are nonzero.
+theorem eq400 :
+    FE (1/2) ≠ 0 ∧ rE z0 ≠ 0 ∧
+    FE 2/(4*FE (1/2)) = rE z1/rE z0 ∧
+    rE z1/rE z0 = Complex.cosh (1/(Real.sqrt 8:ℂ)) := by
+  refine ⟨FE_half_ne, ?_, modular_rabotnov_ratio.1.trans modular_rabotnov_ratio.2.symm,
+    modular_rabotnov_ratio.2⟩
+  intro h
+  exact FE_half_ne (by rw [eq397, h, zero_div])
+
+private theorem rabotnovAnalyticDisk : AnalyticOnNhd ℂ FE (Metric.ball (0:ℂ) 4) := by
+  have hd : DifferentiableOn ℂ FE (Metric.ball (0:ℂ) 4) := by
+    intro w hw
+    exact (FE_deriv w (by simpa [Metric.mem_ball, dist_zero_right] using hw)).differentiableAt.differentiableWithinAt
+  exact hd.analyticOnNhd Metric.isOpen_ball
+
+-- M15v4|result|7.30|89|prop:modular-rabotnov|-|prop7_30|The normalized series converges at every complex argument, is analytic at zero and satisfies both root-independent formulas, the evaluations, dilation, and ratio.
+theorem prop7_30 :
+    (∀ w : ℂ, HasSum (fun n => term n w) (FE w)) ∧
+    FE 0 = 0 ∧ AnalyticAt ℂ FE 0 ∧
+    (∀ w t : ℂ, t^2 = w →
+      FE w = w * rE (Complex.I*t) ∧ FE w = 2*t*Complex.sinh (t/2) ∧
+      FE (4*w) = 4*FE w*Complex.cosh (t/2)) ∧
+    FE (1/2) = rE z0/2 ∧ FE 2 = 2*rE z1 ∧
+    0 < (FE (1/2)).re ∧ rE z0 ≠ 0 ∧
+    FE 2/(4*FE (1/2)) = rE z1/rE z0 ∧
+    rE z1/rE z0 = Complex.cosh (1/(Real.sqrt 8:ℂ)) :=
+  ⟨fun w => (FE_summable w).hasSum, FE_zero, rabotnovAnalyticDisk 0 (by simp),
+    fun w t ht => ⟨(eq396 w t ht).1, (eq396 w t ht).2, eq399 w t ht⟩,
+    eq397, eq398, FE_half_pos, eq400.2⟩
+
+-- M15v4|eq|401|90|eq:mm-rabotnov-rescale|-|eq401|All positive real dilations, using the normalized series for kappa equal to one.
+theorem eq401 (ρ : ℝ) (hρ : 0 < ρ) (w : ℂ) :
+    FE (ρ*w)/ρ = Rone ((ρ:ℂ)/4) w :=
+  FE_rescale ρ w (by exact_mod_cast hρ.ne')
+
+-- M15v4|eq|403|90|eq:mm-rabotnov-coeff-ratio|-|eq403|Write n = k+2. The quotient includes both factorial factors and the sharp first ratio.
+theorem eq403 (k : ℕ) :
+    u (k+1)/u k = ((k:ℝ)+3)^2 / (((k:ℝ)+2)^2 * (2*k+4) * (2*k+5)) ∧
+    u (k+1)/u k ≤ 9/80 := by
+  have hu : 0 < u k := by unfold u; positivity
+  refine ⟨?_, (div_le_iff₀ hu).mpr (u_ratio k)⟩
+  unfold u
+  rw [show 2*(k+1)+3 = (2*k+3)+1+1 by omega, Nat.factorial_succ, Nat.factorial_succ]
+  push_cast
+  have hf : ((2*k+3).factorial : ℝ) ≠ 0 := by positivity
+  field_simp
+  <;> ring
+
+-- M15v4|eq|404|91|eq:mm-rabotnov-geometric-bound|-|eq404|The reindexed infinite sum starts with 2 squared divided by 3 factorial.
+theorem eq404 : Summable u ∧ (∑' k, u k) ≤ 160/213 ∧ (160:ℝ)/213 < 1 :=
+  ⟨u_summable, u_sum_bound, by norm_num⟩
+
+-- M15v4|eq|405|91|eq:mm-rabotnov-convexity|-|eq405|Includes nonvanishing of the first derivative on the entire open disk.
+theorem eq405 (w : ℂ) (hw : ‖w‖ < 4) :
+    deriv FE w ≠ 0 ∧ 0 < (1 + w*deriv (deriv FE) w / deriv FE w).re :=
+  actual_convexity_criterion w hw
+
+-- M15v4|result|7.31|90|prop:modular-rabotnov-convexity|-|prop7_31|Rescaling for all positive real parameters and actual image convexity and starlikeness, with both squared arguments inside the same open disk.
+theorem prop7_31 :
+    (∀ ρ : ℝ, 0 < ρ → ∀ w : ℂ, FE (ρ*w)/ρ = Rone ((ρ:ℂ)/4) w) ∧
+    AnalyticOnNhd ℂ FE (Metric.ball (0:ℂ) 4) ∧
+    Set.InjOn FE (Metric.ball (0:ℂ) 4) ∧
+    Convex ℝ (FE '' Metric.ball (0:ℂ) 4) ∧
+    StarConvex ℝ (0:ℂ) (FE '' Metric.ball (0:ℂ) 4) ∧
+    (1/2:ℂ) ∈ Metric.ball (0:ℂ) 4 ∧ (2:ℂ) ∈ Metric.ball (0:ℂ) 4 := by
+  refine ⟨eq401, rabotnovAnalyticDisk, univalent_disk, convex_global_image,
+    starlike_global_image, ?_, ?_⟩ <;>
+    norm_num [Metric.mem_ball, dist_zero_right, norm_div]
+
+end Rabotnov
+
+section Versiera
+
+/-- The sign s = 1 is the centred graph, s = -1 the complementary graph. -/
+def versiera (s x : ℝ) := s / (1+x^2) - s/2
+
+-- M15v4|eq|406|91|eq:agnesi-centred-pair|-|eq406|The complementary ordinate uses the rational extension x^2/(1+x^2) at zero.
+theorem eq406 (x : ℝ) :
+    versiera 1 x = (1-x^2)/(2*(1+x^2)) ∧
+    versiera (-1) x = -(1-x^2)/(2*(1+x^2)) ∧
+    versiera (-1) x = x^2/(1+x^2) - 1/2 ∧
+    (x ≠ 0 → versiera (-1) x = 1/(1+(1/x)^2) - 1/2) := by
+  have h : 0 < 1+x^2 := by positivity
+  unfold versiera
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · field_simp <;> ring
+  · field_simp <;> ring
+  · field_simp <;> ring
+  · intro hx
+    have hp : 0 < 1+(1/x)^2 := by positivity
+    field_simp <;> ring
+
+-- M15v4|eq|411|93|eq:agnesi-first-derivative|-|eq411|The same derivative formula holds for both signs, on the full real line.
+theorem eq411 (s x : ℝ) :
+    HasDerivAt (versiera s) ((-2*s)*x/(1+x^2)^2) x := by
+  have h : 1+x^2 ≠ 0 := by positivity
+  have dq : HasDerivAt (fun y : ℝ => 1+y^2) (2*x) x := by
+    simpa using ((hasDerivAt_id' x).pow 2).const_add 1
+  rw [show (-2*s)*x/(1+x^2)^2 = (0*(1+x^2) - s*(2*x))/(1+x^2)^2 by ring]
+  exact ((hasDerivAt_const x s).div dq h).sub_const (s/2)
+
+-- M15v4|eq|412|93|eq:agnesi-second-derivative|-|eq412|Differentiate the first derivative as a function, before evaluating at either endpoint.
+theorem eq412 (s x : ℝ) :
+    HasDerivAt (deriv (versiera s)) (2*s*(3*x^2-1)/(1+x^2)^3) x := by
+  rw [show deriv (versiera s) = (fun z : ℝ => (-2*s)*z/(1+z^2)^2) from
+    funext fun z => (eq411 s z).deriv]
+  have hp : 0 < 1+x^2 := by positivity
+  have hd := ((hasDerivAt_id' x).const_mul (-2*s)).div
+    ((((hasDerivAt_id' x).pow 2).const_add 1).pow 2) (pow_ne_zero 2 hp.ne')
+  convert hd using 1 <;> simp [Pi.div_apply, Pi.pow_apply] <;> field_simp <;> ring
+
+/-- Unsigned curvature of the graph, with denominator (sqrt (1 + slope²))³. -/
+def versieraCurvature (s x : ℝ) : ℝ :=
+  |deriv (deriv (versiera s)) x| / Real.sqrt (1 + deriv (versiera s) x ^ 2) ^ 3
+
+-- M15v4|eq|408|93|eq:agnesi-curvature|-|eq408|Endpoint curvature from both actual derivatives at both endpoints for either branch.
+theorem eq408 (s x : ℝ) (hs : s = 1 ∨ s = -1) (hx : x = 1 ∨ x = -1) :
+    versieraCurvature s x = 4/(5*Real.sqrt 5) := by
+  have hd : (deriv (versiera s) x)^2 = 1/4 := by
+    rw [(eq411 s x).deriv]
+    rcases hs with rfl|rfl <;> rcases hx with rfl|rfl <;> norm_num
+  have he : |deriv (deriv (versiera s)) x| = 1/2 := by
+    rw [(eq412 s x).deriv]
+    rcases hs with rfl|rfl <;> rcases hx with rfl|rfl <;> norm_num
+  unfold versieraCurvature
+  rw [hd, he, show (1:ℝ)+1/4=5/4 by norm_num,
+    Real.sqrt_div (by norm_num : (0:ℝ) ≤ 5)]
+  have hp : Real.sqrt 4 = 2 := by norm_num
+  rw [hp, div_pow, pow_succ (Real.sqrt 5) 2,
+    Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 5)]
+  field_simp <;> ring
+
+-- M15v4|eq|409|93|eq:agnesi-radius|-|eq409|The radius is the reciprocal of graph curvature for both signs at x = plus or minus one.
+theorem eq409 (s x : ℝ) (hs : s = 1 ∨ s = -1) (hx : x = 1 ∨ x = -1) :
+    (versieraCurvature s x)⁻¹ = 5 * Real.sqrt 5 / 4 := by
+  rw [eq408 s x hs hx, inv_div]
+
+end Versiera
+
+end Manuscript15.ReviewV4
+
+#print axioms Manuscript15.ReviewV4.eq135
+#print axioms Manuscript15.ReviewV4.eq136
+#print axioms Manuscript15.ReviewV4.eq140
+#print axioms Manuscript15.ReviewV4.eq355
+#print axioms Manuscript15.ReviewV4.eq353
+#print axioms Manuscript15.ReviewV4.eq354
+#print axioms Manuscript15.ReviewV4.thm7_18
+#print axioms Manuscript15.ReviewV4.eq396
+#print axioms Manuscript15.ReviewV4.eq397
+#print axioms Manuscript15.ReviewV4.eq398
+#print axioms Manuscript15.ReviewV4.eq399
+#print axioms Manuscript15.ReviewV4.eq400
+#print axioms Manuscript15.ReviewV4.prop7_30
+#print axioms Manuscript15.ReviewV4.eq401
+#print axioms Manuscript15.ReviewV4.eq403
+#print axioms Manuscript15.ReviewV4.eq404
+#print axioms Manuscript15.ReviewV4.eq405
+#print axioms Manuscript15.ReviewV4.prop7_31
+#print axioms Manuscript15.ReviewV4.eq406
+#print axioms Manuscript15.ReviewV4.eq411
+#print axioms Manuscript15.ReviewV4.eq412
+#print axioms Manuscript15.ReviewV4.eq408
+#print axioms Manuscript15.ReviewV4.eq409
+
+/-! M15 v4, §§9–10. 15.tex SHA-256
+8be5e698ac3ab7d17e134b993047950b11daf097c2c7d60f0762ab56b07d4a05
+ The physical full displacement is the stated AOP
+normalization. The scalar Pitman–Stanley data below are the previously
+derived closed forms. Neither use re-proves their geometric origin. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+set_option maxHeartbeats 800000
+open Real Filter Topology
+
+section Dimension
+open M12.ModularImaginaryLength
+
+-- M15v4|eq|486|109|eq:modular-full-displacement|-|eq486|Specialize the full AOP displacement to six dimensions with C_M expanded.
+theorem eq486 : ell = Complex.I * (π : ℂ) * (Real.sqrt (5/2) : ℂ) :=
+  ell_six
+
+-- M15v4|eq|487|109|eq:modular-displacement-square|-|eq487|Both equalities use the complex square, not the squared modulus.
+theorem eq487 : (ell / (π : ℂ))^2 = z0^2 + z1^2 ∧ z0^2 + z1^2 = -(5/2 : ℂ) := by
+  refine ⟨?_, modular_pair_square⟩
+  rw [div_pow, ell_square]
+  have hp : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  field_simp [hp]
+
+def halfAOP (D : ℝ) : ℂ := aopLength D / ((2 : ℝ) : ℂ)
+
+private theorem halfAOPNorm (D : ℝ) :
+    ‖halfAOP D‖ = π * Real.sqrt (2*(D-1)/(D-2)) / 2 := by
+  simp only [halfAOP, aopLength, norm_div, norm_mul, Complex.norm_I,
+    Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
+    abs_of_nonneg (Real.sqrt_nonneg _), abs_of_pos (show (0 : ℝ) < 2 by norm_num),
+    one_mul]
+
+-- M15v4|eq|505|112|eq:ridge-flat-dimensional|-|eq505|Positive imaginary orientation and the half-length of the stated full displacement for every real D greater than two.
+theorem eq505 (D : ℝ) (hD : 2 < D) :
+    halfAOP D = Complex.I * (π : ℂ) *
+      (Real.sqrt ((D-1)/(2*(D-2))) : ℂ) ∧ 0 < (halfAOP D).im := by
+  have h1 : 0 < D-1 := by linarith
+  have h2 : 0 < D-2 := by linarith
+  have h : Real.sqrt ((D-1)/(2*(D-2))) = Real.sqrt (2*(D-1)/(D-2)) / 2 := by
+    apply (Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity)).2
+    rw [div_pow, Real.sq_sqrt (by positivity)]
+    field_simp [h2.ne'] <;> ring
+  have he : halfAOP D = Complex.I * (π : ℂ) *
+      (Real.sqrt ((D-1)/(2*(D-2))) : ℂ) := by
+    rw [h, Complex.ofReal_div, halfAOP, aopLength, mul_div_assoc]
+  refine ⟨he, ?_⟩
+  rw [he]
+  simp only [Complex.mul_im, Complex.mul_re, Complex.I_re, Complex.I_im,
+    Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_mul, zero_add,
+    one_mul, add_zero, sub_zero]
+  positivity
+
+-- M15v4|eq|508|113|eq:ridge-flat-dimensional-gap|-|eq508|Exact squared norm before taking the dimensional infimum.
+theorem eq508 (D : ℝ) (hD : 2 < D) :
+    ‖halfAOP D‖^2 = π^2/2 + π^2/(2*(D-2)) := by
+  have h1 : 0 < D-1 := by linarith
+  have h2 : 0 < D-2 := by linarith
+  rw [halfAOPNorm, div_pow, mul_pow, Real.sq_sqrt (by positivity)]
+  field_simp [h2.ne'] <;> ring
+
+private theorem halfAOPStrict : StrictAntiOn (fun D => ‖halfAOP D‖) (Set.Ioi 2) := by
+  intro D hD E _ hDE
+  have hd : 2 < D := hD
+  have hl := CircuitActionReduction.dim_factor_strict_decrease D E hd hDE
+  have hp : 0 < CircuitActionReduction.dimFactor E :=
+    lt_trans (by norm_num : (0:ℝ)<2)
+      (CircuitActionReduction.dim_factor_above_two E (hd.trans hDE))
+  have hs := Real.sqrt_lt_sqrt hp.le hl
+  change ‖halfAOP E‖ < ‖halfAOP D‖
+  rw [halfAOPNorm, halfAOPNorm]
+  exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hs Real.pi_pos) (by norm_num)
+
+private theorem halfAOPFloorSq : (π / Real.sqrt 2)^2 = π^2/2 := by
+  rw [div_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+
+private theorem halfAOPAbove (D : ℝ) (hD : 2 < D) :
+    π / Real.sqrt 2 < ‖halfAOP D‖ := by
+  apply (sq_lt_sq₀ (by positivity : 0 ≤ π / Real.sqrt 2) (norm_nonneg _)).mp
+  rw [halfAOPFloorSq, eq508 D hD]
+  have h : 0 < D-2 := by linarith
+  exact lt_add_of_pos_right _ (by positivity)
+
+-- An integer witness also proves sharpness if only integral dimensions are allowed.
+private theorem halfAOPApproach (y : ℝ) (hy : π / Real.sqrt 2 < y) :
+    ∃ n : ℕ, 2 < (n : ℝ) ∧ ‖halfAOP n‖ < y := by
+  have hy0 : 0 < y := lt_trans (by positivity) hy
+  have hy2 := (sq_lt_sq₀ (by positivity : 0 ≤ π / Real.sqrt 2) hy0.le).mpr hy
+  rw [halfAOPFloorSq] at hy2
+  let δ := y^2 - π^2/2
+  have hδ : 0 < δ := sub_pos.mpr hy2
+  obtain ⟨n, hn⟩ := exists_nat_gt (2 + π^2/(2*δ))
+  have h2 : 2 < (n:ℝ) := lt_trans (lt_add_of_pos_right _ (by positivity)) hn
+  have h3 : 0 < (n:ℝ)-2 := by linarith
+  have h4 : π^2/(2*δ) < (n:ℝ)-2 := by linarith
+  have h5 : π^2/(2*((n:ℝ)-2)) < δ := by
+    apply (div_lt_iff₀ (by positivity : 0 < 2*((n:ℝ)-2))).2
+    linarith [(div_lt_iff₀ (by positivity : 0 < 2*δ)).mp h4]
+  refine ⟨n,h2,(sq_lt_sq₀ (norm_nonneg _) hy0.le).mp ?_⟩
+  rw [eq508 _ h2]
+  dsimp [δ] at h5
+  linarith
+
+-- M15v4|eq|506|112|eq:ridge-flat-dimensional-infimum|-|eq506|The same greatest lower bound holds for real and integral dimensions. The final identity is in the complex plane.
+theorem eq506 :
+    IsGLB ((fun D => ‖halfAOP D‖) '' Set.Ioi 2) (π / Real.sqrt 2) ∧
+    IsGLB ((fun n : ℕ => ‖halfAOP n‖) '' {n : ℕ | 2 < (n:ℝ)}) (π / Real.sqrt 2) ∧
+    ((π / Real.sqrt 2 : ℝ) : ℂ) = -Complex.I * (π : ℂ) * z0 := by
+  refine ⟨⟨?_,?_⟩,⟨?_,?_⟩,?_⟩
+  · rintro _ ⟨D,hD,rfl⟩
+    exact (halfAOPAbove D hD).le
+  · intro y hy
+    by_contra! h
+    obtain ⟨n,hn,hl⟩ := halfAOPApproach y h
+    exact hl.not_ge (hy ⟨(n:ℝ),hn,rfl⟩)
+  · rintro _ ⟨n,hn,rfl⟩
+    exact (halfAOPAbove n hn).le
+  · intro y hy
+    by_contra! h
+    obtain ⟨n,hn,hl⟩ := halfAOPApproach y h
+    exact hl.not_ge (hy ⟨n,hn,rfl⟩)
+  · rw [Complex.ofReal_div, z0, ← mul_div_assoc]
+    congr 1
+    calc
+      (π : ℂ) = -Complex.I^2 * (π : ℂ) := by rw [Complex.I_sq]; ring
+      _ = -Complex.I * (π : ℂ) * Complex.I := by ring
+
+-- M15v4|eq|507|113|eq:ridge-flat-dimensional-lipschitz|-|eq507|Insert the GLB from (506) and the positive radical values L₁ and L₀.
+theorem eq507 : (π / Real.sqrt 2) / ‖halfAOP 6‖ = 2 / Real.sqrt 5 := by
+  have h : (π / Real.sqrt 2 / ‖halfAOP 6‖)^2 = (2 / Real.sqrt 5)^2 := by
+    rw [div_pow, halfAOPFloorSq, eq508 6 (by norm_num), div_pow,
+      Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 5)]
+    rw [show π^2/2 + π^2/(2*((6:ℝ)-2)) = (5/8)*π^2 by ring]
+    have hp := Real.pi_ne_zero
+    field_simp [hp] <;> ring
+  have h0 : 0 ≤ π / Real.sqrt 2 / ‖halfAOP 6‖ := by positivity
+  have h1 : 0 ≤ 2 / Real.sqrt 5 := by positivity
+  exact (sq_eq_sq₀ h0 h1).mp h
+
+-- M15v4|result|9.6|112|cor:ridge-flat-dimensional-infimum|-|dimensionalMinimum|Start from the full AOP length and z₀. Both strict monotonicity and nonattainment are proved. L₀ is expanded via the stated disk constant.
+theorem dimensionalMinimum :
+    (∀ D : ℝ, 2 < D → halfAOP D = Complex.I * (π : ℂ) *
+      (Real.sqrt ((D-1)/(2*(D-2))) : ℂ) ∧ 0 < (halfAOP D).im) ∧
+    StrictAntiOn (fun D => ‖halfAOP D‖) (Set.Ioi 2) ∧
+    (∀ D : ℝ, 2 < D → π / Real.sqrt 2 < ‖halfAOP D‖) ∧
+    IsGLB ((fun D => ‖halfAOP D‖) '' Set.Ioi 2) (π / Real.sqrt 2) ∧
+    ((π / Real.sqrt 2 : ℝ) : ℂ) = -Complex.I * (π : ℂ) * z0 ∧
+    (π / Real.sqrt 2) / ‖halfAOP 6‖ = 2 / Real.sqrt 5 :=
+  ⟨eq505, halfAOPStrict, halfAOPAbove, eq506.1, eq506.2.2, eq507⟩
+
+end Dimension
+
+section Toroidal
+open Manuscript15.ToroidalPhase
+
+/-- In the real positive external frame, every external component carries
+the same lifted phase from the determinant factor in (518). -/
+def ksTotal (D : ℕ) {N : ℕ} (θ : Fin N → ℝ) : ℝ :=
+  P Finset.univ θ + ∑ _i : Fin D, |-(S Finset.univ θ) / ((D:ℝ)-2)|
+
+-- M15v4|eq|522|118|eq:ks-full-phase-domain|-|eq522|Expand the full lifted KS sum including all D repeated external phases from (518).
+theorem eq522 (D : ℕ) (hD : 2 < D) {N : ℕ} (θ : Fin N → ℝ) :
+    ksTotal D θ < π ↔
+      P Finset.univ θ + (D:ℝ)/((D:ℝ)-2) * |S Finset.univ θ| < π := by
+  have hd : (2:ℝ) < D := by exact_mod_cast hD
+  have h : ksTotal D θ = fullPhase Finset.univ θ D := by
+    unfold ksTotal fullPhase
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      abs_div, abs_neg, abs_of_pos (sub_pos.mpr hd)]
+    ring
+  rw [h] <;> rfl
+
+-- M15v4|eq|523|118|eq:ks-full-distance-bound|-|eq523|Strict upper bound on the square root of (513) under the full external and internal phase condition.
+theorem eq523 (D : ℕ) (hD : 2 < D) {N : ℕ} (θ : Fin N → ℝ)
+    (h : ksTotal D θ < π) : Real.sqrt (distSq Finset.univ θ D) < π/2 :=
+  strict_full_bound _ _ _ (by exact_mod_cast hD) ((eq522 D hD θ).mp h)
+
+-- M15v4|eq|524|118|eq:ks-phase-square-bound|-|eq524|Finite lifted phases, with P the absolute sum and S the signed sum.
+theorem eq524 {N : ℕ} (θ : Fin N → ℝ) :
+    (∑ i, θ i ^ 2) ≤ ((P Finset.univ θ)^2 + (S Finset.univ θ)^2)/2 :=
+  sign_square_bound _ θ
+
+-- M15v4|eq|525|118|eq:ks-distance-square-bound|-|eq525|Insert the signed phase estimate in the real nonnegative squared displacement.
+theorem eq525 (D : ℝ) (hD : 2 < D) {N : ℕ} (θ : Fin N → ℝ) :
+    distSq Finset.univ θ D ≤
+      ((P Finset.univ θ)^2 + D/(D-2) * (S Finset.univ θ)^2)/4 :=
+  distance_square_bound _ θ D hD
+
+private theorem ksSharpAt (D : ℕ) (hD : 2 < D) (n : ℕ) (b : ℝ) (hb : b < π/2) :
+    ∃ θ : Fin (n+2) → ℝ, ksTotal D θ < π ∧ b < Real.sqrt (distSq Finset.univ θ D) := by
+  obtain ⟨t,ht,ht'⟩ := ray_sharp D b hb
+  rw [(opposite_ray D t).1] at ht
+  rw [(opposite_ray D t).2] at ht'
+  let θ : Fin (n+2) → ℝ := Fin.cons t (Fin.cons (-t) (fun _ : Fin n => (0:ℝ)))
+  have hs : S Finset.univ θ = 0 := by
+    simp [S,θ,Fin.sum_univ_succ]
+  have hp : P Finset.univ θ = 2*|t| := by
+    simp [P,θ,Fin.sum_univ_succ,abs_neg,two_mul]
+  have hq : Q Finset.univ θ = t^2 + t^2 := by
+    simp [Q,θ,Fin.sum_univ_succ]
+  refine ⟨θ, (eq522 D hD θ).mpr ?_, ?_⟩
+  · simpa only [hp,hs,abs_zero,mul_zero,add_zero] using ht
+  · have hd : distSq Finset.univ θ D = t^2 := by
+      unfold distSq
+      rw [hq,hs]
+      simp <;> ring
+    rw [hd]
+    exact ht'
+
+-- M15v4|result|9.10|117|thm:ks-full-distance|-|sharpToroidalDistance|Diagonal lifted-phase model of (513),(518). The KS condition sums all external and internal phases. Opposite phases padded with zeros give sharpness in every N at least two.
+theorem sharpToroidalDistance (D N : ℕ) (hD : 2 < D) (hN : 2 ≤ N) :
+    (∀ θ : Fin N → ℝ, ksTotal D θ < π ↔ fullPhase Finset.univ θ D < π) ∧
+    (∀ θ : Fin N → ℝ, ksTotal D θ < π → Real.sqrt (distSq Finset.univ θ D) < π/2) ∧
+    (∀ b : ℝ, b < π/2 → ∃ θ : Fin N → ℝ,
+      ksTotal D θ < π ∧ b < Real.sqrt (distSq Finset.univ θ D)) := by
+  refine ⟨fun θ => eq522 D hD θ, fun θ => eq523 D hD θ, ?_⟩
+  obtain ⟨n,rfl⟩ : ∃ n : ℕ, N = n+2 := ⟨N-2, by omega⟩
+  exact ksSharpAt D hD n
+
+end Toroidal
+
+section EB
+open Manuscript15.EBJacobiCubical
+
+def psLogCurvatureZero (l : ℕ) : ℝ :=
+  -deriv (deriv (fun t => Real.log (reducedVolume (l+1) t))) 0 / (l:ℝ)
+
+-- M15v4|eq|616|138|eq:eb-ps-curvature-link|-|eq616|Use invariant (595) and differentiate the analytic reduced volume of order l+1 twice at zero.
+theorem eq616 (a m : ℝ) (l : ℕ) (hl : 1 ≤ l) :
+    EBDilogarithm.invariant a m l = a^2 + m^2 * psLogCurvatureZero l := by
+  have h : psLogCurvatureZero l = 1 / ((l:ℝ)+1)^2 := by
+    simpa [psLogCurvatureZero] using log_curvature (l+1) (by omega) 0 (by norm_num)
+  rw [h, EBDilogarithm.invariant, mul_one_div]
+
+-- M15v4|eq|617|138|eq:eb-ps-volume-link|-|eq617|The volume polynomial used here is the explicit Pitman–Stanley specialization from section 6.
+theorem eq617 (a m : ℝ) (l : ℕ) (hl : 1 ≤ l) :
+    EBDilogarithm.invariant a m l =
+      a^2 + m^2 * ((l.factorial:ℝ) * EBJacobiCubical.volume l 1 / ((l:ℝ)+1)^(l+1)) := by
+  rw [volume_inverse_link l hl, EBDilogarithm.invariant, mul_one_div]
+
+-- M15v4|eq|618|138|eq:eb-ps-variance-link|-|eq618|Use the exact earlier formula for Var(J_l), restricted to l at least two.
+theorem eq618 (a m : ℝ) (l : ℕ) (hl : 2 ≤ l) :
+    EBDilogarithm.invariant a m l =
+      a^2 + m^2 * (EBJacobiCubical.variance l / ((l:ℝ)*((l:ℝ)-1))) := by
+  rw [variance_inverse_link l (by exact_mod_cast hl), EBDilogarithm.invariant, mul_one_div]
+
+-- M15v4|result|9.22|138|cor:eb-ps-representation|-|inverseVolumeIdentities|The three simultaneous scalar representations substitute (595) and the explicit earlier volume and parking variance formulas. No claim about the derivations of these inputs.
+theorem inverseVolumeIdentities (a m : ℝ) (l : ℕ) (hl : 1 ≤ l) :
+    EBDilogarithm.invariant a m l = a^2 + m^2 * psLogCurvatureZero l ∧
+    EBDilogarithm.invariant a m l =
+      a^2 + m^2 * ((l.factorial:ℝ) * EBJacobiCubical.volume l 1 / ((l:ℝ)+1)^(l+1)) ∧
+    (2 ≤ l → EBDilogarithm.invariant a m l =
+      a^2 + m^2 * (EBJacobiCubical.variance l / ((l:ℝ)*((l:ℝ)-1)))) :=
+  ⟨eq616 a m l hl, eq617 a m l hl, eq618 a m l⟩
+
+-- M15v4|eq|622|139|eq:eb-inverse-atom|-|eq622|Real one-sided Abel limit of the actual moment power series from (621).
+theorem eq622 (a m : ℝ) :
+    Tendsto (fun z => (1-z) * EBDilogarithm.resolvent a m z)
+      (𝓝[<] (1:ℝ)) (𝓝 (a^2)) :=
+  EBDilogarithm.atom_limit a m
+
+-- M15v4|eq|623|139|eq:eb-inverse-continuous|-|eq623|Remove the pole and apply the exact Basel normalization to recover the squared mass.
+theorem eq623 (a m : ℝ) :
+    Tendsto (fun z => 6/(π^2-6) * (EBDilogarithm.resolvent a m z - a^2/(1-z)))
+      (𝓝[<] (1:ℝ)) (𝓝 (m^2)) :=
+  EBDilogarithm.mass_recovery_limit a m
+
+-- M15v4|eq|625|139|eq:eb-hankel-split|-|eq625|Equality of full (N+1)-square matrices from (595),(624). Positive definiteness and inversion are separate.
+theorem eq625 (a m : ℝ) (N : ℕ) :
+    (fun i j : Fin (N+1) => EBDilogarithm.invariant a m (i.val+j.val+1)) =
+    (fun i j : Fin (N+1) => a^2 * (1:ℝ) * 1 +
+      m^2 * (1 / ((i.val:ℝ)+(j.val:ℝ)+2)^2)) := by
+  funext i j
+  simp only [EBDilogarithm.invariant,Nat.cast_add,Nat.cast_one,mul_one,mul_one_div]
+  rw [show (i.val:ℝ) + j.val + 1 + 1 = (i.val:ℝ) + j.val + 2 by ring]
+
+-- M15v4|eq|644|144|eq:eb-complex-ks-strip|-|eq644|The strict KS strip is equivalent to a uniform positive margin over the whole lifted radial coordinate.
+theorem eq644 (μ : ℂ) :
+    (∃ ε : ℝ, 0 < ε ∧ ∀ x, 4 * |μ.im| * EBPhaseStrip.psi x ≤ π-ε) ↔ |μ.im| < 1/8 :=
+  EBPhaseStrip.ks_strip μ.im
+
+-- M15v4|eq|645|145|eq:eb-complex-maxwell-strip|-|eq645|The corresponding Maxwell phase margin has twice the KS width.
+theorem eq645 (μ : ℂ) :
+    (∃ ε : ℝ, 0 < ε ∧ ∀ x, 2 * |μ.im| * EBPhaseStrip.psi x ≤ π-ε) ↔ |μ.im| < 1/4 :=
+  EBPhaseStrip.maxwell_strip μ.im
+
+end EB
+
+section Profiles
+
+-- M15v4|eq|677|157|eq:ew-h1|-|eq677|First Eulerian member with the continuous value W(0)=1.
+theorem eq677 (u : ℝ) : EWGlobalGeometry.h 1 u = Real.cosh u :=
+  EWGlobalGeometry.first_profile u
+
+-- M15v4|eq|678|157|eq:ew-h2|-|eq678|The formula is given away from zero together with its actual throat value.
+theorem eq678 (u : ℝ) :
+    EWGlobalGeometry.h 2 u =
+      if u = 0 then 1 else 1 + 8*(Real.sinh (u/2))^4/u^2 := by
+  by_cases h : u = 0
+  · subst u
+    simp [EWGlobalGeometry.throat]
+  · rw [if_neg h, EWGlobalGeometry.h, EWGlobalGeometry.weight, if_neg h,
+      show (2 : ℕ) * 2 = 4 by rfl, div_pow]
+    field_simp [h] <;> ring
+
+-- M15v4|eq|679|157|eq:ew-h3|-|eq679|Third profile including its removable value at zero.
+theorem eq679 (u : ℝ) :
+    EWGlobalGeometry.h 3 u =
+      if u = 0 then 1 else 1 + 32*(Real.sinh (u/2))^6/u^4 := by
+  by_cases h : u = 0
+  · subst u
+    simp [EWGlobalGeometry.throat]
+  · rw [if_neg h, EWGlobalGeometry.h, EWGlobalGeometry.weight, if_neg h,
+      show (2 : ℕ) * 3 = 6 by rfl, div_pow]
+    field_simp [h] <;> ring
+
+-- M15v4|eq|696|159|eq:ew-curv-a|-|eq696|Substitute (672),(683) with positive profile and strictly positive second axial derivative.
+theorem eq696 (a h p q : ℝ) (ha : 0 < a) (hh : 0 < h) (hq : 0 < q) :
+    0 < (q / (a*(1+p^2)^2)) / (a*h) :=
+  EWRadialDifferential.radial_potential_pos a h p q ha hh hq
+
+-- M15v4|eq|697|159|eq:ew-curv-b|-|eq697|Strict angular curvature positivity using the exact proper slope in (682).
+theorem eq697 (a h p : ℝ) (ha : 0 < a) (hh : 0 < h) :
+    0 < (1 - EWGlobalGeometry.properSlope p ^ 2) / (a*h)^2 := by
+  rw [EWGlobalGeometry.slope_square]
+  positivity
+
+-- M15v4|eq|731|166|eq:ew-inverse-c|-|eq731|Angular curvature from the proper slope, valid also for the inverse-law profile.
+theorem eq731 (a h p : ℝ) :
+    (1 - EWGlobalGeometry.properSlope p ^ 2) / (a*h)^2 =
+      1 / (a^2*h^2*(1+p^2)) := by
+  rw [EWGlobalGeometry.slope_square, div_div, mul_pow, mul_comm (1+p^2)]
+
+-- M15v4|eq|700|160|eq:ew-angular-ricci|-|eq700|Subtract the radial term in the same proper coordinate with p=h' and q=h''.
+theorem eq700 (a h p q : ℝ) (ha : 0 < a) (hh : 0 < h) :
+    (1 - EWGlobalGeometry.properSlope p ^ 2)/(a*h)^2 -
+      q/(a*(1+p^2)^2)/(a*h) = (1+p^2-h*q)/(a^2*h^2*(1+p^2)^2) := by
+  rw [eq731]
+  simpa only [mul_pow] using EWRadialDifferential.curvature_quotient a h p q ha hh
+
+-- M15v4|eq|701|160|eq:ew-invariant-a|-|eq701|Use the explicit scalar curvature at the throat from (707).
+theorem eq701 (a : ℝ) (ha : 0 < a) :
+    a = Real.sqrt (-2 / EWIntrinsicJets.scalar0 a) :=
+  (EWIntrinsicJets.scale_recovery a ha).symm
+
+-- M15v4|eq|702|160|eq:ew-invariant-j|-|eq702|Use the two explicit throat jets (707),(708) to recover every order.
+theorem eq702 (a n : ℝ) (ha : 0 < a) :
+    n = 3 - EWIntrinsicJets.box0 a n / (EWIntrinsicJets.scalar0 a)^2 :=
+  (EWIntrinsicJets.order_recovery a n ha).symm
+
+-- M15v4|eq|729|166|eq:ew-inverse-variance|-|eq729|The scalar jet for the general law uses order 12v, with v its variance.
+theorem eq729 (a v : ℝ) (ha : 0 < a) :
+    v = (3 - EWIntrinsicJets.box0 a (12*v) / (EWIntrinsicJets.scalar0 a)^2)/12 :=
+  (EWIntrinsicJets.variance_recovery a v ha).symm
+
+-- M15v4|eq|734|167|eq:ew-inverse-mgf|-|eq734|Write R(l(u)) as a times (728). The MGF is nonnegative on the stated real axis and the formula is for nonzero u.
+theorem eq734 (a u F : ℝ) (ha : 0 < a) (hu : u ≠ 0) (hF : 0 ≤ F) :
+    F = Real.sqrt (2*(a*EWInverseLaw.profile u F-a)/(a*u^2)) := by
+  have he : 2*(a*EWInverseLaw.profile u F-a)/(a*u^2) =
+      2*(EWInverseLaw.profile u F-1)/u^2 := by
+    field_simp [ha.ne',hu] <;> ring
+  rw [he, EWInverseLaw.recover_generator u F hu hF]
+
+private theorem firstAngularDerivative (L : ℝ) (R p : ℝ → ℝ)
+    (hR : ∀ x, HasDerivAt R (p x) x) (hpos : ∀ x, 0 < R x) (x : ℝ) :
+    HasDerivAt (fun y => L / (R y)^2) ((-2*L)*p x/(R x)^3) x := by
+  have hh := (hasDerivAt_const x L).div ((hR x).pow 2) (pow_ne_zero 2 (hpos x).ne')
+  convert hh using 1 <;> norm_num <;> field_simp [(hpos x).ne'] <;> ring
+
+-- M15v4|eq|799|181|eq:ew-maxwell-curvature|-|eq799|Differentiate the actual Maxwell potential twice with R(0),R'(0),R''(0) from (705). The result also holds for the zero angular coefficient.
+theorem eq799 (a L : ℝ) (ha : 0 < a) (R p : ℝ → ℝ)
+    (hR : ∀ x, HasDerivAt R (p x) x) (hpos : ∀ x, 0 < R x)
+    (h0 : R 0 = a) (h1 : p 0 = 0) (h2 : HasDerivAt p (1/a) 0) :
+    HasDerivAt (deriv (fun y => L / (R y)^2)) (-2*L/a^4) 0 := by
+  have he : deriv (fun y => L / (R y)^2) = fun x => (-2*L)*p x/(R x)^3 :=
+    funext fun x => (firstAngularDerivative L R p hR hpos x).deriv
+  rw [he]
+  have hh := (h2.const_mul (-2*L)).div ((hR 0).pow 3) (pow_ne_zero 3 (hpos 0).ne')
+  convert hh using 1 <;> norm_num [h0,h1] <;> field_simp [ha.ne'] <;> ring
+
+-- M15v4|eq|798|181|eq:ew-angular-transition|-|eq798|Combine the radius jet (705) with the radial potential curvature (738), using n=12v. L denotes l(l+1).
+theorem eq798 (a n L : ℝ) (ha : 0 < a) (R p V : ℝ → ℝ)
+    (hR : ∀ x, HasDerivAt R (p x) x) (hpos : ∀ x, 0 < R x)
+    (h0 : R 0 = a) (h1 : p 0 = 0) (h2 : HasDerivAt p (1/a) 0)
+    (hV : Differentiable ℝ V) (hV2 : HasDerivAt (deriv V) ((n-5)/a^4) 0) :
+    deriv (deriv (fun y => L / (R y)^2 + V y)) 0 = (n-5-2*L)/a^4 := by
+  have he : deriv (fun y => L / (R y)^2 + V y) =
+      fun x => deriv (fun y => L / (R y)^2) x + deriv V x := by
+    funext x
+    exact deriv_add (firstAngularDerivative L R p hR hpos x).differentiableAt (hV x)
+  rw [he]
+  exact ((eq799 a L ha R p hR hpos h0 h1 h2).add hV2).deriv.trans (by ring)
+
+-- M15v4|eq|818|186|eq:ew-st-K|-|eq818|Radial equation solved for the Jordan kinetic coefficient at a positive scale.
+theorem eq818 (a F V F₂ K : ℝ) (ha : 0 < a)
+    (hrad : -2*F*V = K/a^2 + F₂) :
+    K = -a^2*(2*F*V + F₂) := by
+  field_simp [ha.ne'] at hrad
+  linarith
+
+-- M15v4|eq|819|186|eq:ew-st-U|-|eq819|Recover the unique potential from the radial, angular and time equations. r denotes R'/R.
+theorem eq819 (a F V K r F₁ F₂ kin pot : ℝ) (ha : 0 < a)
+    (hang : F*(K-V)=r*F₁) (hrad : -2*F*V=kin/a^2+F₂)
+    (htime : F*(K-2*V)=kin/(2*a^2)+pot+F₂+2*r*F₁) :
+    pot = -(F₂+2*r*F₁)/2 :=
+  (EWScalarTensor.reconstruction_unique a F V K r F₁ F₂ kin pot ha.ne' hang hrad htime).2
+
+-- M15v4|eq|823|187|eq:ew-st-time|-|eq823|For the reconstructed coefficients (818),(819) the angular equation implies the time equation, with the radial box expanded.
+theorem eq823 (a F V K r F₁ F₂ : ℝ) (ha : 0 < a)
+    (hang : F*(K-V)=r*F₁) :
+    F*(K-2*V) = (-a^2*(2*F*V+F₂))/(2*a^2) + (-(F₂+2*r*F₁)/2) + F₂ + 2*r*F₁ :=
+  (EWScalarTensor.reconstruction_equations a F V K r F₁ F₂ ha.ne' hang).2
+
+-- M15v4|eq|826|188|eq:ew-st-E-D|-|eq826|Expand the normalized kinetic term using F'=DF and F''=(D'+D²)F with F positive as in (817).
+theorem eq826 (a F V D D₁ : ℝ) (hF : 0 < F) :
+    (-a^2*(2*F*V+(D₁+D^2)*F))/F + 3/2*(a*D)^2 = a^2*(-2*V-D₁+D^2/2) :=
+  EWScalarTensor.einstein_kinetic a F V D D₁ hF.ne'
+
+-- M15v4|eq|824|187|eq:ew-st-threshold|-|eq824|Insert (822) into (826) at zero and use the l=0 value of (798) for the second derivative of the radial potential.
+theorem eq824 (a n : ℝ) (ha : 0 < a) :
+    a^2*(-2*(1/a^2)- (-(n-1)/(2*a^2))) = a^4/2*EWIntrinsicJets.radial2 a n ∧
+    a^4/2*EWIntrinsicJets.radial2 a n = (n-5)/2 := by
+  have h := EWScalarTensor.throat_threshold a n ha.ne'
+  exact ⟨h, h.symm.trans (EWScalarTensor.threshold_value a n ha.ne')⟩
+
+end Profiles
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.eq486
+#print axioms Manuscript15.ReviewV4.eq487
+#print axioms Manuscript15.ReviewV4.eq505
+#print axioms Manuscript15.ReviewV4.eq508
+#print axioms Manuscript15.ReviewV4.eq506
+#print axioms Manuscript15.ReviewV4.eq507
+#print axioms Manuscript15.ReviewV4.dimensionalMinimum
+#print axioms Manuscript15.ReviewV4.eq522
+#print axioms Manuscript15.ReviewV4.eq523
+#print axioms Manuscript15.ReviewV4.eq524
+#print axioms Manuscript15.ReviewV4.eq525
+#print axioms Manuscript15.ReviewV4.sharpToroidalDistance
+#print axioms Manuscript15.ReviewV4.eq616
+#print axioms Manuscript15.ReviewV4.eq617
+#print axioms Manuscript15.ReviewV4.eq618
+#print axioms Manuscript15.ReviewV4.inverseVolumeIdentities
+#print axioms Manuscript15.ReviewV4.eq622
+#print axioms Manuscript15.ReviewV4.eq623
+#print axioms Manuscript15.ReviewV4.eq625
+#print axioms Manuscript15.ReviewV4.eq644
+#print axioms Manuscript15.ReviewV4.eq645
+#print axioms Manuscript15.ReviewV4.eq677
+#print axioms Manuscript15.ReviewV4.eq678
+#print axioms Manuscript15.ReviewV4.eq679
+#print axioms Manuscript15.ReviewV4.eq696
+#print axioms Manuscript15.ReviewV4.eq697
+#print axioms Manuscript15.ReviewV4.eq731
+#print axioms Manuscript15.ReviewV4.eq700
+#print axioms Manuscript15.ReviewV4.eq701
+#print axioms Manuscript15.ReviewV4.eq702
+#print axioms Manuscript15.ReviewV4.eq729
+#print axioms Manuscript15.ReviewV4.eq734
+#print axioms Manuscript15.ReviewV4.eq799
+#print axioms Manuscript15.ReviewV4.eq798
+#print axioms Manuscript15.ReviewV4.eq818
+#print axioms Manuscript15.ReviewV4.eq819
+#print axioms Manuscript15.ReviewV4.eq823
+#print axioms Manuscript15.ReviewV4.eq826
+#print axioms Manuscript15.ReviewV4.eq824
