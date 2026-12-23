@@ -5260,9 +5260,11 @@ theorem integrateOrbitH (o : Orbit) (l : OrbitTerms)
         (c:ℝ) * (o.H s * mon o a b s) + o.H s * alongOrbit o l s := by
       simp only [alongOrbit]
       ring
+    have htail : Continuous (fun s => o.H s * alongOrbit o l s) :=
+      hh.mul (orbitContinuous o l)
     simp only [ht]
     rw [intervalIntegral.integral_add (hc.intervalIntegrable _ _)
-        ((hh.mul (orbitContinuous o l)).intervalIntegrable _ _),
+        (htail.intervalIntegrable _ _),
       intervalIntegral.integral_const_mul, oddMoment o a b hx, ih, mul_zero, add_zero]
 
 /-- A single table of rational coefficients works for all orbits.
