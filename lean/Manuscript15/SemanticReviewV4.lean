@@ -18,6 +18,7 @@ import Manuscript15.GravRootsPeriodsContact20261201
 import Manuscript15.UniformProbabilityLaw
 import Manuscript15.EulerianCharacteristicIntegral
 import Manuscript15.RiccatiPeriodicV4
+import Manuscript15.RiccatiResidualV4
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.JacobianOneDim
