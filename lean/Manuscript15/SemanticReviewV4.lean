@@ -16,6 +16,8 @@ import Manuscript15.GravitationalEllipticAlgebra20261201
 import Manuscript15.GravConformalFriedmann20261201
 import Manuscript15.GravRootsPeriodsContact20261201
 import Manuscript15.UniformProbabilityLaw
+import Manuscript13.EllisTraceNorm20261129
+import Manuscript13.EulerianPositiveDefinite20261124
 import Manuscript15.EulerianCharacteristicIntegral
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.MeasureTheory.Integral.Prod
@@ -3068,6 +3070,108 @@ end
 #print axioms Manuscript15.ReviewV4.eq1276
 #print axioms Manuscript15.ReviewV4.eq1277
 #print axioms Manuscript15.ReviewV4.eq1279
+
+/- M15 v4 §19.6. Work on complex L² of the line. Use the shifted
+   Fourier graph for the free inverse. The ordinary determinant is the
+   product of the actual eigenvalues shifted by one, with multiplicities. -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+open MeasureTheory
+open Manuscript13.EllisFourier20261124 (potential actual_potential_mass)
+open Manuscript13.EllisComplexResolvent20261127
+open Manuscript13.EllisComplexSpectral20261128
+open Manuscript13.EllisTraceNorm20261129 (traceNorm weighted_traceNorm_exact)
+open Manuscript13.EllisBirman20261124 (spectralDet)
+open Manuscript13.EllisFredholmProduct20261127 (log_summable hasProd_spectralDet)
+set_option maxHeartbeats 1200000
+
+-- M15v4|eq|1810|419|eq:ellis-birman-schwinger-operator|-|throatBS_graph|The weighted free inverse acting on complex L2 is characterized in both directions by the shifted Laplacian Fourier graph and two square root weights.
+theorem throatBS_graph (a η : ℝ) (ha : 0 < a) (hη : 0 < η) (f g : H) :
+    g = birmanSchwinger a η ha hη f ↔
+    ∃ u : H, shiftedGraph η u (weightOperator a ha f) ∧
+      (fun x : ℝ => g x) =ᵐ[volume] (fun x => (Real.sqrt (potential a x) : ℂ) * u x) := by
+  constructor
+  · rintro rfl
+    refine ⟨freeResolvent η hη (weightOperator a ha f),freeResolvent_graph η hη _,?_⟩
+    rw [birmanSchwinger_apply]
+    exact weightOperator_ae a ha _
+  · rintro ⟨u,hu,hg⟩
+    rw [birmanSchwinger_apply, ← freeResolvent_graph_unique η hη u _ hu]
+    apply Lp.ext
+    exact hg.trans (weightOperator_ae a ha u).symm
+
+def throatBS_zero (a : ℝ) : ℝ := ∫ x : ℝ, potential a x * Manuscript13.EulerianPositiveDefinite20261124.sinc (x*0)
+
+theorem throatBS_zero_eval (a η : ℝ) (ha : 0 < a) (hη : 0 < η) :
+    throatBS_zero a / (2*η) = Real.pi / (4*a*η) := by
+  simp only [throatBS_zero,mul_zero,Manuscript13.EulerianPositiveDefinite20261124.sinc_zero,mul_one,actual_potential_mass a ha]
+  field_simp <;> ring
+
+-- M15v4|eq|1811|419|eq:ellis-birman-schwinger-trace|-|throatBS_trace|Trace as the sum in every eigenbasis equals the Eulerian sinc transform at zero divided by twice eta and agrees with the variational trace norm.
+theorem throatBS_trace (a η : ℝ) (ha : 0 < a) (hη : 0 < η) :
+    let K := birmanSchwinger a η ha hη
+    Nonempty (PositiveSpectralData K) ∧ IsSelfAdjoint K ∧
+    (∀ x : H, 0 ≤ (inner ℂ x (K x)).re) ∧
+    (∀ d : PositiveSpectralData K, (∑' i, d.eig i) = throatBS_zero a / (2*η)) ∧
+    throatBS_zero a / (2*η) = Real.pi/(4*a*η) ∧
+    traceNorm K = ENNReal.ofReal (throatBS_zero a / (2*η)) := by
+  have h := throatBS_zero_eval a η ha hη
+  refine ⟨weighted_spectral_data a η ha hη,weighted_selfAdjoint a η ha hη,
+    weighted_positive a η ha hη,?_,h,?_⟩
+  · intro d
+    exact (weighted_any_eigenbasis a η ha hη d.basis d.eig d.eigen).2.2.1.trans h.symm
+  · rw [h]
+    exact weighted_traceNorm_exact a η ha hη
+
+theorem throatBS_strict_exp (e : ℕ → ℝ) (hn : ∀ i, 0 ≤ e i)
+    (hs : Summable e) (ht : 0 < ∑' i, e i) :
+    1 < spectralDet e ∧ spectralDet e < Real.exp (∑' i, e i) := by
+  obtain ⟨j,hj⟩ : ∃ j, 0 < e j := by
+    by_contra! hc
+    have hz : e = fun _ => 0 := funext fun i => le_antisymm (hc i) (hn i)
+    simp [hz] at ht
+  have hl := log_summable e hn hs
+  have ha : ∀ i, 0 ≤ Real.log (1+e i) := fun i =>
+    Real.log_nonneg (by linarith [hn i])
+  have hb : ∀ i, 0 ≤ e i - Real.log (1+e i) := by
+    intro i
+    have h := Real.log_le_sub_one_of_pos (show 0 < 1+e i by linarith [hn i])
+    linarith
+  have hpos := hl.tsum_pos ha j (Real.log_pos (show 1 < 1+e j by linarith))
+  have hlt : 0 < e j - Real.log (1+e j) := by
+    have h := Real.log_lt_sub_one_of_pos (show 0 < 1+e j by linarith)
+      (show 1+e j ≠ 1 by linarith)
+    linarith
+  have hgap := (hs.sub hl).tsum_pos hb j hlt
+  rw [hs.tsum_sub hl] at hgap
+  unfold spectralDet
+  exact ⟨by simpa using Real.exp_lt_exp.mpr hpos, Real.exp_lt_exp.mpr (sub_pos.mp hgap)⟩
+
+-- M15v4|eq|1812|419|eq:ellis-fredholm-bound|-|throatBS_fredholm|The ordinary Fredholm product over any complete eigensystem is greater than one and strictly below the exponential trace bound.
+theorem throatBS_fredholm (a η : ℝ) (ha : 0 < a) (hη : 0 < η) :
+    let K := birmanSchwinger a η ha hη
+    let D := positiveFredholmDet K (weighted_spectral_data a η ha hη)
+    (∀ d : PositiveSpectralData K, HasProd (fun i => 1 + d.eig i) D) ∧
+    1 < D ∧ D < Real.exp (Real.pi/(4*a*η)) := by
+  dsimp only
+  constructor
+  · intro d
+    rw [positiveFredholmDet_eq _ _ d]
+    exact hasProd_spectralDet d.eig d.nonneg d.summable
+  · obtain ⟨d⟩ := weighted_spectral_data a η ha hη
+    have ht := (weighted_any_eigenbasis a η ha hη d.basis d.eig d.eigen).2.2.1
+    have hp : 0 < ∑' i, d.eig i := by rw [ht]; positivity
+    rw [positiveFredholmDet_eq _ _ d, ← ht]
+    exact throatBS_strict_exp d.eig d.nonneg d.summable hp
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.throatBS_graph
+#print axioms Manuscript15.ReviewV4.throatBS_zero_eval
+#print axioms Manuscript15.ReviewV4.throatBS_trace
+#print axioms Manuscript15.ReviewV4.throatBS_strict_exp
+#print axioms Manuscript15.ReviewV4.throatBS_fredholm
+
 #print axioms Manuscript15.ReviewV4.wick_velocity_constraint
 #print axioms Manuscript15.ReviewV4.physical_cubic_factor
 #print axioms Manuscript15.ReviewV4.eq1280
