@@ -17,6 +17,12 @@ import Manuscript15.GravConformalFriedmann20261201
 import Manuscript15.GravRootsPeriodsContact20261201
 import Manuscript15.UniformProbabilityLaw
 import Manuscript15.EulerianCharacteristicIntegral
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.JacobianOneDim
@@ -4544,6 +4550,106 @@ end Manuscript15.ReviewV4
 #print axioms Manuscript15.ReviewV4.chartExponential
 #print axioms Manuscript15.ReviewV4.chartAtHalf
 #print axioms Manuscript15.ReviewV4.chartAtInvPi
+
+noncomputable section
+namespace Manuscript15.ReviewV4
+set_option maxHeartbeats 1000000
+
+/- The quoted angular norm (1590) and the saturated radial connection
+   are used explicitly. The speed, perimeter and phase increment follow
+   from the trace-three condition, without an input golden speed. -/
+
+theorem radialSpin_half (r : ℝ) (hr : 0 < r) :
+    (Real.cosh r - 1) / Real.sinh r = Real.tanh (r/2) := by
+  have hd : 2*(r/2) = r := by ring
+  have h1 : Real.sinh r = 2 * Real.sinh (r/2) * Real.cosh (r/2) :=
+    by simpa only [hd] using Real.sinh_two_mul (r/2)
+  have h2 : Real.cosh r = Real.cosh (r/2)^2 + Real.sinh (r/2)^2 :=
+    by simpa only [hd] using Real.cosh_two_mul (r/2)
+  have h3 : Real.cosh r - 1 = 2 * Real.sinh (r/2)^2 := by
+    linear_combination h2 + Real.cosh_sq_sub_sinh_sq (r/2)
+  have hs : 0 < Real.sinh (r/2) := Real.sinh_pos_iff.mpr (by linarith)
+  have hc := Real.cosh_pos (r/2)
+  rw [h3,h1,Real.tanh_eq_sinh_div_cosh]
+  field_simp <;> ring
+
+theorem radialSpin_shell_sinh (r : ℝ) (hr : 0 < r) (hm : 2*Real.cosh r = 3) :
+    Real.sinh r = Real.sqrt 5 / 2 := by
+  have hp := Real.sinh_pos_iff.mpr hr
+  have hq : (2*Real.sinh r)^2 = 5 := by
+    have h1 : Real.cosh r = 3/2 := by linarith
+    have h2 := Real.cosh_sq_sub_sinh_sq r
+    rw [h1] at h2
+    linarith
+  have h := Real.sqrt_sq (show 0 ≤ 2*Real.sinh r by positivity)
+  rw [hq] at h
+  linarith
+
+-- M15v4|eq|1586|355|eq:ph-shell-curvature|-|radialSpin_shell_curvature|The geodesic curvature coth r at trace three is three halves of L0, with L0 equal to two over the square root of five.
+theorem radialSpin_shell_curvature (r : ℝ) (hr : 0 < r) (hm : 2*Real.cosh r = 3) :
+    Real.cosh r / Real.sinh r = 3/2 * (2/Real.sqrt 5) := by
+  rw [radialSpin_shell_sinh r hr hm, show Real.cosh r = 3/2 by linarith]
+  field_simp <;> ring
+
+-- M15v4|eq|1587|355|eq:ph-shell-perimeter|-|radialSpin_shell_perimeter|The hyperbolic perimeter at trace three follows from the positive branch of sinh r.
+theorem radialSpin_shell_perimeter (r : ℝ) (hr : 0 < r) (hm : 2*Real.cosh r = 3) :
+    2*Real.pi*Real.sinh r = Real.pi*Real.sqrt 5 := by
+  rw [radialSpin_shell_sinh r hr hm]
+  ring
+
+-- M15v4|eq|1722|397|eq:ph-F-phase-speed|-|radialSpin_speed|Saturated connection and positive shape speed give both ratios, with the angular norm identity (1590) explicit.
+theorem radialSpin_speed (r w v d p : ℝ) (hr : 0 < r) (hv : 0 < v)
+    (hs : v = Real.sinh r*w) (hd : d = (Real.cosh r - 1)*w/2)
+    (hp : p = Real.tanh (|r|/2)) :
+    d/v = Real.tanh (r/2)/2 ∧ d/v = p/2 := by
+  rw [abs_of_pos hr] at hp
+  have hw : w ≠ 0 := by intro h; rw [h,mul_zero] at hs; linarith
+  have hr' := Real.sinh_pos_iff.mpr hr
+  rw [hp, ← radialSpin_half r hr, hd, hs]
+  constructor <;> field_simp <;> ring
+
+-- M15v4|eq|1723|397|eq:ph-F-golden-speed|-|radialSpin_golden|For all positive traversal speeds, the saturated first-shell ratio is L0 over four and one over twice the square root of five.
+theorem radialSpin_golden (r w v d : ℝ) (hr : 0 < r) (hv : 0 < v)
+    (hs : v = Real.sinh r*w) (hd : d = (Real.cosh r - 1)*w/2)
+    (hm : 2*Real.cosh r = 3) :
+    d/v = (2/Real.sqrt 5)/4 ∧ d/v = 1/(2*Real.sqrt 5) := by
+  have h := (radialSpin_speed r w v d _ hr hv hs hd rfl).1
+  rw [← radialSpin_half r hr, radialSpin_shell_sinh r hr hm,
+    show Real.cosh r = 3/2 by linarith] at h
+  rw [h]
+  constructor <;> field_simp <;> ring
+
+-- M15v4|result|17.14|396|cor:ph-F-calibration|-|radialSpin_circuit|Saturated angular speed in the radial frame, Krein norm calibration and one-turn increment and exponential at the trace-three shell.
+theorem radialSpin_circuit (r w v d p : ℝ) (hr : 0 < r) (hv : 0 < v)
+    (hs : v = Real.sinh r*w) (hd : d = (Real.cosh r - 1)*w/2)
+    (hp : p = Real.tanh (|r|/2)) :
+    d/v = Real.tanh (r/2)/2 ∧ d/v = p/2 ∧
+    (2*Real.cosh r = 3 →
+      d/v = (2/Real.sqrt 5)/4 ∧ d/v = 1/(2*Real.sqrt 5) ∧
+      (2*Real.pi*Real.sinh r)*(d/v) = Real.pi/2 ∧
+      Complex.exp ((((2*Real.pi*Real.sinh r)*(d/v) : ℝ) : ℂ)*Complex.I) = Complex.I) := by
+  obtain ⟨h1,h2⟩ := radialSpin_speed r w v d p hr hv hs hd hp
+  refine ⟨h1,h2,?_⟩
+  intro hm
+  obtain ⟨h3,h4⟩ := radialSpin_golden r w v d hr hv hs hd hm
+  have h5 : (2*Real.pi*Real.sinh r)*(d/v) = Real.pi/2 := by
+    rw [radialSpin_shell_perimeter r hr hm,h4]
+    field_simp <;> ring
+  refine ⟨h3,h4,h5,?_⟩
+  rw [h5]
+  push_cast
+  exact Complex.exp_pi_div_two_mul_I
+
+end Manuscript15.ReviewV4
+end
+#print axioms Manuscript15.ReviewV4.radialSpin_half
+#print axioms Manuscript15.ReviewV4.radialSpin_shell_sinh
+#print axioms Manuscript15.ReviewV4.radialSpin_shell_curvature
+#print axioms Manuscript15.ReviewV4.radialSpin_shell_perimeter
+#print axioms Manuscript15.ReviewV4.radialSpin_speed
+#print axioms Manuscript15.ReviewV4.radialSpin_golden
+#print axioms Manuscript15.ReviewV4.radialSpin_circuit
+
 #print axioms Manuscript15.ReviewV4.poleChartProposition
 #print axioms Manuscript15.ReviewV4.rigidityXDerivative
 #print axioms Manuscript15.ReviewV4.rigidityEquation
