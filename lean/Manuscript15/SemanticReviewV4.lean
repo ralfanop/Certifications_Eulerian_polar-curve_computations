@@ -6,6 +6,7 @@ import Manuscript15.OrbitScale
 import Manuscript15.QuarticChart
 import Manuscript15.CanonicalTensorV4
 import Manuscript15.FloquetReductionV4
+import Manuscript15.ModularRabotnov20261129
 import Manuscript15.PeriodicIntegralV4
 import Manuscript15.GravSectionsSixThirteen20261201
 import Manuscript15.CycloidalReconstruction
@@ -3014,6 +3015,369 @@ theorem eq1283 (c A B : ℝ)
 
 end Manuscript15.ReviewV4
 end
+
+/- Port of the scalar critical-point proofs from M15Cert.CarliniLaplace and
+M15Cert.EulerianLambert20261124 to the root Lean toolchain.  The complex
+profile now comes from the very same namespace as the Rabotnov series.
+The positive branch is specified by uniqueness in the interval (2,∞). -/
+noncomputable section
+namespace Manuscript15.ReviewV4
+open Real Filter
+namespace CLRoot
+set_option maxHeartbeats 1500000
+
+noncomputable def fCL (u : ℝ) : ℝ := u * Real.sinh u - Real.cosh u
+
+theorem tanh_eq_iff (u : ℝ) : u * Real.tanh u = 1 ↔ fCL u = 0 := by
+  unfold fCL
+  rw [Real.tanh_eq_sinh_div_cosh]
+  have hc := (Real.cosh_pos u).ne'
+  constructor
+  · intro h; field_simp at h; linarith
+  · intro h; field_simp; linarith
+
+theorem hasDerivAt_fCL (u : ℝ) : HasDerivAt fCL (u * Real.cosh u) u := by
+  have h := ((hasDerivAt_id' u).mul (Real.hasDerivAt_sinh u)).sub (Real.hasDerivAt_cosh u)
+  have e : 1 * Real.sinh u + u * Real.cosh u - Real.sinh u = u * Real.cosh u := by ring
+  rw [e] at h
+  exact h
+
+theorem fCL_strictMonoOn : StrictMonoOn fCL (Set.Ici 0) := by
+  apply strictMonoOn_of_deriv_pos (convex_Ici 0)
+  · exact fun x _ => (hasDerivAt_fCL x).continuousAt.continuousWithinAt
+  · intro x hx
+    rw [interior_Ici] at hx
+    rw [(hasDerivAt_fCL x).deriv]
+    exact mul_pos hx (Real.cosh_pos x)
+
+theorem fCL_zero : fCL 0 = -1 := by simp [fCL]
+
+theorem fCL_two_pos : 0 < fCL 2 := by
+  unfold fCL
+  rw [Real.sinh_eq, Real.cosh_eq]
+  have h4 : (3 : ℝ) < Real.exp 4 := by
+    have := Real.add_one_lt_exp (x := 4) (by norm_num); linarith
+  have hm : Real.exp (-2) = (Real.exp 2)⁻¹ := Real.exp_neg 2
+  have h22 : Real.exp 2 * Real.exp 2 = Real.exp 4 := by rw [← Real.exp_add]; norm_num
+  have hp : 0 < Real.exp 2 := Real.exp_pos 2
+  rw [hm]
+  have : 2 * ((Real.exp 2 - (Real.exp 2)⁻¹) / 2) - (Real.exp 2 + (Real.exp 2)⁻¹) / 2 =
+      (Real.exp 2 * Real.exp 2 - 3) / (2 * Real.exp 2) := by field_simp; ring
+  rw [this]
+  apply div_pos _ (by positivity)
+  linarith
+
+theorem exists_unique_uStar : ∃! u : ℝ, 0 < u ∧ u * Real.tanh u = 1 := by
+  have hcont : ContinuousOn fCL (Set.Icc 0 2) :=
+    fun x _ => (hasDerivAt_fCL x).continuousAt.continuousWithinAt
+  obtain ⟨c, hc, hfc⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 2) hcont
+    ⟨by rw [fCL_zero]; norm_num, fCL_two_pos.le⟩
+  have hc0 : c ≠ 0 := by rintro rfl; rw [fCL_zero] at hfc; norm_num at hfc
+  refine ⟨c, ⟨lt_of_le_of_ne hc.1 (Ne.symm hc0), (tanh_eq_iff c).2 hfc⟩, ?_⟩
+  rintro y ⟨hy, hy1⟩
+  have hfy := (tanh_eq_iff y).1 hy1
+  exact fCL_strictMonoOn.injOn (Set.mem_Ici.2 hy.le) (Set.mem_Ici.2 hc.1) (hfy.trans hfc.symm)
+
+noncomputable def uStar : ℝ := Classical.choose exists_unique_uStar
+
+theorem uStar_pos : 0 < uStar := (Classical.choose_spec exists_unique_uStar).1.1
+theorem uStar_tanh : uStar * Real.tanh uStar = 1 := (Classical.choose_spec exists_unique_uStar).1.2
+theorem uStar_unique {u : ℝ} (hu : 0 < u) (h : u * Real.tanh u = 1) : u = uStar :=
+  (Classical.choose_spec exists_unique_uStar).2 u ⟨hu, h⟩
+
+theorem cosh_uStar : Real.cosh uStar = uStar * Real.sinh uStar := by
+  have := (tanh_eq_iff uStar).1 uStar_tanh; unfold fCL at this; linarith
+
+theorem sinh_uStar_pos : 0 < Real.sinh uStar := Real.sinh_pos_iff.2 uStar_pos
+
+theorem uStar_bounds : 1 < uStar ∧ uStar < 2 := by
+  have hf : fCL uStar = 0 := (tanh_eq_iff uStar).1 uStar_tanh
+  constructor
+  · by_contra h
+    rw [not_lt] at h
+    -- For 0 < u ≤ 1, u sinh u < cosh u
+    have : uStar * Real.sinh uStar < Real.cosh uStar := by
+      have h1 : uStar * Real.sinh uStar ≤ Real.sinh uStar := by
+        nlinarith [sinh_uStar_pos]
+      have h2 : Real.sinh uStar < Real.cosh uStar := Real.sinh_lt_cosh uStar
+      linarith
+    unfold fCL at hf; linarith
+  · by_contra h
+    rw [not_lt] at h
+    have := fCL_strictMonoOn.monotoneOn (Set.mem_Ici.2 (by norm_num : (0:ℝ) ≤ 2))
+      (Set.mem_Ici.2 uStar_pos.le) h
+    linarith [fCL_two_pos]
+
+noncomputable def lambdaCL : ℝ := uStar / Real.cosh uStar
+
+theorem lambdaCL_eq : lambdaCL = 1 / Real.sinh uStar ∧ lambdaCL = Real.sqrt (uStar ^ 2 - 1) := by
+  have hs := sinh_uStar_pos
+  have hc := cosh_uStar
+  have hu := uStar_pos
+  constructor
+  · unfold lambdaCL; rw [hc]; field_simp
+  · have hsq : (uStar ^ 2 - 1) * Real.sinh uStar ^ 2 = 1 := by
+      have := Real.cosh_sq uStar
+      rw [hc] at this; nlinarith [this]
+    have h1 : lambdaCL = 1 / Real.sinh uStar := by unfold lambdaCL; rw [hc]; field_simp
+    rw [h1]
+    have hpos : 0 < uStar ^ 2 - 1 := by
+      by_contra h; rw [not_lt] at h; nlinarith [sq_nonneg (Real.sinh uStar)]
+    rw [eq_comm, Real.sqrt_eq_iff_mul_self_eq hpos.le (by positivity)]
+    field_simp
+    linarith
+
+def eulerianPhi (u : ℝ) : ℝ :=
+  if u = 0 then 1 else Real.sinh u / u
+
+theorem profile (v : ℝ) :
+    (eulerianPhi v : ℂ) = Manuscript15.ModularRabotnov20261129.rE (2 * Complex.I * (v:ℂ)) := by
+  by_cases hv : v = 0
+  · simp [eulerianPhi, Manuscript15.ModularRabotnov20261129.rE, hv]
+  have h : (v:ℂ) ≠ 0 := by exact_mod_cast hv
+  have hl := Manuscript15.ModularRabotnov20261129.FE_profile (2 * (v:ℂ))
+  rw [Manuscript15.ModularRabotnov20261129.FE_square,
+      show Complex.I * (2 * (v:ℂ)) = 2 * Complex.I * v by ring,
+      show 2 * (v:ℂ) / 2 = v by ring] at hl
+  have h2 : (2 * (v:ℂ))^2 ≠ 0 := pow_ne_zero _ (mul_ne_zero two_ne_zero h)
+  apply mul_left_cancel₀ h2
+  rw [← hl, eulerianPhi, if_neg hv, Complex.ofReal_div, Complex.ofReal_sinh]
+  field_simp [h] <;> ring
+
+theorem lambdaCL_eulerian_critical :
+    lambdaCL = 1 / (uStar * eulerianPhi uStar) := by
+  have hu : uStar ≠ 0 := uStar_pos.ne'
+  have hs : Real.sinh uStar ≠ 0 := sinh_uStar_pos.ne'
+  rw [lambdaCL_eq.1]
+  simp only [eulerianPhi, hu, ↓reduceIte]
+  field_simp
+
+noncomputable def langevinReal (u : ℝ) : ℝ :=
+  Real.cosh u / Real.sinh u - 1 / u
+
+theorem langevin_critical_identity :
+    uStar * langevinReal uStar = lambdaCL ^ 2 := by
+  have hu : uStar ≠ 0 := uStar_pos.ne'
+  have hs : Real.sinh uStar ≠ 0 := sinh_uStar_pos.ne'
+  have hpos : 0 ≤ uStar ^ 2 - 1 := by
+    have hb := uStar_bounds.1
+    nlinarith [sq_nonneg (uStar - 1)]
+  have hsq : lambdaCL ^ 2 = uStar ^ 2 - 1 := by
+    rw [lambdaCL_eq.2, Real.sq_sqrt hpos]
+  rw [hsq]
+  unfold langevinReal
+  rw [cosh_uStar]
+  field_simp
+
+theorem lambert_at_threshold :
+    ((2 * uStar - 2) / (2 * uStar + 2)) * Real.exp (2 * uStar) = 1 := by
+  have he : Real.exp uStar = Real.cosh uStar + Real.sinh uStar := by
+    rw [Real.cosh_eq, Real.sinh_eq]
+    ring
+  have hn : Real.exp (-uStar) = Real.cosh uStar - Real.sinh uStar := by
+    rw [Real.cosh_eq, Real.sinh_eq]
+    ring
+  have hsplit : (uStar - 1) * Real.exp uStar =
+      (uStar + 1) * Real.exp (-uStar) := by
+    rw [he, hn, cosh_uStar]
+    ring
+  have hm : Real.exp (-uStar) * Real.exp uStar = 1 := by
+    rw [← Real.exp_add]
+    simp
+  have h2 : Real.exp (2 * uStar) = Real.exp uStar * Real.exp uStar := by
+    rw [show 2 * uStar = uStar + uStar by ring, Real.exp_add]
+  have hroot : (uStar - 1) * Real.exp (2 * uStar) = uStar + 1 := by
+    calc
+      (uStar - 1) * Real.exp (2 * uStar) =
+          ((uStar - 1) * Real.exp uStar) * Real.exp uStar := by rw [h2]; ring
+      _ = ((uStar + 1) * Real.exp (-uStar)) * Real.exp uStar := by rw [hsplit]
+      _ = uStar + 1 := by rw [mul_assoc, hm, mul_one]
+  have hden : (2 * uStar + 2 : ℝ) ≠ 0 := by linarith [uStar_pos]
+  calc
+    ((2 * uStar - 2) / (2 * uStar + 2)) * Real.exp (2 * uStar) =
+        ((2 * uStar - 2) * Real.exp (2 * uStar)) / (2 * uStar + 2) := by ring
+    _ = 1 := by
+      apply (div_eq_iff hden).2
+      nlinarith [hroot]
+
+theorem lambert_parameter_gt_two : (2 : ℝ) < 2 * uStar := by
+  nlinarith [uStar_bounds.1]
+
+theorem lambdaCL_from_lambert_parameter :
+    lambdaCL = Real.sqrt ((2 * uStar) ^ 2 / 4 - 1) := by
+  rw [lambdaCL_eq.2]
+  congr 1
+  ring
+
+
+theorem lambert_branch_unique (w : ℝ) (hw : 2 < w)
+    (hroot : ((w - 2) / (w + 2)) * Real.exp w = 1) :
+    w = 2 * uStar := by
+  have hd : w + 2 ≠ 0 := by linarith
+  have hquot : ((w - 2) * Real.exp w) / (w + 2) = 1 := by
+    calc
+      ((w - 2) * Real.exp w) / (w + 2) =
+          ((w - 2) / (w + 2)) * Real.exp w := by ring
+      _ = 1 := hroot
+  have hb : (w - 2) * Real.exp w = w + 2 := by
+    have hh := (div_eq_iff hd).mp hquot
+    nlinarith
+  let u : ℝ := w / 2
+  have hu : 0 < u := by dsimp [u]; linarith
+  have hw' : w = 2 * u := by dsimp [u]; ring
+  have hcrit : (u - 1) * Real.exp (2 * u) = u + 1 := by
+    rw [← hw']
+    dsimp [u]
+    nlinarith [hb]
+  have he : Real.exp (2 * u) = Real.exp u * Real.exp u := by
+    rw [show 2 * u = u + u by ring, Real.exp_add]
+  have hm : Real.exp (-u) * Real.exp u = 1 := by
+    rw [← Real.exp_add]
+    simp
+  have heq : (u - 1) * (Real.exp u * Real.exp u) = u + 1 := by
+    rw [← he]
+    exact hcrit
+  have hf0 : fCL u * Real.exp u = 0 := by
+    unfold fCL
+    rw [Real.sinh_eq, Real.cosh_eq]
+    linear_combination (1 / 2) * heq - ((u + 1) / 2) * hm
+  have hf : fCL u = 0 :=
+    (mul_eq_zero.mp hf0).resolve_right (Real.exp_pos u).ne'
+  have ht : u * Real.tanh u = 1 := (tanh_eq_iff u).2 hf
+  have huniq : u = uStar := uStar_unique hu ht
+  calc
+    w = 2 * u := hw'
+    _ = 2 * uStar := by rw [huniq]
+
+theorem lambert_unique_above_two :
+    ∃! w : ℝ, (2 : ℝ) < w ∧
+      ((w - 2) / (w + 2)) * Real.exp w = 1 := by
+  refine ⟨2 * uStar, ⟨lambert_parameter_gt_two, lambert_at_threshold⟩, ?_⟩
+  intro w hw
+  exact lambert_branch_unique w hw.1 hw.2
+
+
+theorem eulerianPhi_hasDerivAt_of_ne_zero (u : ℝ) (hu : u ≠ 0) :
+    HasDerivAt eulerianPhi
+      ((Real.cosh u * u - Real.sinh u) / u ^ 2) u := by
+  have hd := (Real.hasDerivAt_sinh u).div (hasDerivAt_id u) hu
+  have heq :
+      eulerianPhi =ᶠ[nhds u] (fun v : ℝ => Real.sinh v / v) := by
+    filter_upwards [eventually_ne_nhds hu] with v hv
+    simp [eulerianPhi, hv]
+  simpa only [id_eq, mul_one] using hd.congr_of_eventuallyEq heq
+
+theorem eulerianPhi_log_derivative (u : ℝ) (hu : 0 < u) :
+    deriv (fun v : ℝ => Real.log (eulerianPhi v)) u =
+      langevinReal u := by
+  have hu0 : u ≠ 0 := hu.ne'
+  have hs : Real.sinh u ≠ 0 := (Real.sinh_pos_iff.mpr hu).ne'
+  have hp : eulerianPhi u ≠ 0 := by
+    simp only [eulerianPhi, hu0, ↓reduceIte]
+    exact div_ne_zero hs hu0
+  have hbase := (Real.hasDerivAt_log hp).comp u
+    (eulerianPhi_hasDerivAt_of_ne_zero u hu0)
+  have hid :
+      (eulerianPhi u)⁻¹ *
+        ((Real.cosh u * u - Real.sinh u) / u ^ 2) =
+          langevinReal u := by
+    unfold langevinReal eulerianPhi
+    simp only [hu0, ↓reduceIte]
+    field_simp [hu0, hs]
+  exact hbase.deriv.trans hid
+
+
+end CLRoot
+open CLRoot
+
+-- M15v4|eq|435|98|eq:catenoid-critical-condition|-|eq435|The positive root is obtained by the intermediate value theorem and strict monotonicity, with explicit bounds.
+theorem eq435 : 1 < uStar ∧ uStar < 2 ∧ uStar * Real.tanh uStar = 1 ∧
+    ∀ u : ℝ, 0 < u → u * Real.tanh u = 1 → u = uStar :=
+  ⟨uStar_bounds.1, uStar_bounds.2, uStar_tanh, fun _ hu h => uStar_unique hu h⟩
+
+-- M15v4|eq|436|98|eq:catenoid-laplace|-|eq436|The ratio at the unique positive critical root equals both remaining expressions. This entry concerns the exact value, not the extremum argument.
+theorem eq436 : lambdaCL = uStar / Real.cosh uStar ∧
+    lambdaCL = 1 / Real.sinh uStar ∧ lambdaCL = Real.sqrt (uStar^2-1) :=
+  ⟨rfl, lambdaCL_eq⟩
+
+-- M15v4|eq|439|98|eq:cl-eulerian-langevin|-|eq439|The real profile agrees with the complex kernel, and its logarithmic derivative is coth(u) minus 1/u on the entire positive axis.
+theorem eq439 (u : ℝ) (hu : 0 < u) :
+    (eulerianPhi u:ℂ) = Manuscript15.ModularRabotnov20261129.rE (2*Complex.I*(u:ℂ)) ∧
+    deriv (fun v : ℝ => Real.log (eulerianPhi v)) u = Real.cosh u / Real.sinh u - 1/u :=
+  ⟨profile u, eulerianPhi_log_derivative u hu⟩
+
+-- M15v4|eq|440|98|eq:cl-eulerian-critical-langevin|-|eq440|The special value follows for the actual derivative of the logarithm.
+theorem eq440 : uStar * deriv (fun v => Real.log (eulerianPhi v)) uStar = lambdaCL^2 := by
+  rw [eulerianPhi_log_derivative uStar uStar_pos]
+  exact langevin_critical_identity
+
+-- M15v4|eq|441|100|eq:cl-eulerian-critical-identity|-|eq441|The reconstruction uses the complex Eulerian kernel on its imaginary axis.
+theorem eq441 : (lambdaCL:ℂ) =
+    1 / ((uStar:ℂ) * Manuscript15.ModularRabotnov20261129.rE (2*Complex.I*(uStar:ℂ))) := by
+  rw [← profile uStar, lambdaCL_eulerian_critical]
+  push_cast
+  <;> ring
+
+-- M15v4|eq|442|100|eq:cl-generalised-lambert-equation|-|eq442|The equation is solved on the specified real branch above two. Uniqueness follows by reducing any solution to the critical equation.
+theorem eq442 : 2 < 2*uStar ∧
+    ((2*uStar-2)/(2*uStar+2)) * Real.exp (2*uStar) = 1 ∧
+    ∀ w : ℝ, 2 < w → ((w-2)/(w+2)) * Real.exp w = 1 → w = 2*uStar :=
+  ⟨lambert_parameter_gt_two, lambert_at_threshold, lambert_branch_unique⟩
+
+-- M15v4|eq|443|100|eq:cl-generalised-lambert-value|-|eq443|Reconstruct the threshold from any real root in the stated branch.
+theorem eq443 (w : ℝ) (hw : 2 < w) (he : ((w-2)/(w+2)) * Real.exp w = 1) :
+    lambdaCL = Real.sqrt (w^2 / 4 - 1) := by
+  rw [lambert_branch_unique w hw he]
+  exact lambdaCL_from_lambert_parameter
+
+-- M15v4|result|8.6|98|prop:eulerian-lambert-critical|-|prop8_6|Full positive-axis derivative, critical evaluation, complex reconstruction and unique real Lambert branch. The named function is specified by its defining equation and interval.
+theorem prop8_6 :
+    (∀ u, (eulerianPhi u:ℂ) = Manuscript15.ModularRabotnov20261129.rE (2*Complex.I*(u:ℂ))) ∧
+    (∀ u : ℝ, 0 < u → deriv (fun v => Real.log (eulerianPhi v)) u =
+      Real.cosh u / Real.sinh u - 1/u) ∧
+    uStar * langevinReal uStar = lambdaCL^2 ∧
+    (lambdaCL:ℂ) = 1 / ((uStar:ℂ) * Manuscript15.ModularRabotnov20261129.rE (2*Complex.I*(uStar:ℂ))) ∧
+    (2 < 2*uStar ∧ ((2*uStar-2)/(2*uStar+2)) * Real.exp (2*uStar) = 1 ∧
+      ∀ w : ℝ, 2 < w → ((w-2)/(w+2)) * Real.exp w = 1 → w = 2*uStar) ∧
+    lambdaCL = Real.sqrt ((2*uStar)^2/4-1) :=
+  ⟨profile, fun u hu => (eq439 u hu).2, langevin_critical_identity, eq441, eq442,
+    lambdaCL_from_lambert_parameter⟩
+
+end Manuscript15.ReviewV4
+end
+
+#print axioms Manuscript15.ReviewV4.CLRoot.tanh_eq_iff
+#print axioms Manuscript15.ReviewV4.CLRoot.hasDerivAt_fCL
+#print axioms Manuscript15.ReviewV4.CLRoot.fCL_strictMonoOn
+#print axioms Manuscript15.ReviewV4.CLRoot.fCL_zero
+#print axioms Manuscript15.ReviewV4.CLRoot.fCL_two_pos
+#print axioms Manuscript15.ReviewV4.CLRoot.exists_unique_uStar
+#print axioms Manuscript15.ReviewV4.CLRoot.uStar_pos
+#print axioms Manuscript15.ReviewV4.CLRoot.uStar_tanh
+#print axioms Manuscript15.ReviewV4.CLRoot.uStar_unique
+#print axioms Manuscript15.ReviewV4.CLRoot.cosh_uStar
+#print axioms Manuscript15.ReviewV4.CLRoot.sinh_uStar_pos
+#print axioms Manuscript15.ReviewV4.CLRoot.uStar_bounds
+#print axioms Manuscript15.ReviewV4.CLRoot.lambdaCL_eq
+#print axioms Manuscript15.ReviewV4.CLRoot.profile
+#print axioms Manuscript15.ReviewV4.CLRoot.lambdaCL_eulerian_critical
+#print axioms Manuscript15.ReviewV4.CLRoot.langevin_critical_identity
+#print axioms Manuscript15.ReviewV4.CLRoot.lambert_at_threshold
+#print axioms Manuscript15.ReviewV4.CLRoot.lambert_parameter_gt_two
+#print axioms Manuscript15.ReviewV4.CLRoot.lambdaCL_from_lambert_parameter
+#print axioms Manuscript15.ReviewV4.CLRoot.lambert_branch_unique
+#print axioms Manuscript15.ReviewV4.CLRoot.lambert_unique_above_two
+#print axioms Manuscript15.ReviewV4.CLRoot.eulerianPhi_hasDerivAt_of_ne_zero
+#print axioms Manuscript15.ReviewV4.CLRoot.eulerianPhi_log_derivative
+#print axioms Manuscript15.ReviewV4.eq435
+#print axioms Manuscript15.ReviewV4.eq436
+#print axioms Manuscript15.ReviewV4.eq439
+#print axioms Manuscript15.ReviewV4.eq440
+#print axioms Manuscript15.ReviewV4.eq441
+#print axioms Manuscript15.ReviewV4.eq442
+#print axioms Manuscript15.ReviewV4.eq443
+#print axioms Manuscript15.ReviewV4.prop8_6
+
 #print axioms Manuscript15.ReviewV4.eq1249
 #print axioms Manuscript15.ReviewV4.eq1246
 #print axioms Manuscript15.ReviewV4.eq1247
