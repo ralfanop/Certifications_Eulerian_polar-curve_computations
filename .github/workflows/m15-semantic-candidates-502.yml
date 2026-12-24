@@ -1,0 +1,51 @@
+name: M15 502-page semantic candidates (Lean 4.19.0)
+on:
+  pull_request:
+    paths:
+      - 'lean/SemanticCandidates502.lean'
+      - '.github/workflows/m15-semantic-candidates-502.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match exact locally compiled source
+        run: |
+          echo 'ba634827360abd3e242f8c7751b6c9183007bffe76b587eb665823585eae2fcf  lean/SemanticCandidates502.lean' | sha256sum -c -
+      - name: Install pinned Lean and Mathlib in independent project
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/m15-candidates-502"
+          cd "$RUNNER_TEMP/m15-candidates-502"
+          echo 'leanprover/lean4:v4.19.0' > lean-toolchain
+          cat > lakefile.toml <<'EOF'
+          name = "M15Semantic502"
+          version = "0.1.0"
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "v4.19.0"
+          EOF
+          export MATHLIB_NO_CACHE_ON_UPDATE=1
+          lake update
+          cp "$GITHUB_WORKSPACE/lean/SemanticCandidates502.lean" .
+          mapfile -t modules < <(awk '$1=="import" {print $2}' SemanticCandidates502.lean)
+          lake exe cache get "${modules[@]}"
+      - name: Replay 52 theorems and verify axiom reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/m15-candidates-502"
+          lean --version
+          lake env lean SemanticCandidates502.lean | tee audit.log
+          test "$(grep -c 'depends on axioms:' audit.log)" -eq 52
+          test "$(grep -Fc 'depends on axioms: [propext, Classical.choice, Quot.sound]' audit.log)" -eq 52
+          ! grep -E 'sorryAx|Lean.ofReduceBool|uses .sorry.|error:' audit.log
