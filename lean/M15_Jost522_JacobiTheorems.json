@@ -1,0 +1,70 @@
+{
+  "M15_Jost522_TraceCyclic": [
+    "M15.Fredholm.trace_summable",
+    "M15.Fredholm.trace_cycle",
+    "M15.Fredholm.trace_add",
+    "M15.Fredholm.Nuclear.add'",
+    "M15.Fredholm.Nuclear.zero'",
+    "M15.Fredholm.trace_smul",
+    "M15.Fredholm.trace_similarity",
+    "M15.Fredholm.similarity_pow",
+    "M15.Fredholm.trace_similarity_pow"
+  ],
+  "M15_Jost522_TraceDerivative": [
+    "M15.Fredholm.powD_nuclear",
+    "M15.Fredholm.powD_deriv",
+    "M15.Fredholm.trace_powD_mul",
+    "M15.Fredholm.trace_powD_one",
+    "M15.Fredholm.affineM_deriv",
+    "M15.Fredholm.affineA_deriv",
+    "M15.Fredholm.trace_affine_power_deriv"
+  ],
+  "M15_Jost522_AbsoluteJacobi": [
+    "M15.Fredholm.absoluteDet_ne_zero",
+    "M15.Fredholm.absoluteLog_summable",
+    "M15.Fredholm.absoluteLogTerm_deriv",
+    "M15.Fredholm.affineA_cont",
+    "M15.Fredholm.affineA_zero",
+    "M15.Fredholm.affine_small_ball",
+    "M15.Fredholm.absolute_neumann_trace",
+    "M15.Fredholm.absoluteLog_jacobi",
+    "M15.Fredholm.absoluteDet_jacobi"
+  ],
+  "M15_Jost522_AbsolutePencil": [
+    "M15.Fredholm.absoluteDet_similarity",
+    "M15.Fredholm.similarity_inverse",
+    "M15.Fredholm.affine_conjugate",
+    "M15.Fredholm.affine_conjugate_derivative",
+    "M15.Fredholm.similarity_one_sub",
+    "M15.Fredholm.line_nuclear",
+    "M15.Fredholm.absolutePencil_jacobi"
+  ],
+  "M15_Jost522_ConcreteJacobi": [
+    "M15.Jost522.Fredholm.Eulerian.concrete_mv_lower",
+    "M15.Jost522.Fredholm.Eulerian.concrete_root_pos",
+    "M15.Jost522.Fredholm.Eulerian.concrete_root_ne",
+    "M15.Jost522.Fredholm.Eulerian.inverseRoot_meas",
+    "M15.Jost522.Fredholm.Eulerian.inverseRoot_bound",
+    "M15.Jost522.Fredholm.Eulerian.rootOp_ae",
+    "M15.Jost522.Fredholm.Eulerian.inverseRootOp_ae",
+    "M15.Jost522.Fredholm.Eulerian.root_inverse_left",
+    "M15.Jost522.Fredholm.Eulerian.root_inverse_right",
+    "M15.Jost522.Fredholm.Eulerian.root_square",
+    "M15.Jost522.Fredholm.Eulerian.concrete_conjugate_small",
+    "M15.Jost522.Fredholm.Eulerian.concreteDet_jacobi",
+    "M15.Jost522.Fredholm.Eulerian.concreteDet_zero_ne",
+    "M15.Jost522.Fredholm.Eulerian.concreteDet_relative",
+    "M15.Jost522.Fredholm.Eulerian.concreteDet_apex"
+  ],
+  "M15_Jost522_AbsoluteConvergence": [
+    "M15.Fredholm.absoluteLogTerm_basis",
+    "M15.Fredholm.absoluteLog_basis",
+    "M15.Fredholm.absoluteDet_basis",
+    "M15.Fredholm.absoluteLog_summable_conjugate",
+    "M15.Fredholm.absolutePencil_log_summable",
+    "M15.Jost522.Fredholm.Eulerian.concreteDet_basis",
+    "M15.Jost522.Fredholm.Eulerian.concreteDet_same_zero",
+    "M15.Jost522.Fredholm.Eulerian.concreteDet_converges",
+    "M15.Jost522.Fredholm.Eulerian.concreteDet_zero_converges"
+  ]
+}
