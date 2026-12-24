@@ -1,0 +1,45 @@
+{
+  "old_edition": {
+    "archive": "M15_Jost_522(1).zip",
+    "15tex_sha256": "05062dd5dc3a6cea4ca0efa215c672c5b8a64295474a4730c239d79ad176ee1c",
+    "15pdf_sha256": "b2740fc4763fc4df64631171d60753b3045165c90a30789ef93cdd990dd38474"
+  },
+  "new_edition": {
+    "archive": "M15_522_Prosa(1).zip",
+    "15tex_sha256": "66ed70a00bb3a46323a885788d55ac72aa6fe41b868525cf3e04cfb118ed35bd",
+    "15pdf_sha256": "c556ed328a6ae5d7ef96d8d7cc815081fca82987aee7ec91e1b0a736f5eb955e"
+  },
+  "display_environment_comparison": {
+    "labels": 1665,
+    "added": 0,
+    "deleted": 0,
+    "changed_after_whitespace_normalization": 0,
+    "scope": "labelled equation, align, gather, multline environments in main 15.tex; not all inline mathematics or included figures"
+  },
+  "proposition_21_5": {
+    "identical_tex_block": true,
+    "sha256": "f3ed9eb5300ef72e003156b867e02f7edece4e0898374c7fd71e2bf53d12882d"
+  },
+  "semantic_targets": {
+    "eq:jp-outgoing": {
+      "old_chapter_line": 234,
+      "new_chapter_line": 234,
+      "line_sha256": "68f4627d3dca2c69ccafa2471609158d5aacbf31e2ad839962a8f22b3c7f2366"
+    },
+    "eq:jp-relative": {
+      "old_chapter_line": 391,
+      "new_chapter_line": 391,
+      "line_sha256": "924733a59806d905e9c31efef83c988d3261352b88b6d519e05595fb947d998b"
+    },
+    "prop:jp-apex": {
+      "old_chapter_line": 413,
+      "new_chapter_line": 413,
+      "line_sha256": "2d97597c6cd507b08e61897003895291aa5b8d0371c69422c116aca418ee3cad"
+    },
+    "eq:jp-apex": {
+      "old_chapter_line": 415,
+      "new_chapter_line": 415,
+      "line_sha256": "e1293201a836d9bd4cedacd3fb0621bb633a152e4fd405cc2a33357e1c721d66"
+    }
+  }
+}
