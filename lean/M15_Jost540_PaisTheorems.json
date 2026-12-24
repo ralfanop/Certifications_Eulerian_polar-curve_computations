@@ -1,0 +1,112 @@
+{
+  "M15_Jost522_PermutationChambers": [
+    "M15.Jost522.Fredholm.strictChamber_measurable",
+    "M15.Jost522.Fredholm.strictChamber_sort",
+    "M15.Jost522.Fredholm.strictChamber_disjoint",
+    "M15.Jost522.Fredholm.strictChamber_cover",
+    "M15.Jost522.Fredholm.strictChamber_injective",
+    "M15.Jost522.Fredholm.strictChamber_union",
+    "M15.Jost522.Fredholm.permuteTuple_apply",
+    "M15.Jost522.Fredholm.permuteTuple_preserving",
+    "M15.Jost522.Fredholm.strictChamber_preimage",
+    "M15.Jost522.Fredholm.strictChamber_measure",
+    "M15.Jost522.Fredholm.productMeasure_mass",
+    "M15.Jost522.Fredholm.strictChamber_factorial_bound"
+  ],
+  "M15_Jost522_SymmetricMinor": [
+    "M15.Jost522.Fredholm.strictChamber_integral",
+    "M15.Jost522.Fredholm.symmetric_integral_factorial",
+    "M15.Jost522.Fredholm.weightedMinor_perm",
+    "M15.Jost522.Fredholm.weightedMinor_collision",
+    "M15.Jost522.Fredholm.ordered_eq_strict_integral"
+  ],
+  "M15_Jost522_MinorSeries": [
+    "M15.Jost522.Fredholm.freeGreen_cont",
+    "M15.Jost522.Fredholm.weightedMinor_cont",
+    "M15.Jost522.Fredholm.gap_norm_le_two",
+    "M15.Jost522.Fredholm.ordered_matrix_norm_le",
+    "M15.Jost522.Fredholm.weightedMinor_bound",
+    "M15.Jost522.Fredholm.weightedMinor_integrable",
+    "M15.Jost522.Fredholm.fullFredholm_eq_ordered",
+    "M15.Jost522.Fredholm.orderedTerm_bound",
+    "M15.Jost522.Fredholm.orderedTerm_norm_summable",
+    "M15.Jost522.Fredholm.fullFredholm_norm_summable",
+    "M15.Jost522.Fredholm.incomingChain_norm_summable",
+    "M15.Jost522.Fredholm.minorDet_eq_incomingChain"
+  ],
+  "M15_Jost522_ConcreteMinor": [
+    "M15.Jost522.Fredholm.Eulerian.couplingWeight_cont",
+    "M15.Jost522.Fredholm.Eulerian.couplingWeight_norm",
+    "M15.Jost522.Fredholm.Eulerian.couplingWeight_density",
+    "M15.Jost522.Fredholm.Eulerian.couplingOp_eq",
+    "M15.Jost522.Fredholm.Eulerian.concrete_pencil_kernel",
+    "M15.Jost522.Fredholm.Eulerian.concreteMinor_norm_summable",
+    "M15.Jost522.Fredholm.Eulerian.concreteChain_norm_summable",
+    "M15.Jost522.Fredholm.Eulerian.concreteMinor_eq_chain"
+  ],
+  "M15_Jost522_VolterraChains": [
+    "M15.Jost522.Fredholm.gapKernel_below",
+    "M15.Jost522.Fredholm.gapKernel_above",
+    "M15.Jost522.Fredholm.gapKernel_norm",
+    "M15.Jost522.Fredholm.gapKernel_cont",
+    "M15.Jost522.Fredholm.pathProduct_cons",
+    "M15.Jost522.Fredholm.pathProduct_cont",
+    "M15.Jost522.Fredholm.pathProduct_bound",
+    "M15.Jost522.Fredholm.pathProduct_formula",
+    "M15.Jost522.Fredholm.pathProduct_zero_nonordered",
+    "M15.Jost522.Fredholm.integral_tuple_cons",
+    "M15.Jost522.Fredholm.pathProduct_integrable",
+    "M15.Jost522.Fredholm.volterraIter_integral",
+    "M15.Jost522.Fredholm.volterraIter_meas",
+    "M15.Jost522.Fredholm.volterraIter_bound"
+  ],
+  "M15_Jost522_VolterraSolution": [
+    "M15.Jost522.Fredholm.volterraIter_norm_summable",
+    "M15.Jost522.Fredholm.solution_integral_tsum",
+    "M15.Jost522.Fredholm.volterraSolution_equation"
+  ],
+  "M15_Jost522_IncomingAmplitude": [
+    "M15.Jost522.Fredholm.incomingIntegrand_formula",
+    "M15.Jost522.Fredholm.incomingIntegrand_zero",
+    "M15.Jost522.Fredholm.incomingIntegrand_ordered",
+    "M15.Jost522.Fredholm.incomingIntegrand_cont",
+    "M15.Jost522.Fredholm.incomingIntegrand_bound",
+    "M15.Jost522.Fredholm.incomingIntegrand_integrable",
+    "M15.Jost522.Fredholm.incoming_integral_ordered",
+    "M15.Jost522.Fredholm.incoming_iterate_eq",
+    "M15.Jost522.Fredholm.incomingAmplitude_eq_chain",
+    "M15.Jost522.Fredholm.integral_minor_jost_pais"
+  ],
+  "M15_Jost522_ConcretePais": [
+    "M15.Jost522.Fredholm.Eulerian.coupling_integral_density",
+    "M15.Jost522.Fredholm.Eulerian.concrete_volterra_equation",
+    "M15.Jost522.Fredholm.Eulerian.concrete_incoming_amplitude",
+    "M15.Jost522.Fredholm.Eulerian.concrete_integral_minor_jost_pais",
+    "M15.Jost522.Fredholm.Eulerian.concrete_amplitude_eq_chain"
+  ],
+  "M15_Jost522_VolterraUnique": [
+    "M15.Jost522.Fredholm.terminal_cons",
+    "M15.Jost522.Fredholm.terminal_meas",
+    "M15.Jost522.Fredholm.terminal_bound",
+    "M15.Jost522.Fredholm.homogeneous_path_integrable",
+    "M15.Jost522.Fredholm.homogeneous_iterate_integral",
+    "M15.Jost522.Fredholm.homogeneous_iterate_bound",
+    "M15.Jost522.Fredholm.homogeneous_zero"
+  ],
+  "M15_Jost522_VolterraBoundary": [
+    "M15.Jost522.Fredholm.volterraSolution_bound",
+    "M15.Jost522.Fredholm.volterraSolution_meas",
+    "M15.Jost522.Fredholm.solution_unique",
+    "M15.Jost522.Fredholm.measure_tail_zero",
+    "M15.Jost522.Fredholm.volterraSolution_normalized"
+  ],
+  "M15_Jost522_PaisKernel": [
+    "M15.Jost522.Fredholm.planePhase_norm",
+    "M15.Jost522.Fredholm.planePhase_inverse",
+    "M15.Jost522.Fredholm.phase_conjugated_green",
+    "M15.Jost522.Fredholm.Eulerian.concrete_solution_bounded",
+    "M15.Jost522.Fredholm.Eulerian.concrete_solution_meas",
+    "M15.Jost522.Fredholm.Eulerian.concrete_solution_normalized",
+    "M15.Jost522.Fredholm.Eulerian.concrete_solution_unique"
+  ]
+}
