@@ -1,0 +1,70 @@
+name: M15 540 concrete Volterra and integral-minor Jost-Pais
+on:
+  pull_request:
+    paths:
+      - 'lean/M15_Jost522_PermutationChambers.lean'
+      - 'lean/M15_Jost522_SymmetricMinor.lean'
+      - 'lean/M15_Jost522_MinorSeries.lean'
+      - 'lean/M15_Jost522_ConcreteMinor.lean'
+      - 'lean/M15_Jost522_VolterraChains.lean'
+      - 'lean/M15_Jost522_VolterraSolution.lean'
+      - 'lean/M15_Jost522_IncomingAmplitude.lean'
+      - 'lean/M15_Jost522_ConcretePais.lean'
+      - 'lean/M15_Jost522_VolterraUnique.lean'
+      - 'lean/M15_Jost522_VolterraBoundary.lean'
+      - 'lean/M15_Jost522_PaisKernel.lean'
+      - 'lean/M15_Jost540_Pais*'
+      - 'lean/verify_m15_jost540_pais.py'
+      - '.github/workflows/m15-jost540-pais.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fredholm:
+    name: ${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [chambers, symmetric-minor, minor-series, concrete-kernel, volterra-chains, volterra-solution, incoming-amplitude, concrete-pais, volterra-unique, normalized-boundary, phase-kernel]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match exact locally compiled source
+        run: |
+          cd lean
+          sha256sum -c M15_Jost522_ConcreteSHA256SUMS.txt
+          sha256sum -c M15_Jost522_ExplicitSHA256SUMS.txt
+          sha256sum -c M15_Jost522_JacobiSHA256SUMS.txt
+          sha256sum -c M15_Jost540_PaisSHA256SUMS.txt
+      - name: Install pinned Lean and Mathlib in independent project
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/m15-jost522-concrete"
+          cd "$RUNNER_TEMP/m15-jost522-concrete"
+          echo 'leanprover/lean4:v4.19.0' > lean-toolchain
+          cat > lakefile.toml <<'EOF'
+          name = "M15Jost522"
+          version = "0.1.0"
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "v4.19.0"
+          EOF
+          export MATHLIB_NO_CACHE_ON_UPDATE=1
+          lake update
+          python3 "$GITHUB_WORKSPACE/lean/verify_m15_jost540_pais.py" imports "$GITHUB_WORKSPACE/lean" "${{ matrix.group }}" > imports.txt
+          mapfile -t modules < imports.txt
+          test "${#modules[@]}" -gt 0
+          lake exe cache get "${modules[@]}"
+      - name: Recompile recovered proof closure and audit named declarations
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/m15-jost522-concrete"
+          lean --version
+          lake env python3 "$GITHUB_WORKSPACE/lean/verify_m15_jost540_pais.py" run "$GITHUB_WORKSPACE/lean" "${{ matrix.group }}" "$RUNNER_TEMP/m15-jost522-proof"
