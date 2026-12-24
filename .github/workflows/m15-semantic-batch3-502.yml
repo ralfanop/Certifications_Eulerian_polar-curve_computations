@@ -1,0 +1,55 @@
+name: M15 502-page semantic batch 3 (Lean 4.19.0)
+on:
+  pull_request:
+    paths:
+      - 'lean/SemanticBridgesBatch3.lean'
+      - 'lean/M15_semantic_delta_batch3.csv'
+      - 'lean/verify_semantic_batch3.py'
+      - '.github/workflows/m15-semantic-batch3-502.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match exact locally compiled source
+        run: |
+          sha256sum -c <<'EOF'
+          4c90714f1086aa09ae18b8b24c76f296e366dae7312ae5079f18daaf90c55d5c  lean/SemanticBridgesBatch3.lean
+          08d3ecc257b36606764a99d85525f0af79a36da409bf8c446942dbce00ea5856  lean/M15_semantic_delta_batch3.csv
+          de267a669b99728aac86fb4e0f6a9cac240f069c4d8dcc84cc4988312de8d6b7  lean/verify_semantic_batch3.py
+          EOF
+      - name: Install pinned Lean and Mathlib in independent project
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/m15-semantic-batch3-502"
+          cd "$RUNNER_TEMP/m15-semantic-batch3-502"
+          echo 'leanprover/lean4:v4.19.0' > lean-toolchain
+          cat > lakefile.toml <<'EOF'
+          name = "M15Semantic502"
+          version = "0.1.0"
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "v4.19.0"
+          EOF
+          export MATHLIB_NO_CACHE_ON_UPDATE=1
+          lake update
+          cp "$GITHUB_WORKSPACE/lean/SemanticBridgesBatch3.lean" .
+          mapfile -t modules < <(awk '$1=="import" {print $2}' SemanticBridgesBatch3.lean)
+          lake exe cache get "${modules[@]}"
+      - name: Replay 200 theorems and verify ledger references
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/m15-semantic-batch3-502"
+          lean --version
+          lake env lean SemanticBridgesBatch3.lean | tee audit.log
+          python3 "$GITHUB_WORKSPACE/lean/verify_semantic_batch3.py" SemanticBridgesBatch3.lean "$GITHUB_WORKSPACE/lean/M15_semantic_delta_batch3.csv" audit.log
