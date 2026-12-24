@@ -1,0 +1,60 @@
+name: M15 504-page semantic batch 10 (160 independent checks) (Lean 4.19.0)
+on:
+  pull_request:
+    paths:
+      - 'lean/Batch10Proofs.lean'
+      - 'lean/M15_semantic_delta_batch10.csv'
+      - 'lean/verify_semantic_batch10.py'
+      - 'lean/M15_batch10_SHA256SUMS.txt'
+      - 'lean/M15_batch10_local_audit.txt'
+      - '.github/workflows/m15-semantic-batch10-504.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    name: kernel-${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        group: ["G001", "G003", "G004", "G007", "G008", "G010", "G011", "G012", "G013", "G014", "G015", "G016", "G021", "G024", "G025", "G027", "G028", "G029", "G030", "G031", "G032", "G033", "G034", "G035", "G036", "G037", "G039", "G041", "G045", "G048", "G050", "G051", "G052", "G053", "G054", "G055", "G057", "G059", "G061", "G062", "G063", "G064", "G067", "G068", "G070", "G071", "G072", "G075", "G076", "G077", "G078", "G079", "G080", "G081", "G082", "G083", "G084", "G085", "G086", "G087", "G088", "G089", "G090", "G091", "G093", "G094", "G096", "G097", "G098", "G099", "G100", "G101", "G103", "G104", "G105", "G106", "G111", "G112", "G113", "G114", "G115", "G116", "G117", "G118", "G119", "G120", "G121", "G122", "G123", "G124", "G125", "G129", "G131", "G132", "G136", "G137", "G138", "G139", "G140", "G142", "G143", "G144", "G145", "G146", "G147", "G148", "G151", "G153", "G154", "G155", "G157", "G160", "G162", "G163", "G164", "G166", "G167", "G168", "G169", "G170", "G171", "G173", "G174", "G175", "G176", "G178", "G179", "G182", "G183", "G186", "G187", "G188", "G189", "G190", "G191", "G192", "G193", "G194", "G195", "G196", "G197", "G201", "G202", "G204", "G206", "G207", "G208", "G209", "G210", "G211", "G212", "G213", "G214", "G215", "G216", "G217", "G219", "G223", "G225", "G227"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match exact locally compiled source
+        run: |
+          cd lean
+          sha256sum -c M15_batch10_SHA256SUMS.txt
+      - name: Install pinned Lean and Mathlib in independent project
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/m15-semantic-batch10-504"
+          cd "$RUNNER_TEMP/m15-semantic-batch10-504"
+          echo 'leanprover/lean4:v4.19.0' > lean-toolchain
+          cat > lakefile.toml <<'EOF'
+          name = "M15Semantic504"
+          version = "0.1.0"
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "v4.19.0"
+          EOF
+          export MATHLIB_NO_CACHE_ON_UPDATE=1
+          lake update
+          python3 "$GITHUB_WORKSPACE/lean/verify_semantic_batch10.py" extract "$GITHUB_WORKSPACE/lean" "${{ matrix.group }}" "Batch10Group${{ matrix.group }}.lean"
+          mapfile -t modules < <(awk '$1=="import" {print $2}' Batch10Group${{ matrix.group }}.lean)
+          lake exe cache get "${modules[@]}"
+      - name: Replay group and audit semantic ledger references
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/m15-semantic-batch10-504"
+          lean --version
+          lake env lean Batch10Group${{ matrix.group }}.lean | tee audit.log
+          python3 "$GITHUB_WORKSPACE/lean/verify_semantic_batch10.py" audit "$GITHUB_WORKSPACE/lean" "${{ matrix.group }}" audit.log
