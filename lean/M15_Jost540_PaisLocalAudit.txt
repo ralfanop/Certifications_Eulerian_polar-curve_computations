@@ -1,0 +1,55 @@
+Fresh predecessor source verified M15_Jost522_Minors
+COMPILING M15_Jost522_OrderedIntegrals
+COMPILING M15_Jost522_PermutationChambers
+Fresh predecessor source verified M15_Jost522_Green
+COMPILING M15_Jost522_SymmetricMinor
+COMPILING M15_Jost522_MinorSeries
+Fresh predecessor source verified M15_Jost522_Nuclear
+Fresh predecessor source verified M15_Jost522_HilbertTrace
+Fresh predecessor source verified M15_Jost522_HSProduct
+Fresh predecessor source verified M15_Jost522_L2Kernel
+Fresh predecessor source verified M15_Jost522_WeightedMoment
+Fresh predecessor source verified M15_Jost522_TailFactors
+Fresh predecessor source verified M15_Jost522_NuclearAlgebra
+Fresh predecessor source verified M15_Jost522_ConcreteGreen
+Fresh predecessor source verified M15_Apex_7_4a
+Fresh predecessor source verified M15_Jost_522
+Fresh predecessor source verified M15_Jost522_Analytic
+Fresh predecessor source verified M15_Jost522_ApexAnalytic
+Fresh predecessor source verified M15_Jost522_Bridge
+Fresh predecessor source verified M15_Jost522_Resolvent
+Fresh predecessor source verified M15_Jost522_FinalBridge
+Fresh predecessor source verified M15_Jost522_WeightedOperator
+Fresh predecessor source verified M15_Jost522_Sandwich
+Fresh predecessor source verified M15_Jost522_WeightedApex
+Fresh predecessor source verified M15_Jost522_RadiusMass
+Fresh predecessor source verified M15_Jost522_RadiusGeometry
+Fresh predecessor source verified M15_Jost522_ExplicitProfile
+Fresh predecessor source verified M15_Jost522_ExplicitRadius
+Fresh predecessor source verified M15_Jost522_Astra21_Imports
+Fresh predecessor source verified M15_Jost522_Astra21_Nuclear
+Fresh predecessor source verified M15_Jost522_Astra21_Taylor
+Fresh predecessor source verified M15_Jost522_Astra21_Plemelj
+Fresh predecessor source verified M15_Jost522_Astra21_Flux
+Fresh predecessor source verified M15_Jost522_Astra21_Resolvent
+Fresh predecessor source verified M15_Jost522_Astra21_Germ
+Fresh predecessor source verified M15_Jost522_Astra21_Manuscript
+Fresh predecessor source verified M15_Jost522_Astra21_Jacobi
+Fresh predecessor source verified M15_Jost522_AstraBridge
+Fresh predecessor source verified M15_Jost522_ExplicitPotential
+Fresh predecessor source verified M15_Jost522_TraceCyclic
+Fresh predecessor source verified M15_Jost522_TraceDerivative
+Fresh predecessor source verified M15_Jost522_AbsoluteJacobi
+Fresh predecessor source verified M15_Jost522_AbsolutePencil
+Fresh predecessor source verified M15_Jost522_ConcreteJacobi
+Fresh predecessor source verified M15_Jost522_AbsoluteConvergence
+COMPILING M15_Jost522_ConcreteMinor
+COMPILING M15_Jost522_VolterraChains
+COMPILING M15_Jost522_VolterraSolution
+COMPILING M15_Jost522_IncomingAmplitude
+COMPILING M15_Jost522_ConcretePais
+COMPILING M15_Jost522_VolterraUnique
+COMPILING M15_Jost522_VolterraBoundary
+COMPILING M15_Jost522_PaisKernel
+PASS 88 named declarations: union of kernel dependencies [propext, Quot.sound, Classical.choice]
+PASS 88 named declarations, 53 source modules; standard axioms only.
