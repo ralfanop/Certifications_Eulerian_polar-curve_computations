@@ -1,0 +1,59 @@
+name: M15 502-page semantic batch 7 (10 independent checks) (Lean 4.19.0)
+on:
+  pull_request:
+    paths:
+      - 'lean/Batch7Group*.lean'
+      - 'lean/M15_batch7_SHA256SUMS.txt'
+      - 'lean/M15_semantic_delta_batch7.csv'
+      - 'lean/verify_semantic_batch7.py'
+      - '.github/workflows/m15-semantic-batch7-502.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    name: kernel-${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        group: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match exact locally compiled source
+        run: |
+          cd lean
+          sha256sum -c M15_batch7_SHA256SUMS.txt
+      - name: Install pinned Lean and Mathlib in independent project
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/m15-semantic-batch7-502"
+          cd "$RUNNER_TEMP/m15-semantic-batch7-502"
+          echo 'leanprover/lean4:v4.19.0' > lean-toolchain
+          cat > lakefile.toml <<'EOF'
+          name = "M15Semantic502"
+          version = "0.1.0"
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "v4.19.0"
+          EOF
+          export MATHLIB_NO_CACHE_ON_UPDATE=1
+          lake update
+          cp "$GITHUB_WORKSPACE/lean/Batch7Group${{ matrix.group }}.lean" .
+          mapfile -t modules < <(awk '$1=="import" {print $2}' Batch7Group${{ matrix.group }}.lean)
+          lake exe cache get "${modules[@]}"
+      - name: Replay group and audit semantic ledger references
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/m15-semantic-batch7-502"
+          lean --version
+          lake env lean Batch7Group${{ matrix.group }}.lean | tee audit.log
+          python3 "$GITHUB_WORKSPACE/lean/verify_semantic_batch7.py" Batch7Group${{ matrix.group }}.lean "$GITHUB_WORKSPACE/lean/M15_semantic_delta_batch7.csv" audit.log
