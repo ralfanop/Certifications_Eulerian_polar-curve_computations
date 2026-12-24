@@ -1,0 +1,71 @@
+name: M15 504-page Proposition 7.4a
+on:
+  pull_request:
+    paths:
+      - 'lean/M15_Apex*'
+      - 'lean/M15_7_4a_FLINT_Arb_3600000bit.zip'
+      - 'lean/M15_semantic_delta_apex_504.csv'
+      - 'lean/verify_m15_apex_504.py'
+      - '.github/workflows/m15-apex-7-4a-504.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check source and prepare Lean 4.19.0
+        run: |
+          set -euo pipefail
+          (cd lean && sha256sum -c M15_Apex_504_SHA256SUMS.txt)
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile, audit 66 proofs and check 15 references
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/apex"
+          cd "$RUNNER_TEMP/apex"
+          cp "$GITHUB_WORKSPACE"/lean/M15_Apex_7_4a*.lean .
+          echo 'leanprover/lean4:v4.19.0' > lean-toolchain
+          cat > lakefile.toml <<'TOML'
+          name = "M15Apex"
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "v4.19.0"
+          TOML
+          export MATHLIB_NO_CACHE_ON_UPDATE=1
+          lake update
+          mapfile -t modules < <(awk '$1=="import" {print $2}' M15_Apex_7_4a.lean)
+          lake exe cache get "${modules[@]}"
+          lake env lean -DwarningAsError=true -o M15_Apex_7_4a.olean M15_Apex_7_4a.lean
+          lake env bash -c 'LEAN_PATH="$PWD:$LEAN_PATH" lean -DwarningAsError=true M15_Apex_7_4a_Audit.lean' | tee audit.log
+          python3 "$GITHUB_WORKSPACE/lean/verify_m15_apex_504.py" audit.log
+  arb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Recompute dyadic enclosures and check both decimal expansions
+        run: |
+          set -euo pipefail
+          cd lean
+          sha256sum -c M15_Apex_504_SHA256SUMS.txt
+          unzip -q M15_7_4a_FLINT_Arb_3600000bit.zip -d "$RUNNER_TEMP/arb"
+          cd "$RUNNER_TEMP/arb"
+          sha256sum -c SHA256SUMS.txt
+          python3 verifica.py
+          python3 -m pip install --only-binary=:all: python-flint==0.9.0
+          python3 calcola.py
+          python3 verifica.py
+          sha256sum -c SHA256SUMS.txt
