@@ -1,0 +1,116 @@
+{
+  "M15_Jost522_L2Kernel": [
+    "M15.Jost522.Fredholm.ltwo_norm_sq",
+    "M15.Jost522.Fredholm.row_norm_sq",
+    "M15.Jost522.Fredholm.L2Kernel.raw_integral",
+    "M15.Jost522.Fredholm.L2Kernel.raw_meas",
+    "M15.Jost522.Fredholm.L2Kernel.raw_bound",
+    "M15.Jost522.Fredholm.L2Kernel.raw_mem",
+    "M15.Jost522.Fredholm.L2Kernel.mapL_bound",
+    "M15.Jost522.Fredholm.L2Kernel.operator_ae",
+    "M15.Jost522.Fredholm.L2Kernel.operator_raw_ae",
+    "M15.Jost522.Fredholm.L2Kernel.operator_hs"
+  ],
+  "M15_Jost522_TailFactors": [
+    "M15.Jost522.Fredholm.side_measurable",
+    "M15.Jost522.Fredholm.tailFactor_meas",
+    "M15.Jost522.Fredholm.tailFactor_sq",
+    "M15.Jost522.Fredholm.tailFactor_integrable_sq",
+    "M15.Jost522.Fredholm.tailFactor_row_mass",
+    "M15.Jost522.Fredholm.tailFactor_mass_integrable",
+    "M15.Jost522.Fredholm.tail_kernel_hs"
+  ],
+  "M15_Jost522_NuclearAlgebra": [
+    "M15.Jost522.Fredholm.exists_nuclear_of_family",
+    "M15.Jost522.Fredholm.hs_adjoint_product_nuclear",
+    "M15.Jost522.Fredholm.rankOne_nuclear",
+    "M15.Jost522.Fredholm.nuclear_add",
+    "M15.Jost522.Fredholm.NuclearPresentation.rightMultiply_operator"
+  ],
+  "M15_Jost522_ConcreteGreen": [
+    "M15.Jost522.Fredholm.phase_norm",
+    "M15.Jost522.Fredholm.tailPair_eq",
+    "M15.Jost522.Fredholm.free_factor_algebra",
+    "M15.Jost522.Fredholm.green_tail_decomposition",
+    "M15.Jost522.Fredholm.tailOp_nuclear",
+    "M15.Jost522.Fredholm.tailOp_ae",
+    "M15.Jost522.Fredholm.phase_meas",
+    "M15.Jost522.Fredholm.phaseRank_ae",
+    "M15.Jost522.Fredholm.tailPair_meas",
+    "M15.Jost522.Fredholm.tailPair_le_one",
+    "M15.Jost522.Fredholm.bounded_product_integrable",
+    "M15.Jost522.Fredholm.outgoingGreen_nuclear",
+    "M15.Jost522.Fredholm.outgoingGreen_ae"
+  ],
+  "M15_Jost522_WeightedOperator": [
+    "M15.Jost522.Fredholm.weightedMulL_bound",
+    "M15.Jost522.Fredholm.weightedMul_ae",
+    "M15.Jost522.Fredholm.weightedMul_comp",
+    "M15.Jost522.Fredholm.jacobson_inverse",
+    "M15.Jost522.Fredholm.norm_small_jacobson",
+    "M15.Jost522.Fredholm.relative_outgoing_nuclear",
+    "M15.Jost522.Fredholm.relative_outgoing_ae"
+  ],
+  "M15_Jost522_Sandwich": [
+    "M15.Jost522.Fredholm.rootWeight_meas",
+    "M15.Jost522.Fredholm.rootWeight_norm",
+    "M15.Jost522.Fredholm.rootWeight_sq",
+    "M15.Jost522.Fredholm.m_integrable",
+    "M15.Jost522.Fredholm.symGreen_meas",
+    "M15.Jost522.Fredholm.symGreen_sq",
+    "M15.Jost522.Fredholm.symGreen_row_integrable",
+    "M15.Jost522.Fredholm.symGreen_row_mass",
+    "M15.Jost522.Fredholm.symGreen_mass_integrable",
+    "M15.Jost522.Fredholm.symKernel_row_mass",
+    "M15.Jost522.Fredholm.symKernel_norm_bound",
+    "M15.Jost522.Fredholm.symKernel_eq",
+    "M15.Jost522.Fredholm.realWeight_meas",
+    "M15.Jost522.Fredholm.realWeight_bound",
+    "M15.Jost522.Fredholm.rootWeight_product",
+    "M15.Jost522.Fredholm.actual_outgoing_inverse"
+  ],
+  "M15_Jost522_WeightedApex": [
+    "M15.Jost522.Fredholm.PotentialData.density_meas",
+    "M15.Jost522.Fredholm.PotentialData.measure_firstMoment",
+    "M15.Jost522.Fredholm.PotentialData.mv_meas",
+    "M15.Jost522.Fredholm.PotentialData.mw_meas",
+    "M15.Jost522.Fredholm.PotentialData.mv_nonneg",
+    "M15.Jost522.Fredholm.PotentialData.mw_nonneg",
+    "M15.Jost522.Fredholm.PotentialData.mv_le_one",
+    "M15.Jost522.Fredholm.PotentialData.mw_le_one",
+    "M15.Jost522.Fredholm.PotentialData.mv_mass",
+    "M15.Jost522.Fredholm.PotentialData.inverse_exists",
+    "M15.Jost522.Fredholm.PotentialData.inv_left",
+    "M15.Jost522.Fredholm.PotentialData.inv_right",
+    "M15.Jost522.Fredholm.PotentialData.B_equation",
+    "M15.Jost522.Fredholm.PotentialData.B_unique",
+    "M15.Jost522.Fredholm.PotentialData.B_nuclear",
+    "M15.Jost522.Fredholm.PotentialData.weighted_pencil",
+    "M15.Jost522.Fredholm.PotentialData.B_apex"
+  ],
+  "M15_Jost522_RadiusMass": [
+    "M15.Jost522.Fredholm.radialFlux_deriv",
+    "M15.Jost522.Fredholm.radius_half_mass_lt_one",
+    "M15.Jost522.Fredholm.even_radius_mass_lt_two"
+  ],
+  "M15_Jost522_RadiusGeometry": [
+    "M15.Jost522.Fredholm.RadiusGeometry.v_pos",
+    "M15.Jost522.Fredholm.RadiusGeometry.W_bounds",
+    "M15.Jost522.Fredholm.RadiusGeometry.v_meas",
+    "M15.Jost522.Fredholm.RadiusGeometry.kappa_meas",
+    "M15.Jost522.Fredholm.RadiusGeometry.W_meas",
+    "M15.Jost522.Fredholm.RadiusGeometry.density_integrable",
+    "M15.Jost522.Fredholm.RadiusGeometry.density_moment",
+    "M15.Jost522.Fredholm.RadiusGeometry.v_mass_small"
+  ],
+  "M15_Jost522_AstraBridge": [
+    "M15.Jost522.Fredholm.balanced_rank_one",
+    "M15.Jost522.Fredholm.NuclearPresentation.astra_nuclear",
+    "M15.Jost522.Fredholm.PotentialData.G_astra_nuclear",
+    "M15.Jost522.Fredholm.PotentialData.B_astra_nuclear",
+    "M15.Jost522.Fredholm.PotentialData.pencil_isUnit",
+    "M15.Jost522.Fredholm.PotentialData.B_eq_astra_radial",
+    "M15.Jost522.Fredholm.PotentialData.complex_apex",
+    "M15.Jost522.Fredholm.PotentialData.absolute_pencil_apex"
+  ]
+}
