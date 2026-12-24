@@ -1,0 +1,4 @@
+Lean 4.19.0 / Mathlib 4.19.0
+Recompiled new sources against the previously clean-recompiled 32-module predecessor closure. Exact source equality checked.
+PASS 112 named declarations: union of kernel dependencies [propext, Quot.sound, Classical.choice]
+PASS 112 named declarations, 35 source modules; standard axioms only.
