@@ -1,0 +1,134 @@
+{
+  "M15_Jost522_Analytic": [
+    "M15.Jost522.Fredholm.series_summable",
+    "M15.Jost522.Fredholm.traceLog_hasDerivAt",
+    "M15.Jost522.Fredholm.series_zero",
+    "M15.Jost522.Fredholm.log_zero",
+    "M15.Jost522.Fredholm.dCoeff_bound",
+    "M15.Jost522.Fredholm.series_hasDerivAt",
+    "M15.Jost522.Fredholm.determinant_initial",
+    "M15.Jost522.Fredholm.determinant_log_derivative"
+  ],
+  "M15_Jost522_ApexAnalytic": [
+    "M15.Jost522.Fredholm.H0_deriv",
+    "M15.Jost522.Fredholm.H1_deriv",
+    "M15.Jost522.Fredholm.H2_deriv",
+    "M15.Jost522.Fredholm.F0_deriv",
+    "M15.Jost522.Fredholm.F1_deriv",
+    "M15.Jost522.Fredholm.F2_deriv",
+    "M15.Jost522.Fredholm.mixed_log_derivative",
+    "M15.Jost522.Fredholm.logD0_deriv",
+    "M15.Jost522.Fredholm.logD1_deriv",
+    "M15.Jost522.Fredholm.F0_zero",
+    "M15.Jost522.Fredholm.F1_zero",
+    "M15.Jost522.Fredholm.F2_zero",
+    "M15.Jost522.Fredholm.F3_zero",
+    "M15.Jost522.Fredholm.analytic_apex_coefficients",
+    "M15.Jost522.Fredholm.proposition_21_5_convergent"
+  ],
+  "M15_Jost522_Bridge": [
+    "M15.Jost522.Fredholm.complexLog_summable",
+    "M15.Jost522.Fredholm.reflected_log",
+    "M15.Jost522.Fredholm.exp_reflection",
+    "M15.Jost522.Fredholm.reflected_determinant",
+    "M15.Jost522.Fredholm.complexLog_sign",
+    "M15.Jost522.Fredholm.nuclear_geometric",
+    "M15.Jost522.Fredholm.nuclear_reflected_determinant",
+    "M15.Jost522.Fredholm.nuclear_apex"
+  ],
+  "M15_Jost522_FinalBridge": [
+    "M15.Jost522.Fredholm.relative_operator_factorization",
+    "M15.Jost522.Fredholm.NuclearPresentation.shifted_trace_basis",
+    "M15.Jost522.Fredholm.NuclearPresentation.traceSeries_neumann",
+    "M15.Jost522.Fredholm.NuclearPresentation.log_dynamic_at_zero_centre",
+    "M15.Jost522.Fredholm.NuclearPresentation.nuclear_apex_basis"
+  ],
+  "M15_Jost522_Green": [
+    "M15.Jost522.Fredholm.outgoing_same_half_factorisation",
+    "M15.Jost522.Fredholm.outgoing_opposite_half_factorisation",
+    "M15.Jost522.Fredholm.wave_abs",
+    "M15.Jost522.Fredholm.freeGreen_abs"
+  ],
+  "M15_Jost522_HSProduct": [
+    "M15.Jost522.Fredholm.hs_product_operator"
+  ],
+  "M15_Jost522_HilbertTrace": [
+    "M15.Jost522.Fredholm.rankOne_trace_norm_bound",
+    "M15.Jost522.Fredholm.rankOne_trace_sum",
+    "M15.Jost522.Fredholm.NuclearPresentation.operator_apply",
+    "M15.Jost522.Fredholm.NuclearPresentation.diagonal_sum",
+    "M15.Jost522.Fredholm.NuclearPresentation.double_summable_norm",
+    "M15.Jost522.Fredholm.NuclearPresentation.basis_trace",
+    "M15.Jost522.Fredholm.NuclearPresentation.leftMultiply_operator",
+    "M15.Jost522.Fredholm.NuclearPresentation.power_trace_basis",
+    "M15.Jost522.Fredholm.NuclearPresentation.power_trace_independent"
+  ],
+  "M15_Jost522_Matrix": [
+    "M15.Jost522.Fredholm.finiteDet_zero",
+    "M15.Jost522.Fredholm.finite_relative",
+    "M15.Jost522.Fredholm.finiteDet_deriv_zero",
+    "M15.Jost522.Fredholm.finiteDet_regular_derivative",
+    "M15.Jost522.Fredholm.finiteDet_log_derivative",
+    "M15.Jost522.Fredholm.sign_power_trace"
+  ],
+  "M15_Jost522_Minors": [
+    "M15.Jost522.Fredholm.waveKernel_diag",
+    "M15.Jost522.Fredholm.waveKernel_symm",
+    "M15.Jost522.Fredholm.waveKernel_ordered_mul",
+    "M15.Jost522.Fredholm.det_last_step",
+    "M15.Jost522.Fredholm.wave_det",
+    "M15.Jost522.Fredholm.outgoing_ordered_minors"
+  ],
+  "M15_Jost522_Nuclear": [
+    "M15.Jost522.Fredholm.NuclearPresentation.term_norm",
+    "M15.Jost522.Fredholm.NuclearPresentation.term_summable_norm",
+    "M15.Jost522.Fredholm.NuclearPresentation.operator_norm_bound",
+    "M15.Jost522.Fredholm.NuclearPresentation.mass_nonneg",
+    "M15.Jost522.Fredholm.NuclearPresentation.trace_term_bound",
+    "M15.Jost522.Fredholm.NuclearPresentation.trace_norm_summable",
+    "M15.Jost522.Fredholm.NuclearPresentation.powerTrace_bound",
+    "M15.Jost522.Fredholm.NuclearPresentation.trace_coefficient_bound",
+    "M15.Jost522.Fredholm.NuclearPresentation.reflected_trace_bound",
+    "M15.Jost522.Fredholm.shifted_factorization"
+  ],
+  "M15_Jost522_OrderedIntegrals": [
+    "M15.Jost522.Fredholm.orderedDomain_measurable",
+    "M15.Jost522.Fredholm.jost_pais_ordered_term",
+    "M15.Jost522.Fredholm.jost_pais_ordered_series"
+  ],
+  "M15_Jost522_Resolvent": [
+    "M15.Jost522.Fredholm.NuclearPresentation.traceMap_norm",
+    "M15.Jost522.Fredholm.NuclearPresentation.traceCLM_power",
+    "M15.Jost522.Fredholm.NuclearPresentation.neumann_inverse",
+    "M15.Jost522.Fredholm.NuclearPresentation.neumann_trace_series",
+    "M15.Jost522.Fredholm.NuclearPresentation.shifted_operator_equation"
+  ],
+  "M15_Jost522_WeightedMoment": [
+    "M15.Jost522.Fredholm.weighted_tail_mass",
+    "M15.Jost522.Fredholm.weighted_tail_mass_finite",
+    "M15.Jost522.Fredholm.weighted_factor_sq_norm",
+    "M15.Jost522.Fredholm.weighted_factor_integrated_mass"
+  ],
+  "M15_Jost_522": [
+    "M15.Jost522.density_change",
+    "M15.Jost522.modular_specialization",
+    "M15.Jost522.flux_cancellation",
+    "M15.Jost522.flux_quotient",
+    "M15.Jost522.apex_tangent",
+    "M15.Jost522.flux_multiplier",
+    "M15.Jost522.catalan_at_four",
+    "M15.Jost522.first_trace",
+    "M15.Jost522.second_trace",
+    "M15.Jost522.third_trace",
+    "M15.Jost522.proposition_21_5_algebra",
+    "M15.Jost522.reflected_ratio",
+    "M15.Jost522.gap_residual",
+    "M15.Jost522.band_lower",
+    "M15.Jost522.band_quarter",
+    "M15.Jost522.no_outgoing_flux",
+    "M15.Jost522.sheet_ratio",
+    "M15.Jost522.off_diagonal",
+    "M15.Jost522.axial_lower",
+    "M15.Jost522.no_intertwiner"
+  ]
+}
