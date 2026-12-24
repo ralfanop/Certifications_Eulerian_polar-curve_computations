@@ -1,0 +1,127 @@
+Extra/Dec17AngularEndpoints: 25 verified, source/test/log hash matches
+Archive/WormholeExtension/M15/Prior: 20 verified, source/test/log hash matches
+Replay/Dec16ResidualElasticity: 15 verified, source/test/log hash matches
+Replay/Dec16HopfCalibration: 21 verified, source/test/log hash matches
+Archive/Kerr/Versiera: 7 verified, source/test/log hash matches
+Archive/WormholeExtension/M15/Order: 4 verified, source/test/log hash matches
+Extra/KerrReversibleScalar: 8 verified, source/test/log hash matches
+Extra/PhaseNormalization: 9 verified, source/test/log hash matches
+Extra/AchronalGraph: 10 verified, source/test/log hash matches
+Replay/Section21CycloidAnd26Cayley: 7 verified, source/test/log hash matches
+Replay/GravPFDistance20261201: 5 verified, source/test/log hash matches
+Replay/LipschitzDisk20261116: 2 verified, source/test/log hash matches
+Replay/Dec17MarkedBonds: 25 verified, source/test/log hash matches
+Replay/GeometryAnalysis20261126: 17 verified, source/test/log hash matches
+New/AlfanoMoments: 2 verified, source/test/log hash matches
+New/Direct: 22 verified, source/test/log hash matches
+Replay/EWSourceReconstruction: 3 verified, source/test/log hash matches
+Replay/Dec16ResidualSeries: 21 verified, source/test/log hash matches
+Replay/EWMagneticAsymptotic: 2 verified, source/test/log hash matches
+Archive/AgnesiJost/AgnesiJost: 63 verified, source/test/log hash matches
+Archive/Alfano/Lean/OddLift: 6 verified, source/test/log hash matches
+Archive/Meridian/ArcRange: 7 verified, source/test/log hash matches
+Archive/Meridian/Equatorial: 9 verified, source/test/log hash matches
+Archive/Meridian/Lobes: 11 verified, source/test/log hash matches
+Archive/Meridian/Meridian: 6 verified, source/test/log hash matches
+Archive/Meridian/Profiles: 11 verified, source/test/log hash matches
+Archive/PhaseLimit/PhaseLimit: 14 verified, source/test/log hash matches
+Archive/Suspension/AngularMeasure: 5 verified, source/test/log hash matches
+Archive/Suspension/Chart: 14 verified, source/test/log hash matches
+Archive/Suspension/Dynamics: 10 verified, source/test/log hash matches
+Archive/Suspension/Ends: 16 verified, source/test/log hash matches
+Archive/Suspension/EulerQuotient: 5 verified, source/test/log hash matches
+Archive/Suspension/Global: 9 verified, source/test/log hash matches
+Archive/Suspension/Integrals: 16 verified, source/test/log hash matches
+Archive/Suspension/Interior: 5 verified, source/test/log hash matches
+Archive/Suspension/Marked: 15 verified, source/test/log hash matches
+Archive/Suspension/Proposition: 2 verified, source/test/log hash matches
+Archive/Suspension/Suspension: 14 verified, source/test/log hash matches
+Archive/WormholeExtension/M15/Algebra: 7 verified, source/test/log hash matches
+Archive/WormholeExtension/M15/Angular: 7 verified, source/test/log hash matches
+Replay/AntipodalDirichletTraces20261201: 5 verified, source/test/log hash matches
+Replay/BandWinding: 13 verified, source/test/log hash matches
+Replay/CoefficientRigidity: 3 verified, source/test/log hash matches
+Replay/CreaseAnalyticKernel20261127: 4 verified, source/test/log hash matches
+Replay/CuspQuotientLimit: 2 verified, source/test/log hash matches
+Replay/CycloidSpeedCurvature: 6 verified, source/test/log hash matches
+Replay/Dec16CalibrationGeometry: 25 verified, source/test/log hash matches
+Replay/Dec16CircleFourier: 21 verified, source/test/log hash matches
+Replay/Dec16FiniteTransport: 25 verified, source/test/log hash matches
+Replay/Dec16FrickeCover: 21 verified, source/test/log hash matches
+Replay/Dec16ResidualRotation: 21 verified, source/test/log hash matches
+Replay/Dec16ResidualWindow: 18 verified, source/test/log hash matches
+Replay/Dec17CompanionGram: 21 verified, source/test/log hash matches
+Replay/Dec17GibbsMixture: 19 verified, source/test/log hash matches
+Replay/EBInverseReconstruction: 5 verified, source/test/log hash matches
+Replay/EBJacobiCubical: 2 verified, source/test/log hash matches
+Replay/EBPhaseDerivative: 2 verified, source/test/log hash matches
+Replay/EBPhaseStrip: 2 verified, source/test/log hash matches
+Replay/EBTwoThreshold: 1 verified, source/test/log hash matches
+Replay/EWFredholmProduct: 3 verified, source/test/log hash matches
+Replay/EWGlobalGeometry: 2 verified, source/test/log hash matches
+Replay/EWInverseLaw: 2 verified, source/test/log hash matches
+Replay/EWResolventConvergence: 2 verified, source/test/log hash matches
+Replay/EWScalarTensor: 3 verified, source/test/log hash matches
+Replay/EWScalarTensorEnd: 2 verified, source/test/log hash matches
+Replay/EWSpectralTransform: 2 verified, source/test/log hash matches
+Replay/EWThinShellActualForm: 1 verified, source/test/log hash matches
+Replay/EllipticRay: 8 verified, source/test/log hash matches
+Replay/EllisLaplace20261205: 4 verified, source/test/log hash matches
+Replay/EllisSection20BirmanSchwinger: 6 verified, source/test/log hash matches
+Replay/EllisSection20Overlap: 12 verified, source/test/log hash matches
+Replay/Fermat432Abelian20261129: 11 verified, source/test/log hash matches
+Replay/Fermat432IndependentLSeries20261201: 9 verified, source/test/log hash matches
+Replay/FermionicCostReduction: 8 verified, source/test/log hash matches
+Replay/FiniteIntervalBridge: 7 verified, source/test/log hash matches
+Replay/FiniteKantorovichTest: 6 verified, source/test/log hash matches
+Replay/FloquetReductionV4: 40 verified, source/test/log hash matches
+Replay/GaussianMoments20261119: 12 verified, source/test/log hash matches
+Replay/GravAngularResidueCosmology20261201: 2 verified, source/test/log hash matches
+Replay/GravCMandMT20261201: 4 verified, source/test/log hash matches
+Replay/GravConformalFriedmann20261201: 3 verified, source/test/log hash matches
+Replay/GravSectionsSixThirteen20261201: 5 verified, source/test/log hash matches
+Replay/GravitationalEllipticAlgebra20261201: 5 verified, source/test/log hash matches
+Replay/HausdorffDifferences: 2 verified, source/test/log hash matches
+Replay/HigherCuspArithmetic: 4 verified, source/test/log hash matches
+Replay/JunctionDefectReduction: 3 verified, source/test/log hash matches
+Replay/KSMaxwellPhase: 7 verified, source/test/log hash matches
+Replay/LipschitzExtensionsBridges20261116: 1 verified, source/test/log hash matches
+Replay/LogSincSeries: 5 verified, source/test/log hash matches
+Replay/LorentzianModeEnergy20261201: 4 verified, source/test/log hash matches
+Replay/MadelungGeneralLattice20261203: 4 verified, source/test/log hash matches
+Replay/MatrixVolume: 5 verified, source/test/log hash matches
+Replay/MaxwellBandPacketRecovery: 4 verified, source/test/log hash matches
+Replay/MaxwellFullPacketMinimax: 4 verified, source/test/log hash matches
+Replay/MaxwellNoisyMinimax: 4 verified, source/test/log hash matches
+Replay/MaxwellSharpBandExtrema: 3 verified, source/test/log hash matches
+Replay/NormalizedGaussianMoments: 6 verified, source/test/log hash matches
+Replay/PantographAntecedent: 2 verified, source/test/log hash matches
+Replay/PeriodicDetReference20261201: 6 verified, source/test/log hash matches
+Replay/PeriodicMonodromyChebyshev20261201: 2 verified, source/test/log hash matches
+Replay/PeriodicWronskianFactor20261201: 4 verified, source/test/log hash matches
+Replay/PositivePowerTruncation: 7 verified, source/test/log hash matches
+Replay/ProjectiveQuarticCharts20261127: 4 verified, source/test/log hash matches
+Replay/QuarticChart: 14 verified, source/test/log hash matches
+Replay/Section27AbstractInfimumBridge: 2 verified, source/test/log hash matches
+Replay/Section27ZeroCostNormalization: 1 verified, source/test/log hash matches
+Replay/Sections9To12Geometry20261125: 8 verified, source/test/log hash matches
+Replay/TerminalPowerJet: 2 verified, source/test/log hash matches
+Replay/ToroidalPhase: 9 verified, source/test/log hash matches
+Replay/ToroidalPowerDomain: 5 verified, source/test/log hash matches
+Replay/TypeBSeriesRatio: 4 verified, source/test/log hash matches
+Replay/UniformMoments: 7 verified, source/test/log hash matches
+Replay/EllisSection20Transform: 13 verified, source/test/log hash matches
+Archive/Alfano/Lean/JetCheck: 1 verified, source/test/log hash matches
+Archive/WormholeExtension/M15/Bridge: 1 verified, source/test/log hash matches
+PASS: all 1000 declarations, 115 module roots, 51 reviewed manuscript label source snippets and all recorded evidence hashes.
+Final verifier run-mode smoke tests, deliberately relative LEAN_PATH:
+G0001.log PASS 1 declaration(s) checked; exact standard-axiom reports match local ledger.
+G0005.log PASS 1 declaration(s) checked; exact standard-axiom reports match local ledger.
+G0037.log PASS 1 declaration(s) checked; exact standard-axiom reports match local ledger.
+G0047.log PASS 1 declaration(s) checked; exact standard-axiom reports match local ledger.
+G0049.log PASS 1 declaration(s) checked; exact standard-axiom reports match local ledger.
+G0083.log PASS 1 declaration(s) checked; exact standard-axiom reports match local ledger.
+G0110.log PASS 1 declaration(s) checked; exact standard-axiom reports match local ledger.
+G0972.log PASS 1 declaration(s) checked; exact standard-axiom reports match local ledger.
+G0987.log PASS 1 declaration(s) checked; exact standard-axiom reports match local ledger.
+Workflow YAML parsed: four distinct matrices of 250 jobs each, 1000 distinct groups.
