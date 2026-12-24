@@ -1,0 +1,144 @@
+COMPILING M15_Jost522_Minors
+COMPILING M15_Jost522_OrderedIntegrals
+COMPILING M15_Jost522_Green
+COMPILING M15_Jost522_WeightedMoment
+COMPILING M15_Jost522_Nuclear
+COMPILING M15_Jost522_HilbertTrace
+COMPILING M15_Jost522_HSProduct
+COMPILING M15_Jost522_Resolvent
+COMPILING M15_Jost522_Matrix
+COMPILING M15_Apex_7_4a
+COMPILING M15_Jost_522
+COMPILING M15_Jost522_Analytic
+COMPILING M15_Jost522_ApexAnalytic
+COMPILING M15_Jost522_Bridge
+COMPILING M15_Jost522_FinalBridge
+'M15.Jost522.Fredholm.waveKernel_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.waveKernel_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.waveKernel_ordered_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.det_last_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.wave_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.outgoing_ordered_minors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.orderedDomain_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.jost_pais_ordered_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.jost_pais_ordered_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.outgoing_same_half_factorisation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.outgoing_opposite_half_factorisation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.wave_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.freeGreen_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.weighted_tail_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.weighted_tail_mass_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.weighted_factor_sq_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.weighted_factor_integrated_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.term_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.term_summable_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.operator_norm_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.mass_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.trace_term_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.trace_norm_summable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.powerTrace_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.trace_coefficient_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.reflected_trace_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.shifted_factorization' does not depend on any axioms
+'M15.Jost522.Fredholm.rankOne_trace_norm_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.rankOne_trace_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.operator_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.diagonal_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.double_summable_norm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.basis_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.leftMultiply_operator' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.power_trace_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.power_trace_independent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.hs_product_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.traceMap_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.traceCLM_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.neumann_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.neumann_trace_series' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.shifted_operator_equation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.finiteDet_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.finite_relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.finiteDet_deriv_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.finiteDet_regular_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.finiteDet_log_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.sign_power_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.density_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.modular_specialization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.flux_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.flux_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.apex_tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.flux_multiplier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.catalan_at_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.first_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.second_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.third_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.proposition_21_5_algebra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.reflected_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.gap_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.band_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.band_quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.no_outgoing_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.sheet_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.off_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.axial_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.no_intertwiner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.series_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.traceLog_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.series_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.log_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.dCoeff_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.series_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.determinant_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.determinant_log_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.H0_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.H1_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.H2_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.F0_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.F1_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.F2_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.mixed_log_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.logD0_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.logD1_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.F0_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.F1_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.F2_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.F3_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.analytic_apex_coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.proposition_21_5_convergent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.complexLog_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.reflected_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.exp_reflection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.reflected_determinant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.complexLog_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.nuclear_geometric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.nuclear_reflected_determinant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.nuclear_apex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.relative_operator_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.shifted_trace_basis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.traceSeries_neumann' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.log_dynamic_at_zero_centre' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'M15.Jost522.Fredholm.NuclearPresentation.nuclear_apex_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 104 named declarations, 15 source modules; standard axioms only.
