@@ -36,14 +36,27 @@ def audit(txt,names):
     assert set(reports)==set(names),(reports,names)
     assert all(a<={'propext','Classical.choice','Quot.sound'} for a in reports.values()),reports
     print(f'{len(reports)} declaration(s) checked; standard axiom allowlist only.')
+def checked_lean(args, **kwargs):
+    proc=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,**kwargs)
+    if proc.returncode:
+        print(proc.stdout,flush=True)
+        proc.check_returncode()
+    return proc
+
 def run(src, plan, r, work):
+    # Lake can export relative package paths. Resolve them in the Lake project
+    # before any subprocess changes its working directory to the proof tree.
+    os.environ['LEAN_PATH']=os.pathsep.join(
+        str(Path(entry).resolve()) for entry in os.environ.get('LEAN_PATH','').split(os.pathsep)
+        if entry
+    )
     work=work.resolve();work.mkdir(parents=True,exist_ok=True)
     names=r['batch11_declarations'].split(' | ')
     m=r['batch11_module']
     prints='\n'+'\n'.join('#print axioms '+n for n in names)+'\n'
     if m.startswith(('Replay/','New/')):
         p=work/'Batch11Group.lean';p.write_text(src[m]+prints)
-        c=subprocess.run(['lean',str(p)],check=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,cwd=work)
+        c=checked_lean(['lean',str(p)],cwd=work)
     else:
         proofs=work/'proofs';proofs.mkdir(exist_ok=True)
         for k in plan:
@@ -57,7 +70,7 @@ def run(src, plan, r, work):
         f,mod=family(m);cwd=proofs/f
         env=os.environ.copy();env['LEAN_PATH']=os.pathsep.join([str(cwd),str(proofs/'Suspension'),env.get('LEAN_PATH','')])
         p=cwd/'Batch11Audit.lean';p.write_text('import '+mod.replace('/','.')+prints)
-        c=subprocess.run(['lean',p.name],check=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,cwd=cwd,env=env)
+        c=checked_lean(['lean',p.name],cwd=cwd,env=env)
     print(c.stdout)
     audit(c.stdout,names)
     print('Label:',r['label'],'status:',r['batch11_status'])
