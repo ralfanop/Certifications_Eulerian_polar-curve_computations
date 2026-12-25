@@ -1,0 +1,49 @@
+{
+  "M15_Jost540_BoundedKernel": [
+    "M15.Jost522.Fredholm.BoundedKernel.row_meas",
+    "M15.Jost522.Fredholm.BoundedKernel.col_meas",
+    "M15.Jost522.Fredholm.BoundedKernel.integrable_bounded",
+    "M15.Jost522.Fredholm.BoundedKernel.norm_integral_bound",
+    "M15.Jost522.Fredholm.BoundedKernel.compose_op",
+    "M15.Jost522.Fredholm.BoundedKernel.starKernel_op"
+  ],
+  "M15_Jost540_CycleTrace": [
+    "M15.Jost522.Fredholm.BoundedKernel.trace_product",
+    "M15.Jost522.Fredholm.BoundedKernel.positivePower_op",
+    "M15.Jost522.Fredholm.BoundedKernel.positivePower_diagonal",
+    "M15.Jost522.Fredholm.BoundedKernel.trace_power_ge_two",
+    "M15.Jost522.Fredholm.Eulerian.concreteBoundedKernel_op",
+    "M15.Jost522.Fredholm.Eulerian.concrete_cycle_first",
+    "M15.Jost522.Fredholm.Eulerian.concrete_all_power_traces",
+    "M15.Jost522.Fredholm.Eulerian.concrete_cycle_basis_independent"
+  ],
+  "M15_Jost540_CycleLog": [
+    "M15.Jost522.Fredholm.Eulerian.concrete_pencil_eq",
+    "M15.Jost522.Fredholm.Eulerian.concrete_cycle_log_term",
+    "M15.Jost522.Fredholm.Eulerian.concrete_cycle_log_summable",
+    "M15.Jost522.Fredholm.Eulerian.concrete_det_eq_cycle_log"
+  ],
+  "M15_Jost540_TriangularTrace": [
+    "M15.Jost522.Fredholm.BoundedKernel.upper_power_zero",
+    "M15.Jost522.Fredholm.BoundedKernel.upper_trace_ge_two",
+    "M15.Jost522.Fredholm.Eulerian.concrete_volterra_higher_traces"
+  ],
+  "M15_Jost540_PhaseOperator": [
+    "M15.Jost522.Fredholm.Eulerian.phaseOp_ae",
+    "M15.Jost522.Fredholm.Eulerian.phaseOp_inverse_left",
+    "M15.Jost522.Fredholm.Eulerian.phaseOp_inverse_right",
+    "M15.Jost522.Fredholm.Eulerian.phase_operator_decomposition",
+    "M15.Jost522.Fredholm.Eulerian.rankKernel_rank_one",
+    "M15.Jost522.Fredholm.Eulerian.rankKernel_trace",
+    "M15.Jost522.Fredholm.Eulerian.rankKernel_diagonal_summable",
+    "M15.Jost522.Fredholm.Eulerian.concrete_volterra_first_trace",
+    "M15.Jost522.Fredholm.Eulerian.concrete_volterra_all_power_traces"
+  ],
+  "M15_Jost540_VolterraOperator": [
+    "M15.Jost522.Fredholm.Eulerian.solutionVector_ae",
+    "M15.Jost522.Fredholm.Eulerian.solutionVector_equation",
+    "M15.Jost522.Fredholm.Eulerian.solutionVector_resolvent_equation",
+    "M15.Jost522.Fredholm.Eulerian.rankKernel_solution",
+    "M15.Jost522.Fredholm.Eulerian.conjugated_pencil_solution"
+  ]
+}
