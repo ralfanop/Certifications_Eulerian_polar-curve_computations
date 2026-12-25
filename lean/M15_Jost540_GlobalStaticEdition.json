@@ -1,0 +1,70 @@
+{
+  "file": "M15_540_Rimandi(1).zip",
+  "pages": 540,
+  "zip_sha256": "77d4c0354eee4666fc959e496b0cbd510bada49dd5b8c895c02fc0d21921c18f",
+  "15tex_sha256": "feb1208ae71d5fbcdf8dcbc42a7139c831fbf6d44f6c10b2cbf20c0f4716eba3",
+  "lean": "4.19.0",
+  "mathlib": "v4.19.0",
+  "labels": {
+    "eq:jp-outgoing-2": {
+      "number": "1301",
+      "page": 278,
+      "source_line": 9448,
+      "line_sha256": "badfaee84ea7cb5e752eec5cc13fb9c4ef5f6b4949f5e576ebfa5a1c92e2e130"
+    },
+    "eq:jp-relative": {
+      "number": "1313",
+      "page": 281,
+      "source_line": 9613,
+      "line_sha256": "2b3197c745d52a27dcb1cdcb8cc8d5480d6b90776e81b02d389239ad3e2cfbe1"
+    },
+    "eq:jp-relative-2": {
+      "number": "1314",
+      "page": 281,
+      "source_line": 9614,
+      "line_sha256": "3e79f5cf63be7e2274b51c37847d2019f011b0ee67f94d29ab64de186d2a1171"
+    },
+    "eq:jp-log-dynamic": {
+      "number": "1316",
+      "page": 282,
+      "source_line": 9624,
+      "line_sha256": "fdc5e07da4b6932aa66730acd8e758329958affd13df9e2900bb9dc83c791480"
+    },
+    "eq:jp-log-dynamic-2": {
+      "number": "1317",
+      "page": 282,
+      "source_line": 9625,
+      "line_sha256": "11973610541db94bca4e42d66025a13e255fd7901155e505b7d985d3cc535c2a"
+    },
+    "eq:jp-static-2": {
+      "number": "1308",
+      "page": 280,
+      "source_line": 9545,
+      "line_sha256": "c8647df5248f476b50478c70ff4b8567c8c78bce202c9be00516e95746927d2f"
+    },
+    "eq:jp-static-minor": {
+      "number": "1311",
+      "page": 280,
+      "source_line": 9559,
+      "line_sha256": "d600d4820b76d4cb686181da3ea5e1f292942ae45c3e105841394f5a33597f2a"
+    },
+    "eq:jp-static": {
+      "number": "1307",
+      "page": 280,
+      "source_line": 9544,
+      "line_sha256": "aab7fdc5f49f66eeec02ce8663402befd583725f3fab93bbc0b7d6d067122dd2"
+    },
+    "eq:jp-threshold": {
+      "number": "1309",
+      "page": 280,
+      "source_line": 9552,
+      "line_sha256": "ce2dac728e8b4b3efeb783c077fbce211fd42de7c3137f95a1bb6a10c2c14ffd"
+    },
+    "prop:jp-static": {
+      "number": "11.12",
+      "page": 280,
+      "source_line": 9548,
+      "line_sha256": "954d11b1359158118abc9fd1e68396cd7a27a47a3a5587267414690f1a55bcab"
+    }
+  }
+}
