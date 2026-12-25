@@ -1,0 +1,116 @@
+{
+  "file": "M15_540_Rimandi(2).zip",
+  "pages": 574,
+  "zip_sha256": "75887e3a90207ba75feeefdfc166c7950da9fd37284beb50e903dc7145c5f404",
+  "pdf_sha256": "683a3e95e61a6de523e2c238188ee894262fcb617bc2cb5e56c8b7c2da47394e",
+  "15tex_sha256": "b16f96937c83bcd67db6f9899e781cd08107eabe00c0c27b1024f71432b46361",
+  "lean": "4.19.0",
+  "mathlib": "v4.19.0",
+  "labels": {
+    "eq:jp-profile": {
+      "number": "1294",
+      "page": 281,
+      "source_line": 9168,
+      "line_sha256": "eb304b587825582e3c43351d37bb7da335ccab04285ffae90442f954419227cc",
+      "statement_sha256": "eb304b587825582e3c43351d37bb7da335ccab04285ffae90442f954419227cc"
+    },
+    "eq:jp-profile-2": {
+      "number": "1295",
+      "page": 281,
+      "source_line": 9169,
+      "line_sha256": "de82e13a1430179f92e80658785019d7f9b70ffe72dde112d257184ca7928d3e",
+      "statement_sha256": "de82e13a1430179f92e80658785019d7f9b70ffe72dde112d257184ca7928d3e"
+    },
+    "eq:jp-distance": {
+      "number": "1296",
+      "page": 281,
+      "source_line": 9175,
+      "line_sha256": "2c892ad0718c757653c06bd471fe8f308aa4e0f7745c0b68a8b10f612d84dc9d",
+      "statement_sha256": "2c892ad0718c757653c06bd471fe8f308aa4e0f7745c0b68a8b10f612d84dc9d"
+    },
+    "eq:jp-distance-2": {
+      "number": "1297",
+      "page": 281,
+      "source_line": 9176,
+      "line_sha256": "2be3e14bacdf4fb744218e4d47d32f6ba9241b456d528518873a428de0c957ca",
+      "statement_sha256": "2be3e14bacdf4fb744218e4d47d32f6ba9241b456d528518873a428de0c957ca"
+    },
+    "eq:jp-distance-3": {
+      "number": "1298",
+      "page": 281,
+      "source_line": 9177,
+      "line_sha256": "f9a3ad5869da39193dc98aae93cd1dbfa54db07f241bccab5dcd050b88d53ed3",
+      "statement_sha256": "f9a3ad5869da39193dc98aae93cd1dbfa54db07f241bccab5dcd050b88d53ed3"
+    },
+    "eq:jp-distance-4": {
+      "number": "1299",
+      "page": 281,
+      "source_line": 9178,
+      "line_sha256": "f300f75d5465bff86e83d90dc3ebc9192a4eaaf2eb2f0b74f70636d03b8bd567",
+      "statement_sha256": "f300f75d5465bff86e83d90dc3ebc9192a4eaaf2eb2f0b74f70636d03b8bd567"
+    },
+    "eq:jp-potentials": {
+      "number": "1300",
+      "page": 281,
+      "source_line": 9184,
+      "line_sha256": "79e029cdec1065a6721812699abbf9dd63c77fe7d8fbbfb2d66fe789ebdb8846",
+      "statement_sha256": "79e029cdec1065a6721812699abbf9dd63c77fe7d8fbbfb2d66fe789ebdb8846"
+    },
+    "eq:jp-potentials-2": {
+      "number": "1301",
+      "page": 281,
+      "source_line": 9185,
+      "line_sha256": "305fdf205d4c0f406ca625d17809a45a4532664f6ad808601372e7d421269f4d",
+      "statement_sha256": "305fdf205d4c0f406ca625d17809a45a4532664f6ad808601372e7d421269f4d"
+    },
+    "eq:jp-potentials-3": {
+      "number": "1302",
+      "page": 281,
+      "source_line": 9186,
+      "line_sha256": "196bf2ec44ab641b4d50d7df8f0fbef9f0b923b5969009629cd891f3b37e2ba4",
+      "statement_sha256": "196bf2ec44ab641b4d50d7df8f0fbef9f0b923b5969009629cd891f3b37e2ba4"
+    },
+    "eq:jp-potentials-4": {
+      "number": "1303",
+      "page": 281,
+      "source_line": 9187,
+      "line_sha256": "b5c07ef952981fd26415033039b20331408ad488bffd53e5f1142887283dff38",
+      "statement_sha256": "b5c07ef952981fd26415033039b20331408ad488bffd53e5f1142887283dff38"
+    },
+    "eq:jp-operators": {
+      "number": "1304",
+      "page": 282,
+      "source_line": 9194,
+      "line_sha256": "f5cb505aae1d7e979fd2debb57c6ebc587834e71199a6e80bf5f1d1df44b515c",
+      "statement_sha256": "f5cb505aae1d7e979fd2debb57c6ebc587834e71199a6e80bf5f1d1df44b515c"
+    },
+    "eq:jp-operators-2": {
+      "number": "1305",
+      "page": 282,
+      "source_line": 9195,
+      "line_sha256": "31b81356c5759339a932c293f4120ac8c870ab9799d3d6588aa0f29094870a82",
+      "statement_sha256": "31b81356c5759339a932c293f4120ac8c870ab9799d3d6588aa0f29094870a82"
+    },
+    "eq:jp-outgoing": {
+      "number": "1346",
+      "page": 288,
+      "source_line": 9451,
+      "line_sha256": "92c21f655d1991426f4d1a8dc4a552bc05d404d48425fa60ef827c67df5bcdcd",
+      "statement_sha256": "92c21f655d1991426f4d1a8dc4a552bc05d404d48425fa60ef827c67df5bcdcd"
+    },
+    "eq:jp-outgoing-2": {
+      "number": "1347",
+      "page": 288,
+      "source_line": 9452,
+      "line_sha256": "badfaee84ea7cb5e752eec5cc13fb9c4ef5f6b4949f5e576ebfa5a1c92e2e130",
+      "statement_sha256": "badfaee84ea7cb5e752eec5cc13fb9c4ef5f6b4949f5e576ebfa5a1c92e2e130"
+    },
+    "eq:jp-flux": {
+      "number": "1322",
+      "page": 285,
+      "source_line": 9346,
+      "line_sha256": "b8bdfad06ab999edddc0f35edb0d02435a60e096b42a8a4e64192a6474547ce2",
+      "statement_sha256": "b8bdfad06ab999edddc0f35edb0d02435a60e096b42a8a4e64192a6474547ce2"
+    }
+  }
+}
