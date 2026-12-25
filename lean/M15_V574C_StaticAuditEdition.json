@@ -1,0 +1,68 @@
+{
+  "file": "M15_540_Rimandi-2.zip",
+  "pages": 574,
+  "numbered_statements": 356,
+  "numbered_equations": 2397,
+  "zip_sha256": "21da1137725a25cdbc19b33200003e3de0ff113dd0bcd03300410deb7e1dc2e3",
+  "pdf_sha256": "dafe97eb9268277c3b272e65d6846e7b58b4fff26832dc275f8cb398c4fbf283",
+  "15tex_sha256": "8208e12accad89654dabff448e686966312244f1675797a990a082782406890c",
+  "Lobes_tex_sha256": "7e9c0950d9d3fcf6e875d90c6441fbdb0b953f38a26877140d8fe261176226b8",
+  "lean": "v4.19.0",
+  "mathlib": "v4.19.0",
+  "labels": {
+    "eq:jp-static": {
+      "number": "1353",
+      "page": 290,
+      "source_file": "15.tex",
+      "source_line": 9548,
+      "line_sha256": "aab7fdc5f49f66eeec02ce8663402befd583725f3fab93bbc0b7d6d067122dd2",
+      "statement_end_line": 9548,
+      "statement_sha256": "aab7fdc5f49f66eeec02ce8663402befd583725f3fab93bbc0b7d6d067122dd2"
+    },
+    "eq:jp-static-2": {
+      "number": "1354",
+      "page": 290,
+      "source_file": "15.tex",
+      "source_line": 9549,
+      "line_sha256": "c8647df5248f476b50478c70ff4b8567c8c78bce202c9be00516e95746927d2f",
+      "statement_end_line": 9549,
+      "statement_sha256": "c8647df5248f476b50478c70ff4b8567c8c78bce202c9be00516e95746927d2f"
+    },
+    "prop:jp-static": {
+      "number": "11.12",
+      "page": 290,
+      "source_file": "15.tex",
+      "source_line": 9552,
+      "line_sha256": "954d11b1359158118abc9fd1e68396cd7a27a47a3a5587267414690f1a55bcab",
+      "statement_end_line": 9560,
+      "statement_sha256": "568b697daf20ace89294505216c4eed60742f29c54836a59e90300135728794f"
+    },
+    "eq:jp-threshold": {
+      "number": "1355",
+      "page": 290,
+      "source_file": "15.tex",
+      "source_line": 9556,
+      "line_sha256": "ce2dac728e8b4b3efeb783c077fbce211fd42de7c3137f95a1bb6a10c2c14ffd",
+      "statement_end_line": 9556,
+      "statement_sha256": "ce2dac728e8b4b3efeb783c077fbce211fd42de7c3137f95a1bb6a10c2c14ffd"
+    },
+    "eq:jp-threshold-2": {
+      "number": "1356",
+      "page": 290,
+      "source_file": "15.tex",
+      "source_line": 9557,
+      "line_sha256": "7969840c9b5ee41434020ed5e0d0b9e57a3b73de83c6a6189593b18ffbc124c1",
+      "statement_end_line": 9557,
+      "statement_sha256": "7969840c9b5ee41434020ed5e0d0b9e57a3b73de83c6a6189593b18ffbc124c1"
+    },
+    "eq:jp-static-minor": {
+      "number": "1357",
+      "page": 290,
+      "source_file": "15.tex",
+      "source_line": 9563,
+      "line_sha256": "d600d4820b76d4cb686181da3ea5e1f292942ae45c3e105841394f5a33597f2a",
+      "statement_end_line": 9565,
+      "statement_sha256": "82bf9ca18b2722856665fb685dbcadab5a814143fe0e4ebd17777231f935675e"
+    }
+  }
+}
