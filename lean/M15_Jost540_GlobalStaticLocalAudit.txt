@@ -1,0 +1,2 @@
+PASS 259 named declarations: union of kernel dependencies [propext, Quot.sound, Classical.choice]
+PASS 259 named declarations, 117 source modules; standard axioms only.
