@@ -1,0 +1,46 @@
+{
+  "file": "M15_540_Rimandi(1).zip",
+  "pages": 540,
+  "zip_sha256": "77d4c0354eee4666fc959e496b0cbd510bada49dd5b8c895c02fc0d21921c18f",
+  "15tex_sha256": "feb1208ae71d5fbcdf8dcbc42a7139c831fbf6d44f6c10b2cbf20c0f4716eba3",
+  "lean": "4.19.0",
+  "mathlib": "v4.19.0",
+  "labels": {
+    "eq:jp-potentials": {
+      "number": "1254",
+      "page": 271,
+      "source_line": 9180,
+      "line_sha256": "79e029cdec1065a6721812699abbf9dd63c77fe7d8fbbfb2d66fe789ebdb8846"
+    },
+    "eq:jp-potentials-4": {
+      "number": "1257",
+      "page": 271,
+      "source_line": 9183,
+      "line_sha256": "b5c07ef952981fd26415033039b20331408ad488bffd53e5f1142887283dff38"
+    },
+    "eq:jp-operators": {
+      "number": "1258",
+      "page": 272,
+      "source_line": 9190,
+      "line_sha256": "f5cb505aae1d7e979fd2debb57c6ebc587834e71199a6e80bf5f1d1df44b515c"
+    },
+    "eq:jp-operators-2": {
+      "number": "1259",
+      "page": 272,
+      "source_line": 9191,
+      "line_sha256": "31b81356c5759339a932c293f4120ac8c870ab9799d3d6588aa0f29094870a82"
+    },
+    "prop:jp-static": {
+      "number": "11.12",
+      "page": 280,
+      "source_line": 9548,
+      "line_sha256": "954d11b1359158118abc9fd1e68396cd7a27a47a3a5587267414690f1a55bcab"
+    },
+    "eq:jp-threshold-2": {
+      "number": "1310",
+      "page": 280,
+      "source_line": 9553,
+      "line_sha256": "7969840c9b5ee41434020ed5e0d0b9e57a3b73de83c6a6189593b18ffbc124c1"
+    }
+  }
+}
