@@ -1,0 +1,33 @@
+{
+  "M15_Jost522_HSAdjointTrace": [
+    "M15.Jost522.Fredholm.hs_adjoint_trace_formula",
+    "M15.Jost522.Fredholm.countable_orthonormal_index"
+  ],
+  "M15_Jost522_HSTraceKernel": [
+    "M15.Jost522.Fredholm.L2Kernel.raw_norm_sq",
+    "M15.Jost522.Fredholm.L2Kernel.operator_inner_integral",
+    "M15.Jost522.Fredholm.L2Kernel.row_inner_integral",
+    "M15.Jost522.Fredholm.L2Kernel.hs_pair_integral",
+    "M15.Jost522.Fredholm.L2Kernel.trace_adjoint_product"
+  ],
+  "M15_Jost522_GreenTrace": [
+    "M15.Jost522.Fredholm.NuclearPresentation.diagonal_summable",
+    "M15.Jost522.Fredholm.nuclear_trace_cycle",
+    "M15.Jost522.Fredholm.tailOp_trace",
+    "M15.Jost522.Fredholm.phaseRank_trace",
+    "M15.Jost522.Fredholm.outgoingGreen_trace",
+    "M15.Jost522.Fredholm.outgoingGreen_trace_constant"
+  ],
+  "M15_Jost522_WeightedGreenTrace": [
+    "M15.Jost522.Fredholm.weightedTailKernel_operator",
+    "M15.Jost522.Fredholm.weighted_tail_trace",
+    "M15.Jost522.Fredholm.weighted_phase_trace",
+    "M15.Jost522.Fredholm.weighted_outgoing_trace"
+  ],
+  "M15_Jost522_ConcreteFirstTrace": [
+    "M15.Jost522.Fredholm.fullFredholmTerm_first",
+    "M15.Jost522.Fredholm.Eulerian.concrete_weighted_first_trace",
+    "M15.Jost522.Fredholm.Eulerian.concrete_first_minor_trace",
+    "M15.Jost522.Fredholm.Eulerian.concrete_first_trace_lebesgue"
+  ]
+}

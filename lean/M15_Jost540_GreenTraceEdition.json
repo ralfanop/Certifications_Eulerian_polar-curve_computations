@@ -1,0 +1,44 @@
+{
+  "file": "M15_540_Equazioni.zip",
+  "pages": 540,
+  "zip_sha256": "48cc4698d2b175cb6bd1f4d395a871644b36a51f9af1c16f2a53e33bb6d23c51",
+  "15tex_sha256": "25c19bb6af6f7999725aa4ae6fc33674fdc703b928a77de53dc0c2affc925259",
+  "labels": {
+    "eq:jp-outgoing": {
+      "number": "1300",
+      "page": 278,
+      "source_line": 9447,
+      "line_sha256": "92c21f655d1991426f4d1a8dc4a552bc05d404d48425fa60ef827c67df5bcdcd"
+    },
+    "eq:jp-outgoing-2": {
+      "number": "1301",
+      "page": 278,
+      "source_line": 9448,
+      "line_sha256": "badfaee84ea7cb5e752eec5cc13fb9c4ef5f6b4949f5e576ebfa5a1c92e2e130"
+    },
+    "eq:jp-ordered": {
+      "number": "1303",
+      "page": 279,
+      "source_line": 9456,
+      "line_sha256": "21799c0da939dd53fadf4efe3a888bc4cbc6b661e1443fd4247a773863932a14"
+    },
+    "eq:jp-factorisation": {
+      "number": "1302",
+      "page": 279,
+      "source_line": 9452,
+      "line_sha256": "cd284a20895f160a2513ee484a9cd8251ed71adcef07c3f4660d16a75fea7cba"
+    },
+    "eq:jp-relative": {
+      "number": "1313",
+      "page": 281,
+      "source_line": 9613,
+      "line_sha256": "2b3197c745d52a27dcb1cdcb8cc8d5480d6b90776e81b02d389239ad3e2cfbe1"
+    },
+    "eq:jp-log-dynamic-2": {
+      "number": "1317",
+      "page": 282,
+      "source_line": 9625,
+      "line_sha256": "11973610541db94bca4e42d66025a13e255fd7901155e505b7d985d3cc535c2a"
+    }
+  }
+}

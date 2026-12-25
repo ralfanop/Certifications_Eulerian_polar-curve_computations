@@ -1,0 +1,12 @@
+Lean 4.19.0, commit 6caaee842e94; Mathlib v4.19.0 and pinned dependencies.
+Mathlib source/cache rebuild: 2437/2437, no failures; separability closure 2148/2148.
+All predecessor SHA256 manifests checked successfully.
+Green trace:
+PASS 13 named declarations: union of kernel dependencies [propext, Quot.sound, Classical.choice]
+PASS 13 named declarations, 13 source modules; standard axioms only.
+Weighted trace:
+PASS 17 named declarations: union of kernel dependencies [propext, Quot.sound, Classical.choice]
+PASS 17 named declarations, 22 source modules; standard axioms only.
+Concrete first trace:
+PASS 21 named declarations: union of kernel dependencies [propext, Quot.sound, Classical.choice]
+PASS 21 named declarations, 51 source modules; standard axioms only.
