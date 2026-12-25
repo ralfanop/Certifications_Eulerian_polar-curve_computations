@@ -1,0 +1,131 @@
+{
+  "file": "M15_540_Rimandi-2.zip",
+  "pages": 574,
+  "numbered_statements": 356,
+  "numbered_equations": 2397,
+  "zip_sha256": "21da1137725a25cdbc19b33200003e3de0ff113dd0bcd03300410deb7e1dc2e3",
+  "pdf_sha256": "dafe97eb9268277c3b272e65d6846e7b58b4fff26832dc275f8cb398c4fbf283",
+  "15tex_sha256": "8208e12accad89654dabff448e686966312244f1675797a990a082782406890c",
+  "Lobes_tex_sha256": "7e9c0950d9d3fcf6e875d90c6441fbdb0b953f38a26877140d8fe261176226b8",
+  "lean": "v4.19.0",
+  "mathlib": "v4.19.0",
+  "labels": {
+    "prop:src-volume": {
+      "number": "17.23",
+      "page": 505,
+      "source_file": "Lobes.tex",
+      "source_line": 46,
+      "line_sha256": "1a76a800cc2f32b9218bce701dcfb71436197492d3bc7042b6138f1fae616fb2",
+      "statement_end_line": 54,
+      "statement_sha256": "b58c108510641f8bbf4034bf266a4771380243cfd5820d2fc5d59b4bbf0ac2c8"
+    },
+    "eq:src-voln": {
+      "number": "2278",
+      "page": 505,
+      "source_file": "Lobes.tex",
+      "source_line": 49,
+      "line_sha256": "8d9dd1642e39e3adef0316a192a8c04ba27916deffb18830c530437a31ccdf74",
+      "statement_end_line": 49,
+      "statement_sha256": "8d9dd1642e39e3adef0316a192a8c04ba27916deffb18830c530437a31ccdf74"
+    },
+    "eq:src-voll": {
+      "number": "2279",
+      "page": 505,
+      "source_file": "Lobes.tex",
+      "source_line": 50,
+      "line_sha256": "200ee52928662abb6782f04db5edeaf09453b66a4bae0d95dc2383bef23bd62d",
+      "statement_end_line": 50,
+      "statement_sha256": "200ee52928662abb6782f04db5edeaf09453b66a4bae0d95dc2383bef23bd62d"
+    },
+    "eq:src-vollim": {
+      "number": "2280",
+      "page": 505,
+      "source_file": "Lobes.tex",
+      "source_line": 51,
+      "line_sha256": "f4270b600a30010290e8fa5208f4cad7e0c8978708dcbe036abab25d1a7f4f77",
+      "statement_end_line": 51,
+      "statement_sha256": "f4270b600a30010290e8fa5208f4cad7e0c8978708dcbe036abab25d1a7f4f77"
+    },
+    "eq:src-volgap": {
+      "number": "2281",
+      "page": 505,
+      "source_file": "Lobes.tex",
+      "source_line": 52,
+      "line_sha256": "88a71f95344cd28e01c6cad85f442ca24132c052ffd1b3f0e51e6b69885b188a",
+      "statement_end_line": 52,
+      "statement_sha256": "88a71f95344cd28e01c6cad85f442ca24132c052ffd1b3f0e51e6b69885b188a"
+    },
+    "eq:src-five": {
+      "number": "2282",
+      "page": 505,
+      "source_file": "Lobes.tex",
+      "source_line": 58,
+      "line_sha256": "2267c459f0bd7b28a326b08666b1eb20103cde49ebab7a40acdc967103252dd5",
+      "statement_end_line": 58,
+      "statement_sha256": "2267c459f0bd7b28a326b08666b1eb20103cde49ebab7a40acdc967103252dd5"
+    },
+    "rem:src-break": {
+      "number": "17.24",
+      "page": 505,
+      "source_file": "Lobes.tex",
+      "source_line": 62,
+      "line_sha256": "0d24ceb4f368cda7f14cdd1e2f3f49002f71a510b59f01a6437e443f7f738477",
+      "statement_end_line": 64,
+      "statement_sha256": "098413beafd505e9256310b09938c68e5ccee0b9ddbc38b77b17c87155e7116b"
+    },
+    "eq:madelung-general-lattice": {
+      "number": "725",
+      "page": 159,
+      "source_file": "15.tex",
+      "source_line": 5915,
+      "line_sha256": "39cb5fbb1630733228812a9cd6bbe21583f1e1e5dd72002b6efa516377065418",
+      "statement_end_line": 5918,
+      "statement_sha256": "5078e2b237503114a1609b30fa2c3b6b74f3f52df1dee322b801072ce51c2ea4"
+    },
+    "prop:src-curvmeasure": {
+      "number": "17.27",
+      "page": 508,
+      "source_file": "Lobes.tex",
+      "source_line": 118,
+      "line_sha256": "2aad1fb3b4edbc733856f7ebb6469462bbd4f7aef7c3a83d1b4e882acb7e87d7",
+      "statement_end_line": 120,
+      "statement_sha256": "ac517d0539efa324760b59080f2354d321d4cb81e193b844865944aad6cdc6d1"
+    },
+    "eq:src-radiusode": {
+      "number": "2295",
+      "page": 508,
+      "source_file": "Lobes.tex",
+      "source_line": 124,
+      "line_sha256": "00e28941dd724339c99c1a06178e04f4fa795226875bc50862dd1f41fe7f649d",
+      "statement_end_line": 124,
+      "statement_sha256": "00e28941dd724339c99c1a06178e04f4fa795226875bc50862dd1f41fe7f649d"
+    },
+    "eq:jp-static-2": {
+      "number": "1354",
+      "page": 290,
+      "source_file": "15.tex",
+      "source_line": 9549,
+      "line_sha256": "c8647df5248f476b50478c70ff4b8567c8c78bce202c9be00516e95746927d2f",
+      "statement_end_line": 9549,
+      "statement_sha256": "c8647df5248f476b50478c70ff4b8567c8c78bce202c9be00516e95746927d2f"
+    },
+    "eq:jp-threshold-2": {
+      "number": "1356",
+      "page": 290,
+      "source_file": "15.tex",
+      "source_line": 9557,
+      "line_sha256": "7969840c9b5ee41434020ed5e0d0b9e57a3b73de83c6a6189593b18ffbc124c1",
+      "statement_end_line": 9557,
+      "statement_sha256": "7969840c9b5ee41434020ed5e0d0b9e57a3b73de83c6a6189593b18ffbc124c1"
+    },
+    "prop:jp-static": {
+      "number": "11.12",
+      "page": 290,
+      "source_file": "15.tex",
+      "source_line": 9552,
+      "line_sha256": "954d11b1359158118abc9fd1e68396cd7a27a47a3a5587267414690f1a55bcab",
+      "statement_end_line": 9560,
+      "statement_sha256": "568b697daf20ace89294505216c4eed60742f29c54836a59e90300135728794f"
+    }
+  }
+}
