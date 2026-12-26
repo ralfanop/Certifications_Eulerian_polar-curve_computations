@@ -1,0 +1,102 @@
+{
+  "file": "M15_590_Figure44_Agnesi(1).zip",
+  "pages": 590,
+  "zip_sha256": "2303b5098993f415771f08aa01e8bb43b1db9d7115d729ceda8a9cd2811a722d",
+  "pdf_sha256": "a7bde9fc024e44091603dd7b5eb25f39bc5cb0ea7148823a6288c9c650535da6",
+  "15tex_sha256": "65eea8b0f58922ce1f5a8cd8736469eaefb62f2447d9ac7eb9391bea8eec1897",
+  "aux_sha256": "c28964a8f00216de030537223d8a1853468503114347b1b48b90d49131bd9f3d",
+  "lean": "v4.19.0",
+  "mathlib": "v4.19.0",
+  "labels": {
+    "eq:ew-profile": {
+      "number": "937",
+      "page": "207",
+      "source_file": "15.tex",
+      "source_line": 7376,
+      "line_sha256": "9803aff5a6e83ba1fae86b4dc595fde0d581f8066898ba7df73906042b43cf66",
+      "statement_end_line": 7378,
+      "statement_sha256": "6cde54a167ea4c404f61acd89d06397812255fd6fe0eaa786ff2e53bf5079ce7"
+    },
+    "eq:ew-distance": {
+      "number": "939",
+      "page": "207",
+      "source_file": "15.tex",
+      "source_line": 7385,
+      "line_sha256": "673149777a594a606e1a653b83ecaf18fffc6b6c178443ca2417fe3b2ba18928",
+      "statement_end_line": 7387,
+      "statement_sha256": "02359d3f976acacf268c35efbf90491cd0b5c339ea2646e826e69262f5be7e4b"
+    },
+    "eq:jp-profile": {
+      "number": "1297",
+      "page": "283",
+      "source_file": "15.tex",
+      "source_line": 9242,
+      "line_sha256": "eb304b587825582e3c43351d37bb7da335ccab04285ffae90442f954419227cc",
+      "statement_end_line": 9242,
+      "statement_sha256": "eb304b587825582e3c43351d37bb7da335ccab04285ffae90442f954419227cc"
+    },
+    "eq:jp-profile-2": {
+      "number": "1298",
+      "page": "283",
+      "source_file": "15.tex",
+      "source_line": 9243,
+      "line_sha256": "de82e13a1430179f92e80658785019d7f9b70ffe72dde112d257184ca7928d3e",
+      "statement_end_line": 9243,
+      "statement_sha256": "de82e13a1430179f92e80658785019d7f9b70ffe72dde112d257184ca7928d3e"
+    },
+    "eq:jp-distance-3": {
+      "number": "1301",
+      "page": "283",
+      "source_file": "15.tex",
+      "source_line": 9251,
+      "line_sha256": "f9a3ad5869da39193dc98aae93cd1dbfa54db07f241bccab5dcd050b88d53ed3",
+      "statement_end_line": 9251,
+      "statement_sha256": "f9a3ad5869da39193dc98aae93cd1dbfa54db07f241bccab5dcd050b88d53ed3"
+    },
+    "eq:jp-potentials": {
+      "number": "1303",
+      "page": "283",
+      "source_file": "15.tex",
+      "source_line": 9258,
+      "line_sha256": "79e029cdec1065a6721812699abbf9dd63c77fe7d8fbbfb2d66fe789ebdb8846",
+      "statement_end_line": 9258,
+      "statement_sha256": "79e029cdec1065a6721812699abbf9dd63c77fe7d8fbbfb2d66fe789ebdb8846"
+    },
+    "eq:jp-potentials-2": {
+      "number": "1304",
+      "page": "283",
+      "source_file": "15.tex",
+      "source_line": 9259,
+      "line_sha256": "305fdf205d4c0f406ca625d17809a45a4532664f6ad808601372e7d421269f4d",
+      "statement_end_line": 9259,
+      "statement_sha256": "305fdf205d4c0f406ca625d17809a45a4532664f6ad808601372e7d421269f4d"
+    },
+    "eq:jp-potentials-4": {
+      "number": "1306",
+      "page": "283",
+      "source_file": "15.tex",
+      "source_line": 9261,
+      "line_sha256": "b5c07ef952981fd26415033039b20331408ad488bffd53e5f1142887283dff38",
+      "statement_end_line": 9261,
+      "statement_sha256": "b5c07ef952981fd26415033039b20331408ad488bffd53e5f1142887283dff38"
+    },
+    "eq:jp-operators-2": {
+      "number": "1308",
+      "page": "284",
+      "source_file": "15.tex",
+      "source_line": 9269,
+      "line_sha256": "31b81356c5759339a932c293f4120ac8c870ab9799d3d6588aa0f29094870a82",
+      "statement_end_line": 9269,
+      "statement_sha256": "31b81356c5759339a932c293f4120ac8c870ab9799d3d6588aa0f29094870a82"
+    },
+    "eq:jp-outgoing-2": {
+      "number": "1350",
+      "page": "290",
+      "source_file": "15.tex",
+      "source_line": 9526,
+      "line_sha256": "badfaee84ea7cb5e752eec5cc13fb9c4ef5f6b4949f5e576ebfa5a1c92e2e130",
+      "statement_end_line": 9526,
+      "statement_sha256": "badfaee84ea7cb5e752eec5cc13fb9c4ef5f6b4949f5e576ebfa5a1c92e2e130"
+    }
+  }
+}
