@@ -1,0 +1,162 @@
+{
+  "M15_V590J_Connector": [
+    "M15.Normalized.ComplexGeometry.vertical_connector_bound",
+    "M15.Normalized.ComplexGeometry.vertical_connector_tendsto"
+  ],
+  "M15_V590J_ContourBoundary": [
+    "M15.GeneralContour.volterraSolution_bound",
+    "M15.GeneralContour.volterraSolution_meas",
+    "M15.GeneralContour.solution_unique",
+    "M15.GeneralContour.volterraSolution_normalized"
+  ],
+  "M15_V590J_ContourChains": [
+    "M15.GeneralContour.gapKernel_cont",
+    "M15.GeneralContour.gapKernel_norm",
+    "M15.GeneralContour.gapKernel_below",
+    "M15.GeneralContour.pathProduct_cons",
+    "M15.GeneralContour.pathProduct_cont",
+    "M15.GeneralContour.pathProduct_bound",
+    "M15.GeneralContour.pathProduct_formula",
+    "M15.GeneralContour.pathProduct_zero_nonordered",
+    "M15.GeneralContour.pathProduct_integrable",
+    "M15.GeneralContour.volterraIter_integral",
+    "M15.GeneralContour.volterraIter_meas",
+    "M15.GeneralContour.volterraIter_bound"
+  ],
+  "M15_V590J_ContourDeformation": [
+    "M15.Normalized.ComplexGeometry.interval_integral_tail_tendsto",
+    "M15.Normalized.ComplexGeometry.weighted_horizontal_integrable",
+    "M15.Normalized.ComplexGeometry.weighted_infinite_rectangle"
+  ],
+  "M15_V590J_ContourSolution": [
+    "M15.GeneralContour.volterraIter_norm_summable",
+    "M15.GeneralContour.solution_integral_tsum",
+    "M15.GeneralContour.volterraSolution_equation"
+  ],
+  "M15_V590J_ContourUnique": [
+    "M15.GeneralContour.homogeneous_path_integrable",
+    "M15.GeneralContour.homogeneous_iterate_integral",
+    "M15.GeneralContour.homogeneous_iterate_bound",
+    "M15.GeneralContour.homogeneous_zero"
+  ],
+  "M15_V590J_CutoffIndependence": [
+    "M15.Normalized.ComplexGeometry.RayData.coordinate_agree",
+    "M15.Normalized.ComplexGeometry.RayData.normalized_clamp_agree",
+    "M15.Normalized.ComplexGeometry.RayData.normalized_tail_agree",
+    "M15.Normalized.ComplexGeometry.RayData.wave_tail_agree",
+    "M15.Normalized.ComplexGeometry.RayData.momentum_tail_agree"
+  ],
+  "M15_V590J_EulerianTailContour": [
+    "M15.Normalized.ComplexGeometry.shifted_J_projected_positive",
+    "M15.Normalized.ComplexGeometry.phase_contains_lower",
+    "M15.Normalized.ComplexGeometry.rayJac_cont",
+    "M15.Normalized.ComplexGeometry.rayDistance_exact",
+    "M15.Normalized.ComplexGeometry.rayDistance_cont",
+    "M15.Normalized.ComplexGeometry.rayDistance_deriv",
+    "M15.Normalized.ComplexGeometry.rayDistance_gap"
+  ],
+  "M15_V590J_LeftRay": [
+    "M15.Normalized.ComplexGeometry.RayData.reflected_shift",
+    "M15.Normalized.ComplexGeometry.RayData.reflected_jac",
+    "M15.Normalized.ComplexGeometry.RayData.reflected_potential",
+    "M15.Normalized.ComplexGeometry.RayData.leftCoordinate_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.leftWave_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.leftMomentum_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.leftWave_normalized",
+    "M15.Normalized.ComplexGeometry.RayData.leftMomentum_normalized",
+    "M15.Normalized.ComplexGeometry.RayData.leftWave_ne_zero"
+  ],
+  "M15_V590J_PhysicalEnds": [
+    "M15.Normalized.ComplexGeometry.realRayData_exists",
+    "M15.Normalized.ComplexGeometry.RayData.left_real_matching",
+    "M15.Normalized.ComplexGeometry.RayData.left_momentum_real_matching",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedGenerator_eq",
+    "M15.Normalized.ComplexGeometry.RayData.normalized_right_match",
+    "M15.Normalized.ComplexGeometry.RayData.normalized_left_match"
+  ],
+  "M15_V590J_RayJost": [
+    "M15.GeneralContour.orderedGap_below",
+    "M15.GeneralContour.orderedGap_above",
+    "M15.GeneralContour.orderedGap_cont",
+    "M15.GeneralContour.exp_projected_bound",
+    "M15.GeneralContour.orderedGap_norm",
+    "M15.Normalized.ComplexGeometry.rayData_exists",
+    "M15.Normalized.ComplexGeometry.RayData.ray_regular",
+    "M15.Normalized.ComplexGeometry.RayData.ray_outer",
+    "M15.Normalized.ComplexGeometry.RayData.coordinate_cont",
+    "M15.Normalized.ComplexGeometry.RayData.coordinate_exact",
+    "M15.Normalized.ComplexGeometry.RayData.coordinate_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.coordinate_order",
+    "M15.Normalized.ComplexGeometry.RayData.weight_cont",
+    "M15.Normalized.ComplexGeometry.RayData.weight_exact",
+    "M15.Normalized.ComplexGeometry.RayData.weight_bound",
+    "M15.Normalized.ComplexGeometry.RayData.density_pos",
+    "M15.Normalized.ComplexGeometry.RayData.density_cont",
+    "M15.Normalized.ComplexGeometry.RayData.density_integrable",
+    "M15.Normalized.ComplexGeometry.RayData.multiplier_cont",
+    "M15.Normalized.ComplexGeometry.RayData.multiplier_bound",
+    "M15.Normalized.ComplexGeometry.RayData.density_multiplier",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedJost_bounded",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedJost_meas",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedJost_equation",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedJost_tendsto",
+    "M15.Normalized.ComplexGeometry.RayData.jost_normalized",
+    "M15.Normalized.ComplexGeometry.RayData.jost_ne_zero",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedJost_unique",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedJost_physical_integral",
+    "M15.Normalized.ComplexGeometry.actual_lower_rayJost"
+  ],
+  "M15_V590J_RayNormalization": [
+    "M15.Normalized.ComplexGeometry.RayData.modTail_norm_le",
+    "M15.Normalized.ComplexGeometry.RayData.modTail_tendsto",
+    "M15.Normalized.ComplexGeometry.RayData.momentum_normalized"
+  ],
+  "M15_V590J_RayODE": [
+    "M15.Normalized.ComplexGeometry.RayData.rightTail_deriv_at",
+    "M15.Normalized.ComplexGeometry.RayData.source_integrable",
+    "M15.Normalized.ComplexGeometry.RayData.sourcePhase_cont",
+    "M15.Normalized.ComplexGeometry.RayData.inversePhase_cont",
+    "M15.Normalized.ComplexGeometry.RayData.phase_inverse",
+    "M15.Normalized.ComplexGeometry.RayData.sourcePhase_bound",
+    "M15.Normalized.ComplexGeometry.RayData.modSource_integrable",
+    "M15.Normalized.ComplexGeometry.RayData.modTail_integral",
+    "M15.Normalized.ComplexGeometry.RayData.modTail_cont",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedJost_tails",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedJost_contAt",
+    "M15.Normalized.ComplexGeometry.RayData.source_contAt",
+    "M15.Normalized.ComplexGeometry.RayData.source_value",
+    "M15.Normalized.ComplexGeometry.RayData.inversePhase_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.modTail_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedJost_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.wavePhase_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.jost_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.momentum_deriv"
+  ],
+  "M15_V590J_RealMatching": [
+    "M15.Normalized.ComplexGeometry.RayData.coordinate_clamp",
+    "M15.Normalized.ComplexGeometry.RayData.kernel_clamp",
+    "M15.Normalized.ComplexGeometry.RayData.weighted_integral",
+    "M15.Normalized.ComplexGeometry.RayData.coordinate_real",
+    "M15.Normalized.ComplexGeometry.RayData.shifted_zero",
+    "M15.Normalized.ComplexGeometry.RayData.jac_real",
+    "M15.Normalized.ComplexGeometry.RayData.potential_real",
+    "M15.Normalized.ComplexGeometry.RayData.distance_image",
+    "M15.Normalized.ComplexGeometry.RayData.physicalCandidate_equation",
+    "M15.Normalized.ComplexGeometry.RayData.normalized_real_matching",
+    "M15.Normalized.ComplexGeometry.RayData.jost_real_matching",
+    "M15.Normalized.ComplexGeometry.RayData.momentum_real_matching"
+  ],
+  "M15_V590J_ShiftAsymptotics": [
+    "M15.Normalized.ComplexGeometry.tendsto_inv_shift",
+    "M15.Normalized.ComplexGeometry.tendsto_exp_shift_neg",
+    "M15.Normalized.ComplexGeometry.shifted_ratio_aux",
+    "M15.Normalized.ComplexGeometry.shifted_sinh_ratio",
+    "M15.Normalized.ComplexGeometry.shifted_F_ratio",
+    "M15.Normalized.ComplexGeometry.shifted_cosh_ratio",
+    "M15.Normalized.ComplexGeometry.shifted_L_limit",
+    "M15.Normalized.ComplexGeometry.shifted_H1_ratio",
+    "M15.Normalized.ComplexGeometry.H1_inv_shift_limit",
+    "M15.Normalized.ComplexGeometry.Jplus_shift_factor",
+    "M15.Normalized.ComplexGeometry.Jplus_shift_ratio"
+  ]
+}
