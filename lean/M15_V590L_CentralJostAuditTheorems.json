@@ -1,0 +1,175 @@
+{
+  "M15_V590L_CentralConclusion": [
+    "M15.Normalized.ComplexGeometry.central_meromorphic_disk",
+    "M15.Normalized.ComplexGeometry.normalized_central_meromorphic_disk",
+    "M15.Normalized.ComplexGeometry.original_central_meromorphic_disk"
+  ],
+  "M15_V590L_CentralDisk": [
+    "M15.Normalized.ComplexGeometry.central_disk_exists",
+    "M15.Normalized.ComplexGeometry.CentralData.W_upper_agrees",
+    "M15.Normalized.ComplexGeometry.CentralData.W_disk_no_zero_germ"
+  ],
+  "M15_V590L_CentralMatching": [
+    "M15.Normalized.ComplexGeometry.BandData.globalJ_eq",
+    "M15.Normalized.ComplexGeometry.BandData.cauchy_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.seed_global",
+    "M15.Normalized.ComplexGeometry.CentralData.seed_band",
+    "M15.Normalized.ComplexGeometry.CentralData.initial_analytic",
+    "M15.Normalized.ComplexGeometry.CentralData.right_spatial",
+    "M15.Normalized.ComplexGeometry.CentralData.right_spectral",
+    "M15.Normalized.ComplexGeometry.CentralData.right_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.right_seed",
+    "M15.Normalized.ComplexGeometry.CentralData.right_match",
+    "M15.Normalized.ComplexGeometry.CentralData.neg_global",
+    "M15.Normalized.ComplexGeometry.CentralData.left_spectral",
+    "M15.Normalized.ComplexGeometry.CentralData.left_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.left_spatial",
+    "M15.Normalized.ComplexGeometry.CentralData.left_match",
+    "M15.Normalized.ComplexGeometry.CentralData.right_matches_real_tail"
+  ],
+  "M15_V590L_CompactAnalytic": [
+    "M15.CentralODE.compactMap_continuous",
+    "M15.CentralODE.compactMap_analytic"
+  ],
+  "M15_V590L_CompactGreen": [
+    "M15.Normalized.ComplexGeometry.CentralData.compact_proper_bound",
+    "M15.Normalized.ComplexGeometry.CentralData.compactNumerator_apply",
+    "M15.Normalized.ComplexGeometry.CentralData.compactNumerator_analytic",
+    "M15.Normalized.ComplexGeometry.CentralData.compactGreen_apply",
+    "M15.Normalized.ComplexGeometry.CentralData.compactGreen_meromorphic",
+    "M15.Normalized.ComplexGeometry.CentralData.cutoffResolvent_analytic_numerator",
+    "M15.Normalized.ComplexGeometry.CentralData.cutoffResolvent_meromorphic",
+    "M15.Normalized.ComplexGeometry.CentralData.cutoffResolvent_apply"
+  ],
+  "M15_V590L_CompactResponse": [
+    "M15.Normalized.ComplexGeometry.CentralData.cutoffResolvent_response",
+    "M15.Normalized.ComplexGeometry.CentralData.response_right_outgoing",
+    "M15.Normalized.ComplexGeometry.CentralData.response_left_outgoing",
+    "M15.Normalized.ComplexGeometry.CentralData.no_common_outgoing_nonzero"
+  ],
+  "M15_V590L_EulerianSystem": [
+    "M15.Normalized.ComplexGeometry.centralA_apply",
+    "M15.Normalized.ComplexGeometry.centralA_joint",
+    "M15.Normalized.ComplexGeometry.centralA_spatial",
+    "M15.Normalized.ComplexGeometry.centralA_spectral",
+    "M15.Normalized.ComplexGeometry.globalJ_tail"
+  ],
+  "M15_V590L_GlobalJacobian": [
+    "M15.Normalized.ComplexGeometry.jacLogDerivative_analytic",
+    "M15.Normalized.ComplexGeometry.globalJ_ne",
+    "M15.Normalized.ComplexGeometry.globalJ_zero",
+    "M15.Normalized.ComplexGeometry.globalJ_deriv",
+    "M15.Normalized.ComplexGeometry.globalJ_analytic",
+    "M15.Normalized.ComplexGeometry.globalJ_sq",
+    "M15.Normalized.ComplexGeometry.globalJ_real",
+    "M15.Normalized.ComplexGeometry.globalJ_even"
+  ],
+  "M15_V590L_GlobalWronskian": [
+    "M15.Normalized.ComplexGeometry.CentralData.jac_real",
+    "M15.Normalized.ComplexGeometry.CentralData.potential_real",
+    "M15.Normalized.ComplexGeometry.CentralData.coeff_cont",
+    "M15.Normalized.ComplexGeometry.CentralData.rightProper_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.rightMom_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.rightProper_solves",
+    "M15.Normalized.ComplexGeometry.CentralData.leftProper_reflect",
+    "M15.Normalized.ComplexGeometry.CentralData.leftMom_reflect",
+    "M15.Normalized.ComplexGeometry.CentralData.leftProper_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.leftProper_solves",
+    "M15.Normalized.ComplexGeometry.CentralData.rightProper_matches",
+    "M15.Normalized.ComplexGeometry.CentralData.leftProper_matches",
+    "M15.Normalized.ComplexGeometry.CentralData.globalW_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.globalW_constant",
+    "M15.Normalized.ComplexGeometry.CentralData.W_analytic",
+    "M15.Normalized.ComplexGeometry.CentralData.W_proper",
+    "M15.Normalized.ComplexGeometry.CentralData.W_physical"
+  ],
+  "M15_V590L_GreenKernel": [
+    "M15.Normalized.ComplexGeometry.CentralData.rightProper_analytic",
+    "M15.Normalized.ComplexGeometry.CentralData.leftProper_analytic",
+    "M15.Normalized.ComplexGeometry.CentralData.numerator_analytic",
+    "M15.Normalized.ComplexGeometry.CentralData.green_meromorphic",
+    "M15.Normalized.ComplexGeometry.CentralData.green_regular",
+    "M15.Normalized.ComplexGeometry.CentralData.green_symm",
+    "M15.Normalized.ComplexGeometry.CentralData.green_left",
+    "M15.Normalized.ComplexGeometry.CentralData.green_right",
+    "M15.Normalized.ComplexGeometry.CentralData.green_continuous",
+    "M15.Normalized.ComplexGeometry.CentralData.green_jump",
+    "M15.Normalized.ComplexGeometry.CentralData.green_left_solves",
+    "M15.Normalized.ComplexGeometry.CentralData.green_right_solves",
+    "M15.Normalized.ComplexGeometry.CentralData.green_physical",
+    "M15.Normalized.ComplexGeometry.CentralData.green_mode_pole",
+    "M15.Normalized.ComplexGeometry.CentralData.green_pole_mode"
+  ],
+  "M15_V590L_GreenResponse": [
+    "M15.Normalized.ComplexGeometry.CentralData.lowerInt_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.upperInt_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.leftMom_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.response_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.responseMom_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.response_inhomogeneous",
+    "M15.Normalized.ComplexGeometry.CentralData.response_kernel_integral"
+  ],
+  "M15_V590L_KernelOperator": [
+    "M15.CentralODE.continuousMap_integrable",
+    "M15.CentralODE.kernelAction_apply",
+    "M15.CentralODE.kernelAction_bound",
+    "M15.CentralODE.kernelOp_apply",
+    "M15.CentralODE.kernelOp_bound",
+    "M15.CentralODE.kernelOperatorCLM_apply",
+    "M15.CentralODE.kernelOperator_analytic"
+  ],
+  "M15_V590L_Nonvanishing": [
+    "M15.Normalized.ComplexGeometry.upperHalf_preconnected",
+    "M15.Normalized.ComplexGeometry.frequencyDet_nonzero_somewhere",
+    "M15.Normalized.ComplexGeometry.frequencyW_no_zero_germ",
+    "M15.Normalized.ComplexGeometry.CentralData.right_state_ne",
+    "M15.Normalized.ComplexGeometry.CentralData.rightProper_ne",
+    "M15.Normalized.ComplexGeometry.CentralData.leftProper_ne",
+    "M15.Normalized.ComplexGeometry.CentralData.W_mode_iff",
+    "M15.Normalized.ComplexGeometry.CentralData.W_no_zero_germ"
+  ],
+  "M15_V590L_Picard": [
+    "M15.CentralODE.System.iter_spatial_analytic",
+    "M15.CentralODE.System.iter_anchor",
+    "M15.CentralODE.System.iter_deriv",
+    "M15.CentralODE.System.iter_bound",
+    "M15.CentralODE.System.compact_convex_near",
+    "M15.CentralODE.System.uniform_bound",
+    "M15.CentralODE.System.uniform_initial",
+    "M15.CentralODE.System.local_uniform",
+    "M15.CentralODE.System.solution_summable",
+    "M15.CentralODE.System.solution_spatial_analytic"
+  ],
+  "M15_V590L_PicardEquation": [
+    "M15.CentralODE.System.compact_iter_bounds",
+    "M15.CentralODE.System.spectral_local_bounds",
+    "M15.CentralODE.System.iter_spectral_analytic",
+    "M15.CentralODE.System.solution_spectral_analytic",
+    "M15.CentralODE.System.solution_anchor",
+    "M15.CentralODE.System.solution_integral",
+    "M15.CentralODE.System.solution_equation",
+    "M15.CentralODE.System.solution_deriv"
+  ],
+  "M15_V590L_Uniqueness": [
+    "M15.CentralODE.segment_deriv",
+    "M15.CentralODE.zero_initial",
+    "M15.CentralODE.initial_unique",
+    "M15.CentralODE.System.A_continuous",
+    "M15.CentralODE.System.solution_unique",
+    "M15.CentralODE.System.solution_ne"
+  ],
+  "M15_V590L_VectorPrimitive": [
+    "M15.CentralODE.analytic_fst",
+    "M15.CentralODE.analytic_snd",
+    "M15.CentralODE.deriv_fst",
+    "M15.CentralODE.deriv_snd",
+    "M15.CentralODE.vectorPrimitive_anchor",
+    "M15.CentralODE.vectorPrimitive_deriv",
+    "M15.CentralODE.vectorPrimitive_analytic",
+    "M15.CentralODE.vectorIntegrand_cont",
+    "M15.CentralODE.vectorPrimitive_eq_integral",
+    "M15.CentralODE.seg_dist",
+    "M15.CentralODE.vectorPrimitive_eq_unit",
+    "M15.CentralODE.integralPair_analytic"
+  ]
+}
