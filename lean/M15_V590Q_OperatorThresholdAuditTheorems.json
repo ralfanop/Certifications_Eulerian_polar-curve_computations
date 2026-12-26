@@ -1,0 +1,106 @@
+{
+  "M15_V590Q_CoreGrowth": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.basisState_eq",
+    "M15.Normalized.ComplexGeometry.LogGeometry.basisState_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.basisState_growth",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreExponent_ge",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoeff_uniform",
+    "M15.Normalized.ComplexGeometry.LogGeometry.basis_uniform",
+    "M15.Normalized.ComplexGeometry.LogGeometry.evenBasis_uniform",
+    "M15.Normalized.ComplexGeometry.LogGeometry.oddBasis_uniform"
+  ],
+  "M15_V590Q_CoreKernels": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.corePair_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.corePairRaw_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.corePairRaw_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.corePairBCF_apply",
+    "M15.Normalized.ComplexGeometry.LogGeometry.corePairBCF_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.corePairRaw_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.corePairBCF_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreCrossBCF_apply",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreEvenBCF_apply",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreOddBCF_apply",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreCrossBCF_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreEvenBCF_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreOddBCF_analytic"
+  ],
+  "M15_V590Q_CoreOperators": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreWeight_pos",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreTransfer_apply",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreLift_ae",
+    "M15.Normalized.ComplexGeometry.LogGeometry.crossOp_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.evenOp_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.oddOp_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.crossOp_ae",
+    "M15.Normalized.ComplexGeometry.LogGeometry.evenOp_ae",
+    "M15.Normalized.ComplexGeometry.LogGeometry.oddOp_ae"
+  ],
+  "M15_V590Q_CorePhysical": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreLocal_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.projectiveOp_physical"
+  ],
+  "M15_V590Q_FreeEllis": [
+    "M15.Normalized.ComplexGeometry.ellis_H",
+    "M15.Normalized.ComplexGeometry.ellis_H1",
+    "M15.Normalized.ComplexGeometry.ellis_H2",
+    "M15.Normalized.ComplexGeometry.ellis_S",
+    "M15.Normalized.ComplexGeometry.ellis_V_eq_K",
+    "M15.Normalized.ComplexGeometry.ellis_P_half",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_physical_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_solution_one",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_principal_free",
+    "M15.Normalized.ComplexGeometry.LogGeometry.principalUpper_open",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_free_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_centerA",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_centerB",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_W",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_W_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_deckCross",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_deckPeriod",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_deck_subgroup",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_green_exp",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_green_deck"
+  ],
+  "M15_V590Q_FreeLaurent": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.freeRegularized_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_admittance",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_impedance",
+    "M15.Normalized.ComplexGeometry.LogGeometry.freeRegularized_eq",
+    "M15.Normalized.ComplexGeometry.LogGeometry.freeRegularized_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.ellis_operator_period",
+    "M15.Normalized.ComplexGeometry.LogGeometry.freeRegularized_all_orders",
+    "M15.Normalized.ComplexGeometry.LogGeometry.freeLaurent_all_orders"
+  ],
+  "M15_V590Q_OperatorRadial": [
+    "M15.Threshold.radial_energy_tendsto",
+    "M15.Threshold.radial_ofReal_tendsto",
+    "M15.Threshold.radial_core_limit",
+    "M15.Threshold.radial_core_flat",
+    "M15.Threshold.scalar_vector_linear",
+    "M15.Normalized.ComplexGeometry.LogGeometry.radial_projective_regular_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.radial_projective_regular_linear",
+    "M15.Normalized.ComplexGeometry.LogGeometry.radial_projective_even_residue",
+    "M15.Normalized.ComplexGeometry.LogGeometry.radial_projective_odd_residue"
+  ],
+  "M15_V590Q_OperatorTaylor": [
+    "M15.Threshold.series_diagonal",
+    "M15.Threshold.analytic_scalar_series",
+    "M15.Threshold.analytic_series_remainder",
+    "M15.Threshold.power_series_smul_sum",
+    "M15.Threshold.power_series_partial_distrib",
+    "M15.Threshold.projective_norm_remainder",
+    "M15.Normalized.ComplexGeometry.LogGeometry.projectiveOp_all_orders"
+  ],
+  "M15_V590Q_ProjectiveOperator": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.projectiveOp_lift",
+    "M15.Normalized.ComplexGeometry.LogGeometry.projectiveBCF_apply",
+    "M15.Normalized.ComplexGeometry.LogGeometry.projectiveOp_ae",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energy_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreDomain_open",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreDomain_spec",
+    "M15.Normalized.ComplexGeometry.LogGeometry.projectiveOp_meromorphic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.projectiveOp_regular",
+    "M15.Normalized.ComplexGeometry.LogGeometry.projectiveOp_deck_equal",
+    "M15.Normalized.ComplexGeometry.LogGeometry.projectiveOp_period"
+  ]
+}
