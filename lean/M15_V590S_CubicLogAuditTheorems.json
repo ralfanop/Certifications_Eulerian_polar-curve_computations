@@ -1,0 +1,119 @@
+{
+  "M15_V590S_ActualArc": [
+    "M15.Normalized.ComplexGeometry.tailFilter_fixed",
+    "M15.Normalized.ComplexGeometry.arcKernel_limit",
+    "M15.Normalized.ComplexGeometry.uniform_arcKernel_bound",
+    "M15.Normalized.ComplexGeometry.arcKernel_continuousOn"
+  ],
+  "M15_V590S_BornJump": [
+    "M15.Normalized.ComplexGeometry.arcKernel_integral_limit",
+    "M15.Normalized.ComplexGeometry.turnShift_eq_logShift",
+    "M15.Normalized.ComplexGeometry.arcLimit_eq_loop",
+    "M15.Normalized.ComplexGeometry.arcLimit_turn",
+    "M15.Normalized.ComplexGeometry.concrete_cubic_born_jump",
+    "M15.Normalized.ComplexGeometry.concrete_cubic_born_jump_ne"
+  ],
+  "M15_V590S_ConnectorError": [
+    "M15.Normalized.ComplexGeometry.arc_nonlinear_error_bound",
+    "M15.Normalized.ComplexGeometry.nonlinear_arc_limit"
+  ],
+  "M15_V590S_ConnectorGronwall": [
+    "M15.Threshold.connector_gronwall",
+    "M15.Threshold.modulated_connector_norm_bound"
+  ],
+  "M15_V590S_ContourScaling": [
+    "M15.Normalized.ComplexGeometry.tailFilter_fst",
+    "M15.Normalized.ComplexGeometry.joint_H_normalized",
+    "M15.Normalized.ComplexGeometry.real_distance_over_H",
+    "M15.Normalized.ComplexGeometry.joint_distance_normalized",
+    "M15.Normalized.ComplexGeometry.joint_J_over_H",
+    "M15.Normalized.ComplexGeometry.joint_J_scaled",
+    "M15.Normalized.ComplexGeometry.joint_scaled_weight"
+  ],
+  "M15_V590S_CrossTransport": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.state_spatial_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.crossAt_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.crossAt_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.crossAt_const",
+    "M15.Normalized.ComplexGeometry.LogGeometry.crossAt_real",
+    "M15.Normalized.ComplexGeometry.LogGeometry.nonperiod_of_far_cross_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.period_subgroup_of_far_cross"
+  ],
+  "M15_V590S_CubicResidue": [
+    "M15.Threshold.cubicPrimitive_deriv",
+    "M15.Threshold.exp_div_circle_integrable",
+    "M15.Threshold.exp_div_circle",
+    "M15.Threshold.exp_div_fourth_circle",
+    "M15.Threshold.cubic_residue",
+    "M15.Threshold.loopIntegrand_periodic",
+    "M15.Threshold.loopIntegrand_continuous",
+    "M15.Threshold.single_turn_cubic_residue",
+    "M15.Threshold.arbitrary_winding_cubic_residue",
+    "M15.Threshold.clockwise_cubic_residue_ne"
+  ],
+  "M15_V590S_ExactTail": [
+    "M15.Normalized.ComplexGeometry.joint_sinh_inv",
+    "M15.Normalized.ComplexGeometry.joint_L1_limit",
+    "M15.Normalized.ComplexGeometry.joint_F_inv",
+    "M15.Normalized.ComplexGeometry.joint_H_over_F2",
+    "M15.Normalized.ComplexGeometry.joint_S_over_H1sq",
+    "M15.Normalized.ComplexGeometry.joint_H1_over_H",
+    "M15.Normalized.ComplexGeometry.joint_H2_over_H",
+    "M15.Normalized.ComplexGeometry.joint_S_over_Hsq",
+    "M15.Normalized.ComplexGeometry.joint_radius4_V",
+    "M15.Normalized.ComplexGeometry.joint_radius4_K",
+    "M15.Normalized.ComplexGeometry.joint_radius4_P",
+    "M15.Normalized.ComplexGeometry.inverseFourth_ne_iff"
+  ],
+  "M15_V590S_FreeCross": [
+    "M15.Threshold.freeCross_deriv",
+    "M15.Threshold.freeCross_transport",
+    "M15.Threshold.cross_free_identity",
+    "M15.Threshold.scaled_cross_free_identity",
+    "M15.Threshold.cross_limit_of_matching"
+  ],
+  "M15_V590S_ProperTail": [
+    "M15.Normalized.ComplexGeometry.joint_distance_over_H",
+    "M15.Normalized.ComplexGeometry.joint_proper4_P",
+    "M15.Normalized.ComplexGeometry.uniform_proper4_P",
+    "M15.Normalized.ComplexGeometry.real_proper4_P"
+  ],
+  "M15_V590S_RayBornError": [
+    "M15.Normalized.ComplexGeometry.RayData.freeCross_ray_exact",
+    "M15.Normalized.ComplexGeometry.RayData.bornTail_integrable",
+    "M15.Normalized.ComplexGeometry.RayData.ray_born_error",
+    "M15.Normalized.ComplexGeometry.actual_ray_born_error"
+  ],
+  "M15_V590S_RayChangeVariables": [
+    "M15.Normalized.ComplexGeometry.ray_born_scaled_identity",
+    "M15.Normalized.ComplexGeometry.scaled_ray_freeCross_limit",
+    "M15.Normalized.ComplexGeometry.actual_turn_ray_cross_cancel"
+  ],
+  "M15_V590S_RayMass": [
+    "M15.Normalized.ComplexGeometry.real_J_over_distance",
+    "M15.Normalized.ComplexGeometry.real_distance_atTop",
+    "M15.Normalized.ComplexGeometry.tail_weight_le_derivative",
+    "M15.Normalized.ComplexGeometry.tail_distance_density_integral",
+    "M15.Normalized.ComplexGeometry.tail_mass_actual"
+  ],
+  "M15_V590S_RayRescaling": [
+    "M15.Normalized.ComplexGeometry.phase_turnShift",
+    "M15.Normalized.ComplexGeometry.ray_weight_limit",
+    "M15.Normalized.ComplexGeometry.rayScaledPoint_ge",
+    "M15.Normalized.ComplexGeometry.rayScaledPoint_atTop",
+    "M15.Normalized.ComplexGeometry.rayScaledIntegrand_limit",
+    "M15.Normalized.ComplexGeometry.turnRay_integrands_same_limit",
+    "M15.Normalized.ComplexGeometry.rayScaledIntegrand_uniform",
+    "M15.Normalized.ComplexGeometry.rayScaledIntegrand_continuousOn",
+    "M15.Normalized.ComplexGeometry.rayScaled_integral_limit",
+    "M15.Normalized.ComplexGeometry.turn_ray_scaled_integrals_cancel"
+  ],
+  "M15_V590S_RaySmall": [
+    "M15.Normalized.ComplexGeometry.RayData.tailMass_integrable",
+    "M15.Normalized.ComplexGeometry.RayData.tailMass_nonneg",
+    "M15.Normalized.ComplexGeometry.RayData.tailMass_antitone",
+    "M15.Normalized.ComplexGeometry.RayData.deviation_bound",
+    "M15.Normalized.ComplexGeometry.RayData.normalizedJost_small_tail",
+    "M15.Normalized.ComplexGeometry.actual_ray_matching_small"
+  ]
+}
