@@ -1,0 +1,181 @@
+{
+  "M15_V590O_ConvexIteration": [
+    "M15.Threshold.ConvexTriple.mul",
+    "M15.Threshold.ConvexTriple.integral",
+    "M15.Threshold.laplaceGap_triple",
+    "M15.Threshold.factor_eq",
+    "M15.Threshold.factor_triple",
+    "M15.Threshold.iterC_integrable",
+    "M15.Threshold.iterR_succ",
+    "M15.Threshold.iterR_factor_integrable",
+    "M15.Threshold.iterR_triple",
+    "M15.Threshold.iterR_summable",
+    "M15.Threshold.sol_re_tsum",
+    "M15.Threshold.full_second_difference_ge_first"
+  ],
+  "M15_V590O_EulerianLogLower": [
+    "M15.Threshold.first_iter_integrable",
+    "M15.Threshold.first_iter_identity",
+    "M15.Threshold.secondDensity_integrable",
+    "M15.Threshold.secondDensity_nonneg",
+    "M15.Threshold.secondDensity_integral",
+    "M15.Threshold.inverse_fourth_comparison",
+    "M15.Threshold.Eulerian_second_density_lower"
+  ],
+  "M15_V590O_FarSystem": [
+    "M15.Normalized.ComplexGeometry.farA_apply",
+    "M15.Normalized.ComplexGeometry.farA_eq_central",
+    "M15.Normalized.ComplexGeometry.UniformBand.far_open",
+    "M15.Normalized.ComplexGeometry.UniformBand.far_convex",
+    "M15.Normalized.ComplexGeometry.UniformBand.far_regular",
+    "M15.Normalized.ComplexGeometry.UniformBand.spatial_in_far",
+    "M15.Normalized.ComplexGeometry.UniformBand.far_real",
+    "M15.Normalized.ComplexGeometry.UniformBand.farA_joint",
+    "M15.Normalized.ComplexGeometry.UniformBand.farA_spatial",
+    "M15.Normalized.ComplexGeometry.UniformBand.farA_spectral",
+    "M15.Normalized.ComplexGeometry.UniformBand.seed_spatial"
+  ],
+  "M15_V590O_FarTransport": [
+    "M15.Normalized.ComplexGeometry.FarChart.realSeed_far",
+    "M15.Normalized.ComplexGeometry.FarChart.realSeed_central",
+    "M15.Normalized.ComplexGeometry.FarChart.farState_spectral",
+    "M15.Normalized.ComplexGeometry.FarChart.farState_deriv",
+    "M15.Normalized.ComplexGeometry.FarChart.farState_match",
+    "M15.Normalized.ComplexGeometry.FarChart.rightState_deriv",
+    "M15.Normalized.ComplexGeometry.FarChart.rightState_spectral",
+    "M15.Normalized.ComplexGeometry.FarChart.far_central_coeff",
+    "M15.Normalized.ComplexGeometry.FarChart.rightState_far",
+    "M15.Normalized.ComplexGeometry.FarChart.rightState_agrees"
+  ],
+  "M15_V590O_FarWronskian": [
+    "M15.Normalized.ComplexGeometry.FarChart.jac_real",
+    "M15.Normalized.ComplexGeometry.FarChart.potential_real",
+    "M15.Normalized.ComplexGeometry.FarChart.neg_global",
+    "M15.Normalized.ComplexGeometry.FarChart.left_spectral",
+    "M15.Normalized.ComplexGeometry.FarChart.left_deriv",
+    "M15.Normalized.ComplexGeometry.FarChart.coeff_cont",
+    "M15.Normalized.ComplexGeometry.FarChart.rightProper_deriv",
+    "M15.Normalized.ComplexGeometry.FarChart.rightMom_deriv",
+    "M15.Normalized.ComplexGeometry.FarChart.rightProper_solves",
+    "M15.Normalized.ComplexGeometry.FarChart.leftProper_reflect",
+    "M15.Normalized.ComplexGeometry.FarChart.leftMom_reflect",
+    "M15.Normalized.ComplexGeometry.FarChart.leftProper_deriv",
+    "M15.Normalized.ComplexGeometry.FarChart.leftProper_solves",
+    "M15.Normalized.ComplexGeometry.FarChart.globalW_deriv",
+    "M15.Normalized.ComplexGeometry.FarChart.globalW_constant",
+    "M15.Normalized.ComplexGeometry.FarChart.W_analytic",
+    "M15.Normalized.ComplexGeometry.FarChart.W_proper"
+  ],
+  "M15_V590O_LogConclusion": [
+    "M15.Normalized.ComplexGeometry.log_cover_surjects",
+    "M15.Normalized.ComplexGeometry.log_cover_excludes_zero",
+    "M15.Normalized.ComplexGeometry.complete_log_geometry",
+    "M15.Normalized.ComplexGeometry.LogGeometry.full_log_weighted_disk",
+    "M15.Normalized.ComplexGeometry.LogGeometry.full_log_weighted_neighborhood"
+  ],
+  "M15_V590O_LogCover": [
+    "M15.Normalized.ComplexGeometry.logShift_cont",
+    "M15.Normalized.ComplexGeometry.logShift_angle",
+    "M15.Normalized.ComplexGeometry.logShift_projected",
+    "M15.Normalized.ComplexGeometry.logShift_mem",
+    "M15.Normalized.ComplexGeometry.LogGeometry.chart_exists",
+    "M15.Normalized.ComplexGeometry.LogGeometry.state_chart",
+    "M15.Normalized.ComplexGeometry.LogGeometry.state_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.state_chart_general"
+  ],
+  "M15_V590O_LogGrowth": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.rightProper_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.rightMom_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.rightProper_solves",
+    "M15.Normalized.ComplexGeometry.LogGeometry.leftProper_reflect",
+    "M15.Normalized.ComplexGeometry.LogGeometry.leftProper_solves",
+    "M15.Normalized.ComplexGeometry.LogGeometry.leftProper_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.rightProper_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.potential_bound_complex",
+    "M15.Normalized.ComplexGeometry.LogGeometry.stateProper_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.stateProper_growth",
+    "M15.Normalized.ComplexGeometry.LogGeometry.stateProper_spectral",
+    "M15.Normalized.ComplexGeometry.LogGeometry.growthExponent_ge",
+    "M15.Normalized.ComplexGeometry.LogGeometry.uniform_log_growth"
+  ],
+  "M15_V590O_LogNumerator": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.damping_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.damping_norm",
+    "M15.Normalized.ComplexGeometry.LogGeometry.damping_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.damping_mul",
+    "M15.Normalized.ComplexGeometry.LogGeometry.damping_growth_cancel",
+    "M15.Normalized.ComplexGeometry.LogGeometry.abs_min_max",
+    "M15.Normalized.ComplexGeometry.LogGeometry.weightedNumerator_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.weightedNumerator_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.GrowthRegion.numeratorBCF_apply",
+    "M15.Normalized.ComplexGeometry.LogGeometry.GrowthRegion.numeratorBCF_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.GrowthRegion.numeratorBCF_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.growthRegion_exists"
+  ],
+  "M15_V590O_LogOperator": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.GrowthRegion.exponent_pos",
+    "M15.Normalized.ComplexGeometry.LogGeometry.GrowthRegion.numeratorOp_analytic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.GrowthRegion.weightedResolvent_meromorphic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.GrowthRegion.weightedResolvent_regular",
+    "M15.Normalized.ComplexGeometry.LogGeometry.GrowthRegion.transferOp_apply",
+    "M15.Normalized.ComplexGeometry.LogGeometry.GrowthRegion.numeratorOp_ae",
+    "M15.Normalized.ComplexGeometry.LogGeometry.GrowthRegion.weightedResolvent_ae"
+  ],
+  "M15_V590O_LogPhysical": [
+    "M15.Normalized.ComplexGeometry.FarChart.agrees_zeroCentral",
+    "M15.Normalized.ComplexGeometry.FarChart.W_agrees_zeroCentral",
+    "M15.Normalized.ComplexGeometry.LogGeometry.W_chart",
+    "M15.Normalized.ComplexGeometry.LogGeometry.W_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.right_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.numerator_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.green_log_meromorphic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.physical_axis"
+  ],
+  "M15_V590O_LogRemainder": [
+    "M15.Threshold.exp_neg_linear_lower",
+    "M15.Threshold.exp_neg_quadratic_upper",
+    "M15.Threshold.exp_neg_cubic_lower",
+    "M15.Threshold.laplaceRemainder_nonneg",
+    "M15.Threshold.laplaceRemainder_quadratic_upper",
+    "M15.Threshold.laplaceRemainder_cubic_lower",
+    "M15.Threshold.laplaceRemainder_linear_upper",
+    "M15.Threshold.laplaceRemainder_cont"
+  ],
+  "M15_V590O_ModelLog": [
+    "M15.Threshold.modelRemainder_contOn",
+    "M15.Threshold.modelRemainder_nonneg",
+    "M15.Threshold.modelRemainder_upper",
+    "M15.Threshold.modelRemainder_lower",
+    "M15.Threshold.modelRemainder_tail_bound",
+    "M15.Threshold.modelRemainder_integrable",
+    "M15.Threshold.modelRemainder_tail_integral",
+    "M15.Threshold.modelRemainder_middle",
+    "M15.Threshold.modelLog_bounds"
+  ],
+  "M15_V590O_OperatorPhysical": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.log_principal",
+    "M15.Normalized.ComplexGeometry.LogGeometry.upper_slit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.weighted_physical"
+  ],
+  "M15_V590O_PositiveLaplace": [
+    "M15.Threshold.imaginaryWave_nonneg",
+    "M15.Threshold.gap_imaginary",
+    "M15.Threshold.laplaceGap_remainder",
+    "M15.Threshold.laplaceGap_nonneg",
+    "M15.Threshold.laplaceGap_antitone",
+    "M15.Threshold.laplaceGap_convex_difference",
+    "M15.Threshold.laplaceGap_second_lower"
+  ],
+  "M15_V590O_PrincipalSheet": [
+    "M15.Normalized.ComplexGeometry.exp_phase_im",
+    "M15.Normalized.ComplexGeometry.exp_principal_upper",
+    "M15.Normalized.ComplexGeometry.principal_band",
+    "M15.Normalized.ComplexGeometry.LogGeometry.principal_physical",
+    "M15.Normalized.ComplexGeometry.LogGeometry.principal_green",
+    "M15.Normalized.ComplexGeometry.LogGeometry.W_no_zero_germ"
+  ],
+  "M15_V590O_ThresholdObstruction": [
+    "M15.Threshold.eulerian_full_second_difference",
+    "M15.Threshold.eulerian_no_quadratic_bound"
+  ]
+}
