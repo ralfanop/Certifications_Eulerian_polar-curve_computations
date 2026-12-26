@@ -1,0 +1,127 @@
+{
+  "M15_V590M_BoundedAnalytic": [
+    "M15.CentralODE.boundedMap_continuous",
+    "M15.CentralODE.boundedMap_analytic"
+  ],
+  "M15_V590M_ClosedOperator": [
+    "M15.Normalized.ComplexGeometry.CentralData.potentialCLM_ae",
+    "M15.Normalized.ComplexGeometry.CentralData.freeH_domain",
+    "M15.Normalized.ComplexGeometry.CentralData.freeH_closed",
+    "M15.Normalized.ComplexGeometry.CentralData.freeH_dense",
+    "M15.Normalized.ComplexGeometry.CentralData.physicalH_domain",
+    "M15.Normalized.ComplexGeometry.CentralData.physicalH_dense",
+    "M15.Normalized.ComplexGeometry.CentralData.physicalH_closed",
+    "M15.Normalized.ComplexGeometry.CentralData.physicalH_weak",
+    "M15.Normalized.ComplexGeometry.CentralData.physicalH_distribution_domain"
+  ],
+  "M15_V590M_ExponentialGrowth": [
+    "M15.Normalized.ComplexGeometry.CentralData.potential_bound_complex",
+    "M15.Normalized.ComplexGeometry.CentralData.stateProper_deriv",
+    "M15.Normalized.ComplexGeometry.CentralData.stateProper_growth",
+    "M15.Normalized.ComplexGeometry.CentralData.uniform_growth"
+  ],
+  "M15_V590M_HilbertKernel": [
+    "M15.Jost522.Fredholm.BKernel.op_ae",
+    "M15.Jost522.Fredholm.BKernel.integrable_row_mul",
+    "M15.Jost522.Fredholm.BKernel.op_add",
+    "M15.Jost522.Fredholm.BKernel.op_smul",
+    "M15.Jost522.Fredholm.BKernel.mass_bound",
+    "M15.Jost522.Fredholm.BKernel.op_bound",
+    "M15.Jost522.Fredholm.BKernel.opCLM_apply",
+    "M15.Jost522.Fredholm.BKernel.opCLM_analytic"
+  ],
+  "M15_V590M_HilbertWeights": [
+    "M15.Jost522.Fredholm.weight_pos",
+    "M15.Jost522.Fredholm.weight_cont",
+    "M15.Jost522.Fredholm.weight_add",
+    "M15.Jost522.Fredholm.weight_zero",
+    "M15.Jost522.Fredholm.weight_sq",
+    "M15.Jost522.Fredholm.ae_weightMeasure",
+    "M15.Jost522.Fredholm.weightMeasure_zero",
+    "M15.Jost522.Fredholm.integrable_weight_neg",
+    "M15.Jost522.Fredholm.weight_integrable_iff",
+    "M15.Jost522.Fredholm.weighted_norm_sq",
+    "M15.Jost522.Fredholm.weight_norm_mul",
+    "M15.Jost522.Fredholm.weightTransfer_mem",
+    "M15.Jost522.Fredholm.weightTransfer_ae",
+    "M15.Jost522.Fredholm.weightTransfer_norm_sq",
+    "M15.Jost522.Fredholm.weightTransfer_inverse",
+    "M15.Jost522.Fredholm.weightUnitary_ae"
+  ],
+  "M15_V590M_PhysicalResponse": [
+    "M15.Normalized.ComplexGeometry.CentralData.rightJost_decay_bounds",
+    "M15.Normalized.ComplexGeometry.CentralData.right_left_decay",
+    "M15.Normalized.ComplexGeometry.CentralData.continuous_memLp_of_exp_tails",
+    "M15.Normalized.ComplexGeometry.CentralData.lowerInt_tail",
+    "M15.Normalized.ComplexGeometry.CentralData.upperInt_tail",
+    "M15.Normalized.ComplexGeometry.CentralData.response_tail_right",
+    "M15.Normalized.ComplexGeometry.CentralData.response_tail_left",
+    "M15.Normalized.ComplexGeometry.CentralData.response_full_integral",
+    "M15.Normalized.ComplexGeometry.CentralData.response_memLp"
+  ],
+  "M15_V590M_RealSelfAdjoint": [
+    "M15.Normalized.ComplexGeometry.CentralData.realPhysicalH_domain",
+    "M15.Normalized.ComplexGeometry.CentralData.realPhysicalH_selfadjoint",
+    "M15.Normalized.ComplexGeometry.CentralData.physicalH_real_eq",
+    "M15.Normalized.ComplexGeometry.CentralData.physicalH_selfadjoint"
+  ],
+  "M15_V590M_ResolventAgreement": [
+    "M15.Normalized.ComplexGeometry.CentralData.compactSupport_interval",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.agree_compact_source",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.agree_full_Hilbert"
+  ],
+  "M15_V590M_UnweightedResolvent": [
+    "M15.Normalized.ComplexGeometry.CentralData.baseInverse_selfadjoint",
+    "M15.Normalized.ComplexGeometry.CentralData.baseDomain_val",
+    "M15.Normalized.ComplexGeometry.CentralData.baseDomain_action",
+    "M15.Normalized.ComplexGeometry.CentralData.baseInverse_left",
+    "M15.Normalized.ComplexGeometry.CentralData.shiftFactor_unit",
+    "M15.Normalized.ComplexGeometry.CentralData.shiftUnit_val",
+    "M15.Normalized.ComplexGeometry.CentralData.physicalResolvent_right",
+    "M15.Normalized.ComplexGeometry.CentralData.physicalResolvent_left",
+    "M15.Normalized.ComplexGeometry.CentralData.actualResolvent_right",
+    "M15.Normalized.ComplexGeometry.CentralData.actualResolvent_left"
+  ],
+  "M15_V590M_UpperNonvanishing": [
+    "M15.Normalized.ComplexGeometry.CentralData.W_upper_ne"
+  ],
+  "M15_V590M_WeakResponse": [
+    "M15.Normalized.ComplexGeometry.CentralData.classical_weakDerivative",
+    "M15.Normalized.ComplexGeometry.CentralData.response_closed_graph"
+  ],
+  "M15_V590M_WeightedConclusion": [
+    "M15.Normalized.ComplexGeometry.positive_freq_squared_im_ne",
+    "M15.Normalized.ComplexGeometry.weighted_meromorphic_disk"
+  ],
+  "M15_V590M_WeightedEmbedding": [
+    "M15.Jost522.Fredholm.weightMeasure_mono",
+    "M15.Jost522.Fredholm.measureInclusion_bound",
+    "M15.Jost522.Fredholm.measureInclusion_ae",
+    "M15.Jost522.Fredholm.physicalInput_ae",
+    "M15.Jost522.Fredholm.physicalOutput_ae",
+    "M15.Jost522.Fredholm.dense_compact_representatives"
+  ],
+  "M15_V590M_WeightedGreen": [
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.exponent_pos",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.numeratorOp_analytic",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.weightedResolvent_meromorphic",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.weightedResolvent_regular",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.transferOp_apply",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.numeratorOp_ae",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.weightedResolvent_ae"
+  ],
+  "M15_V590M_WeightedNumerator": [
+    "M15.Normalized.ComplexGeometry.CentralData.damping_cont",
+    "M15.Normalized.ComplexGeometry.CentralData.damping_norm",
+    "M15.Normalized.ComplexGeometry.CentralData.damping_ne",
+    "M15.Normalized.ComplexGeometry.CentralData.damping_mul",
+    "M15.Normalized.ComplexGeometry.CentralData.damping_growth_cancel",
+    "M15.Normalized.ComplexGeometry.CentralData.abs_min_max",
+    "M15.Normalized.ComplexGeometry.CentralData.weightedNumerator_cont",
+    "M15.Normalized.ComplexGeometry.CentralData.weightedNumerator_bound",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.numeratorBCF_apply",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.numeratorBCF_bound",
+    "M15.Normalized.ComplexGeometry.CentralData.GrowthRegion.numeratorBCF_analytic",
+    "M15.Normalized.ComplexGeometry.CentralData.growthRegion_exists"
+  ]
+}
