@@ -1,0 +1,56 @@
+{
+  "M15_V607B_HalfArc": [
+    "M15.Normalized.ComplexGeometry.halfArcKernel_limit",
+    "M15.Normalized.ComplexGeometry.uniform_halfArcKernel_bound",
+    "M15.Normalized.ComplexGeometry.halfArcKernel_continuousOn",
+    "M15.Normalized.ComplexGeometry.halfArcKernel_integral_limit",
+    "M15.Normalized.ComplexGeometry.halfArcLimit_eq_loop",
+    "M15.Normalized.ComplexGeometry.halfArcLimit_turn",
+    "M15.Normalized.ComplexGeometry.half_concrete_born_jump",
+    "M15.Normalized.ComplexGeometry.half_arc_nonlinear_error_bound",
+    "M15.Normalized.ComplexGeometry.half_nonlinear_arc_limit"
+  ],
+  "M15_V607B_HalfConsequences": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_deck_nonperiod",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_distinct_center_sheets",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_distinct_scalar_Jost_sheets",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_distinct_arbitrary_sheets",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_no_finite_sheet_period",
+    "M15.Normalized.ComplexGeometry.LogGeometry.higher_order_period_subgroup",
+    "M15.Normalized.ComplexGeometry.LogGeometry.normalized_period_subgroup_classification"
+  ],
+  "M15_V607B_HalfDeck": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.half_rayCross_limit",
+    "M15.Normalized.ComplexGeometry.MovingFamily.half_arcCross_limit",
+    "M15.Normalized.ComplexGeometry.MovingFamily.half_realCross_limit",
+    "M15.Normalized.ComplexGeometry.MovingFamily.half_arbitrary_sheet_cross_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_actual_pair_center_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_actual_pair_frequency_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_jump_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_actual_pair_nonzero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_deck_period_subgroup",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_period_iff"
+  ],
+  "M15_V607B_HalfLog": [
+    "M15.Normalized.ComplexGeometry.slope_limit_of_derivative_limit",
+    "M15.Normalized.ComplexGeometry.log_distance_over_generator",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_actual_pair_log_frequency_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_actual_pair_log_frequency_explicit"
+  ],
+  "M15_V607B_HalfRay": [
+    "M15.Normalized.ComplexGeometry.half_ray_weight_limit",
+    "M15.Normalized.ComplexGeometry.rayScaledPoint_shift_bound",
+    "M15.Normalized.ComplexGeometry.rayScaledPoint_ratio_limit",
+    "M15.Normalized.ComplexGeometry.halfRayScaledIntegrand_limit",
+    "M15.Normalized.ComplexGeometry.halfRayScaledIntegrand_uniform",
+    "M15.Normalized.ComplexGeometry.halfRayScaled_integral_limit"
+  ],
+  "M15_V607B_HalfRayError": [
+    "M15.Normalized.ComplexGeometry.real_generator_over_distance_zero",
+    "M15.Normalized.ComplexGeometry.half_scaled_ray_freeCross_limit"
+  ],
+  "M15_V607B_HalfScale": [
+    "M15.Normalized.ComplexGeometry.halfBeta_ne",
+    "M15.Normalized.ComplexGeometry.joint_half_scaled_weight"
+  ]
+}
