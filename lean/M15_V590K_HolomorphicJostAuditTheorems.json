@@ -1,0 +1,188 @@
+{
+  "M15_V590K_BandMatching": [
+    "M15.Normalized.ComplexGeometry.shifted_add",
+    "M15.Normalized.ComplexGeometry.BandData.shifted_domain",
+    "M15.Normalized.ComplexGeometry.BandData.normalized_clamp",
+    "M15.Normalized.ComplexGeometry.BandData.normalized_ray_agrees",
+    "M15.Normalized.ComplexGeometry.BandData.wave_ray_agrees",
+    "M15.Normalized.ComplexGeometry.BandData.wave_physical_agrees"
+  ],
+  "M15_V590K_BandProjection": [
+    "M15.Normalized.ComplexGeometry.phase_norm",
+    "M15.Normalized.ComplexGeometry.phase_ne",
+    "M15.Normalized.ComplexGeometry.phase_cont",
+    "M15.Normalized.ComplexGeometry.phase_margin",
+    "M15.Normalized.ComplexGeometry.uniform_projected_band"
+  ],
+  "M15_V590K_ComplexDistance": [
+    "M15.Normalized.ComplexGeometry.halfStrip_open",
+    "M15.Normalized.ComplexGeometry.halfStrip_convex",
+    "M15.Normalized.ComplexGeometry.halfStrip_shift",
+    "M15.Normalized.ComplexGeometry.halfStrip_subset",
+    "M15.Normalized.ComplexGeometry.shifted_mem_halfStrip",
+    "M15.Normalized.ComplexGeometry.complexDistance_deriv",
+    "M15.Normalized.ComplexGeometry.complexDistance_analytic",
+    "M15.Normalized.ComplexGeometry.complexDistance_anchor",
+    "M15.Normalized.ComplexGeometry.complexDistance_real",
+    "M15.Normalized.ComplexGeometry.complexDistance_vertical",
+    "M15.Normalized.ComplexGeometry.complexDistance_horizontal"
+  ],
+  "M15_V590K_EulerianBand": [
+    "M15.Normalized.ComplexGeometry.bandData_exists",
+    "M15.Normalized.ComplexGeometry.BandData.domain_wide",
+    "M15.Normalized.ComplexGeometry.BandData.domain_regular",
+    "M15.Normalized.ComplexGeometry.BandData.domain_shift",
+    "M15.Normalized.ComplexGeometry.BandData.coord_analytic",
+    "M15.Normalized.ComplexGeometry.BandData.coord_exact",
+    "M15.Normalized.ComplexGeometry.BandData.coord_increment",
+    "M15.Normalized.ComplexGeometry.BandData.projected",
+    "M15.Normalized.ComplexGeometry.BandData.projected_increment",
+    "M15.Normalized.ComplexGeometry.BandData.gap_bound",
+    "M15.Normalized.ComplexGeometry.BandData.ker_bound",
+    "M15.Normalized.ComplexGeometry.BandData.coord_shift_analytic",
+    "M15.Normalized.ComplexGeometry.BandData.ker_analytic",
+    "M15.Normalized.ComplexGeometry.BandData.ker_meas",
+    "M15.Normalized.ComplexGeometry.BandData.normalized_analytic",
+    "M15.Normalized.ComplexGeometry.BandData.wave_analytic",
+    "M15.Normalized.ComplexGeometry.BandData.normalized_equation",
+    "M15.Normalized.ComplexGeometry.BandData.normalized_bound"
+  ],
+  "M15_V590K_HolomorphicIntegral": [
+    "M15.HolomorphicVolterra.derivative_measurable",
+    "M15.HolomorphicVolterra.derivative_cauchy_bound",
+    "M15.HolomorphicVolterra.integral_hasDeriv",
+    "M15.HolomorphicVolterra.integral_holomorphic"
+  ],
+  "M15_V590K_HolomorphicODE": [
+    "M15.Normalized.ComplexGeometry.shifted_deriv",
+    "M15.Normalized.ComplexGeometry.deriv_on_shift",
+    "M15.Normalized.ComplexGeometry.BandData.jac_ne",
+    "M15.Normalized.ComplexGeometry.BandData.momentum_analytic",
+    "M15.Normalized.ComplexGeometry.BandData.momentum_ray_agrees",
+    "M15.Normalized.ComplexGeometry.BandData.wave_deriv",
+    "M15.Normalized.ComplexGeometry.BandData.momentum_deriv",
+    "M15.Normalized.ComplexGeometry.BandData.momentum_physical_agrees",
+    "M15.Normalized.ComplexGeometry.BandData.leftWave_analytic",
+    "M15.Normalized.ComplexGeometry.BandData.leftMomentum_analytic",
+    "M15.Normalized.ComplexGeometry.BandData.leftWave_deriv",
+    "M15.Normalized.ComplexGeometry.BandData.leftMomentum_deriv",
+    "M15.Normalized.ComplexGeometry.BandData.leftWave_ray_agrees",
+    "M15.Normalized.ComplexGeometry.BandData.leftMomentum_ray_agrees"
+  ],
+  "M15_V590K_HolomorphicSeries": [
+    "M15.HolomorphicVolterra.TailKernel.mass_nonneg",
+    "M15.HolomorphicVolterra.TailKernel.mass_lt_one",
+    "M15.HolomorphicVolterra.TailKernel.translated_meas",
+    "M15.HolomorphicVolterra.TailKernel.integrand_meas",
+    "M15.HolomorphicVolterra.TailKernel.integrand_bound",
+    "M15.HolomorphicVolterra.TailKernel.integrand_integrable",
+    "M15.HolomorphicVolterra.TailKernel.applyOp_bound",
+    "M15.HolomorphicVolterra.TailKernel.applyOp_analytic",
+    "M15.HolomorphicVolterra.TailKernel.iter_analytic_bound",
+    "M15.HolomorphicVolterra.TailKernel.mass_summable",
+    "M15.HolomorphicVolterra.TailKernel.solution_summable",
+    "M15.HolomorphicVolterra.TailKernel.solution_analytic",
+    "M15.HolomorphicVolterra.TailKernel.solution_bound",
+    "M15.HolomorphicVolterra.TailKernel.solution_integral_tsum",
+    "M15.HolomorphicVolterra.TailKernel.solution_equation"
+  ],
+  "M15_V590K_JointAsymptotics": [
+    "M15.Normalized.ComplexGeometry.tail_eventually",
+    "M15.Normalized.ComplexGeometry.tail_eventually_uniform",
+    "M15.Normalized.ComplexGeometry.joint_inv_shift",
+    "M15.Normalized.ComplexGeometry.joint_exp_neg",
+    "M15.Normalized.ComplexGeometry.joint_shift_over_real",
+    "M15.Normalized.ComplexGeometry.shiftExp_norm",
+    "M15.Normalized.ComplexGeometry.shiftExp_ne",
+    "M15.Normalized.ComplexGeometry.joint_sinh_normalized",
+    "M15.Normalized.ComplexGeometry.joint_cosh_ratio",
+    "M15.Normalized.ComplexGeometry.joint_L_limit"
+  ],
+  "M15_V590K_PhysicalOverlap": [
+    "M15.Normalized.ComplexGeometry.phase_zero",
+    "M15.Normalized.ComplexGeometry.physical_overlap_interval",
+    "M15.Normalized.ComplexGeometry.nonzero_physical_overlap",
+    "M15.Normalized.ComplexGeometry.concrete_holomorphic_overlap",
+    "M15.Normalized.ComplexGeometry.BandData.wave_overlap",
+    "M15.Normalized.ComplexGeometry.BandData.momentum_overlap"
+  ],
+  "M15_V590K_Primitive": [
+    "M15.HolomorphicVolterra.seg_mem",
+    "M15.HolomorphicVolterra.primitive_anchor",
+    "M15.HolomorphicVolterra.primD_hasDeriv",
+    "M15.HolomorphicVolterra.primitiveD_endpoint",
+    "M15.HolomorphicVolterra.primIntegrand_continuousOn",
+    "M15.HolomorphicVolterra.prim_continuousOn",
+    "M15.HolomorphicVolterra.primitive_derivative_integrals",
+    "M15.HolomorphicVolterra.primitive_hasDeriv",
+    "M15.HolomorphicVolterra.primitive_analytic"
+  ],
+  "M15_V590K_RealAxisBridge": [
+    "M15.Normalized.ComplexGeometry.phase_components",
+    "M15.Normalized.ComplexGeometry.phase_positive_quadrant",
+    "M15.Normalized.ComplexGeometry.phase_positive_real",
+    "M15.Normalized.ComplexGeometry.disk_has_upper_lower",
+    "M15.Normalized.ComplexGeometry.bridge_bounds",
+    "M15.Normalized.ComplexGeometry.bridge_phase_bounds",
+    "M15.Normalized.ComplexGeometry.positive_real_bridge",
+    "M15.Normalized.ComplexGeometry.UniformBand.real_axis_physical_identification"
+  ],
+  "M15_V590K_SpectralBand": [
+    "M15.Normalized.ComplexGeometry.uniformBand_exists",
+    "M15.Normalized.ComplexGeometry.UniformBand.q_ne",
+    "M15.Normalized.ComplexGeometry.UniformBand.coeff_le",
+    "M15.Normalized.ComplexGeometry.UniformBand.family_eq",
+    "M15.Normalized.ComplexGeometry.UniformBand.expression_exact",
+    "M15.Normalized.ComplexGeometry.UniformBand.expression_analytic",
+    "M15.Normalized.ComplexGeometry.UniformBand.wave_analytic",
+    "M15.Normalized.ComplexGeometry.UniformBand.wave_exact"
+  ],
+  "M15_V590K_SpectralCauchy": [
+    "M15.Normalized.ComplexGeometry.UniformBand.cauchy_matches_physical",
+    "M15.Normalized.ComplexGeometry.UniformBand.leftWave_analytic",
+    "M15.Normalized.ComplexGeometry.UniformBand.leftMomentum_analytic",
+    "M15.Normalized.ComplexGeometry.UniformBand.leftWave_exact",
+    "M15.Normalized.ComplexGeometry.UniformBand.leftMomentum_exact"
+  ],
+  "M15_V590K_SpectralMomentum": [
+    "M15.Normalized.ComplexGeometry.UniformBand.bound_nonneg",
+    "M15.Normalized.ComplexGeometry.UniformBand.normalized_bound",
+    "M15.Normalized.ComplexGeometry.UniformBand.modIntegrand_bound",
+    "M15.Normalized.ComplexGeometry.UniformBand.modIntegrand_meas",
+    "M15.Normalized.ComplexGeometry.UniformBand.modTail_analytic",
+    "M15.Normalized.ComplexGeometry.UniformBand.momentum_analytic",
+    "M15.Normalized.ComplexGeometry.UniformBand.momentum_exact"
+  ],
+  "M15_V590K_SpectralOverlap": [
+    "M15.Normalized.ComplexGeometry.spectral_disk_margin",
+    "M15.Normalized.ComplexGeometry.spectral_disk_exists",
+    "M15.Normalized.ComplexGeometry.phase_interval_extend_left",
+    "M15.Normalized.ComplexGeometry.UniformBand.matches_physical_through_band"
+  ],
+  "M15_V590K_SpectralProjection": [
+    "M15.Normalized.ComplexGeometry.uniform_projected_spectral_band"
+  ],
+  "M15_V590K_SpectralSeries": [
+    "M15.HolomorphicVolterra.SpectralFamily.mass_nonneg",
+    "M15.HolomorphicVolterra.SpectralFamily.mass_summable",
+    "M15.HolomorphicVolterra.SpectralFamily.shift_mem",
+    "M15.HolomorphicVolterra.SpectralFamily.family_mem",
+    "M15.HolomorphicVolterra.SpectralFamily.iter_uniform",
+    "M15.HolomorphicVolterra.SpectralFamily.solution_analytic"
+  ],
+  "M15_V590K_TailTranslation": [
+    "M15.HolomorphicVolterra.translate_tail_integral",
+    "M15.HolomorphicVolterra.translate_tail_integrable",
+    "M15.HolomorphicVolterra.decayMajor_integrable",
+    "M15.HolomorphicVolterra.decayMajor_integral",
+    "M15.HolomorphicVolterra.decayMajor_small"
+  ],
+  "M15_V590K_UniformDirection": [
+    "M15.Normalized.ComplexGeometry.joint_F_normalized",
+    "M15.Normalized.ComplexGeometry.joint_H1_normalized",
+    "M15.Normalized.ComplexGeometry.joint_H1_inv",
+    "M15.Normalized.ComplexGeometry.joint_J_factor",
+    "M15.Normalized.ComplexGeometry.joint_J_normalized",
+    "M15.Normalized.ComplexGeometry.uniform_J_direction"
+  ]
+}
