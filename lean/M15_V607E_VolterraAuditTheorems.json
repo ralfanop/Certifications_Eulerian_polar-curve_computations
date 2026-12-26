@@ -1,0 +1,114 @@
+{
+  "M15_V607E_VolterraIteration": [
+    "M15.VolterraRemainder.applyKernel_meas",
+    "M15.VolterraRemainder.kernel_integrable",
+    "M15.VolterraRemainder.applyKernel_bound",
+    "M15.VolterraRemainder.applyKernel_sub",
+    "M15.VolterraRemainder.picard_meas",
+    "M15.VolterraRemainder.picard_error"
+  ],
+  "M15_V607E_VolterraResidual": [
+    "M15.VolterraRemainder.solution_residual_bound",
+    "M15.VolterraRemainder.applyKernel_weight_sub_bound",
+    "M15.VolterraRemainder.solution_perturbed_weight_bound",
+    "M15.VolterraRemainder.applyKernel_weighted_defect_bound",
+    "M15.VolterraRemainder.solution_weighted_defect_bound"
+  ],
+  "M15_V607E_MixedRemainder": [
+    "M15.VolterraRemainder.nextLog_ge_one",
+    "M15.VolterraRemainder.nextLog_le",
+    "M15.VolterraRemainder.nextLog_tendsto",
+    "M15.VolterraRemainder.logarithmicWeight_nonneg",
+    "M15.VolterraRemainder.logarithmicWeight_le",
+    "M15.VolterraRemainder.radial_gap_dominates_logs",
+    "M15.VolterraRemainder.mixed_error_of_radial_bound",
+    "M15.VolterraRemainder.mixed_picard_envelope",
+    "M15.VolterraRemainder.logarithmicWeight_eventually_raw",
+    "M15.VolterraRemainder.realLogarithmicWeight_nonneg",
+    "M15.VolterraRemainder.realLogarithmicWeight_le_nat",
+    "M15.VolterraRemainder.radial_gap_dominates_real_logs",
+    "M15.VolterraRemainder.residual_transfer_at_scale"
+  ],
+  "M15_V607E_MixedVolterraFamily": [
+    "M15.VolterraRemainder.small_mass_picard_error",
+    "M15.VolterraRemainder.mixed_volterra_family"
+  ],
+  "M15_V607E_QuadraticVolterra": [
+    "M15.VolterraRemainder.quadraticPicard_meas",
+    "M15.VolterraRemainder.quadratic_diff_bound",
+    "M15.VolterraRemainder.quadraticPicard_ball",
+    "M15.VolterraRemainder.quadraticPicard_error"
+  ],
+  "M15_V607E_QuadraticResidual": [
+    "M15.VolterraRemainder.quadratic_residual_bound"
+  ],
+  "M15_V607E_MixedQuadraticFamily": [
+    "M15.VolterraRemainder.mixed_quadratic_family"
+  ],
+  "M15_V607E_FixedRayMass": [
+    "M15.Normalized.ComplexGeometry.fixed_ray_distance_le_f_sq",
+    "M15.Normalized.ComplexGeometry.fixed_ray_J_upper",
+    "M15.Normalized.ComplexGeometry.fixed_ray_F_lower",
+    "M15.Normalized.ComplexGeometry.fixed_ray_P_decay",
+    "M15.Normalized.ComplexGeometry.fixed_ray_weight_decay",
+    "M15.Normalized.ComplexGeometry.fixed_distance_density_integral"
+  ],
+  "M15_V607E_ActualVolterraTail": [
+    "M15.Normalized.ComplexGeometry.RayData.physicalMass_integrable",
+    "M15.Normalized.ComplexGeometry.RayData.physicalMass_nonneg",
+    "M15.Normalized.ComplexGeometry.RayData.actualWeight_integrable",
+    "M15.Normalized.ComplexGeometry.RayData.actualWeight_mass",
+    "M15.Normalized.ComplexGeometry.RayData.actualPicard_equation",
+    "M15.Normalized.ComplexGeometry.RayData.actual_perturbed_weight_error",
+    "M15.Normalized.ComplexGeometry.RayData.actualPicard_error",
+    "M15.Normalized.ComplexGeometry.fixed_radial_ray_exists"
+  ],
+  "M15_V607E_ActualVolterraMomentum": [
+    "M15.Normalized.ComplexGeometry.RayData.momentumKernel_cont",
+    "M15.Normalized.ComplexGeometry.RayData.momentumKernel_bound",
+    "M15.Normalized.ComplexGeometry.RayData.momentum_exact",
+    "M15.Normalized.ComplexGeometry.RayData.momentumPicard_error"
+  ],
+  "M15_V607E_ActualRiccati": [
+    "M15.Normalized.ComplexGeometry.RayData.riccati_nonzero_tail",
+    "M15.Normalized.ComplexGeometry.RayData.riccati_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.riccatiPhase_cont",
+    "M15.Normalized.ComplexGeometry.RayData.riccatiPhase_bound",
+    "M15.Normalized.ComplexGeometry.RayData.riccatiPhase_deriv",
+    "M15.Normalized.ComplexGeometry.RayData.riccati_finite_volterra",
+    "M15.Normalized.ComplexGeometry.RayData.modTail_tendsto_zero",
+    "M15.Normalized.ComplexGeometry.RayData.riccati_tendsto_zero",
+    "M15.Normalized.ComplexGeometry.RayData.riccati_boundary_zero",
+    "M15.Normalized.ComplexGeometry.RayData.riccati_improper_volterra"
+  ],
+  "M15_V607E_FixedRayJost": [
+    "M15.Normalized.ComplexGeometry.fixed_ray_physicalMass",
+    "M15.Normalized.ComplexGeometry.fixed_ray_mass_small",
+    "M15.Normalized.ComplexGeometry.fixed_ray_jost_all_orders",
+    "M15.Normalized.ComplexGeometry.fixed_ray_jost_mixed"
+  ],
+  "M15_V607E_ActualRiccatiIteration": [
+    "M15.Normalized.ComplexGeometry.RayData.causalPhase_meas",
+    "M15.Normalized.ComplexGeometry.RayData.causalPhase_norm",
+    "M15.Normalized.ComplexGeometry.RayData.scaledRiccati_meas",
+    "M15.Normalized.ComplexGeometry.RayData.riccatiKernel_meas",
+    "M15.Normalized.ComplexGeometry.RayData.riccatiKernel_norm",
+    "M15.Normalized.ComplexGeometry.RayData.riccatiWeight_meas",
+    "M15.Normalized.ComplexGeometry.RayData.riccatiBase_meas",
+    "M15.Normalized.ComplexGeometry.RayData.causalPhase_apply_restrict",
+    "M15.Normalized.ComplexGeometry.RayData.riccatiKernel_apply_restrict",
+    "M15.Normalized.ComplexGeometry.RayData.scaledRiccati_equation",
+    "M15.Normalized.ComplexGeometry.RayData.scaledRiccati_picard_error"
+  ],
+  "M15_V607E_FixedRayNonlinear": [
+    "M15.Normalized.ComplexGeometry.rayScale_pos",
+    "M15.Normalized.ComplexGeometry.rayScale_cont",
+    "M15.Normalized.ComplexGeometry.rayScale_mono",
+    "M15.Normalized.ComplexGeometry.rayScale_eq",
+    "M15.Normalized.ComplexGeometry.RayData.modTail_le_mass",
+    "M15.Normalized.ComplexGeometry.RayData.riccatiBase_le_mass",
+    "M15.Normalized.ComplexGeometry.RayData.riccatiWeight_fixed_bound",
+    "M15.Normalized.ComplexGeometry.fixed_ray_nonlinear_all_orders",
+    "M15.Normalized.ComplexGeometry.fixed_ray_nonlinear_mixed"
+  ]
+}
