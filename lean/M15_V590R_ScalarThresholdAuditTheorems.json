@@ -1,0 +1,141 @@
+{
+  "M15_V590R_ActualCubic": [
+    "M15.Threshold.uncoupled_cross_re",
+    "M15.Threshold.uncoupled_impedance_difference_re",
+    "M15.Threshold.uncoupled_centerLaplace",
+    "M15.Threshold.uncoupled_laplaceA_convex",
+    "M15.Threshold.uncoupled_laplaceA_no_second_bound",
+    "M15.Threshold.actual_uncoupled_impedance_no_cubic_bound"
+  ],
+  "M15_V590R_AnalyticObstruction": [
+    "M15.Threshold.radialPolynomial_coefficients",
+    "M15.Threshold.analytic_radial_remainder"
+  ],
+  "M15_V590R_ConcreteLaurent": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.chart_even_laurent_constant",
+    "M15.Normalized.ComplexGeometry.LogGeometry.chart_odd_laurent_constant"
+  ],
+  "M15_V590R_ConcreteScalar": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.chart_A_derivative",
+    "M15.Normalized.ComplexGeometry.LogGeometry.chart_B_derivative",
+    "M15.Normalized.ComplexGeometry.LogGeometry.chart_impedance_quadratic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.chart_admittance_quadratic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.chart_impedance_no_quadratic_log",
+    "M15.Normalized.ComplexGeometry.LogGeometry.chart_admittance_no_quadratic_log"
+  ],
+  "M15_V590R_CubicObstruction": [
+    "M15.Threshold.midpoint_slope_lower",
+    "M15.Threshold.cubic_remainder_identity",
+    "M15.Threshold.cubic_bound_forces_second_bound"
+  ],
+  "M15_V590R_JostDifferential": [
+    "M15.Threshold.difference_to_zero",
+    "M15.Threshold.inverse_diffquot",
+    "M15.Threshold.solutionBCF_apply",
+    "M15.Threshold.radialV_unit",
+    "M15.Threshold.solutionBCF_equation",
+    "M15.Threshold.solutionBCF_inverse",
+    "M15.Threshold.solutionBCF_derivative",
+    "M15.Threshold.laplaceA_derivative"
+  ],
+  "M15_V590R_LaplaceOperator": [
+    "M15.Threshold.radialGap",
+    "M15.Threshold.radialKernel_error",
+    "M15.Threshold.errorMajor_limit",
+    "M15.Threshold.radialV_error_bound",
+    "M15.Threshold.radialV_derivative"
+  ],
+  "M15_V590R_LogPeriodCriterion": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.period_impedance_eq",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_log_sheet_difference",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_log_nonperiod",
+    "M15.Normalized.ComplexGeometry.LogGeometry.period_subgroup_of_cubic_log"
+  ],
+  "M15_V590R_MomentumDifferential": [
+    "M15.Threshold.expQuot_limit",
+    "M15.Threshold.expQuot_bound",
+    "M15.Threshold.expWeight_bound",
+    "M15.Threshold.modulated_laplace",
+    "M15.Threshold.B_laplace_expression",
+    "M15.Threshold.differenceBCF_apply",
+    "M15.Threshold.differenceBCF_limit",
+    "M15.Threshold.differenceBCF_eventually_bound",
+    "M15.Threshold.modDerivativeIntegrand_limit",
+    "M15.Threshold.modDerivative_integral",
+    "M15.Threshold.laplaceB_derivative"
+  ],
+  "M15_V590R_NoHolomorphic": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.uncoupled_impedance_no_holomorphic_extension"
+  ],
+  "M15_V590R_NoMeromorphic": [
+    "M15.Threshold.radial_to_punctured",
+    "M15.Threshold.meromorphic_bounded_radial_removable",
+    "M15.Normalized.ComplexGeometry.LogGeometry.uncoupled_zeroA_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.uncoupled_impedance_radial_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.uncoupled_impedance_no_meromorphic_extension",
+    "M15.Normalized.ComplexGeometry.LogGeometry.uncoupled_admittance_no_meromorphic_extension"
+  ],
+  "M15_V590R_PositiveJost": [
+    "M15.Threshold.iterC_real",
+    "M15.Threshold.sol_im_zero",
+    "M15.Threshold.laplaceSol_eq_sol",
+    "M15.Threshold.positive_laplaceSol_real",
+    "M15.Threshold.positive_laplaceSol_one_le",
+    "M15.Threshold.positive_laplaceSol_le_zero",
+    "M15.Threshold.positive_laplaceA_real",
+    "M15.Threshold.positive_laplaceA_one_le",
+    "M15.Threshold.positive_laplaceA_le_zero",
+    "M15.Threshold.reducedProduct_positive_le",
+    "M15.Threshold.reducedProduct_integral_positive_le"
+  ],
+  "M15_V590R_QuotientQuadratic": [
+    "M15.Threshold.quotient_quadratic_of_cross",
+    "M15.Threshold.reciprocal_quadratic_of_cross",
+    "M15.Threshold.quadratic_log_cancels",
+    "M15.Threshold.B_derivative_of_cross"
+  ],
+  "M15_V590R_ReciprocalLaurent": [
+    "M15.Threshold.reciprocal_constant_of_quadratic",
+    "M15.Threshold.reciprocal_mutual"
+  ],
+  "M15_V590R_SecondMoment": [
+    "M15.Threshold.b_pos",
+    "M15.Threshold.b_ge",
+    "M15.Threshold.b_cont",
+    "M15.Threshold.distance_le_b",
+    "M15.Threshold.inverse_square_integrable",
+    "M15.Threshold.density_secondMoment",
+    "M15.Threshold.moment2_finite",
+    "M15.Threshold.moment2_integral",
+    "M15.Threshold.b_complex_ne",
+    "M15.Threshold.kernel2Fun_cont",
+    "M15.Threshold.kernel2Fun_bound",
+    "M15.Threshold.kernel2Fun_below",
+    "M15.Threshold.kernel2_integral",
+    "M15.Normalized.ComplexGeometry.LogGeometry.profile_density_tail",
+    "M15.Normalized.ComplexGeometry.LogGeometry.profile_secondMoment"
+  ],
+  "M15_V590R_UncoupledChart": [
+    "M15.Threshold.uncoupled_sol_sigma",
+    "M15.Threshold.uncoupled_potential_sigma",
+    "M15.Threshold.uncoupled_laplaceA_sigma",
+    "M15.Threshold.uncoupled_laplaceB_sigma",
+    "M15.Normalized.ComplexGeometry.LogGeometry.uncoupled_chart_impedance",
+    "M15.Normalized.ComplexGeometry.LogGeometry.uncoupled_chart_no_cubic_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.uncoupled_chart_no_cubic_norm_bound"
+  ],
+  "M15_V590R_VolterraBCF": [
+    "M15.GeneralContour.volRaw_integrable",
+    "M15.GeneralContour.volRaw_bound",
+    "M15.GeneralContour.volRaw_cont",
+    "M15.GeneralContour.volBCF_apply",
+    "M15.GeneralContour.volCLM_apply",
+    "M15.GeneralContour.volCLM_pow_apply",
+    "M15.GeneralContour.volCLM_power_bound",
+    "M15.GeneralContour.volCLM_power_summable",
+    "M15.GeneralContour.bcf_summable_power_inverse",
+    "M15.GeneralContour.volCLM_unit",
+    "M15.GeneralContour.volCLM_inverse_series",
+    "M15.GeneralContour.volCLM_inverse_bound"
+  ]
+}
