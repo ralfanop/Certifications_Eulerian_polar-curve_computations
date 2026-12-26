@@ -1,0 +1,60 @@
+{
+  "M15_V590I_DistanceError": [
+    "M15.Normalized.ComplexGeometry.T_re_pos",
+    "M15.Normalized.ComplexGeometry.half_power_positive_real",
+    "M15.Normalized.ComplexGeometry.T_half_sq",
+    "M15.Normalized.ComplexGeometry.T_half_plus_one_lower",
+    "M15.Normalized.ComplexGeometry.Jplus_correction_identity",
+    "M15.Normalized.ComplexGeometry.Jplus_correction_bound",
+    "M15.Normalized.ComplexGeometry.strip_Jplus_correction",
+    "M15.Normalized.ComplexGeometry.H_shift_increment",
+    "M15.Normalized.ComplexGeometry.shifted_distance_error"
+  ],
+  "M15_V590I_GlobalStrip": [
+    "M15.Normalized.ComplexGeometry.globalStrip_open",
+    "M15.Normalized.ComplexGeometry.globalStrip_convex",
+    "M15.Normalized.ComplexGeometry.globalStrip_real",
+    "M15.Normalized.ComplexGeometry.globalStrip_preconnected",
+    "M15.Normalized.ComplexGeometry.dist_real_projection",
+    "M15.Normalized.ComplexGeometry.compact_core_strip",
+    "M15.Normalized.ComplexGeometry.global_regular_strip",
+    "M15.Normalized.ComplexGeometry.global_normalized_regular_strip",
+    "M15.Normalized.ComplexGeometry.global_original_regular_strip",
+    "M15.Normalized.ComplexGeometry.global_potential_holomorphic"
+  ],
+  "M15_V590I_ModeUniqueness": [
+    "M15.SpatialContinuation.solvesReal_sub",
+    "M15.SpatialContinuation.solvesReal_smul",
+    "M15.SpatialContinuation.solvesReal_reflect",
+    "M15.SpatialContinuation.state_deriv",
+    "M15.SpatialContinuation.state_norm_bound",
+    "M15.SpatialContinuation.zero_initial_right",
+    "M15.SpatialContinuation.zero_initial_global",
+    "M15.SpatialContinuation.initial_unique",
+    "M15.SpatialContinuation.nonzero_state",
+    "M15.SpatialContinuation.realWronskian_zero_of_proportional",
+    "M15.SpatialContinuation.wronskian_zero_iff_proportional",
+    "M15.SpatialContinuation.wronskian_zero_iff_common_mode",
+    "M15.SpatialContinuation.parity_center"
+  ],
+  "M15_V590I_ResonanceCriterion": [
+    "M15.SpatialContinuation.coeff_cont",
+    "M15.SpatialContinuation.coeff_even",
+    "M15.SpatialContinuation.concrete_right_solves",
+    "M15.SpatialContinuation.concrete_left_solves",
+    "M15.SpatialContinuation.concrete_right_nonzero",
+    "M15.SpatialContinuation.concrete_left_nonzero",
+    "M15.SpatialContinuation.concrete_upper_mode_iff",
+    "M15.SpatialContinuation.concrete_upper_parity_iff",
+    "M15.SpatialContinuation.spectralW_analytic",
+    "M15.SpatialContinuation.spectralW_identification",
+    "M15.SpatialContinuation.continued_mode_iff",
+    "M15.SpatialContinuation.pole_nonzero_factor",
+    "M15.SpatialContinuation.analytic_inverse_pole",
+    "M15.SpatialContinuation.common_mode_nonzero_product",
+    "M15.SpatialContinuation.actual_mode_gives_green_pole",
+    "M15.SpatialContinuation.localPole_not_analytic",
+    "M15.SpatialContinuation.diagonalGreen_pole_implies_D_zero",
+    "M15.SpatialContinuation.continued_green_pole_iff"
+  ]
+}
