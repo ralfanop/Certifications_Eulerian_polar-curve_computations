@@ -1,0 +1,118 @@
+{
+  "M15_V590T_AllSheets": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.arbitrary_sheet_cross_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_pair_center_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_pair_cubic_frequency_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_pair_cubic_nonzero"
+  ],
+  "M15_V590T_ConnectorEstimate": [
+    "M15.Normalized.ComplexGeometry.moving_coeff_bounds",
+    "M15.Normalized.ComplexGeometry.MovingFamily.connector_uniform_small",
+    "M15.Normalized.ComplexGeometry.MovingFamily.S_uniform_tendsto",
+    "M15.Normalized.ComplexGeometry.MovingFamily.S_at_zero_limit"
+  ],
+  "M15_V590T_ConnectorODE": [
+    "M15.Normalized.ComplexGeometry.shifted_vertical_deriv",
+    "M15.Normalized.ComplexGeometry.abs_le_of_uIcc_zero",
+    "M15.Normalized.ComplexGeometry.reverse_parameter_mem",
+    "M15.Normalized.ComplexGeometry.reverse_parameter_surj",
+    "M15.Normalized.ComplexGeometry.reverse_connector_bound",
+    "M15.Normalized.ComplexGeometry.modulation_deriv",
+    "M15.Normalized.ComplexGeometry.modMomentum_deriv",
+    "M15.Normalized.ComplexGeometry.EndGeometry.vertical_distance_deriv",
+    "M15.Normalized.ComplexGeometry.EndGeometry.vertical_state_deriv"
+  ],
+  "M15_V590T_DeckLimit": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.rayCross_limit",
+    "M15.Normalized.ComplexGeometry.MovingFamily.arcCross_limit",
+    "M15.Normalized.ComplexGeometry.MovingFamily.arc_integrand_exact",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realCross_transport",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realCross_limit",
+    "M15.Normalized.ComplexGeometry.MovingFamily.actual_deck_cross_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.concrete_deck_cross_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_deck_period_subgroup",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_deck_nonperiod"
+  ],
+  "M15_V590T_EndSystem": [
+    "M15.Normalized.ComplexGeometry.endGeometry_exists",
+    "M15.Normalized.ComplexGeometry.EndGeometry.regular",
+    "M15.Normalized.ComplexGeometry.EndGeometry.shifted_mem",
+    "M15.Normalized.ComplexGeometry.EndGeometry.real_mem",
+    "M15.Normalized.ComplexGeometry.EndGeometry.coeff_joint",
+    "M15.Normalized.ComplexGeometry.EndGeometry.coeff_spatial",
+    "M15.Normalized.ComplexGeometry.EndGeometry.system_deriv",
+    "M15.Normalized.ComplexGeometry.EndGeometry.system_initial",
+    "M15.Normalized.ComplexGeometry.EndGeometry.coeff_central",
+    "M15.Normalized.ComplexGeometry.real_system_initial_unique"
+  ],
+  "M15_V590T_MovingFamily": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.movingD_pos",
+    "M15.Normalized.ComplexGeometry.LogGeometry.movingR_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.movingQ_exp",
+    "M15.Normalized.ComplexGeometry.LogGeometry.movingQ_sq",
+    "M15.Normalized.ComplexGeometry.LogGeometry.movingShift",
+    "M15.Normalized.ComplexGeometry.movingFamily_exists",
+    "M15.Normalized.ComplexGeometry.MovingFamily.cutoff_pos",
+    "M15.Normalized.ComplexGeometry.MovingFamily.pos_of_cutoff",
+    "M15.Normalized.ComplexGeometry.MovingFamily.end_lt",
+    "M15.Normalized.ComplexGeometry.MovingFamily.ray_lt",
+    "M15.Normalized.ComplexGeometry.MovingFamily.ray_R",
+    "M15.Normalized.ComplexGeometry.MovingFamily.ray_R_lt",
+    "M15.Normalized.ComplexGeometry.MovingFamily.extState_eq",
+    "M15.Normalized.ComplexGeometry.MovingFamily.extState_endpoint",
+    "M15.Normalized.ComplexGeometry.MovingFamily.extState_global",
+    "M15.Normalized.ComplexGeometry.MovingFamily.distState_deriv",
+    "M15.Normalized.ComplexGeometry.MovingFamily.state_vertical_deriv",
+    "M15.Normalized.ComplexGeometry.MovingFamily.pos_deriv",
+    "M15.Normalized.ComplexGeometry.MovingFamily.mom_deriv",
+    "M15.Normalized.ComplexGeometry.MovingFamily.S_deriv",
+    "M15.Normalized.ComplexGeometry.MovingFamily.U_deriv",
+    "M15.Normalized.ComplexGeometry.MovingFamily.ray_seed_exact"
+  ],
+  "M15_V590T_MovingMatch": [
+    "M15.Normalized.ComplexGeometry.imaginary_ray_exists",
+    "M15.Normalized.ComplexGeometry.EndGeometry.rayExtension_deriv",
+    "M15.Normalized.ComplexGeometry.EndGeometry.rayExtension_initial",
+    "M15.Normalized.ComplexGeometry.EndGeometry.rayExtension_matches",
+    "M15.Normalized.ComplexGeometry.EndGeometry.rayExtension_global"
+  ],
+  "M15_V590T_PeriodConsequences": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_period_iff",
+    "M15.Normalized.ComplexGeometry.LogGeometry.concrete_deck_cross_nonzero_eventually",
+    "M15.Normalized.ComplexGeometry.LogGeometry.distinct_center_sheets",
+    "M15.Normalized.ComplexGeometry.LogGeometry.distinct_scalar_Jost_sheets",
+    "M15.Normalized.ComplexGeometry.LogGeometry.no_finite_sheet_period",
+    "M15.Normalized.ComplexGeometry.LogGeometry.distinct_arbitrary_sheets"
+  ],
+  "M15_V590T_RaySeed": [
+    "M15.Normalized.ComplexGeometry.RayData.modTail_norm_le_local",
+    "M15.Normalized.ComplexGeometry.exp_phase_cancel",
+    "M15.Normalized.ComplexGeometry.ray_modulation",
+    "M15.Normalized.ComplexGeometry.ray_modMomentum",
+    "M15.Normalized.ComplexGeometry.moving_ray_seed_bound"
+  ],
+  "M15_V607A_ExceptionalTail": [
+    "M15.Normalized.ComplexGeometry.half_coupled_potential",
+    "M15.Normalized.ComplexGeometry.half_coupled_numerator",
+    "M15.Normalized.ComplexGeometry.first_order_F",
+    "M15.Normalized.ComplexGeometry.first_order_H",
+    "M15.Normalized.ComplexGeometry.first_order_H1",
+    "M15.Normalized.ComplexGeometry.first_order_H2",
+    "M15.Normalized.ComplexGeometry.first_order_H1_sq",
+    "M15.Normalized.ComplexGeometry.first_order_half_numerator",
+    "M15.Normalized.ComplexGeometry.first_order_half_potential",
+    "M15.Normalized.ComplexGeometry.first_order_half_potential_nonzero",
+    "M15.Normalized.ComplexGeometry.first_order_half_radius5_limit",
+    "M15.Normalized.ComplexGeometry.first_order_normalized_scale",
+    "M15.Normalized.ComplexGeometry.first_order_normalized_free",
+    "M15.Normalized.ComplexGeometry.half_coupled_log_numerator",
+    "M15.Normalized.ComplexGeometry.joint_shift_exp_neg",
+    "M15.Normalized.ComplexGeometry.joint_shift_sinh_inv",
+    "M15.Normalized.ComplexGeometry.joint_shift_over_F",
+    "M15.Normalized.ComplexGeometry.joint_shift2_L1",
+    "M15.Normalized.ComplexGeometry.half_radius4_shift2_limit",
+    "M15.Normalized.ComplexGeometry.half_radius4_shift2_coefficient_ne",
+    "M15.Normalized.ComplexGeometry.half_coupled_nonzero_tail",
+    "M15.Normalized.ComplexGeometry.LogGeometry.normalized_first_order_periods"
+  ]
+}
