@@ -1,0 +1,97 @@
+{
+  "M15_V607C_Approximation": [
+    "M15.Threshold.geom_inverse_remainder",
+    "M15.Threshold.geom_inverse_norm",
+    "M15.Threshold.normalized_scalar_quotient_error",
+    "M15.Threshold.projective_approximation_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.core_approximation_transfer",
+    "M15.Normalized.ComplexGeometry.LogGeometry.radial_core_approximation_transfer"
+  ],
+  "M15_V607C_ConcreteLogScale": [
+    "M15.Threshold.expNeg_positive_limit",
+    "M15.Threshold.radial_log_projection",
+    "M15.Threshold.radial_inverse_log_obstruction",
+    "M15.Normalized.ComplexGeometry.LogGeometry.halfLogJump_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_impedance_log_polynomial_excluded",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_admittance_log_polynomial_excluded",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_normalized_determinant_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_regular_operator_log_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_even_resonant_operator_log_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_odd_resonant_operator_log_jump"
+  ],
+  "M15_V607C_FreeFrame": [
+    "M15.Threshold.freeC_deriv",
+    "M15.Threshold.freeS_deriv",
+    "M15.Threshold.freeFrame_at_zero",
+    "M15.Threshold.freeFrame_recover",
+    "M15.Threshold.freeFrame_deriv",
+    "M15.Threshold.sinh_le_cosh_one_mul",
+    "M15.Threshold.freeC_norm",
+    "M15.Threshold.freeS_norm",
+    "M15.Threshold.freeFrame_f_bound"
+  ],
+  "M15_V607C_LogObstruction": [
+    "M15.Threshold.expNeg_limit",
+    "M15.Threshold.expNeg_poly_limit",
+    "M15.Threshold.poly_eval_zero",
+    "M15.Threshold.expHorner_shift_limit",
+    "M15.Threshold.expHorner_eq_zero_of_scaled_limit",
+    "M15.Threshold.expHorner_zero_of_coeffs",
+    "M15.Threshold.finite_log_polynomial_obstruction",
+    "M15.Threshold.finite_log_polynomial_obstruction_next_order"
+  ],
+  "M15_V607C_OperatorLogObstruction": [
+    "M15.Threshold.project_vector_poly",
+    "M15.Threshold.project_vector_horner",
+    "M15.Threshold.vector_inverse_log_obstruction",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_regular_resolvent_log_polynomials_excluded",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_even_resolvent_log_polynomials_excluded",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_odd_resolvent_log_polynomials_excluded"
+  ],
+  "M15_V607C_OperatorNonzero": [
+    "M15.Jost522.Fredholm.BKernel.weighted_integral_continuous",
+    "M15.Jost522.Fredholm.BKernel.weighted_op_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreLift_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.core_even_odd_independent",
+    "M15.Normalized.ComplexGeometry.LogGeometry.regular_jump_coefficient_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.even_jump_coefficient_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.odd_jump_coefficient_ne"
+  ],
+  "M15_V607C_RatioJumps": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.Aat_sub_small",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Bat_sub_small",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Aat_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Bat_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Dat_eq",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Iat_sub_eq",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Hat_sub_eq",
+    "M15.Normalized.ComplexGeometry.LogGeometry.normalized_impedance_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.normalized_admittance_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_impedance_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_admittance_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_log_impedance_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_log_admittance_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.normalized_operator_jump"
+  ],
+  "M15_V607C_ResonantJumps": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.even_Bat_linear",
+    "M15.Normalized.ComplexGeometry.LogGeometry.odd_Aat_linear",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Aat_eventually_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Bat_eventually_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.sheet_W_eventually_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.even_normalized_admittance_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.odd_normalized_impedance_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.even_normalized_operator_jump",
+    "M15.Normalized.ComplexGeometry.LogGeometry.odd_normalized_operator_jump"
+  ],
+  "M15_V607C_SheetCenters": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.matching_modulations",
+    "M15.Normalized.ComplexGeometry.MovingFamily.matching_modulated_pair_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.sheet_center_pair_bound"
+  ],
+  "M15_V607C_UniformTransport": [
+    "M15.Threshold.freeFrame_deriv_bound",
+    "M15.Threshold.uniform_free_transport",
+    "M15.Threshold.freeFrame_matching_bound"
+  ]
+}
