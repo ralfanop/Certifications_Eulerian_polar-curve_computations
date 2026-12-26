@@ -1,0 +1,129 @@
+{
+  "M15_V574F_DerivativeFactors": [
+    "M15.Jost522.Fredholm.ComplexWave.derivFactor_meas",
+    "M15.Jost522.Fredholm.ComplexWave.segmentFactor_meas",
+    "M15.Jost522.Fredholm.ComplexWave.derivFactor_sq",
+    "M15.Jost522.Fredholm.ComplexWave.derivFactor_sq_integrable",
+    "M15.Jost522.Fredholm.ComplexWave.derivFactor_sq_mass",
+    "M15.Jost522.Fredholm.ComplexWave.segmentFactor_sq",
+    "M15.Jost522.Fredholm.ComplexWave.segmentFactor_sq_integrable",
+    "M15.Jost522.Fredholm.ComplexWave.segmentFactor_sq_mass",
+    "M15.Jost522.Fredholm.ComplexWave.segmentDerivative_integral",
+    "M15.Jost522.Fredholm.ComplexWave.derivative_interval_above",
+    "M15.Jost522.Fredholm.ComplexWave.derivative_interval_below",
+    "M15.Jost522.Fredholm.ComplexWave.derivative_interval_ordered",
+    "M15.Jost522.Fredholm.ComplexWave.modGreen_derivative_factor"
+  ],
+  "M15_V574F_DeterminantGerm": [
+    "M15.Jost522.Fredholm.ComplexWave.physical_mod_scaled_trace",
+    "M15.Jost522.Fredholm.ComplexWave.physical_mod_trace_log",
+    "M15.Jost522.Fredholm.ComplexWave.physical_det_germ",
+    "M15.Jost522.Fredholm.ComplexWave.physical_det_unique_entire",
+    "M15.Jost522.Fredholm.ComplexWave.physical_det_wronskian_entire",
+    "M15.Jost522.Fredholm.ComplexWave.physical_det_eq_minor_of_small"
+  ],
+  "M15_V574F_FredholmAlternative": [
+    "M15.Fredholm.rank_sum_nuclear_approx",
+    "M15.Fredholm.finite_range_unit_of_injective",
+    "M15.Fredholm.nuclear_unit_of_injective",
+    "M15.Fredholm.nuclear_unit_iff_injective",
+    "M15.Fredholm.nuclear_not_unit_iff_null"
+  ],
+  "M15_V574F_FredholmClosure": [
+    "M15.Jost522.Fredholm.ComplexWave.physical_entire_det_exists_unique",
+    "M15.Jost522.Fredholm.ComplexWave.physical_entire_det_at_one",
+    "M15.Jost522.Fredholm.ComplexWave.physical_entire_det_wronskian",
+    "M15.Jost522.Fredholm.ComplexWave.physical_entire_det_regular",
+    "M15.Normalized.normalized_complex_pencil_regular",
+    "M15.Normalized.normalized_complex_pencil_null",
+    "M15.Normalized.normalized_complex_fredholm_det"
+  ],
+  "M15_V574F_GaugeBlocks": [
+    "M15.Jost522.Fredholm.ComplexWave.Multiplier",
+    "M15.Jost522.Fredholm.ComplexWave.cutMult_eq",
+    "M15.Jost522.Fredholm.ComplexWave.mult_kernel_equiv",
+    "M15.Jost522.Fredholm.ComplexWave.gauge_block_AP",
+    "M15.Jost522.Fredholm.ComplexWave.gauge_block_AD",
+    "M15.Jost522.Fredholm.ComplexWave.gauge_block_DQ",
+    "M15.Jost522.Fredholm.ComplexWave.gauge_block_DA",
+    "M15.Jost522.Fredholm.ComplexWave.gauge_left_faithful"
+  ],
+  "M15_V574F_Modulated": [
+    "M15.Jost522.Fredholm.ComplexWave.gauge_ne",
+    "M15.Jost522.Fredholm.ComplexWave.modGreen_diag",
+    "M15.Jost522.Fredholm.ComplexWave.modGreen_rank_gap",
+    "M15.Jost522.Fredholm.ComplexWave.modGreen_norm",
+    "M15.Jost522.Fredholm.ComplexWave.modGreen_gauge",
+    "M15.Jost522.Fredholm.ComplexWave.cyclic_gauge_power",
+    "M15.Jost522.Fredholm.ComplexWave.cyclic_gauge_diagonal",
+    "M15.Jost522.Fredholm.ComplexWave.vol_power_support",
+    "M15.Jost522.Fredholm.ComplexWave.vol_power_diag"
+  ],
+  "M15_V574F_ModulatedPencil": [
+    "M15.Jost522.Fredholm.ComplexWave.mod_pencil_rank",
+    "M15.Jost522.Fredholm.ComplexWave.mod_pencil_scalar",
+    "M15.Jost522.Fredholm.ComplexWave.mod_pencil_unit_iff_det"
+  ],
+  "M15_V574F_ModulatedTrace": [
+    "M15.Jost522.Fredholm.ComplexWave.boundedVec_ae",
+    "M15.Jost522.Fredholm.ComplexWave.ell_apply",
+    "M15.Jost522.Fredholm.ComplexWave.constVec_ae",
+    "M15.Jost522.Fredholm.ComplexWave.rankVec_ae",
+    "M15.Jost522.Fredholm.ComplexWave.derivOp_nuclear",
+    "M15.Jost522.Fredholm.ComplexWave.derivOp_ae",
+    "M15.Jost522.Fredholm.ComplexWave.modKernel_decomposition",
+    "M15.Jost522.Fredholm.ComplexWave.modKernel_nuclear",
+    "M15.Jost522.Fredholm.ComplexWave.modKernel_rank_minus_vol",
+    "M15.Jost522.Fredholm.ComplexWave.volKernel_nuclear"
+  ],
+  "M15_V574F_NullTransfer": [
+    "M15.Jost522.Fredholm.ComplexWave.null_transfer"
+  ],
+  "M15_V574F_PhysicalPencil": [
+    "M15.Jost522.Fredholm.ComplexWave.gauge_norm",
+    "M15.Jost522.Fredholm.ComplexWave.gauge_inv_norm",
+    "M15.Jost522.Fredholm.ComplexWave.gauge_meas",
+    "M15.Jost522.Fredholm.ComplexWave.gauge_inv_meas",
+    "M15.Jost522.Fredholm.ComplexWave.physical_mod_null",
+    "M15.Jost522.Fredholm.ComplexWave.physical_pencil_unit_iff_det_upper",
+    "M15.Jost522.Fredholm.ComplexWave.physical_pencil_unit_iff_det",
+    "M15.Jost522.Fredholm.ComplexWave.physical_pencil_unit_iff_wronskian",
+    "M15.Jost522.Fredholm.ComplexWave.physical_pencil_null_iff_wronskian_zero"
+  ],
+  "M15_V574F_TailCutoff": [
+    "M15.Jost522.Fredholm.ComplexWave.cut_ae",
+    "M15.Jost522.Fredholm.ComplexWave.cut_norm",
+    "M15.Jost522.Fredholm.ComplexWave.cut_add_compl",
+    "M15.Jost522.Fredholm.ComplexWave.cutKernel_op",
+    "M15.Jost522.Fredholm.ComplexWave.cutKernel_row_bound",
+    "M15.Jost522.Fredholm.ComplexWave.cutKernel_norm",
+    "M15.Jost522.Fredholm.ComplexWave.tail_mass_right",
+    "M15.Jost522.Fredholm.ComplexWave.tail_mass_left",
+    "M15.Jost522.Fredholm.ComplexWave.cutKernel_small"
+  ],
+  "M15_V574F_TraceGauge": [
+    "M15.Jost522.Fredholm.ComplexWave.derivOp_trace",
+    "M15.Jost522.Fredholm.ComplexWave.modKernel_first_trace",
+    "M15.Jost522.Fredholm.ComplexWave.modKernel_all_trace",
+    "M15.Jost522.Fredholm.ComplexWave.volKernel_first_trace_zero",
+    "M15.Jost522.Fredholm.ComplexWave.volKernel_all_trace_zero",
+    "M15.Jost522.Fredholm.ComplexWave.physical_mod_gauge",
+    "M15.Jost522.Fredholm.ComplexWave.physical_mod_trace"
+  ],
+  "M15_V574F_VolterraResolvent": [
+    "M15.Jost522.Fredholm.ComplexWave.vol_row_norm",
+    "M15.Jost522.Fredholm.ComplexWave.vol_raw_bound",
+    "M15.Jost522.Fredholm.ComplexWave.vol_iterate_ae",
+    "M15.Jost522.Fredholm.ComplexWave.vol_power_pointwise",
+    "M15.Jost522.Fredholm.ComplexWave.vol_power_norm",
+    "M15.Jost522.Fredholm.ComplexWave.vol_power_summable",
+    "M15.Jost522.Fredholm.ComplexWave.vol_resolvent_unit",
+    "M15.Jost522.Fredholm.ComplexWave.vol_resolvent_series",
+    "M15.Jost522.Fredholm.ComplexWave.scaledSol_meas",
+    "M15.Jost522.Fredholm.ComplexWave.scaledSol_bound",
+    "M15.Jost522.Fredholm.ComplexWave.scaledSolVec_eq",
+    "M15.Jost522.Fredholm.ComplexWave.scaledSolVec_inverse",
+    "M15.Jost522.Fredholm.ComplexWave.rank_correction_amplitude",
+    "M15.Jost522.Fredholm.ComplexWave.mod_det_germ"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "file": "M15_540_Rimandi-2.zip",
+  "pages": 574,
+  "numbered_statements": 356,
+  "numbered_equations": 2397,
+  "zip_sha256": "21da1137725a25cdbc19b33200003e3de0ff113dd0bcd03300410deb7e1dc2e3",
+  "pdf_sha256": "dafe97eb9268277c3b272e65d6846e7b58b4fff26832dc275f8cb398c4fbf283",
+  "15tex_sha256": "8208e12accad89654dabff448e686966312244f1675797a990a082782406890c",
+  "Lobes_tex_sha256": "7e9c0950d9d3fcf6e875d90c6441fbdb0b953f38a26877140d8fe261176226b8",
+  "lean": "v4.19.0",
+  "mathlib": "v4.19.0",
+  "labels": {
+    "eq:jp-outgoing-2": {
+      "number": "1347",
+      "page": 288,
+      "source_file": "15.tex",
+      "source_line": 9452,
+      "line_sha256": "badfaee84ea7cb5e752eec5cc13fb9c4ef5f6b4949f5e576ebfa5a1c92e2e130",
+      "statement_end_line": 9452,
+      "statement_sha256": "badfaee84ea7cb5e752eec5cc13fb9c4ef5f6b4949f5e576ebfa5a1c92e2e130"
+    }
+  }
+}
