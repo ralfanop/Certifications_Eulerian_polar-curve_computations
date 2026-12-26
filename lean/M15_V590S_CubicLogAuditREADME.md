@@ -1,0 +1,10 @@
+# M15: exact Eulerian cubic Born jump and horizontal-ray cancellation
+
+This delta contains **87 named theorems** in 15 modules. Lean and Mathlib v4.19.0, exact dependency hashes and kernel axiom audit. Canonical 590-page source: M15_590_Figure44_Agnesi(2).zip; 15.tex SHA256 65eea8b0f58922ce1f5a8cd8736469eaefb62f2447d9ac7eb9391bea8eec1897.
+
+* The exact full-potential inverse-fourth coefficient is beta = (1-2c)/(2nk)^2, uniformly on every fixed generator band, in the continued proper-distance coordinate. In particular, beta vanishes at c=1/2.
+* The cubic residue of exp(-2z)/z^4 on a positively oriented circle is -(4/3) times 2*pi*i. On the actual clockwise Eulerian connector corresponding to deck j, with q=i/distance(x), the normalized Born integral tends to (4/3)*beta*j*(2*pi*i). This is an actual complex Eulerian contour limit, not just a model computation.
+* The full Volterra solution on a horizontal ray is controlled at the moving matching point: its modulated defect is O(distance^-2), and its contribution to the free-cross Born error is O(distance^-5). Exact proper-distance change of variables, dominated convergence, and equality of the asymptotic phase on integer turns show that the two complete, cubically normalized outgoing-ray contributions have identical limits.
+* The deck cross determinant of the actual globally continued state is conserved. Exact transport against the free wave gives the negative of the oriented connector contribution in the difference of deck cross determinants. A quantitative Gronwall lemma controls the two-component modulated connector error; the nonlinear connector integral has the same cubic limit under uniform convergence of the modulation to one.
+
+**Remaining gap:** One must establish the actual moving-connector matching of the globally continued Jost states to the rescaled horizontal-ray solutions and apply the connector stability bound to those states. The complete nonzero scalar cubic logarithmic coefficient and trivial deck period subgroup for the concrete potential are therefore not asserted unconditionally. The exceptional coupling c=1/2 needs a separate analysis. No manuscript text is changed.
