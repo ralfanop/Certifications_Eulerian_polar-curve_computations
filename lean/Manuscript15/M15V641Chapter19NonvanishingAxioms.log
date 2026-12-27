@@ -1,0 +1,78 @@
+M15V641Chapter19Nonvanishing.lean:335:43: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+M15V641Chapter19Nonvanishing.lean:513:35: warning: unused variable `h1`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+Try this: ring_nf
+M15V641Chapter19Nonvanishing.lean:589:77: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+M15V641Chapter19Nonvanishing.lean:642:5: warning: unused variable `hs`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+M15V641Chapter19Nonvanishing.lean:699:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+M15V641Chapter19Nonvanishing.lean:729:8: warning: this tactic is never executed
+note: this linter can be disabled with `set_option linter.unreachableTactic false`
+M15V641Chapter19Nonvanishing.lean:729:8: warning: 'ring' tactic does nothing
+note: this linter can be disabled with `set_option linter.unusedTactic false`
+'M15V641.Chapter19.Nonvanishing.pow_ibp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.fLens' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.fLens_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.g_real_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.g_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.q_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.q_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.H_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.lens_ibp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.lens_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.strict_integral_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.H_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Nonvanishing.radial_mellin_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.Kernel' does not depend on any axioms
+'M15V641.Chapter19.Continuation.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.numerator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.sin_pi_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.agnesi_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.volume_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.kernel_convergent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.kernel_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.kernel_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.numerator_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.numerator_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.geometric_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.zeta_finite_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.zeta_order_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.zetaRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.zetaRegular_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.zetaRegular_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.zetaRegular_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.quotient_half_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.transform_meromorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.kernel_zero_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.half_simple_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.poles_iff_zeta_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.poles_only_nontrivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.kernel_simple_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.continuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.continuation_at_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.continuation_meromorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.continuation_eventually_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.continuation_half_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.continuation_poles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.continuation_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.nontrivial_zero_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.Continuation.rh_iff_pole_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.radial_argument' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.radial_num_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.radial_num_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.radial_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.radial_meromorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.radial_pole_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.radial_half_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.radial_leading_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.adjacent_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.ratio_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.RadialCompletion.radial_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
