@@ -1,0 +1,62 @@
+name: M15 v641 Chapter 19 analytic batch 2
+on:
+  pull_request:
+    paths:
+      - 'lean/Manuscript15/M15V641Chapter19AnalyticBatch2*'
+      - '.github/workflows/m15-v641-ch19-analytic-batch2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean-kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the committed checksums
+        run: |
+          cd lean/Manuscript15
+          sha256sum -c M15V641Chapter19AnalyticBatch2SHA256SUMS.txt
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.19.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Set up isolated Mathlib project
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m15-v641-ch19-analytic2
+          cp lean/Manuscript15/M15V641Chapter19AnalyticBatch2.lean /tmp/m15-v641-ch19-analytic2/
+          cd /tmp/m15-v641-ch19-analytic2
+          printf '%s\n' 'leanprover/lean4:v4.19.0' > lean-toolchain
+          cat > lakefile.toml <<'TOML'
+          name = "M15V641Chapter19AnalyticBatch2"
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
+          TOML
+          lake update
+          lake exe cache get
+      - name: Check exact Lean source and axiom dependencies
+        run: |
+          set -euo pipefail
+          cd /tmp/m15-v641-ch19-analytic2
+          lake env lean M15V641Chapter19AnalyticBatch2.lean | tee /tmp/m15-ch19-analytic2.log
+          python3 - <<'PY'
+          import pathlib, re
+          text = pathlib.Path("/tmp/m15-ch19-analytic2.log").read_text()
+          source = pathlib.Path("M15V641Chapter19AnalyticBatch2.lean").read_text()
+          expected = len(re.findall(r"^#print axioms ", source, re.M))
+          reports = re.findall(r"^'([^']+)' depends on axioms: \[([^]]*)\]", text, re.M)
+          noaxioms = re.findall(r"^'([^']+)' does not depend on any axioms", text, re.M)
+          approved = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(reports)+len(noaxioms)==expected, (expected,len(reports),len(noaxioms))
+          assert all(set(a.strip() for a in ax.split(",") if a.strip()) <= approved for _, ax in reports)
+          assert "sorryAx" not in text and "error:" not in text
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m15-v641-ch19-analytic2-axioms
+          path: /tmp/m15-ch19-analytic2.log
