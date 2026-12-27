@@ -1,0 +1,147 @@
+{
+  "M15_V607H_CoefficientCoherence": [
+    "M15.VolterraCoefficients.sourcePolynomialCoefficient_low_congr",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_stable",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_coeff_eq",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_zero_coeff"
+  ],
+  "M15_V607H_ExceptionalLogLayers": [
+    "M15.Normalized.ComplexGeometry.exceptional_endpoint_log_limit",
+    "M15.Normalized.ComplexGeometry.exceptional_log_germ_leading_ne"
+  ],
+  "M15_V607H_ExceptionalRadial": [
+    "M15.Normalized.ComplexGeometry.exceptional_independent_radial",
+    "M15.Normalized.ComplexGeometry.exceptional_independent_endpoint"
+  ],
+  "M15_V607H_ExceptionalSource": [
+    "M15.Normalized.ComplexGeometry.squared_ratio_shift_bound",
+    "M15.Normalized.ComplexGeometry.exceptional_rescaled_source_approx"
+  ],
+  "M15_V607H_FiniteSheetDenominators": [
+    "M15.Threshold.eventual_norm_lower",
+    "M15.Threshold.finite_eventually_uniform",
+    "M15.Threshold.lower_bound_perturbation",
+    "M15.Threshold.quotient_perturbation_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_A_regular",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_B_regular",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_A_resonant_normalized",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_B_resonant_normalized",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_A_resonant",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_B_resonant",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_W_nonzero"
+  ],
+  "M15_V607H_IteratedLogCoefficients": [
+    "M15.Normalized.ComplexGeometry.logSubsetProfile_meas",
+    "M15.Normalized.ComplexGeometry.logSubsetProfile_bound",
+    "M15.Normalized.ComplexGeometry.logHomogeneousProfile_subset_expansion",
+    "M15.Normalized.ComplexGeometry.iteratedLogSourcePolynomial_degree",
+    "M15.Normalized.ComplexGeometry.iteratedLogSourcePolynomial_eval"
+  ],
+  "M15_V607H_IteratedRadialPolynomials": [
+    "M15.Normalized.ComplexGeometry.iteratedLogSourcePolynomial_admissible",
+    "M15.Normalized.ComplexGeometry.logRadialCoefficient_succ",
+    "M15.Normalized.ComplexGeometry.iteratedLogRadialPolynomial_degree",
+    "M15.Normalized.ComplexGeometry.iteratedLogRadialPolynomial_product_degree",
+    "M15.Normalized.ComplexGeometry.iteratedLogRadialPolynomial_admissible",
+    "M15.Normalized.ComplexGeometry.iteratedLogRadialPolynomial_eval",
+    "M15.Normalized.ComplexGeometry.logRadialCoefficient_iterated_sum"
+  ],
+  "M15_V607H_LogCoefficientPolynomials": [
+    "M15.Normalized.ComplexGeometry.logHomogeneousProfile_meas",
+    "M15.Normalized.ComplexGeometry.logHomogeneousBound_nonneg",
+    "M15.Normalized.ComplexGeometry.logHomogeneousProfile_bound",
+    "M15.Normalized.ComplexGeometry.fixedLogSourcePolynomial_degree",
+    "M15.Normalized.ComplexGeometry.fixedLogSourcePolynomial_coeff",
+    "M15.Normalized.ComplexGeometry.fixedLogSourcePolynomial_admissible",
+    "M15.Normalized.ComplexGeometry.fixedLogSourcePolynomial_eval"
+  ],
+  "M15_V607H_LogCoordinateMatch": [
+    "M15.Normalized.ComplexGeometry.logInputs_tendsto",
+    "M15.Normalized.ComplexGeometry.logInputAffine_cont",
+    "M15.Normalized.ComplexGeometry.logInputAffine_zero",
+    "M15.Normalized.ComplexGeometry.logInputAffine_tendsto",
+    "M15.Normalized.ComplexGeometry.inverseArgumentGerm_zero",
+    "M15.Normalized.ComplexGeometry.inverseArgumentGerm_analytic",
+    "M15.Normalized.ComplexGeometry.log_inverse_equation",
+    "M15.Normalized.ComplexGeometry.log_ratio_coordinate_tendsto",
+    "M15.Normalized.ComplexGeometry.inverseArgumentGerm_actual",
+    "M15.Normalized.ComplexGeometry.log_germ_flat_match"
+  ],
+  "M15_V607H_LogDistanceFlat": [
+    "M15.Normalized.ComplexGeometry.RealFlat.add",
+    "M15.Normalized.ComplexGeometry.RealFlat.const_mul",
+    "M15.Normalized.ComplexGeometry.RealFlat.tendsto",
+    "M15.Normalized.ComplexGeometry.RealFlat.congr",
+    "M15.Normalized.ComplexGeometry.RealFlat.of_strip",
+    "M15.Normalized.ComplexGeometry.RealFlat.log_one_add",
+    "M15.Normalized.ComplexGeometry.real_F_eq",
+    "M15.Normalized.ComplexGeometry.real_distance_ratio_flat",
+    "M15.Normalized.ComplexGeometry.exp_negative_flat",
+    "M15.Normalized.ComplexGeometry.log_distance_flat"
+  ],
+  "M15_V607H_LogInverseGerm": [
+    "M15.Normalized.ComplexGeometry.logInverseMap_zero",
+    "M15.Normalized.ComplexGeometry.logInverseMap_analytic",
+    "M15.Normalized.ComplexGeometry.logInverseMap_deriv",
+    "M15.Normalized.ComplexGeometry.logInverseMap_strict",
+    "M15.Normalized.ComplexGeometry.logInverseHomeomorph_source",
+    "M15.Normalized.ComplexGeometry.logInverseHomeomorph_apply",
+    "M15.Normalized.ComplexGeometry.logInverseGerm_zero",
+    "M15.Normalized.ComplexGeometry.logInverseGerm_analytic",
+    "M15.Normalized.ComplexGeometry.logInverseGerm_left",
+    "M15.Normalized.ComplexGeometry.logInverseGerm_right",
+    "M15.Normalized.ComplexGeometry.logInverseGerm_lipschitz",
+    "M15.Normalized.ComplexGeometry.inverseGeneratorGerm_zero",
+    "M15.Normalized.ComplexGeometry.inverseGeneratorGerm_analytic",
+    "M15.Normalized.ComplexGeometry.two_scale_analytic_remainder"
+  ],
+  "M15_V607H_LogMixedEndpoint": [
+    "M15.Normalized.ComplexGeometry.actual_log_polynomial_endpoint_mixed"
+  ],
+  "M15_V607H_LogRadialPolynomials": [
+    "M15.VolterraCoefficients.radialCoefficient_congr_on",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_degree",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_eval_sum",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_eval",
+    "M15.Normalized.ComplexGeometry.actual_log_radial_polynomial"
+  ],
+  "M15_V607H_MovingLogGerm": [
+    "M15.Normalized.ComplexGeometry.shiftLogInputs_zero",
+    "M15.Normalized.ComplexGeometry.shiftLogInputs_analytic",
+    "M15.Normalized.ComplexGeometry.shiftLogInputs_exact",
+    "M15.Normalized.ComplexGeometry.movingPotentialLogGerm_analytic",
+    "M15.Normalized.ComplexGeometry.movingLogInputs_norm",
+    "M15.Normalized.ComplexGeometry.movingLogInputs_inverse_le",
+    "M15.Normalized.ComplexGeometry.log_power_growth",
+    "M15.Normalized.ComplexGeometry.movingHomogeneous"
+  ],
+  "M15_V607H_PotentialLogExpansion": [
+    "M15.Normalized.ComplexGeometry.properPotentialLogGerm_analytic",
+    "M15.Normalized.ComplexGeometry.log_distance_tendsto",
+    "M15.Normalized.ComplexGeometry.actual_potential_generator_flat",
+    "M15.Normalized.ComplexGeometry.actual_potential_log_flat",
+    "M15.Normalized.ComplexGeometry.actual_potential_log_flat_ell",
+    "M15.Normalized.ComplexGeometry.logInputs_norm_pow_small",
+    "M15.Normalized.ComplexGeometry.homogeneous_log_coefficient",
+    "M15.Normalized.ComplexGeometry.actual_potential_log_all_orders"
+  ],
+  "M15_V607H_UniformSheetRatios": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_A_lower",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_B_lower",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_both_lower",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_product_lower",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_approximate_denominators"
+  ],
+  "M15_V607H_WeightedLogRadial": [
+    "M15.Normalized.ComplexGeometry.rescaledPotential_logProfile",
+    "M15.Normalized.ComplexGeometry.movingPartialSum_meas",
+    "M15.Normalized.ComplexGeometry.actual_moving_log_radial"
+  ],
+  "M15_V607H_WeightedLogSource": [
+    "M15.Normalized.ComplexGeometry.logPotentialProfile_tendsto",
+    "M15.Normalized.ComplexGeometry.logPotentialProfile_bound",
+    "M15.Normalized.ComplexGeometry.logPotentialProfile_flat_bound",
+    "M15.Normalized.ComplexGeometry.partialSum_outer_bound",
+    "M15.Normalized.ComplexGeometry.weighted_moving_log_source"
+  ]
+}
