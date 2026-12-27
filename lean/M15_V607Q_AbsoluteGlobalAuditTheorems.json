@@ -1,0 +1,33 @@
+{
+  "M15_V607Q_AbsoluteConnector": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.absoluteProfileEndpoint_estimate",
+    "M15.Normalized.ComplexGeometry.MovingFamily.absoluteProfileConnector_accuracy"
+  ],
+  "M15_V607Q_AbsoluteMomentum": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.absoluteProfileMomentum_accuracy"
+  ],
+  "M15_V607Q_ActualResolvent": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_radial_regular",
+    "M15.Normalized.ComplexGeometry.LogGeometry.mixedFactor_radial",
+    "M15.Normalized.ComplexGeometry.LogGeometry.absolute_profile_radial_accuracy",
+    "M15.Normalized.ComplexGeometry.LogGeometry.absolute_profile_actual_resolvent"
+  ],
+  "M15_V607Q_ConnectorTransport": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.endpoint_seed_transport",
+    "M15.Normalized.ComplexGeometry.MovingFamily.approximate_connector_transport"
+  ],
+  "M15_V607Q_FiniteGlobal": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_absolute_profile_momentum",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_mixed_center_transfer",
+    "M15.Normalized.ComplexGeometry.LogGeometry.absolute_profile_global_accuracy"
+  ],
+  "M15_V607Q_MixedBounds": [
+    "M15.Normalized.ComplexGeometry.mixedFactor_nonneg",
+    "M15.Normalized.ComplexGeometry.mixedFactor_le_two",
+    "M15.Normalized.ComplexGeometry.mixed_picard_factor",
+    "M15.Normalized.ComplexGeometry.mixed_picard_bound",
+    "M15.Normalized.ComplexGeometry.mixed_state_small",
+    "M15.Normalized.ComplexGeometry.mixed_momentum_small",
+    "M15.Normalized.ComplexGeometry.mixed_transfer_multiplier"
+  ]
+}
