@@ -1,0 +1,24 @@
+M15V641Chapter19SolidVolume.lean:95:45: warning: unused variable `hu`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+M15V641Chapter19SolidVolume.lean:135:72: warning: unused variable `hu'`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'M15V641.Chapter19.SolidVolume.h' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.annulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.height_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.height_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.height_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.annulus_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.annulus_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.radialSection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.annulus_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.volume_Fubini' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.volume_polar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.normalized_radial_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.normalized_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.volume_eq_closedVolume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.volume_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.annulus_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.volume_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.volume_piecewise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.SolidVolume.volume_eq_radial' depends on axioms: [propext, Classical.choice, Quot.sound]
