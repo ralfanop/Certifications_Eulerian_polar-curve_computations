@@ -1,0 +1,9 @@
+'M15V641.Chapter19.LaurentCircle.zeta_scaled_taylor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.LaurentCircle.derivative_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.LaurentCircle.L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.LaurentCircle.L_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.LaurentCircle.circle_defect_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.LaurentCircle.circle_iff_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M15V641.Chapter19.LaurentCircle.rh_iff_actual_Laurent_circle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
