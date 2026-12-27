@@ -1,0 +1,123 @@
+{
+  "M15_V607G_ExplicitGerm": [
+    "M15.Normalized.ComplexGeometry.germCoefficient_zero",
+    "M15.Normalized.ComplexGeometry.germCoefficient_one",
+    "M15.Normalized.ComplexGeometry.germCoefficient_half_zero",
+    "M15.Normalized.ComplexGeometry.germCoefficient_half_one",
+    "M15.Normalized.ComplexGeometry.germCoefficient_half_two",
+    "M15.Normalized.ComplexGeometry.germCoefficient_hasSum",
+    "M15.Normalized.ComplexGeometry.germCoefficient_unique",
+    "M15.Normalized.ComplexGeometry.germCoefficient_half_two_ne"
+  ],
+  "M15_V607G_FixedSourceBounds": [
+    "M15.Normalized.ComplexGeometry.fixedSource_integral",
+    "M15.Normalized.ComplexGeometry.fixedSource_meas",
+    "M15.Normalized.ComplexGeometry.fixedWeight_norm",
+    "M15.Normalized.ComplexGeometry.fixedWeight_mass",
+    "M15.Normalized.ComplexGeometry.fixedExp_integrable",
+    "M15.Normalized.ComplexGeometry.fixedExp_mass",
+    "M15.Normalized.ComplexGeometry.fixedSourceIntegrand_bound",
+    "M15.Normalized.ComplexGeometry.fixedSourceIntegrand_integrable",
+    "M15.Normalized.ComplexGeometry.fixedSource_bound",
+    "M15.Normalized.ComplexGeometry.fixedSource_const_mul",
+    "M15.Normalized.ComplexGeometry.fixedSource_difference"
+  ],
+  "M15_V607G_GlobalMatching": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.parityWronskian_one",
+    "M15.Normalized.ComplexGeometry.LogGeometry.rightMom_basis_expansion",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centerA_transfer",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centerB_transfer",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centerA_log_transfer",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centerB_log_transfer",
+    "M15.Normalized.ComplexGeometry.LogGeometry.impedance_log_transfer",
+    "M15.Normalized.ComplexGeometry.LogGeometry.admittance_log_transfer",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transfer_cross",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferImpedance_difference",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferAdmittance_difference",
+    "M15.Normalized.ComplexGeometry.RayData.jost_ne_of_normalized",
+    "M15.Normalized.ComplexGeometry.RayData.logarithmicMomentum_eq",
+    "M15.Normalized.ComplexGeometry.RayData.ray_cast_R",
+    "M15.Normalized.ComplexGeometry.RayData.ray_cast_state",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realRay_R",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realRay_global",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realRay_impedance",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realRay_admittance"
+  ],
+  "M15_V607G_GlobalRemainder": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.independentLogMomentum_bound",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realRay_transferOp_eq",
+    "M15.Normalized.ComplexGeometry.MovingFamily.independentGlobal_bounds"
+  ],
+  "M15_V607G_IndependentRadial": [
+    "M15.VolterraCoefficients.radialCoefficient_homogeneous",
+    "M15.Normalized.ComplexGeometry.fixedSource_scale",
+    "M15.Normalized.ComplexGeometry.fixedRadialCoefficient_scale",
+    "M15.Normalized.ComplexGeometry.actual_independent_radial_layers",
+    "M15.Normalized.ComplexGeometry.actual_independent_radial_endpoint"
+  ],
+  "M15_V607G_IndependentSource": [
+    "M15.Normalized.ComplexGeometry.inverse_shift_bound",
+    "M15.Normalized.ComplexGeometry.inverseTruncation_one",
+    "M15.Normalized.ComplexGeometry.actual_rescaled_potential_two_terms",
+    "M15.Normalized.ComplexGeometry.actual_fixed_source_two_terms"
+  ],
+  "M15_V607G_LogCoefficients": [
+    "M15.Normalized.ComplexGeometry.inversePower_first",
+    "M15.Normalized.ComplexGeometry.actual_independent_inverse_log_coefficients"
+  ],
+  "M15_V607G_MixedEndpoint": [
+    "M15.Normalized.ComplexGeometry.actual_independent_endpoint_mixed",
+    "M15.Normalized.ComplexGeometry.RayData.endpoint_logMomentum_error"
+  ],
+  "M15_V607G_OperatorQuadratic": [
+    "M15.Threshold.radial_core_quadratic",
+    "M15.Threshold.scalar_vector_quadratic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.radial_projective_regular_quadratic"
+  ],
+  "M15_V607G_RescaledCoefficients": [
+    "M15.Normalized.ComplexGeometry.scaledCoordinate_ge_one",
+    "M15.Normalized.ComplexGeometry.RayData.rescaledPotential_meas",
+    "M15.Normalized.ComplexGeometry.RayData.rescaledPotential_coordinate",
+    "M15.Normalized.ComplexGeometry.RayData.rescaledSource_eq",
+    "M15.Normalized.ComplexGeometry.RayData.rescaledRadialCoefficient_eq",
+    "M15.Normalized.ComplexGeometry.RayData.rescaledRadialCoefficient_center"
+  ],
+  "M15_V607G_RescaledRay": [
+    "M15.Normalized.ComplexGeometry.scaledCoordinate_strictMono",
+    "M15.Normalized.ComplexGeometry.scaledCoordinate_eq_one",
+    "M15.Normalized.ComplexGeometry.scaledCoordinate_point",
+    "M15.Normalized.ComplexGeometry.scaledPoint_coordinate",
+    "M15.Normalized.ComplexGeometry.scaledCoordinate_image",
+    "M15.Normalized.ComplexGeometry.scaledIntegral_change",
+    "M15.Normalized.ComplexGeometry.fixedScale_pos",
+    "M15.Normalized.ComplexGeometry.fixedScale_eq",
+    "M15.Normalized.ComplexGeometry.fixedPhase_norm",
+    "M15.Normalized.ComplexGeometry.fixedPhase_meas",
+    "M15.Normalized.ComplexGeometry.fixedKernel_norm",
+    "M15.Normalized.ComplexGeometry.fixedScale_cont",
+    "M15.Normalized.ComplexGeometry.fixedKernel_meas",
+    "M15.Normalized.ComplexGeometry.fixedWeight_meas",
+    "M15.Normalized.ComplexGeometry.fixedDensity_meas",
+    "M15.Normalized.ComplexGeometry.RayData.realCoordinate",
+    "M15.Normalized.ComplexGeometry.RayData.realJac",
+    "M15.Normalized.ComplexGeometry.RayData.rescaledPhase_eq",
+    "M15.Normalized.ComplexGeometry.RayData.rescaledKernel_eq",
+    "M15.Normalized.ComplexGeometry.RayData.rescaledWeight_eq"
+  ],
+  "M15_V607G_TransferSeries": [
+    "M15.Normalized.ComplexGeometry.fixed_ray_normalized_nonzero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferImpedance_norm",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferAdmittance_norm",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferOp_norm",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferA_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferB_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferImpedance_contAt",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferAdmittance_contAt",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferOp_contAt",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transfer_denominators_nonzero",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realRay_logMomentum_global",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realRay_logMomentum_series",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realRay_eventual_regular",
+    "M15.Normalized.ComplexGeometry.MovingFamily.realRay_global_series"
+  ]
+}
