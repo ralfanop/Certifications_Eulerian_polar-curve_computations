@@ -1,0 +1,85 @@
+{
+  "M15_V607P_AbsoluteEndpoint": [
+    "M15.Normalized.ComplexGeometry.absoluteSheetEndpoint_accuracy"
+  ],
+  "M15_V607P_AbsoluteGeometryLog": [
+    "M15.Normalized.ComplexGeometry.StripFlat.fixed_norm",
+    "M15.Normalized.ComplexGeometry.actualLogProfile_flat",
+    "M15.Normalized.ComplexGeometry.actualLogProfile_layers",
+    "M15.Normalized.ComplexGeometry.shift_div_eq",
+    "M15.Normalized.ComplexGeometry.relativeDistance_flat",
+    "M15.Normalized.ComplexGeometry.relativeJacobian_flat",
+    "M15.Normalized.ComplexGeometry.relativeDistance_log_layers",
+    "M15.Normalized.ComplexGeometry.relativeJacobian_log_layers"
+  ],
+  "M15_V607P_AbsoluteProfileArrays": [
+    "M15.Normalized.ComplexGeometry.absoluteJacobianArray_spec",
+    "M15.Normalized.ComplexGeometry.absoluteSourceArray_spec",
+    "M15.Normalized.ComplexGeometry.logLayerSum_eval_coeff",
+    "M15.Normalized.ComplexGeometry.translatedLogArray_cont",
+    "M15.Normalized.ComplexGeometry.translatedLogArray_error",
+    "M15.Normalized.ComplexGeometry.actualLogProfile_at_scaledPoint",
+    "M15.Normalized.ComplexGeometry.absoluteJacobianApprox_error",
+    "M15.Normalized.ComplexGeometry.absoluteSourceApprox_error",
+    "M15.Normalized.ComplexGeometry.actualSourceApprox_uniform_bound"
+  ],
+  "M15_V607P_AbsoluteRadialAccuracy": [
+    "M15.Normalized.ComplexGeometry.relativeJacobian_limit",
+    "M15.Normalized.ComplexGeometry.sheetScaledJacobian_close_uniform",
+    "M15.Normalized.ComplexGeometry.absoluteRadialApprox_accuracy"
+  ],
+  "M15_V607P_AbsoluteRayApprox": [
+    "M15.Normalized.ComplexGeometry.sourceOfPhase_meas",
+    "M15.Normalized.ComplexGeometry.sourceOfPhase_error",
+    "M15.Normalized.ComplexGeometry.sourceOfPhase_bound",
+    "M15.Normalized.ComplexGeometry.normalizedPhaseKernel_meas",
+    "M15.Normalized.ComplexGeometry.normalizedPhaseKernel_norm",
+    "M15.Normalized.ComplexGeometry.normalizedPhaseKernel_error"
+  ],
+  "M15_V607P_ActualPotentialGerm": [
+    "M15.Normalized.ComplexGeometry.sheetSourceRatioGerm_analytic",
+    "M15.Normalized.ComplexGeometry.sheetSourceRatioGerm_zero",
+    "M15.Normalized.ComplexGeometry.stripFlat_normalized_source",
+    "M15.Normalized.ComplexGeometry.relativeSource_flat",
+    "M15.Normalized.ComplexGeometry.relativeSource_log_layers"
+  ],
+  "M15_V607P_CausalStability": [
+    "M15.VolterraCoefficients.radialCoefficient_kernel_weight_congr",
+    "M15.VolterraCoefficients.kernelErrorBound_succ",
+    "M15.VolterraCoefficients.kernelErrorBound_nonneg",
+    "M15.VolterraCoefficients.radialCoefficient_causal_stability"
+  ],
+  "M15_V607P_GeometryRatios": [
+    "M15.Normalized.ComplexGeometry.phase_eq_shiftExp_pow",
+    "M15.Normalized.ComplexGeometry.stripFlat_F_square_ratio",
+    "M15.Normalized.ComplexGeometry.stripFlat_H_ratio",
+    "M15.Normalized.ComplexGeometry.stripFlat_distance_ratio",
+    "M15.Normalized.ComplexGeometry.stripFlat_H1_inv",
+    "M15.Normalized.ComplexGeometry.stripFlat_J_factor"
+  ],
+  "M15_V607P_IntegratedPhase": [
+    "M15.Normalized.ComplexGeometry.integratedPhase_meas",
+    "M15.Normalized.ComplexGeometry.integratedPhase_re",
+    "M15.Normalized.ComplexGeometry.integratedPhase_bound",
+    "M15.Normalized.ComplexGeometry.exp_difference_left_bound",
+    "M15.Normalized.ComplexGeometry.integratedPhase_error",
+    "M15.Normalized.ComplexGeometry.RayData.sheetScaledJacobian_cont",
+    "M15.Normalized.ComplexGeometry.RayData.sheetScaledPhase_integrated"
+  ],
+  "M15_V607P_JacobianGerm": [
+    "M15.Normalized.ComplexGeometry.stripFlat_jacobian_ratio",
+    "M15.Normalized.ComplexGeometry.distanceRatioGerm_analytic",
+    "M15.Normalized.ComplexGeometry.jacobianRatioGerm_analytic",
+    "M15.Normalized.ComplexGeometry.distanceRatioGerm_zero",
+    "M15.Normalized.ComplexGeometry.jacobianRatioGerm_zero"
+  ],
+  "M15_V607P_SheetGeometryGerm": [
+    "M15.Normalized.ComplexGeometry.StripFlat.realAxis",
+    "M15.Normalized.ComplexGeometry.StripFlat.div_difference",
+    "M15.Normalized.ComplexGeometry.stripFlat_sinh_normalized",
+    "M15.Normalized.ComplexGeometry.stripFlat_F_ratio"
+  ],
+  "M15_V607P_WeightedGeometry": [
+    "M15.Normalized.ComplexGeometry.weighted_moving_profile"
+  ]
+}
