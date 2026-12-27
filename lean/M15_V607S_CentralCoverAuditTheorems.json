@@ -1,0 +1,116 @@
+{
+  "M15_V607S_AdditiveLogJets": [
+    "M15.Normalized.ComplexGeometry.additive_translated_log_germ",
+    "M15.Normalized.ComplexGeometry.logSubsetProfile_polynomial_bound",
+    "M15.Normalized.ComplexGeometry.additiveLogPolynomial_admissible",
+    "M15.Normalized.ComplexGeometry.additive_translated_weighted_jet",
+    "M15.Normalized.ComplexGeometry.additive_relativeSource_jet"
+  ],
+  "M15_V607S_BackwardLogTransport": [
+    "M15.Normalized.ComplexGeometry.backwardDamping_meas",
+    "M15.Normalized.ComplexGeometry.backwardDamping_bound",
+    "M15.Normalized.ComplexGeometry.backwardLaplace_eq",
+    "M15.Normalized.ComplexGeometry.backwardLaplace_meas",
+    "M15.Normalized.ComplexGeometry.backwardLaplace_integrable_bound",
+    "M15.Normalized.ComplexGeometry.backwardLogJet_admissible",
+    "M15.Normalized.ComplexGeometry.backwardLogJet_transfer"
+  ],
+  "M15_V607S_BoundedLogProfiles": [
+    "M15.Normalized.ComplexGeometry.BoundedLogProfile.absolute_layers",
+    "M15.Normalized.ComplexGeometry.BoundedLogProfile.absolute_layers_unique"
+  ],
+  "M15_V607S_CentralMixedRemainder": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralMixedSector_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialTrunc_as_sum",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralMixed_all_orders",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralParity_mixed_all_orders"
+  ],
+  "M15_V607S_CentralRadialError": [
+    "M15.Normalized.ComplexGeometry.backward_radial_difference",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadial_all_orders"
+  ],
+  "M15_V607S_CentralRadialTrunc": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialTrunc_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialTrunc_meas",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialTrunc_fst_meas",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialTrunc_snd_meas",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialTrunc_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialTrunc_shift",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialTrunc_equation"
+  ],
+  "M15_V607S_CentralRecurrence": [
+    "M15.Threshold.fixedTaylor_constant_positive",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinates_origin",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralCoefficient_origin",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroKernel_continuous_comp",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroKernel_continuousOn_comp",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinates_origin_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralCoefficient_origin_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralCoefficient_continuousOn",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralCoefficient_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralCoefficient_exact",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralCoefficient_hasSum"
+  ],
+  "M15_V607S_CentralStateSeries": [
+    "M15.Threshold.parityLiftL_apply",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralStateCoefficient_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralState_coefficient_exact",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralState_hasSum",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralState_absolute_summable"
+  ],
+  "M15_V607S_DyadicKernel": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.all_regular_sheets_actual_kernel_dyadic"
+  ],
+  "M15_V607S_DyadicOperator": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.dyadicPair_accuracy",
+    "M15.Normalized.ComplexGeometry.LogGeometry.dyadicPair_denominator",
+    "M15.Normalized.ComplexGeometry.LogGeometry.dyadicPair_ratioMagnitude",
+    "M15.Normalized.ComplexGeometry.LogGeometry.dyadic_projective_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.dyadic_core_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.dyadic_operator_accuracy",
+    "M15.Normalized.ComplexGeometry.LogGeometry.all_regular_sheets_dyadic_accuracy"
+  ],
+  "M15_V607S_RadialSumTransport": [
+    "M15.Normalized.ComplexGeometry.logRadialPower_meas",
+    "M15.Normalized.ComplexGeometry.logRadialPower_bound",
+    "M15.Normalized.ComplexGeometry.sum_cond_shift",
+    "M15.Normalized.ComplexGeometry.scalarRadialSum_meas",
+    "M15.Normalized.ComplexGeometry.scalarRadialSum_bound",
+    "M15.Normalized.ComplexGeometry.scalarRadialSum_transfer",
+    "M15.Normalized.ComplexGeometry.backwardLaplace_sub"
+  ],
+  "M15_V607S_StableDyadic": [
+    "M15.Threshold.computedDenominator_le_one",
+    "M15.Threshold.computedMagnitude_ge_one",
+    "M15.Threshold.dyadic_refinement_pair",
+    "M15.Normalized.ComplexGeometry.LogGeometry.resummedPairError_nonneg",
+    "M15.Normalized.ComplexGeometry.LogGeometry.resummedPairError_add",
+    "M15.Normalized.ComplexGeometry.LogGeometry.dyadicSeedCertificate_eventually",
+    "M15.Normalized.ComplexGeometry.LogGeometry.dyadicSeedOrder_certified",
+    "M15.Normalized.ComplexGeometry.LogGeometry.dyadicSeed_refine"
+  ],
+  "M15_V607S_ZeroLogEquation": [
+    "M15.Normalized.ComplexGeometry.logRadialPower_factor",
+    "M15.Normalized.ComplexGeometry.logRadialPower_factor_single",
+    "M15.Normalized.ComplexGeometry.logRadialPower_norm",
+    "M15.Normalized.ComplexGeometry.logRadialPower_norm_le_one",
+    "M15.Normalized.ComplexGeometry.logRadial_integral",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralLogPotential_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralLogPotential_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralLogPotential_jet",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralLogFrame_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralLogFrame_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralLogFrame_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralLogFrame_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralLogFrame_equation"
+  ],
+  "M15_V607S_ZeroRadialArrays": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralAbsoluteArray_degree",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralAbsoluteArray_layers",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralAbsoluteArray_unique",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialValue_meas",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialValue_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialValue_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralRadialValue_step"
+  ]
+}
