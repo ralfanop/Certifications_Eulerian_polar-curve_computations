@@ -1,0 +1,62 @@
+{
+  "M15_V607I_FiniteSheetTransfer": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.moving_core_operator_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.scalar_transfer_stability",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_momentum_global"
+  ],
+  "M15_V607I_ForwardFrame": [
+    "M15.Threshold.uniform_free_transport_forward",
+    "M15.Threshold.uniform_forward_position"
+  ],
+  "M15_V607I_LogGlobalTransfer": [
+    "M15.Normalized.ComplexGeometry.logEndpointError_nonneg",
+    "M15.Normalized.ComplexGeometry.logEndpointError_bounded",
+    "M15.Normalized.ComplexGeometry.MovingFamily.logPolynomialMomentum_bound",
+    "M15.Normalized.ComplexGeometry.MovingFamily.logPolynomialGlobal_bounds"
+  ],
+  "M15_V607I_MobiusSeries": [
+    "M15.Threshold.geometric_inverse_remainder",
+    "M15.Threshold.one_sub_nonzero_half",
+    "M15.Threshold.geometric_inverse_norm_remainder",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferA_factor",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferB_factor",
+    "M15.Normalized.ComplexGeometry.LogGeometry.impedance_mobius_difference",
+    "M15.Normalized.ComplexGeometry.LogGeometry.admittance_mobius_difference",
+    "M15.Normalized.ComplexGeometry.LogGeometry.impedance_mobius_remainder",
+    "M15.Normalized.ComplexGeometry.LogGeometry.admittance_mobius_remainder",
+    "M15.Normalized.ComplexGeometry.LogGeometry.operator_mobius_remainder"
+  ],
+  "M15_V607I_OperatorUniformity": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.regular_operator_no_all_sheet_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.even_operator_no_all_sheet_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.odd_operator_no_all_sheet_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.operator_no_all_sheet_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_operator_no_all_sheet_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_operator_no_all_sheet_bound"
+  ],
+  "M15_V607I_SheetUniformity": [
+    "M15.Threshold.finite_sheet_limit_uniform",
+    "M15.Threshold.integer_linear_limits_not_uniform",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_jump_linear",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_log_jump_linear",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_unit_jump_nonzero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_impedance_no_all_sheet_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_admittance_no_all_sheet_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_impedance_no_all_sheet_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_admittance_no_all_sheet_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_impedance_finite_sheet_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_impedance_finite_sheet_limit"
+  ],
+  "M15_V607I_TransferDenominators": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.growing_basis_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.growing_parity_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energy_moving_sheet",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferA_sub",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferB_sub",
+    "M15.Normalized.ComplexGeometry.LogGeometry.moving_parity_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.moving_radius_tendsto",
+    "M15.Normalized.ComplexGeometry.MovingFamily.matching_proper_upper_nonzero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_matching_proper_upper_nonzero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_moving_transfer_lower"
+  ]
+}
