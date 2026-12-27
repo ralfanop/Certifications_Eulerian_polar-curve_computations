@@ -1,0 +1,55 @@
+{
+  "M15_V607U_CriticalFinitePart": [
+    "M15.Threshold.inverse_square_increment",
+    "M15.Threshold.inverse_square_finite_part",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseCriticalFinitePart",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseCriticalFinitePart_unique"
+  ],
+  "M15_V607U_CriticalLogIntegration": [
+    "M15.Normalized.ComplexGeometry.logLayerSum_continuousOn",
+    "M15.Normalized.ComplexGeometry.logLayerSum_clamped_continuous",
+    "M15.Normalized.ComplexGeometry.logLayerSum_global_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.criticalMoment_log_derivative",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralLogPotential_scalar_continuous",
+    "M15.Normalized.ComplexGeometry.LogGeometry.criticalMoment_integrated_layers"
+  ],
+  "M15_V607U_CriticalMixedRemainder": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseFactor_two",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseCritical_mixed_remainder"
+  ],
+  "M15_V607U_HomogeneousCover": [
+    "M15.Threshold.homogeneous_dyadic_seed_exists",
+    "M15.Threshold.homogeneous_dyadic_seed_refines",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneous_moving_cover_accuracy"
+  ],
+  "M15_V607U_HomogeneousMoving": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneousMovingA_exact",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneousMovingB_exact",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneousTaylor_joint_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneousTaylor_all_sheets"
+  ],
+  "M15_V607U_SubleadingSpatial": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseResidual_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseResidual_deriv_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseResidual_log_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseResidual_flat",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseAbsoluteArray_spec",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseAbsoluteArray_unique"
+  ],
+  "M15_V607U_SubleadingVelocity": [
+    "M15.Threshold.transverseSpatialKernel_entire",
+    "M15.Threshold.transverseSpatialCoefficient_odd",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseVelocity_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseVelocity_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseVelocity_coefficient",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transverseVelocity_coefficient_error"
+  ],
+  "M15_V607U_TransverseKernelClosed": [
+    "M15.Threshold.fixedTaylor_mul_linear",
+    "M15.Threshold.iteratedDeriv_sinh_even",
+    "M15.Threshold.iteratedDeriv_sinh_odd",
+    "M15.Threshold.fixedTaylor_sinh_odd",
+    "M15.Threshold.transverseKernel_sinh",
+    "M15.Threshold.transverseSpatialCoefficient_even"
+  ]
+}
