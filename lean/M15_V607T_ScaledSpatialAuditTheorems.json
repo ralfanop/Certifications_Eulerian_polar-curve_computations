@@ -1,0 +1,86 @@
+{
+  "M15_V607T_AbsoluteLeadingSpatial": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.leadingAbsoluteSpatialArray_spec",
+    "M15.Normalized.ComplexGeometry.LogGeometry.leadingAbsoluteCoefficientArray_spec",
+    "M15.Normalized.ComplexGeometry.LogGeometry.leadingAbsoluteCoefficientArray_unique"
+  ],
+  "M15_V607T_FlatLogTransfer": [
+    "M15.Normalized.ComplexGeometry.logLayerSum_const_mul",
+    "M15.Normalized.ComplexGeometry.logLayers_const_mul",
+    "M15.Normalized.ComplexGeometry.logLayers_flat_transfer",
+    "M15.Normalized.ComplexGeometry.logLayers_const_mul_degree"
+  ],
+  "M15_V607T_ForwardLogJet": [
+    "M15.Normalized.ComplexGeometry.shiftLogInputs_signed_exact",
+    "M15.Normalized.ComplexGeometry.reverseLogInputs_norm",
+    "M15.Normalized.ComplexGeometry.reverse_translated_log_germ",
+    "M15.Normalized.ComplexGeometry.reverseLogSubset_bound",
+    "M15.Normalized.ComplexGeometry.reverseLogPolynomial_admissible",
+    "M15.Normalized.ComplexGeometry.reverse_translated_weighted_jet"
+  ],
+  "M15_V607T_ForwardPotential": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralPotential_eventually_eq",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centralPotential_flat",
+    "M15.Normalized.ComplexGeometry.LogGeometry.forwardPotential_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.forwardPotential_jet",
+    "M15.Normalized.ComplexGeometry.LogGeometry.forwardPotentialMoment_integral",
+    "M15.Normalized.ComplexGeometry.LogGeometry.forwardPotentialMoment_layers"
+  ],
+  "M15_V607T_LeadingKernelClosed": [
+    "M15.Threshold.iteratedDeriv_cosh_even",
+    "M15.Threshold.fixedTaylor_cosh_even",
+    "M15.Threshold.regularS_sinh_square",
+    "M15.Threshold.leadingSpatialCoefficient_fst_even",
+    "M15.Threshold.leadingSpatialCoefficient_snd",
+    "M15.Threshold.leadingSpatialCoefficient_even_closed"
+  ],
+  "M15_V607T_LeadingSpatial": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.coefficientSpatialResidual_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coefficientSpatialResidual_log_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coefficientSpatialResidual_flat"
+  ],
+  "M15_V607T_LeadingVelocity": [
+    "M15.Threshold.leadingSpatialKernel_entire",
+    "M15.Threshold.leadingSpatialCoefficient_odd",
+    "M15.Normalized.ComplexGeometry.LogGeometry.leadingVelocity_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerVelocity_eq_frameRhs",
+    "M15.Normalized.ComplexGeometry.LogGeometry.leadingVelocity_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.leadingVelocity_coefficient",
+    "M15.Normalized.ComplexGeometry.LogGeometry.leadingVelocity_coefficient_error"
+  ],
+  "M15_V607T_MovingGlobal": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_movingTaylor_global"
+  ],
+  "M15_V607T_MovingTransfer": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.movingTaylorTransferA_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.movingTaylorTransferB_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_movingTaylor_transfer"
+  ],
+  "M15_V607T_ScaleCauchy": [
+    "M15.Threshold.fixedTaylor_scale_real"
+  ],
+  "M15_V607T_ScaledResummation": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.scaled_coefficient_and_remainder",
+    "M15.Normalized.ComplexGeometry.LogGeometry.scaled_central_geometric",
+    "M15.Normalized.ComplexGeometry.LogGeometry.scaled_central_radial_accuracy"
+  ],
+  "M15_V607T_ScaledTransport": [
+    "M15.Threshold.regularC_scaled",
+    "M15.Threshold.regularS_scaled",
+    "M15.Threshold.regular_compact_bounds",
+    "M15.Threshold.frameRhs_compact_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.scaled_inner_transport",
+    "M15.Normalized.ComplexGeometry.LogGeometry.scaled_inner_matching"
+  ],
+  "M15_V607T_SpatialMoment": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.spatialMoment_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.spatialMoment_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.spatialMoment_eq_forward",
+    "M15.Normalized.ComplexGeometry.LogGeometry.spatialMoment_absolute_layers"
+  ],
+  "M15_V607T_VelocityLayers": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.scaledVelocityResidual_eq",
+    "M15.Normalized.ComplexGeometry.LogGeometry.scaledVelocityResidual_flat",
+    "M15.Normalized.ComplexGeometry.LogGeometry.scaledVelocity_first_layers"
+  ]
+}
