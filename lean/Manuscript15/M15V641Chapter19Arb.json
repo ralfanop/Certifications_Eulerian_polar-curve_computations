@@ -1,0 +1,101 @@
+{
+  "python_flint": "0.9.0",
+  "results": [
+    {
+      "quantity": "eq:rh-first-zero (ordinate)",
+      "bits": 256,
+      "printed_decimal": "14.13472514173469",
+      "places": 14,
+      "enclosure": "[14.13472514173469379046 +/- 2.75e-21]",
+      "result": "strict truncation"
+    },
+    {
+      "quantity": "eq:rh-first-pole (ordinate)",
+      "bits": 256,
+      "printed_decimal": "7.06736257086734",
+      "places": 14,
+      "enclosure": "[7.067362570867346895229 +/- 3.75e-22]",
+      "result": "strict truncation"
+    },
+    {
+      "quantity": "eta4=sqrt(2)-1",
+      "bits": 3600000,
+      "places": 1000001,
+      "rounded_scaled_integer_sha256": "4cf83baf9d1e0e0094c849f9e92e16f209cfb7e07b256511f73e2438ad7266e0",
+      "leading_integer_digits": "414213562373095048801688724209698078569671875376948073176679",
+      "trailing_integer_digits": "9384204419301690484120439",
+      "length": 1000001,
+      "relative_accuracy_bits": 3599996
+    },
+    {
+      "quantity": "lambda0=eta4^2",
+      "bits": 3600000,
+      "places": 1000001,
+      "rounded_scaled_integer_sha256": "53ccfc718c3e1ad00fd3e4d01c1c0b9f1d0b0afd6bf8b81c4abc41de78f3157f",
+      "leading_integer_digits": "171572875253809902396622551580603842860656249246103853646640",
+      "trailing_integer_digits": "1231591161396619031759122",
+      "length": 1000001,
+      "relative_accuracy_bits": 3599996
+    },
+    {
+      "quantity": "sqrt[4](lambda0)",
+      "bits": 3600000,
+      "places": 1000001,
+      "rounded_scaled_integer_sha256": "ed233a98926b4d25afa8c94003efc4e300866137cea69eedf47d0b256e19ba57",
+      "leading_integer_digits": "643594252905582624735443437418209808924202742444007651156152",
+      "trailing_integer_digits": "0610293415838339519069501",
+      "length": 1000001,
+      "relative_accuracy_bits": 3599997
+    },
+    {
+      "quantity": "C6",
+      "bits": 3600000,
+      "places": 1000001,
+      "rounded_scaled_integer_sha256": "ab738fd5886f49d8b469d48c83f53ce9164b4e5ad3f4fee9eeae0eeb298fea51",
+      "leading_integer_digits": "158113883008418966599944677221635926685977756966260841342875",
+      "trailing_integer_digits": "4125690982007938675364570",
+      "length": 1000002,
+      "relative_accuracy_bits": 3599998
+    },
+    {
+      "quantity": "log(4)",
+      "bits": 3600000,
+      "places": 1000001,
+      "rounded_scaled_integer_sha256": "95aa6ebe0be00c9361be8c1f91251cce7706e398db30138686f0571fcfe9b8ad",
+      "leading_integer_digits": "138629436111989061883446424291635313615100026872051050824136",
+      "trailing_integer_digits": "7488367603078136176730830",
+      "length": 1000002,
+      "relative_accuracy_bits": 3600000
+    },
+    {
+      "quantity": "sqrt(8/5)",
+      "bits": 3600000,
+      "places": 1000001,
+      "rounded_scaled_integer_sha256": "983b0d99ef4c1382ce81f85934b1bcd0fb4fbf22eaf4619daf4f1c82d75b64d0",
+      "leading_integer_digits": "126491106406735173279955741777308741348782205573008673074300",
+      "trailing_integer_digits": "1300552785606350940291656",
+      "length": 1000002,
+      "relative_accuracy_bits": 3599998
+    },
+    {
+      "quantity": "lambda(i sqrt(2)) (real part)",
+      "bits": 3600000,
+      "places": 1000001,
+      "rounded_scaled_integer_sha256": "53ccfc718c3e1ad00fd3e4d01c1c0b9f1d0b0afd6bf8b81c4abc41de78f3157f",
+      "leading_integer_digits": "171572875253809902396622551580603842860656249246103853646640",
+      "trailing_integer_digits": "1231591161396619031759122",
+      "length": 1000001,
+      "relative_accuracy_bits": 3599993
+    },
+    {
+      "quantity": "j(i sqrt(2)) (real part)",
+      "bits": 3600000,
+      "places": 1000001,
+      "rounded_scaled_integer_sha256": "099b884cc5aaf82fa291bd3a9f9c7ba0d4298497e29f8d9c8fdbe8008448b495",
+      "leading_integer_digits": "800000000000000000000000000000000000000000000000000000000000",
+      "trailing_integer_digits": "0000000000000000000000000",
+      "length": 1000005,
+      "relative_accuracy_bits": 3599991
+    }
+  ]
+}
