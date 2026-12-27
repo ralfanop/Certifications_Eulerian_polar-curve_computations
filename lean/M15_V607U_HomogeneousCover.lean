@@ -11,7 +11,7 @@ open Set Filter Topology Complex
 namespace M15.Threshold
 
 theorem homogeneous_dyadic_seed_exists {a b : ℕ→ℂ} {A B : ℂ} {K ε : ℝ}
-    (hK : 0≤K) (hε : 0<ε) (hA : A≠0) (hB : B≠0)
+    (_hK : 0≤K) (hε : 0<ε) (hA : A≠0) (hB : B≠0)
     (h : ∀ N : ℕ, 0<N → ‖A-a N‖≤K*(1/2:ℝ)^N ∧ ‖B-b N‖≤K*(1/2:ℝ)^N) :
     ∃ N : ℕ, 0<N ∧ quotientCertificate (a N) (b N) (4*(K*(1/2:ℝ)^N)) ε := by
   have hlim : Tendsto (fun N : ℕ => K*(1/2:ℝ)^N) atTop (𝓝 0) := by

@@ -27,7 +27,7 @@ theorem logLayerSum_continuousOn (Q : ℕ→ℂ[X]) (N : ℕ) :
 theorem logLayerSum_clamped_continuous (Q : ℕ→ℂ[X]) (N : ℕ) :
     Continuous (fun t : ℝ => logLayerSum Q N (max 1 t)) :=
   (logLayerSum_continuousOn Q N).comp_continuous (continuous_const.max continuous_id)
-    (fun t => mem_Ioi.mpr (zero_lt_one.trans_le (le_max_left _ _)))
+    (fun _ => mem_Ioi.mpr (zero_lt_one.trans_le (le_max_left _ _)))
 
 /-- The asymptotic error bound is made global on [1,infinity) by
 bounding the scaled continuous residual on the intervening compact set. -/

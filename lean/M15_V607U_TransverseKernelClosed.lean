@@ -8,7 +8,7 @@ set_option linter.unnecessarySeqFocus false
 open Set Filter Topology Complex
 namespace M15.Threshold
 open M15.CentralODE
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 theorem fixedTaylor_mul_linear (f : ℂ→E) (m : ℕ) :
     fixedTaylor (fun w => w • f w) (m+1)=fixedTaylor f m := by
@@ -20,7 +20,7 @@ theorem fixedTaylor_mul_linear (f : ℂ→E) (m : ℕ) :
   have hn : w≠0 := by
     have h := mem_sphere_zero_iff_norm.mp hw
     intro he
-    simpa [he] using h
+    simp [he] at h
   simp only [← mul_smul,pow_succ]
   congr 1
   field_simp [hn]

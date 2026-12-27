@@ -10,7 +10,7 @@ open Set Filter Topology Complex MeasureTheory Polynomial
 namespace M15.Threshold
 
 theorem inverse_square_increment {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f D : ℝ→E} {C : ℝ} (hC : 0≤C)
+    {f D : ℝ→E} {C : ℝ} (_hC : 0≤C)
     (hd : ∀ t≥4, HasDerivAt f (D t) t)
     (hb : ∀ t≥4, ‖D t‖≤C/t^2)
     {a b : ℝ} (ha : 4≤a) (hab : a≤b) :
@@ -36,7 +36,7 @@ theorem inverse_square_increment {E : Type*} [NormedAddCommGroup E] [NormedSpace
     unfold G
     rw [norm_smul,norm_neg,Real.norm_of_nonneg (by positivity)]
     exact (mul_le_mul_of_nonneg_left (hb _ hs4) (by positivity)).trans_eq
-      (by field_simp [hs0.ne'] <;> ring)
+      (by field_simp [hs0.ne'])
   have H := norm_image_sub_le_of_norm_deriv_le_segment'
     (fun s hs => (hder s hs).hasDerivWithinAt)
     (fun s hs => hbound s ⟨hs.1,hs.2.le⟩) (1/a) (show 1/a∈Icc (1/b) (1/a) from ⟨hi,le_rfl⟩)
