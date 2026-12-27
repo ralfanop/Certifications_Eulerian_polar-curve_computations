@@ -1,0 +1,58 @@
+{
+  "file": "M15_639_Riemann_Fricke.zip",
+  "pages": 639,
+  "zip_sha256": "fa4b56cf38a6e03a91e111233cb66df1f4f5ad29dfbdc0930436e3734b5bd2e0",
+  "pdf_sha256": "43f49dbaf2a9808d52a16a647f5f8bcefc7edde431b702fa98aa8d86aa2b00a5",
+  "15tex_sha256": "86eb4747957171c3127d078df381a465e799d9247d65f7b078cd4c27dcf2f18a",
+  "aux_sha256": "b21403faa00a698712b6d1624f81f6cf04f6c9e052c975ea684028f72869736f",
+  "lean": "v4.19.0",
+  "mathlib": "v4.19.0",
+  "previous_15tex_sha256": "3aa6e8a130f413599dcf19b398087b02133cb726197b430daef4aed5685b86a0",
+  "labels": {
+    "eq:jp-operators": {
+      "number": "1307",
+      "page": "284",
+      "source_file": "15.tex",
+      "source_line": 9268,
+      "line_sha256": "f5cb505aae1d7e979fd2debb57c6ebc587834e71199a6e80bf5f1d1df44b515c",
+      "statement_end_line": 9268,
+      "statement_sha256": "f5cb505aae1d7e979fd2debb57c6ebc587834e71199a6e80bf5f1d1df44b515c"
+    },
+    "eq:jp-outgoing": {
+      "number": "1349",
+      "page": "290",
+      "source_file": "15.tex",
+      "source_line": 9525,
+      "line_sha256": "92c21f655d1991426f4d1a8dc4a552bc05d404d48425fa60ef827c67df5bcdcd",
+      "statement_end_line": 9525,
+      "statement_sha256": "92c21f655d1991426f4d1a8dc4a552bc05d404d48425fa60ef827c67df5bcdcd"
+    },
+    "eq:jp-outgoing-2": {
+      "number": "1350",
+      "page": "290",
+      "source_file": "15.tex",
+      "source_line": 9526,
+      "line_sha256": "badfaee84ea7cb5e752eec5cc13fb9c4ef5f6b4949f5e576ebfa5a1c92e2e130",
+      "statement_end_line": 9526,
+      "statement_sha256": "badfaee84ea7cb5e752eec5cc13fb9c4ef5f6b4949f5e576ebfa5a1c92e2e130"
+    },
+    "eq:jp-static": {
+      "number": "1356",
+      "page": "292",
+      "source_file": "15.tex",
+      "source_line": 9622,
+      "line_sha256": "aab7fdc5f49f66eeec02ce8663402befd583725f3fab93bbc0b7d6d067122dd2",
+      "statement_end_line": 9622,
+      "statement_sha256": "aab7fdc5f49f66eeec02ce8663402befd583725f3fab93bbc0b7d6d067122dd2"
+    },
+    "eq:jp-operators-2": {
+      "number": "1308",
+      "page": "284",
+      "source_file": "15.tex",
+      "source_line": 9269,
+      "line_sha256": "31b81356c5759339a932c293f4120ac8c870ab9799d3d6588aa0f29094870a82",
+      "statement_end_line": 9269,
+      "statement_sha256": "31b81356c5759339a932c293f4120ac8c870ab9799d3d6588aa0f29094870a82"
+    }
+  }
+}
