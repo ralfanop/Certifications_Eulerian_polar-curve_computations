@@ -1,0 +1,106 @@
+{
+  "M15_V607L_ActualBridge": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_bridge_all_orders"
+  ],
+  "M15_V607L_CoefficientDerivative": [
+    "M15.Threshold.fixedTaylor_spatial_derivative",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerCoefficient_derivative",
+    "M15.Normalized.ComplexGeometry.LogGeometry.velocityCoefficient_odd_zero"
+  ],
+  "M15_V607L_ConcreteFrame": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.spatialPotential_continuous",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerFrame_rhs"
+  ],
+  "M15_V607L_ExceptionalMoment": [
+    "M15.Threshold.inverseLog_tail_integral",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_spatial_log_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_spatial_log_limit_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_third_moment_finite"
+  ],
+  "M15_V607L_FinitePartBridge": [
+    "M15.Threshold.regularFrameMap_sub",
+    "M15.Threshold.regularFrameMap_bound",
+    "M15.Threshold.parityLift_sub",
+    "M15.Threshold.parityLift_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finitePartFrameSeed_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finitePart_bridge_all_orders"
+  ],
+  "M15_V607L_FinitePartPrimitive": [
+    "M15.Threshold.powerTail_integrable",
+    "M15.Threshold.dyadic_power_tail",
+    "M15.Threshold.tail_integrable_of_power",
+    "M15.Threshold.tail_integral_power_bound",
+    "M15.Threshold.tailPrimitive_continuous",
+    "M15.Threshold.tailPrimitive_eq",
+    "M15.Threshold.finitePart_of_derivative"
+  ],
+  "M15_V607L_FinitePartSeed": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.basis_state_uniform",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinates_uniform",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinate_even_sum",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinate_Taylor_remainder",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finitePart_coordinate_seed"
+  ],
+  "M15_V607L_JostFiniteParts": [
+    "M15.Threshold.frameDet_sub_left",
+    "M15.Threshold.frameDet_sub_right",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferA_regularFrame",
+    "M15.Normalized.ComplexGeometry.LogGeometry.transferB_regularFrame",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finitePartTransferA_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finitePartTransferB_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finitePart_global_stability"
+  ],
+  "M15_V607L_KernelApprox": [
+    "M15.Threshold.triangularKernel_diff_bound",
+    "M15.Threshold.triangularKernel_joint_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroPositionApprox_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroPositionApprox_all_orders",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroKernelApprox_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroKernelApprox_all_orders"
+  ],
+  "M15_V607L_OuterMatching": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.principal_finitePart_outer_matching"
+  ],
+  "M15_V607L_RadialAccuracy": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.finitePart_endpoint_radial_accuracy"
+  ],
+  "M15_V607L_SpatialFiniteParts": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinates_zero_frequency",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinateCoefficient_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinateCoefficient_contOn",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroKernel_coefficient_contOn",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinate_polynomial_growth",
+    "M15.Normalized.ComplexGeometry.LogGeometry.spatial_finite_part_step",
+    "M15.Normalized.ComplexGeometry.LogGeometry.spatial_integral_finite_parts_all_orders"
+  ],
+  "M15_V607L_TailPicard": [
+    "M15.Threshold.frameRhs_sub",
+    "M15.Threshold.frameRhs_bound",
+    "M15.Threshold.regularC_continuous",
+    "M15.Threshold.regularS_continuous",
+    "M15.Threshold.frameRhs_continuous",
+    "M15.Threshold.tailPicard_continuous",
+    "M15.Threshold.integral_inverse_square",
+    "M15.Threshold.tailPicard_error"
+  ],
+  "M15_V607L_TriangularTransport": [
+    "M15.Threshold.fixedTaylor_clm",
+    "M15.Threshold.fixedTaylor_mul_square",
+    "M15.Threshold.triangularKernel_apply",
+    "M15.Threshold.triangularKernel_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroBasis_det",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinates_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinates_even",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinates_recover",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinates_deriv",
+    "M15.Normalized.ComplexGeometry.LogGeometry.basis_position_uniform",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroKernel_polynomial_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.energyCoordinate_coefficient_deriv"
+  ],
+  "M15_V607L_ZeroTailApprox": [
+    "M15.Threshold.zeroTailApprox_cont",
+    "M15.Threshold.backward_tail_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroFrameApprox_cont",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroFrameApprox_all_orders"
+  ]
+}
