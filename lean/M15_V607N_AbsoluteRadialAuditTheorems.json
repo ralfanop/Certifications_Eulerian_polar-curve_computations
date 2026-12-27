@@ -1,0 +1,55 @@
+{
+  "M15_V607N_AbsoluteEndpoint": [
+    "M15.Normalized.ComplexGeometry.absolutePrincipalSector_tail",
+    "M15.Normalized.ComplexGeometry.absolutePrincipalEndpoint_accuracy",
+    "M15.Normalized.ComplexGeometry.MovingFamily.absoluteMomentum_accuracy"
+  ],
+  "M15_V607N_AbsoluteGlobal": [
+    "M15.Normalized.ComplexGeometry.absoluteMixedError_nonneg",
+    "M15.Normalized.ComplexGeometry.absoluteMixedError_bounded",
+    "M15.Normalized.ComplexGeometry.MovingFamily.absolutePrincipalGlobal_accuracy"
+  ],
+  "M15_V607N_AbsoluteRadial": [
+    "M15.Normalized.ComplexGeometry.principalSector_rescaled_eq",
+    "M15.Normalized.ComplexGeometry.principalSector_polynomial_bound",
+    "M15.Normalized.ComplexGeometry.principalSector_all_log_layers",
+    "M15.Normalized.ComplexGeometry.principalSector_log_unique",
+    "M15.Normalized.ComplexGeometry.absolutePrincipalRadialPolynomial_spec",
+    "M15.Normalized.ComplexGeometry.absolutePrincipalRadialPolynomial_eq"
+  ],
+  "M15_V607N_ExceptionalAbsoluteRadial": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.exceptionalPrincipalRadial_limit",
+    "M15.Normalized.ComplexGeometry.MovingFamily.exceptionalPrincipalRadial_layers"
+  ],
+  "M15_V607N_GrowingRadialWindow": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.radialWindowCondition_eventually",
+    "M15.Normalized.ComplexGeometry.LogGeometry.generator_inverse_radial_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_joint_radial_log_window"
+  ],
+  "M15_V607N_LogTail": [
+    "M15.Threshold.power_log_over_power_zero",
+    "M15.Threshold.polynomial_log_over_power_zero",
+    "M15.Threshold.scaled_polynomial_log_tail",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_exact_sum",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_low_sum",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_tail_flat"
+  ],
+  "M15_V607N_TruncatedLogSeries": [
+    "M15.Normalized.ComplexGeometry.truncatedLogSource_eq",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_truncated",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_full_iterated",
+    "M15.Normalized.ComplexGeometry.fixedLogRadialPolynomial_low_iterated"
+  ],
+  "M15_V607N_UniformObstruction": [
+    "M15.Threshold.reciprocal_norm_product_le_one",
+    "M15.Threshold.winding_error_lower",
+    "M15.Threshold.reciprocal_winding_errors_unbounded",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_ratio_reciprocal_norm",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_all_winding_jump_errors_unbounded",
+    "M15.Normalized.ComplexGeometry.LogGeometry.no_unweighted_all_sheet_jump_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.no_eventual_all_sheet_jump_control"
+  ],
+  "M15_V607N_WeightedEndpoint": [
+    "M15.Normalized.ComplexGeometry.absolutePrincipalEndpoint_weighted_accuracy"
+  ]
+}
