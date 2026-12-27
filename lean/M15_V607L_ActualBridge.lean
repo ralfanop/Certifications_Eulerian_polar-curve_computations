@@ -4,7 +4,7 @@ import M15_V607L_ConcreteFrame
 Use a=sqrt(d), not a=d, for the inner Taylor seed; then finish the
 transport by a finite sequence of actual Volterra integrals. -/
 noncomputable section
-set_option maxHeartbeats 600000
+set_option maxHeartbeats 3000000
 set_option linter.unnecessarySeqFocus false
 open Set Filter Topology Complex MeasureTheory
 namespace M15.Normalized.ComplexGeometry.LogGeometry
@@ -72,12 +72,17 @@ theorem actual_bridge_all_orders :
   let e := 2*A*(2/a)^N
   have he : 0≤e := by dsimp [e]; positivity
   have hseed : ‖g.innerFrame c v r a-g.bridgeSeed c v d N‖≤e := by
-    have H := (hC v a ha0.le).2 r hrt' N
-    change ‖g.innerFrame c v r a-g.bridgeSeed c v d N‖≤_ at H
-    refine H.trans ?_
-    dsimp [e,A]
-    gcongr
-    exact Real.exp_le_exp.mpr hJK
+    have hsum : g.bridgeSeed c v d N =
+        ∑ m ∈ Finset.range N, r^m • g.innerCoefficient c v a m := rfl
+    rw [hsum]
+    refine ((hC v a ha0.le).2 r hrt' N).trans ?_
+    dsimp only [e,A]
+    exact mul_le_mul
+      (mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hJK) (norm_nonneg _))
+        (by norm_num))
+      (pow_le_pow_left₀ (by positivity) hrt N)
+      (by positivity) (by positivity)
   have hsM : M*frameConstant^2/(1+a)≤1/2 :=
     (div_le_div_of_nonneg_right hMK (by positivity)).trans hs
   have H := tailPicard_error (w:=r) (V:=V) (g.spatialPotential_continuous c)

@@ -1,0 +1,90 @@
+{
+  "M15_V607M_AbsoluteLogSource": [
+    "M15.Normalized.ComplexGeometry.twoLogPolynomial_degree",
+    "M15.Normalized.ComplexGeometry.twoLogPolynomial_eval",
+    "M15.Normalized.ComplexGeometry.twoLogPolynomial_sum",
+    "M15.Normalized.ComplexGeometry.actualSheetLogSource_unique",
+    "M15.Normalized.ComplexGeometry.absoluteSheetLogPolynomial_spec",
+    "M15.Normalized.ComplexGeometry.absoluteSheetLogCoefficient_vanish",
+    "M15.Normalized.ComplexGeometry.absoluteSheetLogCoefficient_expansion"
+  ],
+  "M15_V607M_CanonicalBridge": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.canonical_coordinate_seed",
+    "M15.Normalized.ComplexGeometry.LogGeometry.canonical_bridge_all_orders",
+    "M15.Normalized.ComplexGeometry.LogGeometry.canonical_endpoint_radial_accuracy"
+  ],
+  "M15_V607M_CanonicalGlobal": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_canonical_sheet_transfer",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_sheet_transfer_upper",
+    "M15.Normalized.ComplexGeometry.LogGeometry.canonical_sheet_global_accuracy"
+  ],
+  "M15_V607M_CanonicalSheetMatching": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.movingSheetMomentum_bound",
+    "M15.Normalized.ComplexGeometry.MovingFamily.radialSheetMomentum_bound",
+    "M15.Normalized.ComplexGeometry.MovingFamily.canonical_sheet_transfer_accuracy"
+  ],
+  "M15_V607M_CanonicalSpatial": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.canonicalSpatialModel_accuracy",
+    "M15.Normalized.ComplexGeometry.LogGeometry.canonicalSpatialModel_coherent",
+    "M15.Normalized.ComplexGeometry.LogGeometry.canonicalSpatialModel_unique_constant"
+  ],
+  "M15_V607M_ConnectorMomentum": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.interactionRecover_error",
+    "M15.Normalized.ComplexGeometry.MovingFamily.connectorMomentum_exact",
+    "M15.Normalized.ComplexGeometry.MovingFamily.connectorMomentum_stable",
+    "M15.Normalized.ComplexGeometry.MovingFamily.radialSheetMomentum_accuracy"
+  ],
+  "M15_V607M_ConnectorPicard": [
+    "M15.Threshold.connectorPicard_continuousOn",
+    "M15.Threshold.connectorPicard_error"
+  ],
+  "M15_V607M_ExceptionalLogSource": [
+    "M15.Threshold.logLayers_unique_through",
+    "M15.Threshold.logLayers_leading",
+    "M15.Normalized.ComplexGeometry.actual_sheet_exceptional_source_limit",
+    "M15.Normalized.ComplexGeometry.exceptional_absolute_sheet_layers",
+    "M15.Normalized.ComplexGeometry.exceptional_absolute_sheet_coefficient_ne"
+  ],
+  "M15_V607M_InteractionBounds": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.arc_phase_bound",
+    "M15.Normalized.ComplexGeometry.MovingFamily.interaction_uniform_bound",
+    "M15.Normalized.ComplexGeometry.MovingFamily.interaction_picard_error"
+  ],
+  "M15_V607M_InteractionFrame": [
+    "M15.Threshold.interactionKernel_apply",
+    "M15.Threshold.interactionKernel_continuousOn",
+    "M15.Threshold.interactionKernel_bound",
+    "M15.Normalized.ComplexGeometry.MovingFamily.arcEF",
+    "M15.Normalized.ComplexGeometry.MovingFamily.interactionRecover_exact",
+    "M15.Normalized.ComplexGeometry.MovingFamily.interactionState_deriv",
+    "M15.Normalized.ComplexGeometry.MovingFamily.arcInteraction_continuousOn"
+  ],
+  "M15_V607M_LogLayerUniqueness": [
+    "M15.Threshold.complex_inv_pow_atTop_zero",
+    "M15.Threshold.polynomial_leading_limit",
+    "M15.Threshold.polynomial_eq_zero_of_eval_tendsto",
+    "M15.Threshold.polynomial_eq_of_log_eval_tendsto",
+    "M15.Threshold.logLayers_unique"
+  ],
+  "M15_V607M_RadialScaleSeparation": [
+    "M15.Threshold.radial_exponential_log_flat",
+    "M15.Threshold.logLayers_add_radial_exponential",
+    "M15.Threshold.radial_exponential_nonzero"
+  ],
+  "M15_V607M_RayConnector": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.interactionSeed_exact",
+    "M15.Normalized.ComplexGeometry.MovingFamily.interactionSeed_error",
+    "M15.Normalized.ComplexGeometry.MovingFamily.ray_projective_seed",
+    "M15.Normalized.ComplexGeometry.MovingFamily.radial_connector_all_orders"
+  ],
+  "M15_V607M_SheetLogGerm": [
+    "M15.Normalized.ComplexGeometry.shiftedPotentialGerm_analytic",
+    "M15.Normalized.ComplexGeometry.shiftedPotentialGerm_inverse",
+    "M15.Normalized.ComplexGeometry.sheetPotentialLogGerm_analytic",
+    "M15.Normalized.ComplexGeometry.sheetPotentialLogGerm_principal",
+    "M15.Normalized.ComplexGeometry.actual_sheet_potential_generator_flat",
+    "M15.Normalized.ComplexGeometry.actual_sheet_potential_log_flat",
+    "M15.Normalized.ComplexGeometry.actual_sheet_potential_log_flat_ell",
+    "M15.Normalized.ComplexGeometry.actual_sheet_potential_log_all_orders"
+  ]
+}
