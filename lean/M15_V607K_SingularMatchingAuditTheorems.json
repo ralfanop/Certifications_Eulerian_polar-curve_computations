@@ -1,0 +1,108 @@
+{
+  "M15_V607K_CauchyCoefficients": [
+    "M15.Threshold.fixedTaylor_radius_independent",
+    "M15.Threshold.fixedTaylor_hasSum",
+    "M15.Threshold.fixedTaylor_zero",
+    "M15.Threshold.fixedTaylor_bound",
+    "M15.Threshold.fixedTaylor_remainder"
+  ],
+  "M15_V607K_CoefficientIncrements": [
+    "M15.Threshold.fixedTaylor_sub",
+    "M15.Threshold.fixedTaylor_even_odd",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerCoefficient_odd_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerCoefficient_increment_all_orders"
+  ],
+  "M15_V607K_CompactTransport": [
+    "M15.Threshold.compactPosition_nonneg",
+    "M15.Threshold.compactPosition_lt_one",
+    "M15.Threshold.compactPosition_mono",
+    "M15.Threshold.expand_compact",
+    "M15.Threshold.expandPosition_mem",
+    "M15.Threshold.expandPosition_deriv",
+    "M15.Threshold.compact_transport",
+    "M15.Threshold.regular_transport"
+  ],
+  "M15_V607K_FixedAsymptoticBasis": [
+    "M15.Threshold.tail_limit_of_increment",
+    "M15.Normalized.ComplexGeometry.LogGeometry.zeroFrame_limit_exists",
+    "M15.Normalized.ComplexGeometry.LogGeometry.asymptoticData_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.asymptoticData_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.parityFrameDet_one",
+    "M15.Normalized.ComplexGeometry.LogGeometry.asymptoticDataDet_one",
+    "M15.Normalized.ComplexGeometry.LogGeometry.asymptoticData_even_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.asymptoticData_odd_ne"
+  ],
+  "M15_V607K_FixedCoordinates": [
+    "M15.Threshold.frameDet_norm_bound",
+    "M15.Threshold.frameCoordinates_expand",
+    "M15.Threshold.frameCoordinates_left",
+    "M15.Threshold.frameCoordinates_right",
+    "M15.Threshold.frameCoordinates_sub",
+    "M15.Threshold.frameCoordinates_bound",
+    "M15.Threshold.frameCoordinates_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fixedCoordinates_expand",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fixedCoordinates_outgoing_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fixedInner_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fixedInner_even",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fixedInner_series",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fixedInnerCoefficient_odd",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fixedInner_all_orders",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fixedInner_singular_matching"
+  ],
+  "M15_V607K_InnerCoefficients": [
+    "M15.Threshold.regularC_entire",
+    "M15.Threshold.regularS_entire",
+    "M15.Threshold.regularC_neg",
+    "M15.Threshold.regularS_neg",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerFrame_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerFrame_even",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerFrame_zero_position",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerFrame_uniform",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerCoefficient_series",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerCoefficient_zero",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerCoefficient_all_order_bounds"
+  ],
+  "M15_V607K_JostFixedBasis": [
+    "M15.Threshold.regularFrame_preserves_det",
+    "M15.Threshold.regularFrame_moving_modulation",
+    "M15.Normalized.ComplexGeometry.MovingFamily.U_at_zero_limit",
+    "M15.Normalized.ComplexGeometry.MovingFamily.outgoingMatchedFrame_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.moving_innerFrame_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centerA_frameDet",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centerB_frameDet",
+    "M15.Normalized.ComplexGeometry.LogGeometry.asymptoticData_odd_slope",
+    "M15.Normalized.ComplexGeometry.LogGeometry.asymptoticData_even_slope",
+    "M15.Normalized.ComplexGeometry.LogGeometry.asymptoticData_center_identity"
+  ],
+  "M15_V607K_RegularizedFrame": [
+    "M15.Threshold.regularFrame_zero_frequency",
+    "M15.Threshold.regularFrame_zero_position",
+    "M15.Threshold.regularFrame_real",
+    "M15.Threshold.regularC_deriv",
+    "M15.Threshold.regularS_deriv",
+    "M15.Threshold.regularCS_identity",
+    "M15.Threshold.regularFrame_recover",
+    "M15.Threshold.regularFrame_recover_momentum",
+    "M15.Threshold.regularFrame_deriv",
+    "M15.Threshold.frameConstant_ge_one",
+    "M15.Threshold.regularC_norm",
+    "M15.Threshold.regularS_norm",
+    "M15.Threshold.regularFrame_position_bound",
+    "M15.Threshold.regularFrame_deriv_bound"
+  ],
+  "M15_V607K_SingularMatching": [
+    "M15.Threshold.fixedTaylor_one",
+    "M15.Threshold.even_deriv_zero",
+    "M15.Threshold.fixedTaylor_even_one",
+    "M15.Threshold.even_entire_quadratic_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerFrame_hasDerivAt",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerVelocity_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerVelocity_even",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerVelocity_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.velocityCoefficient_series",
+    "M15.Normalized.ComplexGeometry.LogGeometry.velocityCoefficient_all_orders",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_velocity_quadratic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.innerFrame_overlap_quadratic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_singular_frame_matching"
+  ]
+}
