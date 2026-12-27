@@ -1,0 +1,76 @@
+{
+  "M15_V607J_AbsoluteCoefficients": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.global_impedance_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.global_admittance_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.global_regular_quadratic",
+    "M15.Normalized.ComplexGeometry.LogGeometry.global_even_laurent_constant",
+    "M15.Normalized.ComplexGeometry.LogGeometry.global_odd_laurent_constant"
+  ],
+  "M15_V607J_ControlledWindow": [
+    "M15.Threshold.radialLog_atTop",
+    "M15.Threshold.slowSheetCap_tendsto",
+    "M15.Threshold.windingDisplacement_norm",
+    "M15.Threshold.relative_log_displacement_bound",
+    "M15.Threshold.relative_log_displacement_half",
+    "M15.Threshold.joint_window_with_log_cap",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_joint_controlled_window"
+  ],
+  "M15_V607J_GlobalJumpCoefficients": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.Acoefficient_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Bcoefficient_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Aregularized_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Bregularized_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.cubic_jump_pair_linear",
+    "M15.Normalized.ComplexGeometry.LogGeometry.half_jump_pair_linear",
+    "M15.Normalized.ComplexGeometry.LogGeometry.jumpUnit_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_normalized_pair_limit",
+    "M15.Normalized.ComplexGeometry.LogGeometry.impedanceJumpCoefficient_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.admittanceJumpCoefficient_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.global_impedance_pair_coefficient",
+    "M15.Normalized.ComplexGeometry.LogGeometry.global_admittance_pair_coefficient",
+    "M15.Normalized.ComplexGeometry.LogGeometry.operatorJumpCoefficient_ne",
+    "M15.Normalized.ComplexGeometry.LogGeometry.global_operator_pair_coefficient"
+  ],
+  "M15_V607J_JointGlobal": [
+    "M15.Threshold.eventually_norm_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Aregularizer_norm",
+    "M15.Normalized.ComplexGeometry.LogGeometry.Bregularizer_norm",
+    "M15.Normalized.ComplexGeometry.LogGeometry.regularizer_product_norm",
+    "M15.Normalized.ComplexGeometry.LogGeometry.regularized_A_lower",
+    "M15.Normalized.ComplexGeometry.LogGeometry.regularized_B_lower",
+    "M15.Normalized.ComplexGeometry.LogGeometry.commonDenominatorConstant_pos",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_denominator_bounds",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_joint_eventually",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_joint_growing_window"
+  ],
+  "M15_V607J_JointThreshold": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_absolute_eventually",
+    "M15.Normalized.ComplexGeometry.LogGeometry.actual_joint_threshold_coefficients"
+  ],
+  "M15_V607J_JointWindows": [
+    "M15.Threshold.mem_sheetBox",
+    "M15.Threshold.sheetBox_mono",
+    "M15.Threshold.decreasingRadii_pos",
+    "M15.Threshold.decreasingRadii_le",
+    "M15.Threshold.decreasingRadii_anti",
+    "M15.Threshold.decreasingRadii_le_inv",
+    "M15.Threshold.decreasingRadii_limit",
+    "M15.Threshold.finite_order_pair_eventually",
+    "M15.Threshold.joint_sheet_radii",
+    "M15.Threshold.sheetWindow_valid",
+    "M15.Threshold.sheetWindow_tendsto",
+    "M15.Threshold.joint_growing_sheet_window"
+  ],
+  "M15_V607J_LogSheetTranslation": [
+    "M15.Threshold.chooseTail_summable",
+    "M15.Threshold.chooseTailConstant_nonneg",
+    "M15.Threshold.inversePower_series_remainder",
+    "M15.Threshold.shiftedLog_factor",
+    "M15.Threshold.shiftedLog_nonzero",
+    "M15.Threshold.shiftedInverse_hasSum",
+    "M15.Threshold.shiftedInverse_remainder",
+    "M15.Threshold.shiftedIteratedLog_eq",
+    "M15.Threshold.neg_logTaylor_eq",
+    "M15.Threshold.shiftedIterated_remainder"
+  ]
+}
