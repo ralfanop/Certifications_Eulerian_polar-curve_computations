@@ -1,0 +1,162 @@
+{
+  "M15_V607R_AbsoluteEndpointJets": [
+    "M15.Normalized.ComplexGeometry.MovingFamily.absolute_endpoint_layers",
+    "M15.Normalized.ComplexGeometry.MovingFamily.exceptional_absolute_radial_layers",
+    "M15.Normalized.ComplexGeometry.MovingFamily.separated_endpoint_mixed_error"
+  ],
+  "M15_V607R_ActualPhaseJet": [
+    "M15.Normalized.ComplexGeometry.logarithmicRayPoint_tendsto",
+    "M15.Normalized.ComplexGeometry.logarithmicRayPoint_distance",
+    "M15.Normalized.ComplexGeometry.logarithmicRayPoint_scaled",
+    "M15.Normalized.ComplexGeometry.sheetLogCoordinate_eq",
+    "M15.Normalized.ComplexGeometry.sheetLogJacobian_eq",
+    "M15.Normalized.ComplexGeometry.sheetLogSource_eq",
+    "M15.Normalized.ComplexGeometry.sheetLogCoordinate_jet",
+    "M15.Normalized.ComplexGeometry.RayData.sheetScaledCoordinate_integral_diff",
+    "M15.Normalized.ComplexGeometry.sheetLogDelta_jet",
+    "M15.Normalized.ComplexGeometry.MovingFamily.sheetLogDelta_small",
+    "M15.Normalized.ComplexGeometry.MovingFamily.sheetLogPhase_jet"
+  ],
+  "M15_V607R_ActualRadialJets": [
+    "M15.Normalized.ComplexGeometry.logKernelFactor_bound",
+    "M15.Normalized.ComplexGeometry.logKernelFactor_meas",
+    "M15.Normalized.ComplexGeometry.logDensity_bound",
+    "M15.Normalized.ComplexGeometry.logSourceScale_bound",
+    "M15.Normalized.ComplexGeometry.phase_damp_cancel",
+    "M15.Normalized.ComplexGeometry.logSource_eq",
+    "M15.Normalized.ComplexGeometry.logRadial_eq",
+    "M15.Normalized.ComplexGeometry.MovingFamily.logPhase_meas",
+    "M15.Normalized.ComplexGeometry.MovingFamily.actualRadial_absolute_jets",
+    "M15.Normalized.ComplexGeometry.MovingFamily.actualRadial_unique_layers"
+  ],
+  "M15_V607R_CausalJetIntegration": [
+    "M15.Normalized.ComplexGeometry.causalWeight_ge",
+    "M15.Normalized.ComplexGeometry.dampedCausalIntegral_meas",
+    "M15.Normalized.ComplexGeometry.causalMomentConstant_nonneg",
+    "M15.Normalized.ComplexGeometry.damped_power_majorant",
+    "M15.Normalized.ComplexGeometry.halfCausalMass",
+    "M15.Normalized.ComplexGeometry.dampedCausalIntegral_bound",
+    "M15.Normalized.ComplexGeometry.WeightedLogBound.causalIntegration",
+    "M15.Normalized.ComplexGeometry.integralLogJet_coeff",
+    "M15.Normalized.ComplexGeometry.integralLogJet_admissible"
+  ],
+  "M15_V607R_CausalJetTransfer": [
+    "M15.Normalized.ComplexGeometry.WeightedLogBound.congrOn",
+    "M15.Normalized.ComplexGeometry.admissible_coeff_integrable",
+    "M15.Normalized.ComplexGeometry.logJetTerm_meas",
+    "M15.Normalized.ComplexGeometry.logJetSum_meas",
+    "M15.Normalized.ComplexGeometry.logJetTerm_integrable",
+    "M15.Normalized.ComplexGeometry.logJetSum_integrable",
+    "M15.Normalized.ComplexGeometry.integralLogJet_term",
+    "M15.Normalized.ComplexGeometry.integralLogJet_sum",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.causalIntegration"
+  ],
+  "M15_V607R_ExponentialJet": [
+    "M15.Normalized.ComplexGeometry.scaleLogJet_sum",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.scale",
+    "M15.Normalized.ComplexGeometry.JetAdmissible.scale",
+    "M15.Normalized.ComplexGeometry.powerLogJet_low_zero",
+    "M15.Normalized.ComplexGeometry.weightedBound_one",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.pow",
+    "M15.Normalized.ComplexGeometry.JetAdmissible.pow",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.sum",
+    "M15.Normalized.ComplexGeometry.JetAdmissible.sum",
+    "M15.Normalized.ComplexGeometry.damped_exponentialTaylor_bound",
+    "M15.Normalized.ComplexGeometry.exponentialScale_bound",
+    "M15.Normalized.ComplexGeometry.exponentialScale_meas",
+    "M15.Normalized.ComplexGeometry.exponentialLogJet_admissible",
+    "M15.Normalized.ComplexGeometry.exponentialLogJet_sum_coherence",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.dampedExp"
+  ],
+  "M15_V607R_HomogeneousCover": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneousD_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneousE_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneousO_entire",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneousEnvelope_pos",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneous_exact_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneous_fixed_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneous_regular_identity",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneous_pair_residual"
+  ],
+  "M15_V607R_HomogeneousResolvent": [
+    "M15.Threshold.homogeneous_smul_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneousGreen_identity",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneous_core_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneousGreen_fixed_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.all_sheets_homogeneous_fixed_order"
+  ],
+  "M15_V607R_JetAdmissibility": [
+    "M15.Normalized.ComplexGeometry.constantWeightedBound",
+    "M15.Normalized.ComplexGeometry.weightedBound_of_constant",
+    "M15.Normalized.ComplexGeometry.JetAdmissible.mul",
+    "M15.Normalized.ComplexGeometry.translatedLogPolynomial_admissible",
+    "M15.Normalized.ComplexGeometry.actual_translated_weighted_jet",
+    "M15.Normalized.ComplexGeometry.actual_relativeJacobian_jet",
+    "M15.Normalized.ComplexGeometry.actual_relativeSource_jet",
+    "M15.Normalized.ComplexGeometry.actual_relativeDistance_jet"
+  ],
+  "M15_V607R_JetAlgebra": [
+    "M15.Normalized.ComplexGeometry.WeightedLogBound.pullback",
+    "M15.Normalized.ComplexGeometry.constantLogJet_sum",
+    "M15.Normalized.ComplexGeometry.constantLogJet_hasJet",
+    "M15.Normalized.ComplexGeometry.constantLogJet_admissible",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.add",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.neg",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.sub",
+    "M15.Normalized.ComplexGeometry.JetAdmissible.add",
+    "M15.Normalized.ComplexGeometry.JetAdmissible.neg",
+    "M15.Normalized.ComplexGeometry.JetAdmissible.sub",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.pullback",
+    "M15.Normalized.ComplexGeometry.JetAdmissible.pullback"
+  ],
+  "M15_V607R_NonlinearCausalJets": [
+    "M15.Normalized.ComplexGeometry.causalRadial_meas",
+    "M15.Normalized.ComplexGeometry.causalRadial_all_orders",
+    "M15.Normalized.ComplexGeometry.causalRadial_unique_layers"
+  ],
+  "M15_V607R_SeparatedGlobal": [
+    "M15.Normalized.ComplexGeometry.logRate_square_eventually",
+    "M15.Normalized.ComplexGeometry.MovingFamily.separatedArray_spec",
+    "M15.Normalized.ComplexGeometry.MovingFamily.separatedProfile_accuracy",
+    "M15.Normalized.ComplexGeometry.MovingFamily.separatedConnector_accuracy",
+    "M15.Normalized.ComplexGeometry.MovingFamily.separatedMomentum_accuracy",
+    "M15.Normalized.ComplexGeometry.LogGeometry.finite_separated_momentum",
+    "M15.Normalized.ComplexGeometry.LogGeometry.separated_global_accuracy"
+  ],
+  "M15_V607R_SeparatedResolvent": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.separated_profile_radial_accuracy",
+    "M15.Normalized.ComplexGeometry.LogGeometry.separated_profile_actual_resolvent"
+  ],
+  "M15_V607R_TranslatedLayers": [
+    "M15.Normalized.ComplexGeometry.weighted_translated_log_germ",
+    "M15.Normalized.ComplexGeometry.translatedLogPolynomial_degree",
+    "M15.Normalized.ComplexGeometry.translatedLogPolynomial_eval",
+    "M15.Normalized.ComplexGeometry.translatedLogPolynomial_sum",
+    "M15.Normalized.ComplexGeometry.translatedLogPolynomial_coeff_meas",
+    "M15.Normalized.ComplexGeometry.weighted_translated_log_layers"
+  ],
+  "M15_V607R_UniformProjective": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneous_operator_residual",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fixed_order_projective_all_sheets",
+    "M15.Normalized.ComplexGeometry.LogGeometry.homogeneous_green_apply"
+  ],
+  "M15_V607R_WeightedJets": [
+    "M15.Normalized.ComplexGeometry.logRate_eventual_unit",
+    "M15.Normalized.ComplexGeometry.WeightedLogBound.zero",
+    "M15.Normalized.ComplexGeometry.WeightedLogBound.neg",
+    "M15.Normalized.ComplexGeometry.WeightedLogBound.add",
+    "M15.Normalized.ComplexGeometry.WeightedLogBound.sub",
+    "M15.Normalized.ComplexGeometry.WeightedLogBound.mul",
+    "M15.Normalized.ComplexGeometry.WeightedLogBound.weaken",
+    "M15.Normalized.ComplexGeometry.WeightedLogBound.sum",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.bound",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.term",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.scalar_layers",
+    "M15.Normalized.ComplexGeometry.triangular_convolution",
+    "M15.Normalized.ComplexGeometry.logJetProduct_degree",
+    "M15.Normalized.ComplexGeometry.logJetProduct_term",
+    "M15.Normalized.ComplexGeometry.logJetProduct_sum",
+    "M15.Normalized.ComplexGeometry.logJetProduct_remainder",
+    "M15.Normalized.ComplexGeometry.HasWeightedLogJet.mul"
+  ]
+}
