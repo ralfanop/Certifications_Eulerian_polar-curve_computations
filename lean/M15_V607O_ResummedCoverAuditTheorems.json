@@ -1,0 +1,113 @@
+{
+  "M15_V607O_AbsoluteSheetLeading": [
+    "M15.Normalized.ComplexGeometry.sheetRadialOf_homogeneous",
+    "M15.Normalized.ComplexGeometry.MovingFamily.sheetRadialOf_limit",
+    "M15.Normalized.ComplexGeometry.MovingFamily.absoluteSheetRadial_leading",
+    "M15.Normalized.ComplexGeometry.sheetScaledExceptionalPotential_limit",
+    "M15.Normalized.ComplexGeometry.MovingFamily.exceptionalSheetRadial_leading",
+    "M15.Normalized.ComplexGeometry.MovingFamily.exceptionalSheetRadial_log_leading",
+    "M15.Normalized.ComplexGeometry.MovingFamily.actualSheetRadialEndpoint_leading",
+    "M15.Normalized.ComplexGeometry.MovingFamily.actualSheetRadialEndpoint_exceptional"
+  ],
+  "M15_V607O_CoreResummation": [
+    "M15.Threshold.diskTaylor_hasSum",
+    "M15.Threshold.diskTaylor_bound",
+    "M15.Threshold.diskTaylor_remainder",
+    "M15.Threshold.diskEnvelope_pos",
+    "M15.Threshold.diskEnvelope_bound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreCauchyEnvelope_pos",
+    "M15.Normalized.ComplexGeometry.LogGeometry.corePolynomial_hasSum",
+    "M15.Normalized.ComplexGeometry.LogGeometry.corePolynomial_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.corePolynomialError_tendsto",
+    "M15.Normalized.ComplexGeometry.LogGeometry.coreResummedOrder_certified",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fully_resummed_operator_accuracy",
+    "M15.Normalized.ComplexGeometry.LogGeometry.fully_resummed_all_sheets"
+  ],
+  "M15_V607O_DeckCoefficientExtraction": [
+    "M15.Threshold.fixedTaylor_derivative",
+    "M15.Threshold.translatedAbsoluteTaylor_hasSum",
+    "M15.Threshold.translatedPolynomialTaylor_error",
+    "M15.Threshold.translatedPolynomialTaylor_tendsto",
+    "M15.Normalized.ComplexGeometry.LogGeometry.deckAbsolute_hasSum",
+    "M15.Normalized.ComplexGeometry.LogGeometry.deckAbsolute_coefficient_error"
+  ],
+  "M15_V607O_EntireResummation": [
+    "M15.Threshold.entireCauchyRadius_pos",
+    "M15.Threshold.entireCauchyRadius_half",
+    "M15.Threshold.entireCauchyEnvelope_pos",
+    "M15.Threshold.entireCauchyEnvelope_bound",
+    "M15.Threshold.entireCauchyError_pos",
+    "M15.Threshold.entireCauchyError_tendsto",
+    "M15.Threshold.entirePartialSum_hasSum",
+    "M15.Threshold.entirePartialSum_tendsto",
+    "M15.Threshold.entirePartialSum_error",
+    "M15.Threshold.entirePartialSum_weighted_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centerA_entire_diff",
+    "M15.Normalized.ComplexGeometry.LogGeometry.centerB_entire_diff",
+    "M15.Normalized.ComplexGeometry.LogGeometry.absoluteLogCover_hasSum",
+    "M15.Normalized.ComplexGeometry.LogGeometry.absoluteLogCover_all_sheets"
+  ],
+  "M15_V607O_EnvelopeCertificate": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.resummedCoreScale_envelope",
+    "M15.Normalized.ComplexGeometry.LogGeometry.envelopeCertificate_eventually",
+    "M15.Normalized.ComplexGeometry.LogGeometry.envelopeCertificate_sound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.envelopeResummedOrder_certified",
+    "M15.Normalized.ComplexGeometry.LogGeometry.envelope_resummed_operator_accuracy",
+    "M15.Normalized.ComplexGeometry.LogGeometry.envelope_resummed_all_sheets"
+  ],
+  "M15_V607O_GlobalResummed": [
+    "M15.Normalized.ComplexGeometry.LogGeometry.resummedCoreScale_pos",
+    "M15.Normalized.ComplexGeometry.LogGeometry.resummedPairError_tendsto",
+    "M15.Normalized.ComplexGeometry.LogGeometry.resummedPair_error",
+    "M15.Normalized.ComplexGeometry.LogGeometry.resummedCertificate_eventually",
+    "M15.Normalized.ComplexGeometry.LogGeometry.resummedCertificate_sound",
+    "M15.Normalized.ComplexGeometry.LogGeometry.resummedOrder_certified",
+    "M15.Normalized.ComplexGeometry.LogGeometry.resummedOrder_minimal",
+    "M15.Normalized.ComplexGeometry.LogGeometry.global_resummed_accuracy",
+    "M15.Normalized.ComplexGeometry.LogGeometry.all_regular_sheets_resummed_accuracy"
+  ],
+  "M15_V607O_RadialLimit": [
+    "M15.VolterraCoefficients.radialCoefficient_family_limit"
+  ],
+  "M15_V607O_ResummationCertificate": [
+    "M15.Threshold.computedDenominator_pos",
+    "M15.Threshold.computedDenominator_le_left",
+    "M15.Threshold.computedDenominator_le_right",
+    "M15.Threshold.computedMagnitude_ge_left",
+    "M15.Threshold.computedMagnitude_ge_right",
+    "M15.Threshold.quotientCertificate_sound",
+    "M15.Threshold.quotientCertificate_eventually"
+  ],
+  "M15_V607O_SheetProfiles": [
+    "M15.Normalized.ComplexGeometry.sheetScaledCoordinate_limit",
+    "M15.Normalized.ComplexGeometry.sheetScaledJacobian_limit",
+    "M15.Normalized.ComplexGeometry.sheetScaledPotential_limit",
+    "M15.Normalized.ComplexGeometry.sheetScaledPhase_limit",
+    "M15.Normalized.ComplexGeometry.sheetScaledKernel_limit",
+    "M15.Normalized.ComplexGeometry.sheetScaledWeight_limit",
+    "M15.Normalized.ComplexGeometry.RayData.sheetScaledPhase_regular",
+    "M15.Normalized.ComplexGeometry.RayData.sheetScaledKernel_regular",
+    "M15.Normalized.ComplexGeometry.RayData.sheetScaledProfiles_meas"
+  ],
+  "M15_V607O_SheetRescaling": [
+    "M15.Normalized.ComplexGeometry.sheetScaledPoint_ge",
+    "M15.Normalized.ComplexGeometry.sheetScaledPoint_atTop",
+    "M15.Normalized.ComplexGeometry.sheetScaledPoint_coordinate",
+    "M15.Normalized.ComplexGeometry.sheetScaledPoint_distance",
+    "M15.Normalized.ComplexGeometry.RayData.sheetRescaledPhase_eq",
+    "M15.Normalized.ComplexGeometry.RayData.sheetRescaledKernel_eq",
+    "M15.Normalized.ComplexGeometry.RayData.sheetRescaledWeight_eq",
+    "M15.Normalized.ComplexGeometry.RayData.sheetRescaledSource_eq",
+    "M15.Normalized.ComplexGeometry.RayData.sheetRescaledRadial_eq",
+    "M15.Normalized.ComplexGeometry.RayData.sheetRescaledRadial_center"
+  ],
+  "M15_V607O_SheetSourceLimit": [
+    "M15.Normalized.ComplexGeometry.sheetSourceOf_eq",
+    "M15.Normalized.ComplexGeometry.sheetSourceOf_meas",
+    "M15.Normalized.ComplexGeometry.fixedDensity_norm",
+    "M15.Normalized.ComplexGeometry.inverse_fourth_integrable",
+    "M15.Normalized.ComplexGeometry.inverse_fourth_mass",
+    "M15.Normalized.ComplexGeometry.sheetSourceOf_bound",
+    "M15.Normalized.ComplexGeometry.sheetSourceOf_limit"
+  ]
+}
