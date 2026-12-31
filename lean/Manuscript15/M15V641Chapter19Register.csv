@@ -1,0 +1,149 @@
+kind,label,number,page,source_line,batch_status,declarations_or_artifact,remaining_obligation,repository_coverage
+equation,eq:rh-general-transform,2412,545,8,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-riesz-series,2413,545,16,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-riesz-criterion,2414,545,23,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-agnesi-kernel,2415,545,33,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-agnesi-transform,2416,546,39,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-agnesi-riesz,19.1,546,46,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-laplace,2417,546,49,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-agnesi-series,2418,546,56,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-lens-kernel,2419,546,72,partial_lean,M15V641.Chapter19.hL;M15V641.Chapter19.hL_nonneg;M15V641.Chapter19.hL_le_one,"On [0,1]; zero extension and geometric identification open.",not exhaustively reconciled with open PRs
+theorem,prop:rh-volume-kernel,19.2,547,82,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-volume-geom,2420,547,85,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-volume-kernel,2421,547,92,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-volume-lehmer,2422,547,102,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-lens-sum,2423,547,114,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-volume-sum,2424,547,121,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,lem:rh-dilation,19.3,547,137,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-dilation,2425,547,140,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-hopf-pointwise,2426,549,152,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-mellin-h,2427,549,162,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-mellin-nonzero,19.4,549,168,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-mellin-agnesi,2428,549,171,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-mellin-volume,2429,549,177,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-mellin-lens,2430,550,185,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-mellin-sine,2431,550,193,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-mellin-sine-density,2432,550,194,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-editorial-display-1,2433,550,200,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-positive-sine,2434,550,207,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-editorial-display-2,2435,550,215,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-mellin-factor,19.5,550,223,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-mellin-factor,2436,550,226,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-editorial-display-3,2437,551,237,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,thm:rh-geometric-criteria,19.6,551,246,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-criterion-A,2438,551,251,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-criterion-L,2439,551,252,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-criterion-V,2440,551,253,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-mertens,2441,551,261,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-abel-A,2442,551,268,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-editorial-display-4,2443,551,275,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-abel-derivative,2444,552,282,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-abel-derivative-u,2445,552,288,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-editorial-display-5,2446,552,295,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-rational-Q,2447,552,309,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,thm:rh-rational,19.7,552,317,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-rational-criterion,2448,553,320,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-rational-tail,2449,553,330,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-editorial-display-6,2450,553,338,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-derivative-bound,2451,553,345,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-sample-variation,2452,553,352,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-poles,19.8,555,373,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-pole-residue,2453,555,376,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-first-zero,2454,555,390,arb_numeric,ch19_arb.py,"Strict truncation of first zero from Arb zeta_zero(1), 256 bits.",not exhaustively reconciled with open PRs
+equation,eq:rh-first-pole,2455,555,396,arb_numeric,ch19_arb.py,Strict truncation of first pole ordinate via division by 2; analytic pole bridge open.,not exhaustively reconciled with open PRs
+equation,eq:rh-moment-kernel,2456,556,403,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,cor:rh-moments,19.9,556,410,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-moment-mellin,2457,556,416,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-adjacent-moments,19.10,556,427,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-adjacent-thickness-mellin,2458,556,430,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-adjacent-moment-geometry,2459,556,436,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-adjacent-moment-explicit,2460,556,442,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-adjacent-moment-quadratic,2461,557,450,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-adjacent-mellin-proof,2462,557,460,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-adjacent-resolvent,19.11,557,470,partial_lean,M15V641.Chapter19.adjacent_ratio_regular;M15V641.Chapter19.reciprocal_zeta_regular,Rational layer only; actual Mellin identification and meromorphic continuation open.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-F,2463,557,473,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-adjacent-resolvent,2464,557,479,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-reciprocal-zeta-from-moments,2465,557,486,partial_lean,M15V641.Chapter19.reciprocal_zeta_regular,At regular points for rational closed form; moment/meromorphic identification open.,not exhaustively reconciled with open PRs
+equation,eq:rh-adjacent-transform-ratio,2466,557,494,partial_lean,M15V641.Chapter19.adjacent_ratio_regular,Rational algebra at regular points; meromorphic identification open.,not exhaustively reconciled with open PRs
+equation,eq:rh-adjacent-transform-step,2467,558,504,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,thm:rh-radial-zero-reconstruction,19.12,558,512,partial_lean,M15V641.Chapter19.quotient_inverse;M15V641.Chapter19.quotient_shift,Rational inverse only; Laurent leading-coefficient identification open.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-leading-coefficient,2468,558,515,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-leading-sum,2469,558,522,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-quotient,2470,558,529,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-quotient-zero,2471,558,537,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-zero-inverse,2472,558,546,partial_lean,M15V641.Chapter19.quotient_inverse,Inverse of explicit rational quotient; Laurent identification open.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-zeta-derivative,2473,558,552,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-zeta-taylor,2474,558,564,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-leading-sum-explicit,2475,559,571,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,cor:rh-radial-circle,19.13,559,582,partial_lean,M15V641.Chapter19.circle_defect;M15V641.Chapter19.circle_iff;M15V641.Chapter19.rh_iff_rational_circle,Exact geometric equivalence for Mathlib riemannZeta and rational quotient; identification with Laurent moment quotient open.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-circle-defect,2476,559,585,partial_lean,M15V641.Chapter19.circle_defect,"Signed norm-square identity for explicit quotient, wherever denominator nonzero.",not exhaustively reconciled with open PRs
+equation,eq:rh-radial-circle-equivalence,2477,559,593,partial_lean,M15V641.Chapter19.circle_iff;M15V641.Chapter19.rh_iff_rational_circle,Exact circle equivalence for explicit quotient and actual Mathlib RH. Laurent identification open.,not exhaustively reconciled with open PRs
+equation,eq:rh-radial-circle-defect-step,2478,559,604,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,thm:rh-stereo-thickness,19.14,561,628,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-scale,2479,561,633,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-scale-delta,2480,561,634,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-scale-distance,2481,561,635,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-normalised-quotient,2482,561,641,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-circle,2483,561,649,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-sphere,2484,561,658,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-x1,2485,561,668,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-x2,2486,562,674,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-x3,2487,562,681,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-chord-ratio,2488,562,689,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-thickness,2489,562,698,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-cayley-cos,2490,562,704,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-cayley-sin,2491,562,710,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-shift,2492,562,720,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-defect,2493,562,726,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-transverse,2494,563,734,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-direction,2495,563,744,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-stereo-lehmer,19.15,563,750,partial_lean,M15V641.Chapter19.sqrt_argument;M15V641.Chapter19.catalan_argument;M15V641.Chapter19.lehmer_one;M15V641.Chapter19.lehmer_two,"Closed forms proved; identification with manuscript series, geometric sphere and central volume open.",not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-catalan-argument,2496,563,753,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-catalan,2497,563,761,partial_lean,M15V641.Chapter19.catalan_argument,"For concrete closed form, not yet actual series.",not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-lehmer1,2498,563,767,partial_lean,M15V641.Chapter19.lehmer_one,Concrete closed form. Series bridge open.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-lehmer2,2499,563,774,partial_lean,M15V641.Chapter19.lehmer_two,Concrete closed form. Substitution of k_b/d_rho and geometric bridge open.,not exhaustively reconciled with open PRs
+theorem,cor:rh-stereo-cusp,19.16,564,786,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-cusp-b,2500,564,789,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-C6,2501,564,795,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-cusp-points,2502,564,804,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-half-b,2503,564,810,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-stereo-cylinder,19.17,564,820,partial_lean,M15V641.Chapter19.cylinder_deficit;M15V641.Chapter19.cylinder_max;M15V641.Chapter19.cylinder_max_iff,Exact normalised cylinder deficit and unique maximum in u; radial exponent and physical volume bridge open.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-b-range,2504,565,823,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-cylinder-deficit,2505,565,829,partial_lean,M15V641.Chapter19.cylinder_deficit,Normalised volume model; geometric identification open.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-cylinder-b,2506,565,836,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-cylinder-inverse,2507,565,843,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-cylinder-volume,2508,565,853,partial_lean,M15V641.Chapter19.cyl,Definition of normalized cylinder volume u*hL(u); geometric identification open.,not exhaustively reconciled with open PRs
+equation,eq:rh-stereo-shift-ratio,2509,565,863,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-fricke-exponents,19.18,566,902,partial_lean,M15V641.Chapter19.hL_involution;M15V641.Chapter19.hL_strictAnti;M15V641.Chapter19.fricke_discriminant;M15V641.Chapter19.fricke_roots;M15V641.Chapter19.fricke_symmetric;M15V641.Chapter19.fricke_equal_volume,"Involution and normalized-volume algebra; exponent domain, root set with sqrt and distance formula open.",not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-lower,2510,566,905,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-domain,2511,566,911,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-bhat,2512,568,917,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-v,2513,568,923,partial_lean,M15V641.Chapter19.fricke_equal_volume;M15V641.Chapter19.cyl,Equality of normalized cylinders; physical geometric normalization and exponent bridge open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-roots,2514,568,931,partial_lean,M15V641.Chapter19.fricke_roots;M15V641.Chapter19.fricke_discriminant,Quadratic polynomial and discriminant; unordered sqrt roots open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-discriminant,2515,568,938,partial_lean,M15V641.Chapter19.fricke_discriminant,Discriminant in u; identification (k_b^2-k_hat^2)^2/d_rho^4 open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-distance,2516,568,945,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-symmetric,2517,568,954,partial_lean,M15V641.Chapter19.fricke_symmetric,Exact pair identity for hL(u); radial exponent identification open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-distance-quadratic,2518,568,961,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-fricke-modular,19.19,569,978,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-lambda,2519,569,981,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-transform,2520,569,987,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-moment-mod,2521,569,995,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-moment-dual,2522,569,1001,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-elliptic-inverse,2523,569,1011,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-theta3,2524,571,1018,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-theta4,2525,571,1024,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-theta-quotient,2526,571,1031,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+theorem,prop:rh-fricke-product,19.20,571,1041,partial_lean,M15V641.Chapter19.j_product;M15V641.Chapter19.j_bound;M15V641.Chapter19.cube_deficit;M15V641.Chapter19.cube_bound;M15V641.Chapter19.j_T;M15V641.Chapter19.t_sqrt_sum,Concrete rational Legendre J; identification with actual modular j at Fricke-paired tau open. Equality case of product open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-j-product,2527,571,1044,partial_lean,M15V641.Chapter19.j_product,Rational Legendre invariant identity; modular lambda Fricke transformation open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-j-bound,2528,571,1051,partial_lean,M15V641.Chapter19.j_bound,Rational Legendre invariant lower bound; modular lambda Fricke transformation open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-j-deficit,2529,571,1057,partial_lean,M15V641.Chapter19.cube_deficit,Deficit for positive cube-root candidate; modular identification open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-j-zero,2530,572,1064,not_assessed,,No new certificate in this batch.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-T,2531,572,1073,partial_lean,M15V641.Chapter19.j_T,Rational Legendre invariant transformation.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-T-sum,2532,572,1080,partial_lean,M15V641.Chapter19.t_sqrt_sum;M15V641.Chapter19.tval_square,Square-root expressions via rational positive candidate; sqrt identification open.,not exhaustively reconciled with open PRs
+theorem,prop:rh-fricke-catalan,19.21,572,1090,partial_lean,M15V641.Chapter19.fricke_catalan_product;M15V641.Chapter19.fricke_lehmer_one;M15V641.Chapter19.fricke_lehmer_two;M15V641.Chapter19.apex_CM;M15V641.Chapter19.dual_apex_CM,Closed forms; actual series and convergence-law bridge open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-cat-product,2533,572,1093,partial_lean,M15V641.Chapter19.fricke_catalan_product,Concrete closed form; actual series bridge open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-lehmer-one,2534,572,1099,partial_lean,M15V641.Chapter19.fricke_lehmer_one,Concrete closed form; actual series bridge open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-lehmer-two,2535,572,1106,partial_lean,M15V641.Chapter19.fricke_lehmer_two,Concrete closed form; actual series bridge open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-cat-apex,2536,573,1113,partial_lean,M15V641.Chapter19.apex_CM;M15V641.Chapter19.apex_catalan,Exact closed form; series and definition of C6 open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-cat-dual-apex,2537,573,1119,partial_lean,M15V641.Chapter19.dual_apex_CM;M15V641.Chapter19.dual_apex_catalan,Exact closed form; series and definition of C6 open.,not exhaustively reconciled with open PRs
+equation,eq:rh-fricke-rim,2538,573,1126,partial_lean,M15V641.Chapter19.dual_apex_catalan,Catalan endpoint evaluation only; convergence-law bridge open.,not exhaustively reconciled with open PRs
